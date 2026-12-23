@@ -1,0 +1,334 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- prévoir le signe et la taille du biais d'une variable oubliée ;
+- dire quelle force devrait avoir une variable inconnue pour annuler un résultat ;
+- reconnaître une variable de contrôle qu'il ne faut pas ajouter ;
+- mesurer et corriger l'effet d'une variable mal mesurée.
+:::
+
+## Le problème économique {#sec-06-probleme}
+
+Les chapitres 2 à 5 ont corrigé des écarts-types. La droite, elle, était bonne en moyenne. Ici, le mal est plus grave : **la droite elle-même est fausse**. Aucun écart-type robuste ne peut la réparer.
+
+Revenons à l'expérience STAR. Des enfants reçoivent la cantine gratuite, un signe de pauvreté. Un an plus tard, leur note est plus basse que celle des autres, de 0,73 écart-type. Est-ce parce qu'ils progressent moins, ou parce qu'ils étaient déjà derrière au départ ? Pour répondre, il faut comparer des enfants de **même niveau initial**. Deux difficultés apparaissent.
+
+1. Si l'on oublie le niveau initial, on attribue sa part à la pauvreté. C'est une **variable omise**.
+2. Si l'on ajoute une note de départ, ce n'est pas le vrai niveau. C'est une note, un certain matin, avec sa part de hasard. C'est une **erreur de mesure**.
+
+La seconde difficulté est la plus sournoise : **on croit avoir réglé la première, et l'on n'en a réglé qu'une partie.**
+
+Ces questions sont partout en économie du développement. Le revenu déclaré, la surface cultivée, les années d'école rapportées de mémoire : presque tout est mesuré avec une erreur [@bound2001].
+
+## Le modèle {#sec-06-modele}
+
+Le vrai modèle contient une variable $z$ que l'on n'observe pas, ou mal :
+
+$$
+y = X\beta + \gamma z + u , \qquad \mathbb E(u \mid X, z) = 0 .
+\tag{6.1}
+$$
+
+- **Variable omise.** On régresse $y$ sur $X$ seulement.
+- **Erreur de mesure.** On observe $x = z + e$, où $e$ est une erreur, et l'on régresse $y$ sur $X$ et $x$.
+
+| Symbole | Sens |
+|:--|:------|
+| $z$ | vraie variable, absente ou mal mesurée |
+| $\gamma$ | son effet sur $y$ |
+| $\delta$ | lien entre $z$ et les variables gardées |
+| $x = z + e$ | mesure de $z$, avec son erreur |
+| $\lambda,\ \theta$ | fiabilité de la mesure, sans et avec d'autres variables |
+| RV | valeur de robustesse |
+
+: Symboles du chapitre {tbl-colwidths="[24,76]"}
+
+## Les hypothèses {#sec-06-hypotheses}
+
+| Hypothèse | Rôle |
+|:----|:------|
+| **H2** | c'est elle qui tombe : l'erreur du modèle estimé contient $\gamma z$ ou $-\gamma e$ |
+| erreur de mesure **classique** | $e$ n'est corrélée ni avec $z$, ni avec les autres variables, ni avec $u$ |
+| deux mesures indépendantes | les erreurs des deux mesures ne sont pas corrélées ; nécessaire pour corriger |
+
+: Ce que l'on suppose, et ce que l'on perd {tbl-colwidths="[34,66]"}
+
+Une remarque importante : **ajouter des observations n'aide pas**. Le biais ne diminue pas quand $n$ augmente. Un très grand échantillon donne une réponse fausse, avec un intervalle très étroit.
+
+## La méthode {#sec-06-methode}
+
+### Le biais d'une variable omise
+
+Le chapitre 4 du volume D-REG l'a montré avec deux variables. En général :
+
+::: {#prp-omise}
+## Biais de variable omise
+
+Si l'on estime $y$ sur $X$ seulement, l'estimateur $b = (X'X)^{-1}X'y$ vérifie, sous (6.1),
+
+$$
+\mathbb E(b \mid X, z) = \beta + \gamma\,\hat\delta , \qquad \hat\delta = (X'X)^{-1}X'z .
+\tag{6.2}
+$$
+:::
+
+::: {.proof}
+On remplace $y$ : $b = \beta + \gamma(X'X)^{-1}X'z + (X'X)^{-1}X'u$. Le dernier terme est nul en moyenne, sachant $X$ et $z$.
+:::
+
+Le vecteur $\hat\delta$ contient les coefficients de la régression de $z$ sur $X$. Dans un échantillon, la relation est même exacte, sans aucune hypothèse :
+
+$$
+\text{pente courte} - \text{pente longue} = \hat\gamma \times \hat\delta .
+\tag{6.3}
+$$
+
+**Le signe du biais est le produit de deux signes** : l'effet de la variable oubliée, et son lien avec la variable étudiée. On peut souvent le deviner sans données. Un niveau initial élevé augmente la note future ($\gamma > 0$) ; il est plus faible chez les enfants pauvres ($\delta < 0$). Le biais est donc négatif : on exagère l'effet de la pauvreté.
+
+### Quelle force faudrait-il ?
+
+On craint souvent une variable que l'on n'a pas. On ne peut pas calculer son biais. Mais on peut demander : **quelle force devrait-elle avoir pour changer la conclusion ?**
+
+On mesure cette force par deux nombres entre 0 et 1 : $R^2_y$, la part de la dispersion restante de $y$ que $z$ expliquerait, et $R^2_d$, la part de la variable étudiée $d$ que $z$ expliquerait, à autres variables données.
+
+::: {#prp-force}
+## Taille du biais
+
+Soit $\widehat{\text{se}}$ l'écart-type classique de la pente courte, avec $\nu$ degrés de liberté. Alors
+
+$$
+|\text{biais}| = \widehat{\text{se}}\ \sqrt{\nu\ \frac{R^2_y\ R^2_d}{1 - R^2_d}} .
+\tag{6.4}
+$$
+:::
+
+::: {.proof}
+Traitons le cas où $d$ est la seule variable gardée. On note $\tilde y$ et $\tilde z$ les résidus de $y$ et de $z$ régressés sur $d$, et $\sigma(\cdot)$ l'écart-type empirique. Par le théorème de Frisch-Waugh-Lovell, $|\hat\gamma| = R_y\,\sigma(\tilde y)/\sigma(\tilde z)$. De même $|\hat\delta| = R_d\,\sigma(z)/\sigma(d)$. Or $\sigma(\tilde z) = \sigma(z)\sqrt{1 - R_d^2}$. Le produit vaut $\frac{R_yR_d}{\sqrt{1 - R_d^2}}\cdot\frac{\sigma(\tilde y)}{\sigma(d)}$. Enfin $\tilde y$ est le résidu de la régression courte, donc $\sigma(\tilde y)/\sigma(d) = \widehat{\text{se}}\sqrt\nu$. Avec d'autres variables, on les retire d'abord de $y$, $d$ et $z$.
+:::
+
+@cinelli2020 en tirent un résumé en un seul nombre, la **valeur de robustesse** (*robustness value*). C'est la force commune $R^2_y = R^2_d = \text{RV}$ qui suffirait à annuler la pente. En égalant (6.4) à la pente estimée, on obtient $f^2 = \text{RV}^2/(1 - \text{RV})$, donc
+
+$$
+\text{RV} = \frac12\Big(\sqrt{f^4 + 4f^2} - f^2\Big) , \qquad f^2 = \frac{t^2}{\nu} .
+\tag{6.5}
+$$
+
+Une RV de 0,30 se lit ainsi : une variable inconnue devrait expliquer 30 % de ce qui reste de $y$ **et** 30 % de ce qui reste de $d$ pour faire disparaître l'effet. C'est au lecteur de juger si une telle variable existe. @oster2019 propose une approche voisine, fondée sur la stabilité de la pente quand on ajoute des variables.
+
+### Une variable qu'il ne faut pas ajouter
+
+Ajouter des variables n'est pas toujours bon. Si une variable est elle-même une **conséquence** de ce que l'on étudie, l'ajouter efface une partie de l'effet. On l'appelle un **mauvais contrôle** (*bad control*). La règle est simple : on contrôle ce qui est fixé **avant**, pas ce qui arrive **après**.
+
+### Une variable mal mesurée
+
+Commençons par une seule variable. Le vrai modèle est $y = \beta_0 + \gamma z + u$, mais on observe $x = z + e$.
+
+::: {#prp-attenuation}
+## Atténuation
+
+Si l'erreur de mesure est classique, la pente de $y$ sur $x$ tend vers
+
+$$
+\gamma\,\lambda , \qquad \lambda = \frac{\mathbb V(z)}{\mathbb V(z) + \mathbb V(e)} \in [0, 1] .
+\tag{6.6}
+$$
+:::
+
+::: {.proof}
+La pente tend vers $\frac{\operatorname{Cov}(x, y)}{\mathbb V(x)}$. Comme $e$ n'est corrélée ni avec $z$ ni avec $u$, le numérateur est $\operatorname{Cov}(z + e,\ \gamma z + u) = \gamma\,\mathbb V(z)$. Le dénominateur est $\mathbb V(z) + \mathbb V(e)$.
+:::
+
+La pente est tirée **vers zéro**. Le nombre $\lambda$ est la **fiabilité** (*reliability*) de la mesure, une idée qui remonte à @spearman1904. En économie, l'exemple célèbre est celui de @friedman1957 : le revenu d'une année mesure mal le revenu durable, et la pente de la consommation paraît trop faible.
+
+Et si l'erreur porte sur $y$ ? Elle s'ajoute à $u$. La pente reste sans biais, mais elle est moins précise.
+
+### Un contrôle mal mesuré
+
+Le cas suivant est le plus utile en pratique. La variable étudiée $d$ est bien mesurée, mais le **contrôle** $z$ ne l'est pas.
+
+::: {#prp-controle}
+## Un mauvais thermomètre ne contrôle qu'à moitié
+
+Soit $y = \beta_0 + \tau d + \gamma z + u$ et $z = \delta_0 + \delta d + r$, avec $r$ non corrélé avec $d$. On régresse $y$ sur $d$ et $x = z + e$. Les coefficients tendent vers
+
+$$
+\text{pour } x : \ \gamma\theta , \qquad \text{pour } d : \ \tau + \gamma\delta\,(1 - \theta) , \qquad \theta = \frac{\mathbb V(r)}{\mathbb V(r) + \mathbb V(e)} .
+\tag{6.7}
+$$
+:::
+
+::: {.proof}
+On retire d'abord l'effet de $d$. Il reste $r + e$ pour $x$ et $\gamma r + u$ pour $y$ : l'équation (6.6) donne $\gamma\theta$. La pente courte de $y$ sur $d$ tend vers $\tau + \gamma\delta$, d'après (6.2). D'après (6.3), le coefficient de $d$ est cette pente moins $\gamma\theta \times \delta$.
+:::
+
+Si $\theta = 0$, le contrôle ne sert à rien : on retrouve tout le biais $\gamma\delta$. Si $\theta = 1$, il disparaît. Entre les deux, **il reste la fraction $1 - \theta$ du biais**.
+
+### Corriger avec une deuxième mesure
+
+Supposons que l'on ait deux mesures, $x_1 = z + e_1$ et $x_2 = z + e_2$, dont les erreurs ne sont pas corrélées. Alors leur covariance ne contient plus que le vrai signal :
+
+$$
+\operatorname{Cov}(x_1, x_2) = \mathbb V(z) , \qquad \text{donc} \qquad \frac{\operatorname{Cov}(x_2, y)}{\operatorname{Cov}(x_2, x_1)} \longrightarrow \gamma .
+\tag{6.8}
+$$
+
+Si les deux mesures ont la même précision, leur **corrélation** est la fiabilité $\lambda$.
+
+Avec d'autres variables, on range dans $X$ les variables du modèle, avec la mesure $x_1$, et dans $Z$ les mêmes variables avec $x_2$ à la place de $x_1$ :
+
+$$
+\hat b = (Z'X)^{-1}Z'y , \qquad \hat V = c\,(Z'X)^{-1}\Big(\sum_g s_gs_g'\Big)(X'Z)^{-1} , \quad s_g = Z_g'\hat e_g .
+\tag{6.9}
+$$
+
+C'est un premier exemple de **variable instrumentale**, une méthode que le volume D-END étudiera. La variance est celle du chapitre 5, par école.
+
+## Le calcul à la main {#sec-06-main}
+
+Quatre élèves, **construits pour l'exercice**. On connaît leur vrai niveau, ce qui n'arrive jamais en pratique, et deux tests de même qualité.
+
+| Élève | Vrai niveau $z$ | Test 1 $x_1$ | Test 2 $x_2$ | Note finale $y$ |
+|:--|--:|--:|--:|--:|
+| 1 | 8 | 6 | 10 | 14 |
+| 2 | 8 | 10 | 6 | 14 |
+| 3 | 12 | 10 | 10 | 26 |
+| 4 | 12 | 14 | 14 | 26 |
+
+: Deux tests imparfaits du même niveau {tbl-colwidths="[14,24,20,20,22]"}
+
+Les moyennes sont 10 pour le niveau et les tests, 20 pour la note finale.
+
+**Étape 1. La vraie pente.** Les écarts de $z$ sont $(-2, -2, 2, 2)$, ceux de $y$ sont $(-6, -6, 6, 6)$. La pente est $\frac{48}{16} = 3$.
+
+**Étape 2. Avec le test 1.** Ses écarts sont $(-4, 0, 0, 4)$. La pente est $\frac{24 + 24}{16 + 16} = \frac{48}{32} = 1{,}5$. **Elle est divisée par deux.**
+
+**Étape 3. La fiabilité.** Les erreurs du test 1 sont $(-2, 2, -2, 2)$, de somme des carrés 16. Donc $\lambda = \frac{16}{16 + 16} = \frac12$, et $3 \times \frac12 = 1{,}5$ : l'équation (6.6) est vérifiée.
+
+**Étape 4. Corriger avec le test 2.** Ses écarts sont $(0, -4, 0, 4)$. Le numérateur de (6.8) est $24 + 24 = 48$, le dénominateur $4 \times 4 = 16$. La pente corrigée est $\frac{48}{16} = 3$. On retrouve la vraie pente, **sans avoir utilisé le vrai niveau**.
+
+**Étape 5. Un contrôle à moitié.** Dans une école, les enfants pauvres ont un niveau initial inférieur de 4 points ($\delta = -4$). La note future suit $\gamma = 1{,}5$ et $\tau = -2$. Avec un test de fiabilité $\theta = 0{,}5$, l'équation (6.7) donne
+
+$$
+\underbrace{-2 + 1{,}5 \times (-4)}_{\text{sans contrôle} \,=\, -8} , \qquad
+\underbrace{-2 + 1{,}5 \times (-4) \times 0{,}5}_{\text{contrôle imparfait} \,=\, -5} , \qquad
+\underbrace{-2}_{\text{vrai effet}} .
+$$
+
+Le contrôle imparfait n'enlève que la moitié du biais.
+
+## La vérification dans trois langages {#sec-06-codes}
+
+Nous suivons 3 989 élèves de STAR dont on connaît les notes de lecture et de mathématiques en fin de maternelle, puis la note totale un an après. Les notes sont centrées et réduites : une pente se lit en écarts-types. Les écarts-types estimés sont calculés par école.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="biais.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="biais.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="biais.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-06-interpretation}
+
+### L'écart lié à la pauvreté
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Contrôle | Écart « cantine gratuite » | Écart-type | Effet du niveau initial |
+|:------|--:|--:|--:|
+| rien | $-0{,}73$ | 0,05 | |
+| la note de lecture | $-0{,}47$ | 0,06 | 0,55 |
+| le niveau, corrigé par les deux tests | $-0{,}36$ | 0,08 | 0,81 |
+
+: Note un an après la maternelle, 3 989 élèves, en écarts-types {tbl-colwidths="[38,24,16,22]"}
+
+- **Une partie de l'écart existait déjà.** En tenant compte de la note de lecture, il passe de 0,73 à 0,47. La formule (6.4), avec $R^2_y = 0{,}33$ et $R^2_d = 0{,}05$, redonne exactement cette différence, 0,256.
+- **Le contrôle était incomplet.** La corrélation entre les deux tests est 0,67 : un test contient environ un tiers de bruit. Corrigé, l'effet du niveau initial passe de 0,55 à 0,81, et l'écart tombe à 0,36. Le rapport $0{,}55/0{,}81 = 0{,}68$ est l'estimation de $\theta$ : la note de lecture n'enlevait que 68 % du biais.
+- **La moitié de l’écart demeure.** À niveau initial égal, les enfants pauvres sont encore derrière un an plus tard. Ce n'est pas une preuve de l'effet de la pauvreté elle-même : la santé, le logement ou la langue parlée à la maison ne sont pas observés.
+
+![À gauche : l'écart estimé et son intervalle à 95 %, selon le contrôle utilisé. À droite : l'écart en fonction de la fiabilité du contrôle, d'après l'équation (6.7). Le premier point oublie le niveau initial, le deuxième le mesure par un seul test, le troisième corrige.](../../commun/figures/controle){#fig-controle fig-alt="À gauche, trois points avec leurs intervalles, à moins 0,73, moins 0,47 et moins 0,36. À droite, une droite montante qui relie ces trois valeurs, pour des fiabilités de 0, 0,68 et 1." width=100%}
+
+### Le résultat est-il fragile ?
+
+Pour le deuxième modèle, la valeur de robustesse est 0,26. Une variable inconnue devrait expliquer 26 % de ce qui reste de la note **et** 26 % de ce qui reste de la cantine. À titre de comparaison, la note de lecture explique 33 % de la note future, mais seulement 5 % de la cantine. Il faudrait donc une variable beaucoup plus liée à la pauvreté que ne l'est la lecture. Cela peut exister : c'est un argument à discuter, pas un théorème.
+
+### L'expérience et le mauvais contrôle
+
+L'effet d'une petite classe est de 0,225 sans contrôle, et de 0,220 en tenant compte de la cantine. Il ne bouge presque pas, et c'est attendu : les classes ont été **tirées au sort**, donc $\delta \approx 0$. Voilà ce que l'on achète avec une expérience.
+
+Ajoutons maintenant la note de lecture : l'effet tombe à 0,127. Faut-il le croire ? Non. Cette note date de la **fin** de la maternelle, après un an de petite classe. Elle est déjà un résultat de l'expérience. La contrôler efface une partie de l'effet cherché. C'est un mauvais contrôle.
+
+La même note est donc un bon contrôle pour une question, et un mauvais pour une autre.
+
+## Les limites {#sec-06-limites}
+
+1. **L'erreur n'est pas toujours classique.** Les ménages aisés peuvent, par exemple, sous-déclarer davantage leur revenu. Le biais peut alors aller dans les deux sens. Voir @hausman2001.
+2. **Une variable oui ou non ne peut pas avoir une erreur classique.** Si elle vaut 1, on ne peut se tromper que vers 0.
+3. **La correction repose sur une hypothèse forte.** Un enfant malade le jour des deux tests, ou un enseignant très doué, lie les deux erreurs. La corrélation entre tests surestime alors la fiabilité, et l'on corrige trop peu.
+4. **La valeur de robustesse ne dit pas si la variable cachée existe.** Elle déplace la discussion vers une question plus précise.
+5. **Les élèves suivis ne sont pas tous les élèves.** Sur les 5 786 enfants du chapitre 5, seuls 3 989 ont toutes les notes un an après. Si les absents sont différents, un autre biais apparaît.
+
+## Exercices {#sec-06-exercices}
+
+::: {#exr-signes}
+## Application : deux biais opposés
+
+On régresse le salaire sur les années d'études. On oublie le talent, qui augmente le salaire et va avec de longues études. De plus, les années d'études sont mal déclarées. Dans quel sens va chacun des deux biais ?
+:::
+
+::: {#exr-moyenne-tests}
+## Application : la moyenne de deux tests
+
+Dans l'exemple à la main, régresser $y$ sur la moyenne des deux tests. Trouver la pente et la fiabilité de cette moyenne. Est-ce mieux qu'un seul test ? Est-ce aussi bien que la correction (6.8) ?
+:::
+
+::: {#exr-robustesse}
+## Application : significatif n'est pas robuste
+
+Calculer la valeur de robustesse pour $t = 4$, d'abord avec 100 degrés de liberté, puis avec 10 000. Commenter.
+:::
+
+::: {#exr-erreur-y}
+## Application : une erreur sur $y$
+
+On observe $\tilde y = y + v$, où $v$ n'est corrélée ni avec $x$ ni avec $u$. Montrer que la pente reste sans biais. Que devient sa variance ?
+:::
+
+::: {#exr-differences}
+## Avancé : les différences aggravent l'erreur de mesure
+
+On suit les mêmes ménages deux années. La vraie variable $z$ a une variance de 0,8 chaque année et une corrélation de 0,9 d'une année à l'autre. L'erreur de mesure a une variance de 0,2 et elle est indépendante d'une année à l'autre. Calculer la fiabilité en niveau, puis pour la **variation** entre les deux années.
+:::
+
+## Corrigés {#sec-06-corriges}
+
+**@Exr-signes.** Pour le talent, $\gamma > 0$ et $\delta > 0$ : le biais est positif, on surestime l'effet des études. L'erreur de mesure tire la pente vers zéro : on le sous-estime. Les deux biais se compensent en partie, et l'on ne peut pas savoir sans calcul lequel l'emporte. C'est la question étudiée par @griliches1977.
+
+**@Exr-moyenne-tests.** Les moyennes sont 8, 8, 10 et 14, d'écarts $(-2, -2, 0, 4)$. La pente est $\frac{12 + 12 + 0 + 24}{4 + 4 + 0 + 16} = \frac{48}{24} = 2$, et la fiabilité $\frac{16}{24} = \frac23$. C'est mieux qu'un seul test (1,5), car les erreurs se compensent en partie. Mais il reste du bruit : la correction (6.8) donne 3.
+
+**@Exr-robustesse.** Avec 100 degrés de liberté, $f^2 = 0{,}16$ et $\text{RV} = \frac12(\sqrt{0{,}0256 + 0{,}64} - 0{,}16) \approx 0{,}33$. Avec 10 000, $f^2 = 0{,}0016$ et $\text{RV} \approx 0{,}039$. La même statistique $t$ est très fragile dans un grand échantillon : une variable cachée qui explique 4 % de chaque côté suffit à tout annuler. Un petit écart-type protège du hasard, pas du biais.
+
+**@Exr-erreur-y.** $\tilde y = X\beta + (u + v)$. La nouvelle erreur est non corrélée avec $X$ : la pente reste sans biais. Sa variance augmente, car $\mathbb V(u + v) = \mathbb V(u) + \mathbb V(v)$.
+
+**@Exr-differences.** En niveau, $\lambda = \frac{0{,}8}{0{,}8 + 0{,}2} = 0{,}8$. Pour la variation, la vraie variance est $2 \times 0{,}8 \times (1 - 0{,}9) = 0{,}16$, et celle de l'erreur $2 \times 0{,}2 = 0{,}4$. La fiabilité tombe à $\frac{0{,}16}{0{,}56} \approx 0{,}29$. Prendre des différences élimine ce qui est fixe chez chaque ménage, donc une partie des variables omises. Mais on jette aussi presque tout le signal, et l'on garde le bruit.
+
+## Synthèse {#sec-06-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| Variable omise | biais $\hat\gamma\hat\delta$ | le signe se devine |
+| Variable inconnue | valeur de robustesse, (6.5) | quelle force faudrait-il ? |
+| Mauvais contrôle | variable mesurée après | elle efface une partie de l'effet |
+| Erreur de mesure | $\gamma\lambda$ | tire vers zéro |
+| Contrôle mal mesuré | $\tau + \gamma\delta(1 - \theta)$ | le biais ne part qu'en partie |
+| Deux mesures | $\frac{\operatorname{Cov}(x_2, y)}{\operatorname{Cov}(x_2, x_1)}$ | corrige, si les erreurs sont indépendantes |
+
+: Ce qu'il faut retenir {tbl-colwidths="[28,36,36]"}

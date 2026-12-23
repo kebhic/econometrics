@@ -1,0 +1,64 @@
+---
+title: "Variables omises et erreurs de mesure"
+subtitle: "[Diagnostics, moindres carrés généralisés et inférence robuste](index.qmd), chapitre 6 sur 8. Première version, en attente de relecture."
+description: "Que devient un résultat quand une variable manque, ou quand elle est mal mesurée ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-DIA-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-DIA-BEA-06-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-DIA-BEA-06-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/06-variables-omises-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/06-variables-omises-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/06-variables-omises-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-06">fiche de révision</a></li></ul></div>
+```
+
+{{< include ../../manuels/d-dia/chapitres/_06-variables-omises.qmd >}}
+
+## Vérifiez vos acquis {#sec-06-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="1"><legend>1. On oublie le niveau initial, qui augmente la note et qui est plus faible chez les enfants pauvres. Quel est le signe du biais sur l'effet de la pauvreté ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Négatif : on exagère le retard</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Positif : on cache le retard</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Nul : on compare des moyennes</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>2. Une variable explicative est mesurée avec une erreur classique. On multiplie le nombre d'observations par cent. Que devient le biais ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Il est divisé par dix</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Il disparaît</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Il ne change presque pas</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>3. On étudie l'effet d'une petite classe en maternelle. Quelle variable ne faut-il pas ajouter ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Le sexe de l'enfant</span></label><label><input type="radio" name="quiz-3" value="2"> <span>La note obtenue à la fin de la maternelle</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Le revenu des parents avant l'école</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. La valeur de robustesse d'un résultat est 0,04, avec <span class="math inline">\(t = 4\)</span>. Que faut-il en penser ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Le résultat est significatif, donc solide</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Le résultat est significatif, mais une variable omise assez faible pourrait l'annuler</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Le résultat n'est pas significatif</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Négatif : on exagère le retard.</strong> <span class="pourquoi">Le biais est <span class="math inline">\(\gamma\delta\)</span>, avec <span class="math inline">\(\gamma &gt; 0\)</span> et <span class="math inline">\(\delta &lt; 0\)</span> : il est négatif.</span></li><li><strong>Il ne change presque pas.</strong> <span class="pourquoi">La pente tend vers <span class="math inline">\(\gamma\lambda\)</span>. Plus d'observations la rapprochent de cette mauvaise valeur, pas de <span class="math inline">\(\gamma\)</span>.</span></li><li><strong>La note obtenue à la fin de la maternelle.</strong> <span class="pourquoi">Cette note vient après un an de petite classe : c'est déjà un résultat. La contrôler efface une partie de l'effet.</span></li><li><strong>Le résultat est significatif, mais une variable omise assez faible pourrait l'annuler.</strong> <span class="pourquoi">Une variable qui explique 4 % de chaque côté suffirait. C'est fréquent dans les très grands échantillons.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-06-figure}
+
+### Quand la mesure est imparfaite
+
+```{=html}
+<figure class="demo" id="demo-erreur" data-demo="erreur"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Deux mille observations simulées, avec les mêmes tirages à chaque réglage ; les 200 premières sont dessinées. En tirets, la vraie droite, de pente 1. En trait plein, la droite estimée avec la variable mal mesurée. Augmentez l'erreur, puis le nombre d'observations : le biais reste.</figcaption></figure>
+```
+
+### Et si une variable manquait ?
+
+```{=html}
+<figure class="demo" id="demo-sensibilite" data-demo="sensibilite"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Quelle force devrait avoir une variable oubliée pour changer votre conclusion ? Entrez un résultat de régression, avec une virgule ou un point. Au départ : l'écart « cantine gratuite » du chapitre, à note de lecture égale. Dans la zone colorée, le signe de la pente changerait. Le point sur la courbe est la valeur de robustesse ; le point isolé est la variable que vous supposez.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Variables omises et erreurs de mesure. Dans <cite>Diagnostics, moindres carrés généralisés et inférence robuste</cite> (D-DIA, chapitre 6, version 0.6.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-dia/06-variables-omises.html">https://kebhic.github.io/econometrics/lecture/d-dia/06-variables-omises.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_ddia_06,
+  author    = {Kebieche, Hicham},
+  title     = {Variables omises et erreurs de mesure},
+  booktitle = {Diagnostics, moindres carrés généralisés et inférence robuste},
+  chapter   = {6},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.6.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-dia/06-variables-omises.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="05-inference-par-grappes.html"><span>Chapitre précédent</span>Inférence par grappes</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+```

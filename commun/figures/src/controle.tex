@@ -1,0 +1,15 @@
+\input{preambule}
+\begin{document}
+\begin{tikzpicture}
+\pgfplotsset{every axis/.append style={height=7.2cm,axis lines=left,tick align=outside,ticklabel style={font=\small},label style={font=\small},title style={font=\small\bfseries},grid=major,grid style={encre!10},/pgf/number format/use comma,ymin=-.95,ymax=0,ytick={-.8,-.6,-.4,-.2,0}}}
+\begin{axis}[name=g,width=8.4cm,title={Selon le contrôle},ylabel={Écart « cantine gratuite »},xmin=.4,xmax=3.6,xtick={1,2,3},xticklabels={aucun,un test,deux tests}]
+\addplot[only marks,mark=*,mark size=2.6pt,bouteille,error bars/.cd,y dir=both,y explicit,error bar style={line width=1.2pt}] coordinates {(1,-.7303) +- (0,.1095) (2,-.4747) +- (0,.1286) (3,-.3554) +- (0,.1663)};
+\node[font=\small,anchor=west] at (axis cs:1.08,-.73){$-0{,}73$};\node[font=\small,anchor=west] at (axis cs:2.08,-.475){$-0{,}47$};\node[font=\small,anchor=west] at (axis cs:3.08,-.355){$-0{,}36$};
+\end{axis}
+\begin{axis}[at={(g.east)},anchor=west,xshift=2cm,width=8.4cm,title={Selon la fiabilité du contrôle},xlabel={Fiabilité $\theta$},xmin=-.05,xmax=1.12,xtick={0,.25,.5,.75,1}]
+\addplot[encre!70,line width=1.2pt,domain=0:1,samples=2]{-.7303+.3749*x};
+\addplot[only marks,mark=*,mark size=2.6pt,bouteille] coordinates {(0,-.7303)(.6818,-.4747)(1,-.3554)};
+\node[font=\small,anchor=north west] at (axis cs:.02,-.74){oublié};\node[font=\small,anchor=north west] at (axis cs:.66,-.49){un test};\node[font=\small,anchor=south] at (axis cs:.97,-.33){corrigé};
+\end{axis}
+\end{tikzpicture}
+\end{document}

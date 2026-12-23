@@ -216,6 +216,50 @@
       trace(2);
     },
 
+    /* erreur de mesure : vraie pente 1, z de variance 1, x = z + e ; mêmes tirages pour tous les réglages */
+    erreur(fig) {
+      const W = 560, H = 360, g = 40, b = 40, A = 4.2, N = 2000, px = v => g + (v + A) / (2 * A) * (W - g - 10), py = v => H - b - (v + A) / (2 * A) * (H - b - 10);
+      const svg = cadre(fig, W, H, "Nuage de la note en fonction de la mesure imparfaite, avec la vraie droite et la droite estimée");
+      for (let k = -4; k <= 4; k += 2) { el("line", { x1: px(k), x2: px(k), y1: 10, y2: H - b, class: k ? "grille" : "axe" }, svg); el("line", { x1: g, x2: W - 10, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, px(k), H - b + 16, fr(k, 0), { "text-anchor": "middle" }); txt(svg, g - 6, py(k) + 4, fr(k, 0), { "text-anchor": "end" }); }
+      txt(svg, W - 10, H - 6, "variable mesurée", { "text-anchor": "end" }); txt(svg, g + 8, 26, "résultat");
+      const coupe = el("clipPath", { id: "coupe-erreur" }, svg); el("rect", { x: g, y: 10, width: W - g - 10, height: H - b - 10 }, coupe);
+      const Z = el("g", { "clip-path": "url(#coupe-erreur)" }, svg), G = el("g", { class: "points" }, Z); el("line", { x1: px(-A), y1: py(-A), x2: px(A), y2: py(A), class: "vrai" }, Z); const c = el("line", { class: "droite" }, Z);
+      let h = 20261223; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; }, z = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
+      const T = Array.from({ length: N }, () => [z(), z(), z(), z()]), D = T.slice(0, 200).map(() => el("circle", { r: 2.4 }, G)), d = commandes(fig); let s = 1, n = 200;
+      curseur(d, "Taille de l'erreur de mesure", 0, 2, 0.05, 1, 2, v => { s = v; trace(); });
+      curseur(d, "Nombre d'observations", 20, N, 20, 200, 0, v => { n = v; trace(); });
+      const o = sortie(d);
+      function trace() {
+        const X = [], X2 = [], Y = []; for (let i = 0; i < n; i++) { const [a, e, f, w] = T[i]; X.push(a + s * e); X2.push(a + s * f); Y.push(a + 0.6 * w); }
+        const m = v => v.reduce((q, t) => q + t, 0) / n, mx = m(X), m2 = m(X2), my = m(Y); let xx = 0, xy = 0, x2x = 0, x2y = 0;
+        for (let i = 0; i < n; i++) { xx += (X[i] - mx) ** 2; xy += (X[i] - mx) * (Y[i] - my); x2x += (X2[i] - m2) * (X[i] - mx); x2y += (X2[i] - m2) * (Y[i] - my); }
+        const p = xy / xx, f = x => my + p * (x - mx); Object.entries({ x1: px(-A), y1: py(f(-A)), x2: px(A), y2: py(f(A)) }).forEach(([k, v]) => c.setAttribute(k, v));
+        D.forEach((q, i) => { if (i < n) { q.setAttribute("cx", px(X[i]).toFixed(1)); q.setAttribute("cy", py(Y[i]).toFixed(1)); q.removeAttribute("display"); } else q.setAttribute("display", "none"); });
+        o.textContent = `La vraie pente est 1. Fiabilité de la mesure : ${fr(1 / (1 + s * s), 2)}. Pente estimée : ${fr(p, 2)}. Avec une deuxième mesure indépendante, la pente corrigée est ${fr(x2y / x2x, 2)}.`;
+      }
+      trace();
+    },
+
+    /* sensibilité à une variable omise : valeur de robustesse, et courbe des forces qui annulent la pente (Cinelli et Hazlett, 2020) */
+    sensibilite(fig) {
+      const W = 560, H = 340, g = 52, b = 44, px = v => g + v * (W - g - 14), py = v => H - b - v * (H - b - 14);
+      const svg = cadre(fig, W, H, "Forces d'une variable omise qui annuleraient la pente ; au-dessus de la courbe, le signe change");
+      for (let k = 0; k <= 4; k++) { const q = k / 4; el("line", { x1: px(q), x2: px(q), y1: 14, y2: H - b, class: k ? "grille" : "axe" }, svg); el("line", { x1: g, x2: W - 14, y1: py(q), y2: py(q), class: k ? "grille" : "axe" }, svg); txt(svg, px(q), H - b + 16, fr(25 * k, 0), { "text-anchor": "middle" }); txt(svg, g - 6, py(q) + 4, fr(25 * k, 0), { "text-anchor": "end" }); }
+      txt(svg, W - 14, H - 6, "lien avec la variable étudiée (%)", { "text-anchor": "end" }); txt(svg, W - 20, 30, "lien avec le résultat (%)", { "text-anchor": "end" });
+      const a = el("path", { class: "aire" }, svg), c = el("path", { class: "droite", fill: "none" }, svg), rv = el("circle", { r: 5, class: "points" }, el("g", { class: "points" }, svg)), pt = el("circle", { r: 6, class: "cible" }, svg), d = commandes(fig), v = {};
+      [["b", "Coefficient estimé", "-0,475"], ["e", "Écart-type classique", "0,0249"], ["n", "Degrés de liberté", "3986"], ["y", "Lien supposé avec le résultat (%)", "33"], ["d", "Lien supposé avec la variable (%)", "5"]].forEach(([k, nom, val]) => { v[k] = champ(d, nom, val, x => { v[k] = x; trace(); }); });
+      const o = sortie(d);
+      function trace() {
+        if (!(isFinite(v.b) && v.e > 0 && v.n >= 1 && v.y >= 0 && v.y <= 100 && v.d >= 0 && v.d < 100)) { o.textContent = "Entrez des nombres : un écart-type positif, au moins 1 degré de liberté, et des liens entre 0 et 100 %."; return; }
+        const f2 = (v.b / v.e) ** 2 / v.n, R = (Math.sqrt(f2 * f2 + 4 * f2) - f2) / 2, y = v.y / 100, x = v.d / 100, biais = v.e * Math.sqrt(v.n * y * x / (1 - x));
+        const x0 = f2 / (1 + f2), P = Array.from({ length: 121 }, (_, i) => x0 + (1 - x0) * i / 120).map(q => [px(q), py(q > 0 ? Math.min(1, f2 * (1 - q) / q) : 0)]);
+        c.setAttribute("d", chemin(P)); a.setAttribute("d", chemin(P.concat([[px(1), py(1)]])) + "Z"); rv.setAttribute("cx", px(R)); rv.setAttribute("cy", py(R)); pt.setAttribute("cx", px(x)); pt.setAttribute("cy", py(y));
+        const reste = Math.abs(v.b) - biais, sg = v.b < 0 ? -1 : 1;
+        o.textContent = `Valeur de robustesse : ${fr(100 * R, 1)}\u00a0%. Une variable omise de la force supposée déplacerait la pente de ${fr(biais, 3)} au plus. Dans le cas le plus défavorable, il resterait ${fr(sg * reste, 3)}` + (reste > 0 ? " : le signe ne change pas." : " : le signe changerait.");
+      }
+      trace();
+    },
+
     /* grappes : traitement attribué à des groupes entiers, vrai effet nul ; fausses alarmes des deux tests.
        Les moyennes de groupe et la dispersion interne suffisent : on les tire directement, ce qui est exact pour des erreurs normales */
     grappes(fig) {

@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.15.0, 23 décembre 2026
+
+- D-DIA, chapitre 6, « Variables omises et erreurs de mesure », sur le suivi des élèves STAR : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Nouveau jeu de données : notes de 3 989 élèves, de la maternelle à la première année.
+- Figure interactive « Quand la mesure est imparfaite » et calculateur « Et si une variable manquait ? », qui donne la valeur de robustesse d'un résultat.
+
 ## 0.14.0, 23 décembre 2026
 
 - D-DIA, chapitre 5, « Inférence par grappes », sur l'expérience STAR : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
