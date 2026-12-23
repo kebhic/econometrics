@@ -465,6 +465,7 @@ window.Quarto = {
   <li><a href="#fiche-01" id="toc-fiche-01" class="nav-link active" data-scroll-target="#fiche-01">1. Multicolinéarité</a></li>
   <li><a href="#fiche-02" id="toc-fiche-02" class="nav-link" data-scroll-target="#fiche-02">2. Hétéroscédasticité et variances robustes</a></li>
   <li><a href="#fiche-03" id="toc-fiche-03" class="nav-link" data-scroll-target="#fiche-03">3. Autocorrélation et variances HAC</a></li>
+  <li><a href="#fiche-04" id="toc-fiche-04" class="nav-link" data-scroll-target="#fiche-04">4. Moindres carrés généralisés</a></li>
   </ul>
 </nav>
     </div>
@@ -566,6 +567,31 @@ window.Quarto = {
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Pour une pente, <span class="math inline">\(z = (2, 1, -1, -2)\)</span> et <span class="math inline">\(S_{xx} = 5\)</span>. Calculer <span class="math inline">\(\hat G_0\)</span>, <span class="math inline">\(\hat G_1\)</span>, puis l’écart-type avec <span class="math inline">\(L = 0\)</span> et <span class="math inline">\(L = 1\)</span>.</p>
 <p><strong>Réponse.</strong> <span class="math inline">\(\hat G_0 = 10\)</span> et <span class="math inline">\(\hat G_1 = 2 - 1 + 2 = 3\)</span>. Pour <span class="math inline">\(L = 0\)</span>&nbsp;: <span class="math inline">\(\sqrt{10/25} \approx 0{,}63\)</span>. Pour <span class="math inline">\(L = 1\)</span>&nbsp;: <span class="math inline">\(\hat S = 10 + 2 \times \frac12 \times 3 = 13\)</span> et <span class="math inline">\(\sqrt{13/25} \approx 0{,}72\)</span>.</p>
+</div>
+</section>
+<section id="fiche-04" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-04">4. Moindres carrés généralisés</h2>
+<p><strong>La question.</strong> Peut-on obtenir une droite plus précise, et pas seulement un écart-type corrigé ?</p>
+<p><strong>L’idée.</strong> On transforme le modèle pour que ses erreurs redeviennent simples, puis on applique les MCO.</p>
+<p><span class="math display">\[
+\mathbb V(u \mid X) = \sigma^2\Omega , \quad P'P = \Omega^{-1} , \quad
+\tilde\beta = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y , \quad \mathbb V(\tilde\beta) = \sigma^2(X'\Omega^{-1}X)^{-1}
+\]</span></p>
+<p><span class="math display">\[
+\text{pondérer} : \ w_i = \frac{1}{v_i} \qquad\quad \text{mémoire} : \ y_t - \varphi y_{t-1} , \quad \sqrt{1 - \varphi^2}\,y_1
+\]</span></p>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Diviser chaque ligne par l’écart-type relatif, puis régresser.</li>
+<li>Transformer aussi la constante.</li>
+<li>Comparer MCO robustes et MCG, et expliquer un écart.</li>
+</ul>
+<p><strong>L’exemple.</strong> <span class="math inline">\(x = (1,2,3,6)\)</span>, <span class="math inline">\(y = (8,12,6,24)\)</span>, <span class="math inline">\(v_i = x_i^2\)</span>&nbsp;: MCO <span class="math inline">\(3{,}07 + 3{,}14x\)</span>, MCP <span class="math inline">\(6 + 2x\)</span>.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> La forme de <span class="math inline">\(\Omega\)</span> est-elle plausible ? L’écart-type <strong>robuste</strong> diminue-t-il vraiment ?</p>
+<p><strong>Le piège.</strong> Pondérer par la population «&nbsp;parce que les grands comptent plus&nbsp;». Il faut une raison&nbsp;: précision, ou question différente.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> Deux mesures de la même quantité&nbsp;: 20 (écart-type 1) et 26 (écart-type 2). Calculer l’estimateur pondéré et sa variance. Comparer à la moyenne simple.</p>
+<p><strong>Réponse.</strong> Poids 1 et <span class="math inline">\(\frac14\)</span>&nbsp;: <span class="math inline">\(\frac{20 + 6{,}5}{1{,}25} = 21{,}2\)</span>, de variance <span class="math inline">\(\frac{1}{1{,}25} = 0{,}8\)</span>. La moyenne simple est 23, de variance <span class="math inline">\(\frac{1 + 4}{4} = 1{,}25\)</span>.</p>
 </div>
 
 

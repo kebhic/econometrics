@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Peut-on obtenir une droite plus précise, en écoutant davantage les observations sûres ?">
+
+<title>Moindres carrés généralisés – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../lecture/index.html"> 
+<span class="menu-text">Lire</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../donnees.html">
+ <span class="dropdown-text">Données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-04-probleme" id="toc-sec-04-probleme" class="nav-link active" data-scroll-target="#sec-04-probleme">Le problème économique</a></li>
+  <li><a href="#sec-04-modele" id="toc-sec-04-modele" class="nav-link" data-scroll-target="#sec-04-modele">Le modèle</a></li>
+  <li><a href="#sec-04-hypotheses" id="toc-sec-04-hypotheses" class="nav-link" data-scroll-target="#sec-04-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-04-methode" id="toc-sec-04-methode" class="nav-link" data-scroll-target="#sec-04-methode">La méthode&nbsp;: transformer pour simplifier</a>
+  <ul class="collapse">
+  <li><a href="#revenir-à-un-cas-connu" id="toc-revenir-à-un-cas-connu" class="nav-link" data-scroll-target="#revenir-à-un-cas-connu">Revenir à un cas connu</a></li>
+  <li><a href="#des-variances-différentes-pondérer" id="toc-des-variances-différentes-pondérer" class="nav-link" data-scroll-target="#des-variances-différentes-pondérer">Des variances différentes&nbsp;: pondérer</a></li>
+  <li><a href="#une-erreur-qui-a-de-la-mémoire-quasi-différences" id="toc-une-erreur-qui-a-de-la-mémoire-quasi-différences" class="nav-link" data-scroll-target="#une-erreur-qui-a-de-la-mémoire-quasi-différences">Une erreur qui a de la mémoire&nbsp;: quasi-différences</a></li>
+  <li><a href="#quand-omega-est-inconnue" id="toc-quand-omega-est-inconnue" class="nav-link" data-scroll-target="#quand-omega-est-inconnue">Quand <span class="math inline">\(\Omega\)</span> est inconnue</a></li>
+  <li><a href="#se-protéger-dune-erreur-sur-omega" id="toc-se-protéger-dune-erreur-sur-omega" class="nav-link" data-scroll-target="#se-protéger-dune-erreur-sur-omega">Se protéger d’une erreur sur <span class="math inline">\(\Omega\)</span></a></li>
+  <li><a href="#comparer-les-deux-estimateurs" id="toc-comparer-les-deux-estimateurs" class="nav-link" data-scroll-target="#comparer-les-deux-estimateurs">Comparer les deux estimateurs</a></li>
+  </ul></li>
+  <li><a href="#sec-04-main" id="toc-sec-04-main" class="nav-link" data-scroll-target="#sec-04-main">Le calcul à la main</a></li>
+  <li><a href="#sec-04-codes" id="toc-sec-04-codes" class="nav-link" data-scroll-target="#sec-04-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-04-interpretation" id="toc-sec-04-interpretation" class="nav-link" data-scroll-target="#sec-04-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#engel-pondérer-aide-beaucoup" id="toc-engel-pondérer-aide-beaucoup" class="nav-link" data-scroll-target="#engel-pondérer-aide-beaucoup">Engel&nbsp;: pondérer aide beaucoup</a></li>
+  <li><a href="#les-wilayas-pondérer-naide-pas" id="toc-les-wilayas-pondérer-naide-pas" class="nav-link" data-scroll-target="#les-wilayas-pondérer-naide-pas">Les wilayas&nbsp;: pondérer n’aide pas</a></li>
+  <li><a href="#la-monnaie-et-les-prix-même-conclusion" id="toc-la-monnaie-et-les-prix-même-conclusion" class="nav-link" data-scroll-target="#la-monnaie-et-les-prix-même-conclusion">La monnaie et les prix&nbsp;: même conclusion</a></li>
+  </ul></li>
+  <li><a href="#sec-04-limites" id="toc-sec-04-limites" class="nav-link" data-scroll-target="#sec-04-limites">Les limites</a></li>
+  <li><a href="#sec-04-exercices" id="toc-sec-04-exercices" class="nav-link" data-scroll-target="#sec-04-exercices">Exercices</a></li>
+  <li><a href="#sec-04-corriges" id="toc-sec-04-corriges" class="nav-link" data-scroll-target="#sec-04-corriges">Corrigés</a></li>
+  <li><a href="#sec-04-synthese" id="toc-sec-04-synthese" class="nav-link" data-scroll-target="#sec-04-synthese">Synthèse</a></li>
+  <li><a href="#sec-04-quiz" id="toc-sec-04-quiz" class="nav-link" data-scroll-target="#sec-04-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-04-figure" id="toc-sec-04-figure" class="nav-link" data-scroll-target="#sec-04-figure">À manipuler</a></li>
+  <li><a href="#citer-ce-chapitre" id="toc-citer-ce-chapitre" class="nav-link" data-scroll-target="#citer-ce-chapitre">Citer ce chapitre</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Moindres carrés généralisés</h1>
+<p class="subtitle lead"><a href="../../lecture/d-dia/index.html">Diagnostics, moindres carrés généralisés et inférence robuste</a>, chapitre 4 sur 8. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    Peut-on obtenir une droite plus précise, en écoutant davantage les observations sûres ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-DIA-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-DIA-BEA-04-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-DIA-BEA-04-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/04-moindres-generalises-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/04-moindres-generalises-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/04-moindres-generalises-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-04">fiche de révision</a></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>transformer un modèle pour retrouver des erreurs simples ;</li>
+<li>calculer des moindres carrés pondérés à la main ;</li>
+<li>traiter une erreur autorégressive ;</li>
+<li>décider quand pondérer, et quand s’en abstenir.</li>
+</ul>
+</div>
+<section id="sec-04-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-probleme">Le problème économique</h2>
+<p>Les chapitres 2 et 3 ont gardé la droite des moindres carrés ordinaires (MCO) et corrigé son écart-type. C’est prudent, mais c’est accepter une droite imprécise. Peut-on faire mieux ?</p>
+<p>Chez les 235 ménages d’Engel, un ménage pauvre donne une information précise&nbsp;: sa dépense est proche de la moyenne de ses semblables. Un ménage riche donne une information floue. Les MCO leur accordent pourtant la même confiance. <strong>Un bon juge n’écoute pas de la même façon un témoin sûr et un témoin hésitant.</strong> Il faut donner plus de poids au premier.</p>
+<p>C’est l’idée des <strong>moindres carrés généralisés</strong> (MCG, <em>generalized least squares</em>). Elle promet une droite plus précise. Elle demande en échange de connaître la forme des erreurs.</p>
+</section>
+<section id="sec-04-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-modele">Le modèle</h2>
+<p><span class="math display">\[
+y = X\beta + u , \qquad \mathbb E(u \mid X) = 0 , \qquad \mathbb V(u \mid X) = \sigma^2\,\Omega .
+\tag{4.1}
+\]</span></p>
+<p>La matrice <span class="math inline">\(\Omega\)</span> est <strong>connue</strong>, symétrique et définie positive. Seul <span class="math inline">\(\sigma^2\)</span> est inconnu. Deux cas couvrent l’essentiel des usages.</p>
+<p><span class="math display">\[
+\Omega = \begin{pmatrix} v_1 &amp; &amp; 0 \\ &amp; \ddots &amp; \\ 0 &amp; &amp; v_n \end{pmatrix}
+\qquad\text{ou}\qquad
+\Omega = \frac{1}{1 - \varphi^2}\begin{pmatrix} 1 &amp; \varphi &amp; \varphi^2 &amp; \cdots \\ \varphi &amp; 1 &amp; \varphi &amp; \cdots \\ \varphi^2 &amp; \varphi &amp; 1 &amp; \cdots \\ \vdots &amp; \vdots &amp; \vdots &amp; \ddots \end{pmatrix} .
+\tag{4.2}
+\]</span></p>
+<p>À gauche, des variances différentes. À droite, une erreur autorégressive <span class="math inline">\(u_t = \varphi u_{t-1} + \varepsilon_t\)</span>, où <span class="math inline">\(\sigma^2\)</span> est la variance de <span class="math inline">\(\varepsilon_t\)</span>.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Symboles du chapitre</caption>
+<colgroup>
+<col style="width: 24%">
+<col style="width: 76%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\Omega\)</span></td>
+<td style="text-align: left;">forme des variances et covariances des erreurs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(P\)</span></td>
+<td style="text-align: left;">matrice de transformation, telle que <span class="math inline">\(P'P = \Omega^{-1}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(v_i,\ w_i = 1/v_i\)</span></td>
+<td style="text-align: left;">variance relative et poids de l’observation <span class="math inline">\(i\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\tilde\beta\)</span></td>
+<td style="text-align: left;">estimateur des moindres carrés généralisés</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-04-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-hypotheses">Les hypothèses</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce que demande la méthode</caption>
+<colgroup>
+<col style="width: 30%">
+<col style="width: 70%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hypothèse</th>
+<th style="text-align: left;">Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>H1</strong> et <strong>H2</strong></td>
+<td style="text-align: left;">comme avant&nbsp;: sans elles, pondérer ne répare rien</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\Omega\)</span> connue</td>
+<td style="text-align: left;">remplace H3 ; c’est l’hypothèse nouvelle, et la plus forte</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>H4</strong></td>
+<td style="text-align: left;">seulement pour les tests exacts en petit échantillon</td>
+</tr>
+</tbody>
+</table></div>
+<p>Que se passe-t-il si la forme de <span class="math inline">\(\Omega\)</span> est fausse ? L’estimateur reste sans biais, car les poids ne dépendent que de <span class="math inline">\(X\)</span>. Mais il n’est plus le meilleur, et son écart-type habituel est faux. Nous verrons comment s’en protéger.</p>
+</section>
+<section id="sec-04-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-methode">La méthode&nbsp;: transformer pour simplifier</h2>
+<section id="revenir-à-un-cas-connu" class="level3">
+<h3 class="anchored" data-anchor-id="revenir-à-un-cas-connu">Revenir à un cas connu</h3>
+<p>Comme <span class="math inline">\(\Omega\)</span> est définie positive, il existe une matrice <span class="math inline">\(P\)</span> inversible telle que <span class="math inline">\(P'P = \Omega^{-1}\)</span>. On multiplie tout le modèle par <span class="math inline">\(P\)</span>&nbsp;:</p>
+<p><span class="math display">\[
+\underbrace{Py}_{y^*} = \underbrace{PX}_{X^*}\beta + \underbrace{Pu}_{u^*} , \qquad \mathbb V(u^* \mid X) = \sigma^2P\Omega P' = \sigma^2I .
+\tag{4.3}
+\]</span></p>
+<p>La dernière égalité vient de <span class="math inline">\(\Omega = (P'P)^{-1} = P^{-1}(P')^{-1}\)</span>. Le modèle transformé vérifie H3. On lui applique les MCO&nbsp;:</p>
+<p><span class="math display">\[
+\tilde\beta = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y , \qquad \mathbb V(\tilde\beta \mid X) = \sigma^2(X'\Omega^{-1}X)^{-1} .
+\tag{4.4}
+\]</span></p>
+<div id="thm-aitken" class="theorem">
+<p><span class="theorem-title"><strong>Théorème 1 (Aitken)</strong></span> Sous H1, H2 et <span class="math inline">\(\mathbb V(u \mid X) = \sigma^2\Omega\)</span>, l’estimateur <span class="math inline">\(\tilde\beta\)</span> est le plus précis des estimateurs linéaires et sans biais de <span class="math inline">\(\beta\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Le modèle transformé (4.3) vérifie les hypothèses du théorème de Gauss-Markov. <span class="math inline">\(\tilde\beta\)</span> est donc le meilleur parmi les estimateurs linéaires en <span class="math inline">\(y^*\)</span> et sans biais. Or <span class="math inline">\(P\)</span> est inversible&nbsp;: tout estimateur linéaire en <span class="math inline">\(y\)</span>, <span class="math inline">\(Cy\)</span>, s’écrit <span class="math inline">\((CP^{-1})y^*\)</span>, et réciproquement. Les deux familles sont les mêmes.</p>
+</div>
+<p>Ce résultat est dû à <span class="citation" data-cites="aitken1936">Aitken (<a href="#ref-aitken1936" role="doc-biblioref">1936</a>)</span>. Les MCO font partie des concurrents&nbsp;: leur vraie variance, le sandwich du chapitre 2, ne peut pas être plus petite.</p>
+</section>
+<section id="des-variances-différentes-pondérer" class="level3">
+<h3 class="anchored" data-anchor-id="des-variances-différentes-pondérer">Des variances différentes&nbsp;: pondérer</h3>
+<p>Si <span class="math inline">\(\Omega\)</span> est diagonale, <span class="math inline">\(P\)</span> l’est aussi, avec <span class="math inline">\(1/\sqrt{v_i}\)</span> sur la diagonale. On divise chaque ligne par l’écart-type relatif de son erreur. On minimise alors une somme pondérée&nbsp;:</p>
+<p><span class="math display">\[
+\min_\beta\ \sum_{i=1}^n w_i\,(y_i - x_i'\beta)^2 , \qquad w_i = \frac{1}{v_i} .
+\tag{4.5}
+\]</span></p>
+<p>Ce sont les <strong>moindres carrés pondérés</strong> (MCP, <em>weighted least squares</em>). Si l’écart-type est proportionnel à <span class="math inline">\(x_i\)</span>, alors <span class="math inline">\(v_i = x_i^2\)</span>, et diviser par <span class="math inline">\(x_i\)</span> donne</p>
+<p><span class="math display">\[
+\frac{y_i}{x_i} = \beta_0\,\frac{1}{x_i} + \beta_1 + u_i^* .
+\]</span></p>
+<p>La pente <span class="math inline">\(\beta_1\)</span> est devenue la constante. On explique maintenant la <strong>part</strong> du revenu consacrée à l’alimentation.</p>
+</section>
+<section id="une-erreur-qui-a-de-la-mémoire-quasi-différences" class="level3">
+<h3 class="anchored" data-anchor-id="une-erreur-qui-a-de-la-mémoire-quasi-différences">Une erreur qui a de la mémoire&nbsp;: quasi-différences</h3>
+<div id="prp-quasi" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Transformer une erreur autorégressive)</strong></span> Si <span class="math inline">\(u_t = \varphi u_{t-1} + \varepsilon_t\)</span> avec <span class="math inline">\(|\varphi| &lt; 1\)</span> et des <span class="math inline">\(\varepsilon_t\)</span> non corrélés de variance <span class="math inline">\(\sigma^2\)</span>, les erreurs suivantes sont non corrélées et de variance <span class="math inline">\(\sigma^2\)</span>&nbsp;:</p>
+<p><span class="math display">\[
+u_1^* = \sqrt{1 - \varphi^2}\;u_1 , \qquad u_t^* = u_t - \varphi u_{t-1} \quad (t \geq 2) .
+\tag{4.6}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Pour <span class="math inline">\(t \geq 2\)</span>, <span class="math inline">\(u_t^* = \varepsilon_t\)</span>&nbsp;: variance <span class="math inline">\(\sigma^2\)</span>, sans corrélation entre dates. Comme l’erreur est stationnaire, <span class="math inline">\(\mathbb V(u_1) = \varphi^2\mathbb V(u_1) + \sigma^2\)</span>, donc <span class="math inline">\(\mathbb V(u_1) = \frac{\sigma^2}{1 - \varphi^2}\)</span> et <span class="math inline">\(\mathbb V(u_1^*) = \sigma^2\)</span>. Enfin <span class="math inline">\(u_1\)</span> ne dépend que du passé jusqu’à la date 1, donc n’est pas lié à <span class="math inline">\(\varepsilon_2, \varepsilon_3, \dots\)</span></p>
+</div>
+<p>On applique la même transformation à <span class="math inline">\(y\)</span> et à <strong>toutes</strong> les colonnes de <span class="math inline">\(X\)</span>, y compris la constante. La méthode de <span class="citation" data-cites="cochrane1949">Cochrane &amp; Orcutt (<a href="#ref-cochrane1949" role="doc-biblioref">1949</a>)</span> abandonne la première date ; celle de Prais et Winsten la garde, ce qui est préférable dans un échantillon court.</p>
+</section>
+<section id="quand-omega-est-inconnue" class="level3">
+<h3 class="anchored" data-anchor-id="quand-omega-est-inconnue">Quand <span class="math inline">\(\Omega\)</span> est inconnue</h3>
+<p>En pratique, on ne connaît pas <span class="math inline">\(\Omega\)</span>. On estime sa forme sur les résidus des MCO, puis on applique (4.4). Ce sont les MCG <strong>faisables</strong> (<em>feasible GLS</em>).</p>
+<ul>
+<li><strong>Variance.</strong> On suppose <span class="math inline">\(\sigma_i^2 = \sigma^2x_i^{\gamma}\)</span> <span class="citation" data-cites="harvey1976">(<a href="#ref-harvey1976" role="doc-biblioref">Harvey, 1976</a>)</span> et on estime <span class="math inline">\(\gamma\)</span> par la régression</li>
+</ul>
+<p><span class="math display">\[
+\ln\hat e_i^2 = a + \gamma\,\ln x_i + \text{erreur} , \qquad \hat v_i = x_i^{\hat\gamma} .
+\tag{4.7}
+\]</span></p>
+<ul>
+<li><strong>Mémoire.</strong> On estime <span class="math inline">\(\varphi\)</span> sur les résidus, on transforme, on réestime, et on recommence jusqu’à ce que <span class="math inline">\(\hat\varphi\)</span> ne change plus&nbsp;:</li>
+</ul>
+<p><span class="math display">\[
+\hat\varphi = \frac{\sum_{t \geq 2}\hat e_t\hat e_{t-1}}{\sum_{t \geq 2}\hat e_{t-1}^2} .
+\tag{4.8}
+\]</span></p>
+<p>L’estimateur n’est alors plus exactement linéaire, et le théorème d’Aitken ne vaut plus que de façon approchée, dans un grand échantillon.</p>
+</section>
+<section id="se-protéger-dune-erreur-sur-omega" class="level3">
+<h3 class="anchored" data-anchor-id="se-protéger-dune-erreur-sur-omega">Se protéger d’une erreur sur <span class="math inline">\(\Omega\)</span></h3>
+<p>On pondère avec la forme que l’on croit bonne, <strong>et</strong> on calcule l’écart-type robuste sur le modèle transformé&nbsp;:</p>
+<p><span class="math display">\[
+\hat V = (X'WX)^{-1}\Big(\sum_{i=1}^n\frac{w_i^2\,\hat e_i^2}{(1 - h_{ii})^2}\,x_ix_i'\Big)(X'WX)^{-1} , \qquad W = \operatorname{diag}(w_1, \dots, w_n) ,
+\tag{4.9}
+\]</span></p>
+<p>où <span class="math inline">\(h_{ii}\)</span> est le levier dans le modèle transformé. C’est HC3, appliqué aux données pondérées. Si la forme est à peu près juste, on gagne en précision. Si elle est fausse, l’écart-type reste honnête. <span class="citation" data-cites="romano2017">Romano &amp; Wolf (<a href="#ref-romano2017" role="doc-biblioref">2017</a>)</span> défendent cette combinaison.</p>
+</section>
+<section id="comparer-les-deux-estimateurs" class="level3">
+<h3 class="anchored" data-anchor-id="comparer-les-deux-estimateurs">Comparer les deux estimateurs</h3>
+<p>Si le modèle est bien écrit, MCO et MCG visent la <strong>même</strong> valeur. Un grand écart entre les deux est donc un signal. Quand les MCG sont efficaces, <span class="citation" data-cites="hausman1978">Hausman (<a href="#ref-hausman1978" role="doc-biblioref">1978</a>)</span> montre que la variance de l’écart est la différence des variances&nbsp;:</p>
+<p><span class="math display">\[
+z = \frac{\hat\beta_{\text{MCO}} - \tilde\beta}{\sqrt{\hat{\mathbb V}(\hat\beta_{\text{MCO}}) - \hat{\mathbb V}(\tilde\beta)}} ,
+\tag{4.10}
+\]</span></p>
+<p>à comparer à une loi normale. Un rejet ne dit pas quel estimateur est bon. Il dit que le modèle a un problème.</p>
+</section>
+</section>
+<section id="sec-04-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-main">Le calcul à la main</h2>
+<p>Quatre entreprises, <strong>construites pour l’exercice</strong>. On note <span class="math inline">\(x\)</span> le nombre d’employés et <span class="math inline">\(y\)</span> la dépense annuelle&nbsp;:</p>
+<p><span class="math display">\[
+x = (1,\ 2,\ 3,\ 6)' , \qquad y = (8,\ 12,\ 6,\ 24)' .
+\]</span></p>
+<p>On suppose que l’écart-type de l’erreur est proportionnel à la taille&nbsp;: <span class="math inline">\(v_i = x_i^2\)</span>.</p>
+<p><strong>Étape 1. Les MCO.</strong> <span class="math inline">\(\bar x = 3\)</span>, <span class="math inline">\(\bar y = 12{,}5\)</span>, <span class="math inline">\(S_{xx} = 14\)</span> et <span class="math inline">\(S_{xy} = 44\)</span>. Donc <span class="math inline">\(\hat\beta_1 = 3{,}14\)</span> et <span class="math inline">\(\hat\beta_0 = 3{,}07\)</span>.</p>
+<p><strong>Étape 2. Transformer.</strong> On divise chaque ligne par <span class="math inline">\(x_i\)</span>&nbsp;:</p>
+<p><span class="math display">\[
+\frac yx = (8,\ 6,\ 2,\ 4)' , \qquad \frac1x = \Big(1,\ \frac12,\ \frac13,\ \frac16\Big)' .
+\]</span></p>
+<p><strong>Étape 3. Régresser <span class="math inline">\(\frac yx\)</span> sur <span class="math inline">\(\frac1x\)</span>.</strong> Les moyennes sont 5 et <span class="math inline">\(\frac12\)</span>. Les écarts de <span class="math inline">\(\frac1x\)</span> sont <span class="math inline">\(\big(\frac12, 0, -\frac16, -\frac13\big)\)</span>, de somme des carrés <span class="math inline">\(\frac{7}{18}\)</span>. La somme des produits est <span class="math inline">\(\frac12 \times 3 - \frac16 \times (-3) - \frac13 \times (-1) = \frac73\)</span>. La pente est donc <span class="math inline">\(\tilde\beta_0 = \frac73 \times \frac{18}{7} = 6\)</span>, et la constante <span class="math inline">\(\tilde\beta_1 = 5 - 6 \times \frac12 = 2\)</span>.</p>
+<p><strong>Étape 4. Comparer les droites.</strong> MCO&nbsp;: <span class="math inline">\(3{,}07 + 3{,}14x\)</span>. MCP&nbsp;: <span class="math inline">\(6 + 2x\)</span>. La grande entreprise attirait la droite vers le haut ; elle compte maintenant beaucoup moins.</p>
+<p><strong>Étape 5. Comparer les précisions.</strong> Les deux variances de la pente, si <span class="math inline">\(v_i = x_i^2\)</span>, sont</p>
+<p><span class="math display">\[
+\text{MCO} : \frac{\sigma^2}{S_{xx}^2}\sum(x_i - \bar x)^2x_i^2 = \frac{4 + 4 + 0 + 324}{196}\,\sigma^2 = 1{,}69\,\sigma^2 ,
+\qquad
+\text{MCP} : \frac{25}{28}\,\sigma^2 = 0{,}89\,\sigma^2 .
+\]</span></p>
+<p>Pondérer divise la variance par 1,9. Il faudrait presque deux fois plus d’entreprises pour obtenir la même précision avec les MCO.</p>
+<p><strong>Étape 6. L’écart-type.</strong> Les résidus transformés sont <span class="math inline">\((0, 1, -2, 1)\)</span>. Donc <span class="math inline">\(s^2 = 6/2 = 3\)</span>, et l’écart-type de <span class="math inline">\(\tilde\beta_1\)</span> est <span class="math inline">\(\sqrt{3 \times 25/28} \approx 1{,}64\)</span>.</p>
+</section>
+<section id="sec-04-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-codes">La vérification dans trois langages</h2>
+<p>Trois jeux de données déjà connus, pour trois situations&nbsp;: les ménages d’Engel, les 48 wilayas, et les prix et la monnaie en Algérie.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<div class="etiquette">
+R : mcg.R
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Moindres carrés généralisés, équations (4.5) à (4.10), R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mcp <span class="ot">&lt;-</span> <span class="cf">function</span>(X, y, v) {                                     <span class="co"># (4.5) : variances proportionnelles à v</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  w <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> v; A <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X <span class="sc">*</span> w, X)); b <span class="ot">&lt;-</span> <span class="fu">drop</span>(A <span class="sc">%*%</span> <span class="fu">crossprod</span>(X <span class="sc">*</span> w, y))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  e <span class="ot">&lt;-</span> <span class="fu">drop</span>(y <span class="sc">-</span> X <span class="sc">%*%</span> b); h <span class="ot">&lt;-</span> w <span class="sc">*</span> <span class="fu">rowSums</span>((X <span class="sc">%*%</span> A) <span class="sc">*</span> X)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> X <span class="sc">*</span> (w <span class="sc">*</span> e <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> h))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">b =</span> b, <span class="at">e =</span> e, <span class="at">et =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(w <span class="sc">*</span> e<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">length</span>(y) <span class="sc">-</span> <span class="fu">ncol</span>(X)) <span class="sc">*</span> A[<span class="dv">2</span>, <span class="dv">2</span>]),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">hc3 =</span> <span class="fu">sqrt</span>((A <span class="sc">%*%</span> <span class="fu">crossprod</span>(z) <span class="sc">%*%</span> A)[<span class="dv">2</span>, <span class="dv">2</span>]))           <span class="co"># (4.9)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Ménages d'Engel : dispersion liée au revenu</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/engel.csv"</span>); x <span class="ot">&lt;-</span> d<span class="sc">$</span>revenu; y <span class="ot">&lt;-</span> d<span class="sc">$</span>alimentation</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, x); un <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">length</span>(y)); k <span class="ot">&lt;-</span> x <span class="sc">&lt;</span> <span class="fu">max</span>(x)     <span class="co"># k : sans le revenu le plus élevé</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>m0 <span class="ot">&lt;-</span> <span class="fu">mcp</span>(X, y, un); m1 <span class="ot">&lt;-</span> <span class="fu">mcp</span>(X, y, x<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">qr.coef</span>(<span class="fu">qr</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, <span class="fu">log</span>(x))), <span class="fu">log</span>(m0<span class="sc">$</span>e<span class="sc">^</span><span class="dv">2</span>))                <span class="co"># (4.7)</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">mcp</span>(X, y, x<span class="sc">^</span>g[[<span class="dv">2</span>]])</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>haus <span class="ot">&lt;-</span> (m0<span class="sc">$</span>b[[<span class="dv">2</span>]] <span class="sc">-</span> m1<span class="sc">$</span>b[[<span class="dv">2</span>]]) <span class="sc">/</span> <span class="fu">sqrt</span>(m0<span class="sc">$</span>hc3<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> m1<span class="sc">$</span>hc3<span class="sc">^</span><span class="dv">2</span>)    <span class="co"># (4.10)</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 48 wilayas : faut-il pondérer par la population ?</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/wilayas_2008.csv"</span>); U <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, w<span class="sc">$</span>urbanisation)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>w0 <span class="ot">&lt;-</span> <span class="fu">mcp</span>(U, w<span class="sc">$</span>analphabetisme, <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">48</span>)); w1 <span class="ot">&lt;-</span> <span class="fu">mcp</span>(U, w<span class="sc">$</span>analphabetisme, <span class="dv">1</span> <span class="sc">/</span> w<span class="sc">$</span>population)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Algérie, prix et monnaie : erreur autorégressive</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/algerie_mensuel.csv"</span>); an <span class="ot">&lt;-</span> <span class="cf">function</span>(v) <span class="dv">100</span> <span class="sc">*</span> <span class="fu">diff</span>(<span class="fu">log</span>(v), <span class="at">lag =</span> <span class="dv">12</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">an</span>(a<span class="sc">$</span>ipc); M <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, <span class="fu">an</span>(a<span class="sc">$</span>m2)); n <span class="ot">&lt;-</span> <span class="fu">length</span>(p); f <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>quasi <span class="ot">&lt;-</span> <span class="cf">function</span>(z, f) <span class="fu">c</span>(<span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">-</span> f<span class="sc">^</span><span class="dv">2</span>) <span class="sc">*</span> z[<span class="dv">1</span>], z[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">-</span> f <span class="sc">*</span> z[<span class="sc">-</span>n])     <span class="co"># (4.6)</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>) {</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">mcp</span>(<span class="fu">apply</span>(M, <span class="dv">2</span>, quasi, f), <span class="fu">quasi</span>(p, f), <span class="fu">rep</span>(<span class="dv">1</span>, n))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">&lt;-</span> <span class="fu">drop</span>(p <span class="sc">-</span> M <span class="sc">%*%</span> s<span class="sc">$</span>b); f <span class="ot">&lt;-</span> <span class="fu">sum</span>(u[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">*</span> u[<span class="sc">-</span>n]) <span class="sc">/</span> <span class="fu">sum</span>(u[<span class="sc">-</span>n]<span class="sc">^</span><span class="dv">2</span>)     <span class="co"># (4.8)</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">mco =</span> m0<span class="sc">$</span>b[[<span class="dv">2</span>]], <span class="at">mco_hc3 =</span> m0<span class="sc">$</span>hc3, <span class="at">mcp =</span> m1<span class="sc">$</span>b[[<span class="dv">2</span>]], <span class="at">mcp_et =</span> m1<span class="sc">$</span>et, <span class="at">mcp_hc3 =</span> m1<span class="sc">$</span>hc3,</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>         <span class="at">puissance =</span> g[[<span class="dv">2</span>]], <span class="at">mcgf =</span> m2<span class="sc">$</span>b[[<span class="dv">2</span>]], <span class="at">mcgf_hc3 =</span> m2<span class="sc">$</span>hc3, <span class="at">hausman =</span> haus,</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>         <span class="at">mco_sans =</span> <span class="fu">mcp</span>(X[k, ], y[k], un[k])<span class="sc">$</span>b[[<span class="dv">2</span>]], <span class="at">mcp_sans =</span> <span class="fu">mcp</span>(X[k, ], y[k], x[k]<span class="sc">^</span><span class="dv">2</span>)<span class="sc">$</span>b[[<span class="dv">2</span>]],</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>         <span class="at">wil_mco =</span> w0<span class="sc">$</span>b[<span class="dv">2</span>], <span class="at">wil_mco_hc3 =</span> w0<span class="sc">$</span>hc3, <span class="at">wil_mcp =</span> w1<span class="sc">$</span>b[<span class="dv">2</span>], <span class="at">wil_mcp_hc3 =</span> w1<span class="sc">$</span>hc3,</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>         <span class="at">phi =</span> f, <span class="at">dz_pente =</span> s<span class="sc">$</span>b[<span class="dv">2</span>], <span class="at">dz_et =</span> s<span class="sc">$</span>et, <span class="at">dz_t =</span> s<span class="sc">$</span>b[<span class="dv">2</span>] <span class="sc">/</span> s<span class="sc">$</span>et,</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>         <span class="at">rho_residus =</span> <span class="fu">sum</span>(s<span class="sc">$</span>e[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">*</span> s<span class="sc">$</span>e[<span class="sc">-</span>n]) <span class="sc">/</span> <span class="fu">sum</span>(s<span class="sc">$</span>e<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">names</span>(res), res), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie R
+</div>
+<pre class="sortie"><code>mco              0.4851784236
+mco_hc3          0.06638954632
+mcp              0.5740016026
+mcp_et           0.01497956076
+mcp_hc3          0.01673299903
+puissance        1.896907714
+mcgf             0.5710639654
+mcgf_hc3         0.01719085855
+hausman          -1.382542964
+mco_sans         0.546540007
+mcp_sans         0.5796366338
+wil_mco          -0.1955866511
+wil_mco_hc3      0.05095020573
+wil_mcp          -0.2520204436
+wil_mcp_hc3      0.06477939564
+phi              0.911284609
+dz_pente         0.04669792248
+dz_et            0.03817297041
+dz_t             1.223324305
+rho_residus      0.07398302413</code></pre>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Python : mcg.py
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Moindres carrés généralisés, équations (4.5) à (4.10), NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mcp(X, y, v):                                              <span class="co"># (4.5) : variances proportionnelles à v</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> v</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> np.linalg.inv((X.T <span class="op">*</span> w) <span class="op">@</span> X)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> A <span class="op">@</span> X.T <span class="op">@</span> (w <span class="op">*</span> y)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    e, h <span class="op">=</span> y <span class="op">-</span> X <span class="op">@</span> b, w <span class="op">*</span> np.<span class="bu">sum</span>((X <span class="op">@</span> A) <span class="op">*</span> X, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> X <span class="op">*</span> (w <span class="op">*</span> e <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> h))[:, <span class="va">None</span>]</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"b"</span>: b[<span class="dv">1</span>], <span class="st">"tous"</span>: b, <span class="st">"e"</span>: e, <span class="st">"et"</span>: np.sqrt(np.<span class="bu">sum</span>(w <span class="op">*</span> e<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> (<span class="bu">len</span>(y) <span class="op">-</span> X.shape[<span class="dv">1</span>]) <span class="op">*</span> A[<span class="dv">1</span>, <span class="dv">1</span>]),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"hc3"</span>: np.sqrt((A <span class="op">@</span> z.T <span class="op">@</span> z <span class="op">@</span> A)[<span class="dv">1</span>, <span class="dv">1</span>])}           <span class="co"># (4.9)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>cste <span class="op">=</span> <span class="kw">lambda</span> x: np.column_stack([np.ones(<span class="bu">len</span>(x)), x])</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Ménages d'Engel : dispersion liée au revenu</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/engel.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>x, y <span class="op">=</span> d[<span class="st">"revenu"</span>], d[<span class="st">"alimentation"</span>]</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>X, un, k <span class="op">=</span> cste(x), np.ones(<span class="bu">len</span>(y)), x <span class="op">&lt;</span> x.<span class="bu">max</span>()               <span class="co"># k : sans le revenu le plus élevé</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>m0, m1 <span class="op">=</span> mcp(X, y, un), mcp(X, y, x<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> np.linalg.lstsq(cste(np.log(x)), np.log(m0[<span class="st">"e"</span>]<span class="op">**</span><span class="dv">2</span>), rcond<span class="op">=</span><span class="va">None</span>)[<span class="dv">0</span>][<span class="dv">1</span>]   <span class="co"># (4.7)</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>m2 <span class="op">=</span> mcp(X, y, x<span class="op">**</span>g)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>haus <span class="op">=</span> (m0[<span class="st">"b"</span>] <span class="op">-</span> m1[<span class="st">"b"</span>]) <span class="op">/</span> np.sqrt(m0[<span class="st">"hc3"</span>]<span class="op">**</span><span class="dv">2</span> <span class="op">-</span> m1[<span class="st">"hc3"</span>]<span class="op">**</span><span class="dv">2</span>)            <span class="co"># (4.10)</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="co"># 48 wilayas : faut-il pondérer par la population ?</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/wilayas_2008.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="va">None</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>U <span class="op">=</span> cste(w[<span class="st">"urbanisation"</span>])</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>w0, w1 <span class="op">=</span> mcp(U, w[<span class="st">"analphabetisme"</span>], np.ones(<span class="dv">48</span>)), mcp(U, w[<span class="st">"analphabetisme"</span>], <span class="dv">1</span> <span class="op">/</span> w[<span class="st">"population"</span>])</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Algérie, prix et monnaie : erreur autorégressive</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/algerie_mensuel.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>an <span class="op">=</span> <span class="kw">lambda</span> v: <span class="dv">100</span> <span class="op">*</span> (np.log(v[<span class="dv">12</span>:]) <span class="op">-</span> np.log(v[:<span class="op">-</span><span class="dv">12</span>]))</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>p, M, f <span class="op">=</span> an(a[<span class="st">"ipc"</span>]), cste(an(a[<span class="st">"m2"</span>])), <span class="fl">0.0</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>quasi <span class="op">=</span> <span class="kw">lambda</span> z, f: np.concatenate([np.sqrt(<span class="dv">1</span> <span class="op">-</span> f<span class="op">**</span><span class="dv">2</span>) <span class="op">*</span> z[:<span class="dv">1</span>], z[<span class="dv">1</span>:] <span class="op">-</span> f <span class="op">*</span> z[:<span class="op">-</span><span class="dv">1</span>]])   <span class="co"># (4.6)</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">100</span>):</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> mcp(quasi(M, f), quasi(p, f), np.ones(<span class="bu">len</span>(p)))</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    u <span class="op">=</span> p <span class="op">-</span> M <span class="op">@</span> s[<span class="st">"tous"</span>]</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> u[<span class="dv">1</span>:] <span class="op">@</span> u[:<span class="op">-</span><span class="dv">1</span>] <span class="op">/</span> (u[:<span class="op">-</span><span class="dv">1</span>] <span class="op">@</span> u[:<span class="op">-</span><span class="dv">1</span>])                     <span class="co"># (4.8)</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> {<span class="st">"mco"</span>: m0[<span class="st">"b"</span>], <span class="st">"mco_hc3"</span>: m0[<span class="st">"hc3"</span>], <span class="st">"mcp"</span>: m1[<span class="st">"b"</span>], <span class="st">"mcp_et"</span>: m1[<span class="st">"et"</span>], <span class="st">"mcp_hc3"</span>: m1[<span class="st">"hc3"</span>],</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>       <span class="st">"puissance"</span>: g, <span class="st">"mcgf"</span>: m2[<span class="st">"b"</span>], <span class="st">"mcgf_hc3"</span>: m2[<span class="st">"hc3"</span>], <span class="st">"hausman"</span>: haus,</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>       <span class="st">"mco_sans"</span>: mcp(X[k], y[k], un[k])[<span class="st">"b"</span>], <span class="st">"mcp_sans"</span>: mcp(X[k], y[k], x[k]<span class="op">**</span><span class="dv">2</span>)[<span class="st">"b"</span>],</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>       <span class="st">"wil_mco"</span>: w0[<span class="st">"b"</span>], <span class="st">"wil_mco_hc3"</span>: w0[<span class="st">"hc3"</span>], <span class="st">"wil_mcp"</span>: w1[<span class="st">"b"</span>], <span class="st">"wil_mcp_hc3"</span>: w1[<span class="st">"hc3"</span>],</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>       <span class="st">"phi"</span>: f, <span class="st">"dz_pente"</span>: s[<span class="st">"b"</span>], <span class="st">"dz_et"</span>: s[<span class="st">"et"</span>], <span class="st">"dz_t"</span>: s[<span class="st">"b"</span>] <span class="op">/</span> s[<span class="st">"et"</span>],</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>       <span class="st">"rho_residus"</span>: s[<span class="st">"e"</span>][<span class="dv">1</span>:] <span class="op">@</span> s[<span class="st">"e"</span>][:<span class="op">-</span><span class="dv">1</span>] <span class="op">/</span> (s[<span class="st">"e"</span>] <span class="op">@</span> s[<span class="st">"e"</span>])}</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, val <span class="kw">in</span> res.items():</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:&lt;16}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Python
+</div>
+<pre class="sortie"><code>mco              0.4851784236
+mco_hc3          0.06638954632
+mcp              0.5740016026
+mcp_et           0.01497956076
+mcp_hc3          0.01673299903
+puissance        1.896907714
+mcgf             0.5710639654
+mcgf_hc3         0.01719085855
+hausman          -1.382542964
+mco_sans         0.546540007
+mcp_sans         0.5796366338
+wil_mco          -0.1955866511
+wil_mco_hc3      0.05095020573
+wil_mcp          -0.2520204436
+wil_mcp_hc3      0.06477939564
+phi              0.911284609
+dz_pente         0.04669792248
+dz_et            0.03817297041
+dz_t             1.223324305
+rho_residus      0.07398302413</code></pre>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Julia : mcg.jl
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Moindres carrés généralisés, équations (4.5) à (4.10), bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">mcp</span>(X, y, v)                                          <span class="co"># (4.5) : variances proportionnelles à v</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> <span class="fl">1</span> <span class="op">./</span> v; A <span class="op">=</span> <span class="fu">inv</span>(X<span class="op">'</span> <span class="op">*</span> (w <span class="op">.*</span> X)); b <span class="op">=</span> A <span class="op">*</span> (X<span class="op">'</span> <span class="op">*</span> (w <span class="op">.*</span> y))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">e</span> <span class="op">=</span> y <span class="op">-</span> X <span class="op">*</span> b; h <span class="op">=</span> w <span class="op">.*</span> <span class="fu">vec</span>(<span class="fu">sum</span>((X <span class="op">*</span> A) <span class="op">.*</span> X, dims <span class="op">=</span> <span class="fl">2</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> X <span class="op">.*</span> (w <span class="op">.*</span> <span class="cn">e</span> <span class="op">./</span> (<span class="fl">1</span> <span class="op">.-</span> h))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    (b <span class="op">=</span> b[<span class="fl">2</span>], tous <span class="op">=</span> b, <span class="cn">e</span> <span class="op">=</span> <span class="cn">e</span>, et <span class="op">=</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(w <span class="op">.*</span> <span class="cn">e</span><span class="op">.^</span><span class="fl">2</span>) <span class="op">/</span> (<span class="fu">length</span>(y) <span class="op">-</span> <span class="fu">size</span>(X, <span class="fl">2</span>)) <span class="op">*</span> A[<span class="fl">2</span>, <span class="fl">2</span>]),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>     hc3 <span class="op">=</span> <span class="fu">sqrt</span>((A <span class="op">*</span> (z<span class="op">'</span>z) <span class="op">*</span> A)[<span class="fl">2</span>, <span class="fl">2</span>]))                        <span class="co"># (4.9)</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cste</span>(x) <span class="op">=</span> [<span class="fu">ones</span>(<span class="fu">length</span>(x)) x]</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Ménages d'Engel : dispersion liée au revenu</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/engel.csv"</span>, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>)[<span class="fl">1</span>]</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>x, y <span class="op">=</span> d[<span class="op">:</span>, <span class="fl">1</span>], d[<span class="op">:</span>, <span class="fl">2</span>]</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>X, un, k <span class="op">=</span> <span class="fu">cste</span>(x), <span class="fu">ones</span>(<span class="fu">length</span>(y)), x <span class="op">.&lt;</span> <span class="fu">maximum</span>(x)           <span class="co"># k : sans le revenu le plus élevé</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>m0, m1 <span class="op">=</span> <span class="fu">mcp</span>(X, y, un), <span class="fu">mcp</span>(X, y, x<span class="op">.^</span><span class="fl">2</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> (<span class="fu">cste</span>(<span class="fu">log</span>.(x)) <span class="op">\</span> <span class="fu">log</span>.(m0.<span class="cn">e</span><span class="op">.^</span><span class="fl">2</span>))[<span class="fl">2</span>]                         <span class="co"># (4.7)</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>m2 <span class="op">=</span> <span class="fu">mcp</span>(X, y, x<span class="op">.^</span>g)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>haus <span class="op">=</span> (m0.b <span class="op">-</span> m1.b) <span class="op">/</span> <span class="fu">sqrt</span>(m0.hc3<span class="op">^</span><span class="fl">2</span> <span class="op">-</span> m1.hc3<span class="op">^</span><span class="fl">2</span>)               <span class="co"># (4.10)</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="co"># 48 wilayas : faut-il pondérer par la population ?</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/wilayas_2008.csv"</span>, <span class="ch">','</span>, header <span class="op">=</span> <span class="cn">true</span>)[<span class="fl">1</span>]</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>pop, U, analph <span class="op">=</span> <span class="fu">Float64</span>.(w[<span class="op">:</span>, <span class="fl">4</span>]), <span class="fu">cste</span>(<span class="fu">Float64</span>.(w[<span class="op">:</span>, <span class="fl">5</span>])), <span class="fu">Float64</span>.(w[<span class="op">:</span>, <span class="fl">6</span>])</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>w0, w1 <span class="op">=</span> <span class="fu">mcp</span>(U, analph, <span class="fu">ones</span>(<span class="fl">48</span>)), <span class="fu">mcp</span>(U, analph, <span class="fl">1</span> <span class="op">./</span> pop)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Algérie, prix et monnaie : erreur autorégressive</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/algerie_mensuel.csv"</span>, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>)[<span class="fl">1</span>]</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="fu">an</span>(v) <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> (<span class="fu">log</span>.(v[<span class="fl">13</span><span class="op">:</span><span class="kw">end</span>]) <span class="op">-</span> <span class="fu">log</span>.(v[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">12</span>]))</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="fu">quasi</span>(z, f) <span class="op">=</span> [<span class="fu">sqrt</span>(<span class="fl">1</span> <span class="op">-</span> f<span class="op">^</span><span class="fl">2</span>) <span class="op">*</span> z[<span class="fl">1</span><span class="op">:</span><span class="fl">1</span>, <span class="op">:</span>]; z[<span class="fl">2</span><span class="op">:</span><span class="kw">end</span>, <span class="op">:</span>] <span class="op">-</span> f <span class="op">*</span> z[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">1</span>, <span class="op">:</span>]]   <span class="co"># (4.6)</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">prais</span>(p, M)</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    f, s <span class="op">=</span> <span class="fl">0.0</span>, <span class="cn">nothing</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">100</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> <span class="fu">mcp</span>(<span class="fu">quasi</span>(M, f), <span class="fu">vec</span>(<span class="fu">quasi</span>(p, f)), <span class="fu">ones</span>(<span class="fu">length</span>(p)))</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>        u <span class="op">=</span> p <span class="op">-</span> M <span class="op">*</span> s.tous; f <span class="op">=</span> u[<span class="fl">2</span><span class="op">:</span><span class="kw">end</span>]<span class="ch">'u[1:end-1] / sum(abs2, u[1:end-1])  # (4.8)</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    f, s</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>f, s <span class="op">=</span> <span class="fu">prais</span>(<span class="fu">an</span>(a[<span class="op">:</span>, <span class="fl">3</span>]), <span class="fu">cste</span>(<span class="fu">an</span>(a[<span class="op">:</span>, <span class="fl">4</span>])))</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> [<span class="st">"mco"</span> <span class="op">=&gt;</span> m0.b, <span class="st">"mco_hc3"</span> <span class="op">=&gt;</span> m0.hc3, <span class="st">"mcp"</span> <span class="op">=&gt;</span> m1.b, <span class="st">"mcp_et"</span> <span class="op">=&gt;</span> m1.et, <span class="st">"mcp_hc3"</span> <span class="op">=&gt;</span> m1.hc3,</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>       <span class="st">"puissance"</span> <span class="op">=&gt;</span> g, <span class="st">"mcgf"</span> <span class="op">=&gt;</span> m2.b, <span class="st">"mcgf_hc3"</span> <span class="op">=&gt;</span> m2.hc3, <span class="st">"hausman"</span> <span class="op">=&gt;</span> haus,</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>       <span class="st">"mco_sans"</span> <span class="op">=&gt;</span> <span class="fu">mcp</span>(X[k, <span class="op">:</span>], y[k], un[k]).b, <span class="st">"mcp_sans"</span> <span class="op">=&gt;</span> <span class="fu">mcp</span>(X[k, <span class="op">:</span>], y[k], x[k]<span class="op">.^</span><span class="fl">2</span>).b,</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>       <span class="st">"wil_mco"</span> <span class="op">=&gt;</span> w0.b, <span class="st">"wil_mco_hc3"</span> <span class="op">=&gt;</span> w0.hc3, <span class="st">"wil_mcp"</span> <span class="op">=&gt;</span> w1.b, <span class="st">"wil_mcp_hc3"</span> <span class="op">=&gt;</span> w1.hc3,</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>       <span class="st">"phi"</span> <span class="op">=&gt;</span> f, <span class="st">"dz_pente"</span> <span class="op">=&gt;</span> s.b, <span class="st">"dz_et"</span> <span class="op">=&gt;</span> s.et, <span class="st">"dz_t"</span> <span class="op">=&gt;</span> s.b <span class="op">/</span> s.et,</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>       <span class="st">"rho_residus"</span> <span class="op">=&gt;</span> s.<span class="cn">e</span>[<span class="fl">2</span><span class="op">:</span><span class="kw">end</span>]<span class="ch">'s.e[1:end-1] / sum(abs2, s.e)]</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>for (nom, val) <span class="kw">in</span> res</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@printf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, nom, val)</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Julia
+</div>
+<pre class="sortie"><code>mco              0.4851784236
+mco_hc3          0.06638954632
+mcp              0.5740016026
+mcp_et           0.01497956076
+mcp_hc3          0.01673299903
+puissance        1.896907714
+mcgf             0.5710639654
+mcgf_hc3         0.01719085855
+hausman          -1.382542964
+mco_sans         0.546540007
+mcp_sans         0.5796366338
+wil_mco          -0.1955866511
+wil_mco_hc3      0.05095020573
+wil_mcp          -0.2520204436
+wil_mcp_hc3      0.06477939564
+phi              0.911284609
+dz_pente         0.04669792248
+dz_et            0.03817297041
+dz_t             1.223324305
+rho_residus      0.07398302413</code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-04-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-interpretation">L’interprétation économique</h2>
+<section id="engel-pondérer-aide-beaucoup" class="level3">
+<h3 class="anchored" data-anchor-id="engel-pondérer-aide-beaucoup">Engel&nbsp;: pondérer aide beaucoup</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Dépense alimentaire et revenu, 235 ménages</caption>
+<colgroup>
+<col style="width: 34%">
+<col style="width: 16%">
+<col style="width: 22%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Estimateur</th>
+<th style="text-align: right;">Pente</th>
+<th style="text-align: right;">Écart-type HC3</th>
+<th style="text-align: right;">Sans le ménage le plus riche</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">MCO</td>
+<td style="text-align: right;">0,485</td>
+<td style="text-align: right;">0,066</td>
+<td style="text-align: right;">0,547</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MCP, <span class="math inline">\(v_i = x_i^2\)</span></td>
+<td style="text-align: right;">0,574</td>
+<td style="text-align: right;">0,017</td>
+<td style="text-align: right;">0,580</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MCG faisables, <span class="math inline">\(\hat\gamma = 1{,}90\)</span></td>
+<td style="text-align: right;">0,571</td>
+<td style="text-align: right;">0,017</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>La précision est quatre fois meilleure</strong>, même avec l’écart-type robuste.</li>
+<li><strong>La forme choisie est plausible.</strong> L’exposant estimé, 1,90, est proche de 2&nbsp;: la dispersion est à peu près proportionnelle au revenu.</li>
+<li><strong>Un seul ménage ne décide plus de tout.</strong> Le retirer déplace la pente des MCO de 0,061, et celle des MCP de 0,006 seulement.</li>
+<li><strong>Les deux pentes diffèrent-elles ?</strong> L’écart de 0,089 semble grand, mais la statistique (4.10), calculée avec les écarts-types HC3, vaut <span class="math inline">\(-1{,}38\)</span>&nbsp;: il reste compatible avec le hasard.</li>
+</ul>
+<p>Pour un franc de plus, un ménage dépense environ 57 centimes pour se nourrir.</p>
+<div id="fig-ponderer" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, un nuage de 235 points avec deux droites ; la droite pondérée est plus pentue et passe au-dessus du ménage le plus riche. À droite, les résidus relatifs forment une bande régulière autour de zéro.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ponderer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/ponderer.svg" class="img-fluid figure-img" style="width:100.0%" alt="À gauche, un nuage de 235 points avec deux droites ; la droite pondérée est plus pentue et passe au-dessus du ménage le plus riche. À droite, les résidus relatifs forment une bande régulière autour de zéro.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ponderer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: À gauche&nbsp;: les deux droites. Celle des MCO est tirée vers le bas par le ménage le plus riche, en rouge. À droite&nbsp;: les résidus divisés par le revenu, dont la dispersion est à peu près constante.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="les-wilayas-pondérer-naide-pas" class="level3">
+<h3 class="anchored" data-anchor-id="les-wilayas-pondérer-naide-pas">Les wilayas&nbsp;: pondérer n’aide pas</h3>
+<p>Le taux d’analphabétisme d’une wilaya est une moyenne sur sa population. On pourrait penser que sa variance est proportionnelle à <span class="math inline">\(1/\text{population}\)</span>, et pondérer par la population.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Urbanisation et analphabétisme dans les 48 wilayas, 2008</caption>
+<colgroup>
+<col style="width: 36%">
+<col style="width: 36%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pondération</th>
+<th style="text-align: right;">Effet d’un point d’urbanisation</th>
+<th style="text-align: right;">Écart-type HC3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">aucune</td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}196\)</span></td>
+<td style="text-align: right;">0,051</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">par la population</td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}252\)</span></td>
+<td style="text-align: right;">0,065</td>
+</tr>
+</tbody>
+</table></div>
+<p>L’écart-type robuste <strong>augmente</strong>. La forme supposée est donc mauvaise. La raison est simple&nbsp;: avec des centaines de milliers d’habitants, le hasard individuel a presque disparu, même dans une petite wilaya. Les écarts viennent de l’histoire, du relief ou de l’économie de chacune, et ils ne diminuent pas avec la population. <span class="citation" data-cites="dickens1990">Dickens (<a href="#ref-dickens1990" role="doc-biblioref">1990</a>)</span> a montré que pondérer des moyennes de groupes est, pour cette raison, souvent une erreur.</p>
+<p>Les deux nombres répondent d’ailleurs à des questions différentes&nbsp;: le lien moyen entre <strong>wilayas</strong>, ou le lien vu par l’<strong>habitant</strong> moyen. <span class="citation" data-cites="solon2015">Solon et al. (<a href="#ref-solon2015" role="doc-biblioref">2015</a>)</span> conseillent de toujours dire pourquoi l’on pondère.</p>
+</section>
+<section id="la-monnaie-et-les-prix-même-conclusion" class="level3">
+<h3 class="anchored" data-anchor-id="la-monnaie-et-les-prix-même-conclusion">La monnaie et les prix&nbsp;: même conclusion</h3>
+<p>L’estimation de Prais et Winsten donne <span class="math inline">\(\hat\varphi = 0{,}91\)</span>, une pente de 0,047 et un écart-type de 0,038, contre 0,063 pour les MCO avec Newey-West. On gagne en précision, mais <span class="math inline">\(t = 1{,}22\)</span>&nbsp;: la conclusion du chapitre 3 ne change pas. L’autocorrélation des résidus transformés n’est plus que 0,07.</p>
+<p>Attention cependant. Nous savons que cette mémoire vient surtout du calcul sur douze mois, qui ne suit pas un modèle autorégressif. La forme de <span class="math inline">\(\Omega\)</span> est ici une approximation, et l’écart-type de 0,038 est sans doute optimiste.</p>
+</section>
+</section>
+<section id="sec-04-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-limites">Les limites</h2>
+<ol type="1">
+<li><strong>On remplace une hypothèse par une autre.</strong> Le gain dépend de la forme de <span class="math inline">\(\Omega\)</span>. On donne donc toujours les deux résultats, MCO robustes et MCG.</li>
+<li><strong>Les MCG ne corrigent aucun biais.</strong> Une variable oubliée reste oubliée.</li>
+<li><strong>En série temporelle, H2 devient plus exigeante.</strong> La transformation mélange les dates <span class="math inline">\(t\)</span> et <span class="math inline">\(t-1\)</span>&nbsp;: l’erreur d’aujourd’hui ne doit pas influencer les variables de demain.</li>
+<li><strong>Dans un petit échantillon, estimer <span class="math inline">\(\Omega\)</span> coûte.</strong> L’écart-type affiché ignore cette incertitude.</li>
+<li><strong>Pondérer change l’importance de chacun.</strong> Si l’effet n’est pas le même pour tous, MCO et MCP estiment deux moyennes différentes.</li>
+</ol>
+</section>
+<section id="sec-04-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-exercices">Exercices</h2>
+<div id="exr-poids" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application)</strong></span> On mesure la même quantité <span class="math inline">\(\mu\)</span> avec trois appareils, d’écarts-types 1, 2 et 3. Les mesures sont 10, 12 et 16. Calculer la moyenne simple, l’estimateur des MCP, et la variance de chacun.</p>
+</div>
+<div id="exr-prais" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application)</strong></span> Une série vaut <span class="math inline">\(y = (10, 11, 9, 12)\)</span>. On suppose <span class="math inline">\(y_t = \mu + u_t\)</span> et <span class="math inline">\(\varphi = 0{,}6\)</span>. Transformer <span class="math inline">\(y\)</span> <strong>et</strong> la constante, puis calculer <span class="math inline">\(\tilde\mu\)</span>. Comparer à la moyenne.</p>
+</div>
+<div id="exr-groupes" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: des moyennes à la place des individus)</strong></span> On ne dispose que de moyennes par groupe, <span class="math inline">\(\bar y_g\)</span>, calculées sur <span class="math inline">\(n_g\)</span> personnes qui ont toutes le même <span class="math inline">\(x_g\)</span>. Montrer que les MCP avec les poids <span class="math inline">\(n_g\)</span> donnent la même droite que les MCO sur les personnes.</p>
+</div>
+<div id="exr-perte" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé)</strong></span> Avec les trois appareils du premier exercice, écrire la vraie variance d’une moyenne pondérée par des poids quelconques <span class="math inline">\(a_1, a_2, a_3\)</span> de somme 1. Montrer qu’elle est minimale pour <span class="math inline">\(a_i\)</span> proportionnel à <span class="math inline">\(1/\sigma_i^2\)</span>. Que perd-on en utilisant par erreur des poids proportionnels à <span class="math inline">\(1/\sigma_i\)</span> ?</p>
+</div>
+<div id="exr-egalite" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: quand les MCO sont déjà optimaux)</strong></span> Montrer que s’il existe une matrice <span class="math inline">\(C\)</span> inversible telle que <span class="math inline">\(\Omega X = XC\)</span>, alors MCO et MCG donnent exactement le même estimateur. En déduire le cas où <span class="math inline">\(X\)</span> ne contient que la constante et où toutes les corrélations entre erreurs sont égales.</p>
+</div>
+</section>
+<section id="sec-04-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-corriges">Corrigés</h2>
+<p><strong><a href="#exr-poids" class="quarto-xref">Exercice&nbsp;1</a>.</strong> La moyenne simple est 12,67, de variance <span class="math inline">\(\frac{1 + 4 + 9}{9} \approx 1{,}56\)</span>. Les poids des MCP sont <span class="math inline">\(1\)</span>, <span class="math inline">\(\frac14\)</span> et <span class="math inline">\(\frac19\)</span>, de somme <span class="math inline">\(\frac{49}{36}\)</span>. L’estimateur est <span class="math inline">\(\frac{10 + 3 + 1{,}78}{1{,}361} \approx 10{,}86\)</span>, de variance <span class="math inline">\(\frac{36}{49} \approx 0{,}73\)</span>. C’est moins que la variance du meilleur appareil, qui vaut 1&nbsp;: même une mesure floue apporte un peu.</p>
+<p><strong><a href="#exr-prais" class="quarto-xref">Exercice&nbsp;2</a>.</strong> <span class="math inline">\(\sqrt{1 - 0{,}36} = 0{,}8\)</span>. On obtient <span class="math inline">\(y^* = (8;\ 5;\ 2{,}4;\ 6{,}6)\)</span> et, pour la constante, <span class="math inline">\(c^* = (0{,}8;\ 0{,}4;\ 0{,}4;\ 0{,}4)\)</span>. Donc <span class="math inline">\(\tilde\mu = \frac{\sum c^*y^*}{\sum c^{*2}} = \frac{12}{1{,}12} \approx 10{,}71\)</span>, contre 10,5 pour la moyenne. Une erreur fréquente est d’oublier de transformer la constante.</p>
+<p><strong><a href="#exr-groupes" class="quarto-xref">Exercice&nbsp;3</a>.</strong> Pour une personne <span class="math inline">\(i\)</span> du groupe <span class="math inline">\(g\)</span>, <span class="math inline">\(y_i - \beta_0 - \beta_1x_g = (y_i - \bar y_g) + (\bar y_g - \beta_0 - \beta_1x_g)\)</span>. On élève au carré et on additionne dans le groupe&nbsp;: le double produit disparaît, car <span class="math inline">\(\sum_i(y_i - \bar y_g) = 0\)</span>. Il reste <span class="math inline">\(\sum_i(y_i - \bar y_g)^2 + n_g(\bar y_g - \beta_0 - \beta_1x_g)^2\)</span>. Le premier terme ne dépend pas de <span class="math inline">\(\beta\)</span>. Minimiser la somme sur les personnes revient donc à minimiser la somme pondérée par <span class="math inline">\(n_g\)</span>.</p>
+<p><strong><a href="#exr-perte" class="quarto-xref">Exercice&nbsp;4</a>.</strong> La variance est <span class="math inline">\(\sum a_i^2\sigma_i^2\)</span>. Avec <span class="math inline">\(a_i^* = \frac{1/\sigma_i^2}{\sum1/\sigma_j^2}\)</span> et <span class="math inline">\(a_i = a_i^* + d_i\)</span>, <span class="math inline">\(\sum d_i = 0\)</span>, le double produit <span class="math inline">\(2\sum a_i^*d_i\sigma_i^2\)</span> est proportionnel à <span class="math inline">\(\sum d_i = 0\)</span>. La variance vaut donc <span class="math inline">\(\sum a_i^{*2}\sigma_i^2 + \sum d_i^2\sigma_i^2\)</span>, minimale pour <span class="math inline">\(d = 0\)</span>. Avec des poids en <span class="math inline">\(1/\sigma_i\)</span>, soit <span class="math inline">\(\big(1, \frac12, \frac13\big)\)</span> divisés par <span class="math inline">\(\frac{11}{6}\)</span>, la variance est <span class="math inline">\(\frac{3}{(11/6)^2} \approx 0{,}89\)</span>, contre 0,73 au mieux et 1,56 sans poids. Des poids imparfaits valent souvent mieux que pas de poids.</p>
+<p><strong><a href="#exr-egalite" class="quarto-xref">Exercice&nbsp;5</a>.</strong> De <span class="math inline">\(\Omega X = XC\)</span>, on tire <span class="math inline">\(\Omega^{-1}X = XC^{-1}\)</span>, donc <span class="math inline">\(X'\Omega^{-1} = (C^{-1})'X'\)</span>. Alors <span class="math inline">\(\tilde\beta = \big((C^{-1})'X'X\big)^{-1}(C^{-1})'X'y = (X'X)^{-1}X'y\)</span>. Si <span class="math inline">\(X\)</span> est la colonne de 1 et si toutes les corrélations valent <span class="math inline">\(\rho\)</span>, chaque ligne de <span class="math inline">\(\Omega\)</span> a la même somme, <span class="math inline">\(1 + (n-1)\rho\)</span>&nbsp;: la condition est vérifiée. La moyenne ordinaire est alors optimale, bien que les observations soient liées. Sa variance, elle, n’est pas <span class="math inline">\(\sigma^2/n\)</span> (chapitre 5).</p>
+</section>
+<section id="sec-04-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir</caption>
+<colgroup>
+<col style="width: 34%">
+<col style="width: 32%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Transformer pour simplifier</td>
+<td style="text-align: left;"><span class="math inline">\(P'P = \Omega^{-1}\)</span></td>
+<td style="text-align: left;">on retrouve H3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pondérer</td>
+<td style="text-align: left;"><span class="math inline">\(w_i = 1/v_i\)</span></td>
+<td style="text-align: left;">plus de poids aux observations précises</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Quasi-différencier</td>
+<td style="text-align: left;"><span class="math inline">\(y_t - \varphi y_{t-1}\)</span></td>
+<td style="text-align: left;">sans oublier la constante</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Le meilleur, si <span class="math inline">\(\Omega\)</span> est juste</td>
+<td style="text-align: left;">théorème d’Aitken</td>
+<td style="text-align: left;">hypothèse forte</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rester honnête</td>
+<td style="text-align: left;">pondérer et HC3</td>
+<td style="text-align: left;">(4.9)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pondérer n’est pas toujours utile</td>
+<td style="text-align: left;">les 48 wilayas</td>
+<td style="text-align: left;">dire pourquoi l’on pondère</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-04-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="2"><legend>1. L'écart-type de l'erreur est proportionnel au revenu <span class="math inline">\(x_i\)</span>. Quel poids donner à l'observation <span class="math inline">\(i\)</span>&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Un poids proportionnel à <span class="math inline">\(x_i^2\)</span></span></label><label><input type="radio" name="quiz-1" value="2"> <span>Un poids proportionnel à <span class="math inline">\(1/x_i^2\)</span></span></label><label><input type="radio" name="quiz-1" value="3"> <span>Un poids proportionnel à <span class="math inline">\(1/x_i\)</span></span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. La forme supposée de <span class="math inline">\(\Omega\)</span> est fausse, mais H1 et H2 sont vraies. Que devient l'estimateur pondéré&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Il reste sans biais, mais son écart-type habituel est faux</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Il devient biaisé</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Il reste le plus précis</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Pour les 48 wilayas, pondérer par la population augmente l'écart-type robuste. Pourquoi&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Parce que 48 observations ne suffisent jamais</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Parce que la population est mal mesurée</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Parce que les écarts entre wilayas ne diminuent pas avec leur population</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>4. Pour une erreur autorégressive, quelles colonnes de <span class="math inline">\(X\)</span> faut-il quasi-différencier&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Toutes, y compris la constante</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Toutes, sauf la constante</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Seulement la première variable</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Un poids proportionnel à <span class="math inline">\(1/x_i^2\)</span>.</strong> <span class="pourquoi">Le poids est l'inverse de la variance, et la variance est proportionnelle à <span class="math inline">\(x_i^2\)</span>.</span></li><li><strong>Il reste sans biais, mais son écart-type habituel est faux.</strong> <span class="pourquoi">Les poids ne dépendent que de <span class="math inline">\(X\)</span>&nbsp;: pas de biais. On calcule donc HC3 sur le modèle pondéré.</span></li><li><strong>Parce que les écarts entre wilayas ne diminuent pas avec leur population.</strong> <span class="pourquoi">Le hasard individuel a presque disparu, même dans une petite wilaya. Les autres causes de dispersion ne dépendent pas de la taille.</span></li><li><strong>Toutes, y compris la constante.</strong> <span class="pourquoi">On multiplie toute l'équation par <span class="math inline">\(P\)</span>. La constante devient <span class="math inline">\(1 - \varphi\)</span>, et <span class="math inline">\(\sqrt{1 - \varphi^2}\)</span> à la première date.</span></li></ol></details></form>
+</section>
+<section id="sec-04-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-figure">À manipuler</h2>
+<figure class="demo figure" id="demo-poids" data-demo="poids"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Revenus réels des 235 ménages d'Engel. On suppose que la variance de l'erreur est proportionnelle à une puissance du revenu : 0 pour une variance constante, 2 pour un écart-type proportionnel au revenu. La courbe donne, par la formule exacte, la précision obtenue selon la puissance que vous supposez. Au-delà de 200 %, le point reste en haut de la figure.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+<section id="citer-ce-chapitre" class="level2">
+<h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
+<div class="citer"><p>Kebieche, H. (2026). Moindres carrés généralisés. Dans <cite>Diagnostics, moindres carrés généralisés et inférence robuste</cite> (D-DIA, chapitre 4, version 0.4.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-dia/04-moindres-generalises.html">https://kebhic.github.io/econometrics/lecture/d-dia/04-moindres-generalises.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_ddia_04,
+  author    = {Kebieche, Hicham},
+  title     = {Moindres carrés généralisés},
+  booktitle = {Diagnostics, moindres carrés généralisés et inférence robuste},
+  chapter   = {4},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.4.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-dia/04-moindres-generalises.html}
+}</code></pre></details></div>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-aitken1936" class="csl-entry" role="listitem">
+Aitken, A. C. (1936). On least squares and linear combination of observations. <em>Proceedings of the Royal Society of Edinburgh</em>, <em>55</em>, 42‑48. <a href="https://doi.org/10.1017/S0370164600014346">https://doi.org/10.1017/S0370164600014346</a>
+</div>
+<div id="ref-cochrane1949" class="csl-entry" role="listitem">
+Cochrane, D., &amp; Orcutt, G. H. (1949). Application of least squares regression to relationships containing auto-correlated error terms. <em>Journal of the American Statistical Association</em>, <em>44</em>(245), 32‑61. <a href="https://doi.org/10.1080/01621459.1949.10483290">https://doi.org/10.1080/01621459.1949.10483290</a>
+</div>
+<div id="ref-dickens1990" class="csl-entry" role="listitem">
+Dickens, W. T. (1990). Error components in grouped data: Is it ever worth weighting? <em>The Review of Economics and Statistics</em>, <em>72</em>(2), 328‑333. <a href="https://doi.org/10.2307/2109723">https://doi.org/10.2307/2109723</a>
+</div>
+<div id="ref-harvey1976" class="csl-entry" role="listitem">
+Harvey, A. C. (1976). Estimating regression models with multiplicative heteroscedasticity. <em>Econometrica</em>, <em>44</em>(3), 461‑465. <a href="https://doi.org/10.2307/1913974">https://doi.org/10.2307/1913974</a>
+</div>
+<div id="ref-hausman1978" class="csl-entry" role="listitem">
+Hausman, J. A. (1978). Specification tests in econometrics. <em>Econometrica</em>, <em>46</em>(6), 1251‑1271. <a href="https://doi.org/10.2307/1913827">https://doi.org/10.2307/1913827</a>
+</div>
+<div id="ref-romano2017" class="csl-entry" role="listitem">
+Romano, J. P., &amp; Wolf, M. (2017). Resurrecting weighted least squares. <em>Journal of Econometrics</em>, <em>197</em>(1), 1‑19. <a href="https://doi.org/10.1016/j.jeconom.2016.10.003">https://doi.org/10.1016/j.jeconom.2016.10.003</a>
+</div>
+<div id="ref-solon2015" class="csl-entry" role="listitem">
+Solon, G., Haider, S. J., &amp; Wooldridge, J. M. (2015). What are we weighting for? <em>Journal of Human Resources</em>, <em>50</em>(2), 301‑316. <a href="https://doi.org/10.3368/jhr.50.2.301">https://doi.org/10.3368/jhr.50.2.301</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="03-autocorrelation.html"><span>Chapitre précédent</span>Autocorrélation et variances HAC</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Textes et figures&nbsp;: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Détail des licences</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
