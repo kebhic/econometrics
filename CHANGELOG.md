@@ -6,6 +6,7 @@
 - Nouveau jeu de données : notes de 5 786 élèves de maternelle dans 79 écoles.
 - Figure interactive « Quand les voisins se ressemblent » et calculateur « Combien valent vos observations ? », pour préparer une enquête.
 - L'outil « Quel écart-type choisir ? » renvoie désormais au chapitre 5 pour les données en groupes.
+- Correction : une étiquette de la figure des grappes était coupée sur écran étroit.
 
 ## 0.13.0, 23 décembre 2026
 
