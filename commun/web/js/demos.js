@@ -216,6 +216,35 @@
       trace(2);
     },
 
+    /* mémoire : x et u autorégressifs et indépendants, vraie pente nulle ; fausses alarmes des deux écarts-types */
+    memoire(fig) {
+      const W = 560, H = 270, g = 34, b = 34, M = 1000, px = (t, n) => g + t / (n - 1) * (W - g - 10), py = v => 10 + (4 - v) / 8 * (H - b - 10);
+      const svg = cadre(fig, W, H, "Une erreur simulée au cours du temps, autour de zéro");
+      for (let k = -4; k <= 4; k += 2) { el("line", { x1: g, x2: W - 10, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, g - 6, py(k) + 4, fr(k, 0), { "text-anchor": "end" }); }
+      txt(svg, W - 10, H - 8, "temps", { "text-anchor": "end" }); txt(svg, g + 4, H - 8, "erreur d'un échantillon");
+      const c = el("path", { class: "droite", fill: "none" }, svg), d = commandes(fig); let phi = 0.7, n = 120, L = 5;
+      curseur(d, "Mémoire", 0, 0.95, 0.05, 0.7, 2, v => { phi = v; trace(); });
+      curseur(d, "Nombre de dates", 40, 400, 10, 120, 0, v => { n = v; trace(); });
+      curseur(d, "Retards corrigés", 0, 30, 1, 5, 0, v => { L = v; trace(); });
+      const o = sortie(d);
+      function trace() {
+        let h = 20261223; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; };
+        const paire = () => { const r = Math.sqrt(-2 * Math.log(u())), a = 2 * Math.PI * u(); return [r * Math.cos(a), r * Math.sin(a)]; };
+        const s = Math.sqrt(1 - phi * phi), k2 = critique(0.05, 1, n - 2), x = new Float64Array(n), e = new Float64Array(n), z = new Float64Array(n); let f1 = 0, f2 = 0;
+        for (let r = 0; r < M; r++) {
+          let [a, w] = paire(), mx = 0, me = 0;
+          for (let t = 0; t < n; t++) { if (t) { const q = paire(); a = phi * a + s * q[0]; w = phi * w + s * q[1]; } x[t] = a; e[t] = w; mx += a; me += w; }
+          if (!r) c.setAttribute("d", chemin(Array.from(e, (v, t) => [px(t, n), py(Math.max(-4, Math.min(4, v)))])));
+          mx /= n; me /= n; let S = 0, Sxy = 0; for (let t = 0; t < n; t++) { x[t] -= mx; e[t] -= me; S += x[t] * x[t]; Sxy += x[t] * e[t]; }
+          const p = Sxy / S; let scr = 0, G = 0; for (let t = 0; t < n; t++) { const v = e[t] - p * x[t]; scr += v * v; z[t] = x[t] * v; G += z[t] * z[t]; }
+          for (let l = 1; l <= L; l++) { let q = 0; for (let t = l; t < n; t++) q += z[t] * z[t - l]; G += 2 * (1 - l / (L + 1)) * q; }
+          if (p * p > k2 * scr / (n - 2) / S) f1++; if (p * p > k2 * G / (S * S)) f2++;
+        }
+        o.textContent = `Il n'y a ici aucun effet. Sur 1\u00a0000 échantillons, le test à 5\u00a0% en annonce pourtant un dans ${fr(100 * f1 / M, 0)}\u00a0% des cas avec l'écart-type classique, et dans ${fr(100 * f2 / M, 0)}\u00a0% avec Newey-West. Pour estimer une moyenne, ${n} dates valent environ ${fr(n * (1 - phi) / (1 + phi), 0)} observations indépendantes.`;
+      }
+      trace();
+    },
+
     /* hétéroscédasticité : dispersion proportionnelle à une puissance du revenu, écarts-types classique et HC3 */
     dispersion(fig) {
       const TOUS = (window.ENGEL || []).map(p => p[0] / 1000).filter(x => x < 3), W = 560, H = 340, g = 44, b = 40, px = v => g + v / 3 * (W - g - 8), py = v => H - b - v / 2 * (H - b - 10), M = 2000;
