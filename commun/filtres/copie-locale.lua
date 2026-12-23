@@ -11,8 +11,6 @@ local function copier(src)
   return "_figures/" .. nom
 end
 return {
-  -- les sections ont les mêmes identifiants dans chaque chapitre : on les retire du livre
-  { Header = function(h) if h.identifier:match("^sec%-") then h.identifier = ""; return h end end },
   { Meta = function(m)
       if m.copier then for _, s in ipairs(m.copier) do copier(pandoc.utils.stringify(s)) end end
     end },

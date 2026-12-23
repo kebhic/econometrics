@@ -69,7 +69,7 @@ def main():
 
     # plan imposé d'un chapitre : les onze sections, dans l'ordre (le calcul à la main avant le code)
     for f in racine.glob("manuels/*/chapitres/_*.qmd"):
-        vus = [i for i in re.findall(r"\{#sec-([a-z]+)", f.read_text(encoding="utf-8")) if i in SECTIONS]
+        vus = [i for i in re.findall(rf"\{{#sec-{f.name[1:3]}-([a-z]+)", f.read_text(encoding="utf-8")) if i in SECTIONS]
         if vus != SECTIONS:
             err.append(f"{f.parent.parent.name}/{f.name} : sections {vus}, attendu {SECTIONS}")
 
@@ -82,6 +82,16 @@ def main():
             for r in res[1:]:
                 if r.keys() != res[0].keys() or not all(egal(r[c], res[0][c]) for c in r):
                     err.append(f"{dos.parent.parent.name}/{nom} : les sorties enregistrées divergent")
+
+    import site_web
+    err += site_web.controle_contrastes()
+    for k, x in site_web.S.items():
+        err += [f"section {k} : volume {v} inconnu" for _, l in x["themes"] for v in l if v not in V]
+        err += [f"section {k} : section liée {l} inconnue" for l in x["liees"] if l not in site_web.S]
+    err += [f"{i} : type {r['type']} inconnu" for i, r in R.items() if r["type"] not in site_web.T]
+    couvertes = [b for x in site_web.S.values() for b in x["bibliotheques"]]
+    if sorted(couvertes) != sorted(B):
+        err.append("chaque bibliothèque doit appartenir à une section et une seule")
 
     print(f"{len(B)} bibliothèques, {len(V)} volumes, {sum(len(v['chapitres']) for v in V.values())} chapitres, "
           f"{len(M)} modules, {len(R)} ressources, {len(cles)} références")

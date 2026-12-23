@@ -1,0 +1,34 @@
+---
+title: "Accessibilité et performance"
+subtitle: "Ce qui est fait, ce qui a été testé, ce qui ne l'a pas été."
+---
+
+L'objectif est la conformité aux règles WCAG 2.2, niveau AA. Un outil automatique ne peut pas la prouver : il ne voit qu'une partie des défauts. Cette page sépare donc ce qui est vérifié de ce qui reste à l'être.
+
+## Les mesures prises
+
+- **Clavier.** Un lien « Aller au contenu » ouvre chaque page. Le focus est toujours visible. Les curseurs des figures se règlent avec les flèches.
+- **Structure.** Une page a un seul titre principal, des repères (en-tête, contenu, pied) et des tableaux avec en-têtes.
+- **Contraste.** Les paires de couleurs sont calculées à chaque génération ; une paire insuffisante bloque la production.
+- **Couleur.** L'état d'une ressource est écrit, et pas seulement coloré. Les groupes d'un graphique ont des formes différentes.
+- **Mouvement.** Si le système demande moins d'animations, aucune ne démarre : la figure de l'accueil s'affiche dans son état final.
+- **Commandes.** Boutons, champs et menus mesurent au moins 44 pixels de haut dans l'en-tête et les formulaires.
+- **Formules.** Elles sont rendues par MathJax, avec un menu d'accessibilité. Une formule trop large défile dans son cadre, sans élargir la page.
+- **Sans JavaScript.** Les textes, les menus de sections et les listes restent lisibles. Le catalogue renvoie vers les listes.
+
+## Les contrastes
+
+{{< include _gen_contrastes.qmd >}}
+
+{{< include _tests.qmd >}}
+
+## Refaire les tests
+
+Les contrôles du registre et des contrastes se lancent avec `python outils/verifier.py`. Le test complet demande Python, Playwright et axe-core :
+
+```text
+pip install playwright
+npm pack axe-core
+quarto render
+python outils/tester_site.py chemin/vers/axe.min.js
+```

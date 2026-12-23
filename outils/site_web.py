@@ -1,0 +1,360 @@
+"""Produit l'interface du site depuis les registres : jetons de couleur, sections, accueil, parcours,
+fiches de ressources, médiathèque, références, catalogue. Appelé par outils/generer.py.
+"""
+import csv, html, json, math, pathlib, re, tomllib
+
+racine = pathlib.Path(__file__).resolve().parent.parent
+NOTE = "<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->\n"
+NIV = ["L1", "L2", "L3", "M1", "M2", "D", "R"]
+DIFF = {"L1": "Introductif", "L2": "Introductif", "L3": "Intermédiaire", "M1": "Intermédiaire", "M2": "Avancé", "D": "Recherche", "R": "Recherche"}
+E = html.escape
+
+
+def lire(nom):
+    with open(racine / "registre" / f"{nom}.toml", "rb") as f:
+        return tomllib.load(f)
+
+
+def ecrire(chemin, texte):
+    p = racine / chemin
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(texte.rstrip() + "\n", encoding="utf-8", newline="\n")
+
+
+B, V, R, S, N, T, G, H, D = (lire(n) for n in ("bibliotheques", "volumes", "ressources", "sections", "niveaux", "types", "glossaire", "heritage", "design"))
+G, H = G["terme"], H["document"]
+DON = lire("donnees")
+for i, r in R.items():
+    r["id"] = i
+
+
+# ------------------------------------------------------------ couleurs
+def luminance(h):
+    c = [int(h[k:k + 2], 16) / 255 for k in (1, 3, 5)]
+    c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def contraste(a, b):
+    a, b = sorted((luminance(a), luminance(b)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
+
+def controle_contrastes():
+    return [f"contraste {a} sur {b} ({m}) : {contraste(D['couleurs'][a][m], D['couleurs'][b][m]):.2f} < {s}"
+            for m in ("clair", "sombre") for a, b, s in D["controle"]["paires"] if contraste(D["couleurs"][a][m], D["couleurs"][b][m]) < s]
+
+
+def jetons():
+    s = "/* 1. Jetons de couleur, produits depuis registre/design.toml : ne pas modifier ici. */\n"
+    s += ":root{" + "".join(f"--nuit-{k}:{v};" for k, v in D["nuit"].items()) + "}\n"
+    for m, c in (("clair", "quarto-light"), ("sombre", "quarto-dark")):
+        s += f"body.{c}{{color-scheme:{'light' if m == 'clair' else 'dark'};" + "".join(f"--{k}:{v[m]};" for k, v in D["couleurs"].items()) + "}\n"
+    ecrire("commun/web/css/jetons.css", s)
+    for m in ("clair", "sombre"):
+        c = {k: v[m] for k, v in D["couleurs"].items()}
+        ecrire(f"commun/web/{m}.scss", f"/*-- scss:defaults --*/\n// Produit depuis registre/design.toml.\n$web-font-path: false;\n$body-bg: {c['fond']}; $body-color: {c['texte']}; $primary: {c['primaire']}; $link-color: {c['lien']};\n"
+               f"$navbar-bg: {c['fond']}; $navbar-fg: {c['texte']}; $code-bg: {c['surface-2']}; $border-color: {c['bordure']};\n$border-radius: 3px; $border-radius-sm: 3px; $border-radius-lg: 3px;\n")
+
+
+# ------------------------------------------------------------ éléments
+def icone(nom, titre=""):
+    s = (racine / f"commun/web/icones/{nom}.svg").read_text(encoding="utf-8")
+    corps = re.sub(r"\s+", " ", s[s.index(">", s.index("<svg")) + 1:s.index("</svg>")]).strip()
+    a = f'role="img" aria-label="{E(titre)}"' if titre else 'aria-hidden="true" focusable="false"'
+    return f'<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" {a}>{corps}</svg>'
+
+
+def brut(h):
+    """HTML dans un document Quarto, sans ligne vide qui couperait le bloc."""
+    return "```{=html}\n" + re.sub(r"\n\s*\n", "\n", h) + "\n```\n"
+
+
+ident = lambda i: i.lower()
+actifs = {r["volume"] for r in R.values() if r["volume"]}
+nch = lambda i: len(V[i]["chapitres"])
+url_vol = lambda i, d="": f"{d}bibliotheques/{i[0].lower()}.html#{i.lower()}"
+date = lambda x: f'<time datetime="{x:%Y-%m-%d}">{x:%d/%m/%Y}</time>'
+lien = lambda u, d: u if u.startswith("http") else d + u
+section_de = {b: k for k, s in S.items() for b in s["bibliotheques"]}
+de_section = lambda k: [r for r in R.values() if r["volume"] and section_de[r["volume"][0]] == k]
+
+
+def badge(t, ic="", cl=""):
+    return f'<li class="badge-e{" " + cl if cl else ""}">{icone(ic) if ic else ""}{E(t)}</li>'
+
+
+def badges(r):
+    t = T[r["type"]]
+    return '<ul class="etiquettes" aria-label="Caractéristiques">' + badge(t["nom"], t["icone"]) + "".join(badge(N[n]["nom"]) for n in r["niveaux"]) + \
+        "".join(badge(l) for l in r["langages"]) + badge(r["statut"], cl="statut-actif") + "</ul>"
+
+
+def liste_ressources(L, d=""):
+    return '<ul class="recents">' + "".join(
+        f'<li><span class="genre">{icone(T[r["type"]]["icone"])}{T[r["type"]]["nom"]}</span><span><a href="{d}fiches/{ident(r["id"])}.html">{E(r["titre"])}</a></span>'
+        f'<span class="quand">version {r["version"]}, {date(r["mise_a_jour"])}</span></li>' for r in L) + "</ul>"
+
+
+def figure_demo(nom, legende, auto=False):
+    return (f'<figure class="demo" id="demo-{nom}" data-demo="{nom}"{" data-auto" if auto else ""}><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p>'
+            f"<figcaption>{legende}</figcaption></figure>")
+
+
+def engel():
+    with open(racine / "manuels/d-reg/donnees/engel.csv", encoding="utf-8") as f:
+        return [(round(float(x["revenu"]), 1), round(float(x["alimentation"]), 1)) for x in csv.DictReader(f)]
+
+
+P = engel()
+caches = sum(1 for x, y in P if x > 3000 or y > 2100)
+LEG = {
+    "regression": f"Revenu et dépense alimentaire de 235 ménages (Koenker et Bassett, 1982). La droite pivote autour du point moyen ; les traits rouges sont des écarts verticaux. {'Un ménage' if caches == 1 else str(caches) + ' ménages'} hors du cadre {'compte' if caches == 1 else 'comptent'} dans le calcul.",
+    "normale": "Densité de la loi normale. En tirets, la loi centrée réduite. La moyenne déplace la courbe, l'écart-type l'étale : l'aire totale reste égale à 1.",
+    "gradient": "Descente de gradient sur f(t) = (t − 2)², depuis t = −2,5. Un pas trop petit avance lentement, un pas supérieur à 1 diverge.",
+    "ar1": "Série simulée de 200 dates, y(t) = φ y(t − 1) + e(t). Les chocs e(t) sont les mêmes pour toutes les valeurs de φ ; seule la mémoire change.",
+}
+NOM_DEMO = {"regression": "D-REG-INT-01", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+
+
+# ------------------------------------------------------------ motifs : une figure exacte par discipline
+def motif(nom):
+    tr = lambda L, c="t": f'<path class="{c}" d="' + "".join(("L" if k else "M") + f"{x:.1f} {y:.1f}" for k, (x, y) in enumerate(L)) + '"/>'
+    pt = lambda x, y, r=4, c="f": f'<circle class="{c}" cx="{x:.1f}" cy="{y:.1f}" r="{r}"/>'
+    if nom == "matrice":
+        A, B2 = [[5, 30], [30, 220]], [["b₀"], ["b₁"]]
+        s = '<path class="t" d="M34 30H24V130H34M126 30H136V130H126M166 30H156V130H166M196 30H206V130H196M246 30H236V130H246M290 30H300V130H290"/>'
+        for (x, y, v) in [(52, 66, 5), (102, 66, 30), (52, 110, 30), (102, 110, 220), (181, 66, "b₀"), (181, 110, "b₁"), (268, 66, 20), (268, 110, 144)]:
+            s += f'<text x="{x}" y="{y}" text-anchor="middle" style="font-size:21px">{v}</text>'
+        s += '<text x="221" y="88" text-anchor="middle" style="font-size:21px">=</text>'
+    elif nom == "densites":
+        f = lambda x, m, e: math.exp(-(x - m) ** 2 / (2 * e * e)) / (e * math.sqrt(2 * math.pi))
+        s = "".join(tr([(k * 3.2, 140 - 165 * f(-4 + k * .1, m, e)) for k in range(101)], c) for m, e, c in ((-1, .6, "a"), (0, 1, "t"), (2, 1.5, "g"))) + '<path class="g" d="M0 140H320"/>'
+    elif nom == "marche":
+        s = '<path class="g" d="M30 10V140H305"/>' + tr([(45 + k * 2.4, 25 + k) for k in range(100)], "t") + tr([(45 + k * 2.4, 125 - k) for k in range(100)], "a") + pt(45 + 50 * 2.4, 75, 6)
+        s += '<path class="g" stroke-dasharray="4 4" d="M165 75V140M30 75H165"/><text x="290" y="32">O</text><text x="290" y="120">D</text>'
+    elif nom == "regression":
+        X, Y = [2, 4, 6, 8, 10], [2, 3, 3, 5, 7]
+        px, py = lambda x: 20 + x * 26, lambda y: 145 - y * 18
+        s = '<path class="g" d="M20 5V145H310"/>' + tr([(px(0), py(.4)), (px(11), py(7))], "a") + "".join(f'<path class="r" d="M{px(x)} {py(y):.1f}V{py(.4 + .6 * x):.1f}"/>' + pt(px(x), py(y), 5) for x, y in zip(X, Y))
+    elif nom == "reseau":
+        C = [[(40, y) for y in (35, 80, 125)], [(125, y) for y in (20, 60, 100, 140)], [(210, y) for y in (45, 80, 115)], [(290, 80)]]
+        s = "".join(f'<path class="g" d="M{a[0]} {a[1]}L{b[0]} {b[1]}"/>' for u, v in zip(C, C[1:]) for a in u for b in v) + "".join(pt(x, y, 8) for c in C for x, y in c)
+    elif nom == "langages":
+        s = "".join(f'<text x="22" y="{y}" style="font:500 15px var(--mono)">{E(t)}</text>' for y, t in ((38, "R       0.4851784236"), (78, "Python  0.4851784236"), (118, "Julia   0.4851784236"))) + '<path class="g" d="M22 52H300M22 92H300M22 132H300"/>'
+    elif nom == "serie":
+        s = tr([(k * 3.2, 118 - .62 * k - 17 * math.sin(2 * math.pi * k / 20)) for k in range(101)], "t") + tr([(0, 118), (320, 56)], "a") + '<path class="g" d="M0 145H320"/>'
+    elif nom == "montecarlo":
+        n, p = 20, .5
+        L = [math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(3, 18)]
+        s = "".join(f'<rect class="f" fill-opacity=".45" x="{12 + k * 20}" y="{142 - v * 690:.1f}" width="17" height="{v * 690:.1f}"/>' for k, v in enumerate(L))
+        s += tr([(20.5 + (x - 3) * 20, 142 - 690 * math.exp(-(x - 10) ** 2 / 10) / math.sqrt(10 * math.pi)) for x in [2.7 + .15 * k for k in range(98)]], "a")
+    else:   # frise
+        s = '<path class="t" d="M5 85H315"/>'
+        for k, (a, t) in enumerate(((1927, "Working"), (1944, "Haavelmo"), (1963, "Lovell"), (1980, "Sims"), (2018, "ML causal"))):
+            x = 25 + (a - 1927) / 91 * 262
+            s += pt(x, 85, 6) + f'<text x="{x:.0f}" y="{62 if k % 2 == 0 else 116}" text-anchor="middle" style="font-size:14px">{t}</text><text x="{x:.0f}" y="{44 if k % 2 == 0 else 133}" text-anchor="middle" style="font-size:13px">{a}</text>'
+    return f'<svg class="motif" viewBox="0 0 320 155" aria-hidden="true" focusable="false">{s}</svg>'
+
+
+# ------------------------------------------------------------ pages
+def sections():
+    for k, s in S.items():
+        vols = [i for i in V if i[0] in s["bibliotheques"]]
+        L = de_section(k)
+        h = f'<nav class="fil" aria-label="Fil d\'Ariane"><a href="../index.html">Accueil</a> › <a href="index.html">Domaines</a> › {E(s["titre"])}</nav>'
+        h += f'<header class="section-tete"><div><titre-page>{icone(s["icone"])}{E(s["titre"])}</titre-page><p class="chapeau">{E(s["description"])}</p></div>{motif(s["motif"])}</header>'
+        t = f'---\npagetitle: "{s["titre"]} | ECONOMETRICS"\ndescription: "{s["bref"]}"\nsidebar: false\ntoc: false\npage-layout: full\n---\n\n{NOTE}\n' + brut(h)
+        t += "\n## Ce que vous saurez faire\n\n" + "\n".join(f"- {o}." for o in s["objectifs"]) + f"\n\n**Prérequis.** {s['prerequis']}\n"
+        t += "\n## Les thèmes\n\n" + brut('<ul class="themes">' + "".join(
+            f"<li><h3>{E(nom)}</h3><ul>" + "".join(
+                f'<li><span class="cote">{i}</span><a href="{url_vol(i, "../")}">{E(V[i]["titre"])}</a> <span class="etat">({"commencé" if i in actifs else "planifié"}, {nch(i)} chapitres)</span></li>' for i in v) + "</ul></li>"
+            for nom, v in s["themes"]) + "</ul>")
+        docs, med = [r for r in L if T[r["type"]]["groupe"] != "medias"], [r for r in L if T[r["type"]]["groupe"] == "medias"]
+        t += "\n## Disponible maintenant\n\n"
+        t += brut(liste_ressources(docs, "../")) if docs else "Aucun manuel ni diaporama n'est encore publié dans cette section.\n"
+        her = [x for x in H if any(v[0] in s["bibliotheques"] for v in x["volumes"])]
+        if her:
+            t += "\nEn attendant les volumes de cette bibliothèque, ces documents de cours traitent déjà une partie du sujet :\n\n" + "\n".join(f"- [{x['titre']}]({x['url']}), {x['pages']} pages, site `{x['site']}`" for x in her) + "\n"
+        if "demo" in s:
+            t += "\n## À manipuler\n\n" + brut(figure_demo(s["demo"], LEG[s["demo"]]) + '<script>window.ENGEL=window.ENGEL||[]</script><script src="../commun/web/js/engel.js"></script><script src="../commun/web/js/demos.js"></script>')
+        elif med:
+            t += "\n## Animations et illustrations\n\n" + brut(liste_ressources(med, "../"))
+        t += "\n## Exercices\n\n" + ("Les exercices corrigés sont dans les chapitres publiés : " + ", ".join(f"[{a}](../lecture/d-reg/{f}.html#sec-{f[:2]}-exercices)" for a, f in (("chapitre 1 de D-REG", "01-modele"), ("chapitre 2 de D-REG", "02-projection"))) + ".\n" if k == "econometrie" else "Chaque chapitre publié contiendra des exercices d'application et avancés, avec leurs corrigés.\n")
+        cles = sorted({c for r in L for c in r["bibliographie"]})
+        if cles:
+            t += "\n## Références citées\n\n" + "\n".join(f"- @{c}" for c in cles) + "\n"
+        t += "\n## Continuer\n\n" + brut('<ul class="grille">' + "".join(carte(x, "../", court=True) for x in s["liees"]) + "</ul>")
+        if cles:
+            t += "\n## Bibliographie détaillée\n\n::: {#refs}\n:::\n"
+        ecrire(f"sections/{k}.qmd", t)
+    ecrire("sections/index.qmd", f'---\ntitle: "Les domaines"\nsubtitle: "Neuf domaines du savoir, reliés par leurs prérequis."\nsidebar: false\ntoc: false\npage-layout: full\n---\n\n{NOTE}\n' + brut(('<ul class="grille">' + "".join(carte(k, "../") for k in S) + "</ul>").replace("<h3>", "<h2>").replace("</h3>", "</h2>")))
+
+
+def carte(k, d="", court=False):
+    s = S[k]
+    n, c = sum(1 for i in V if i[0] in s["bibliotheques"]), len(de_section(k))
+    bas = "" if court else f'<div class="bas">{n} volume{"s" if n > 1 else ""} prévu{"s" if n > 1 else ""}' + (f", {c} ressource{'s' if c > 1 else ''} publiée{'s' if c > 1 else ''}" if c else "") + "</div>"
+    ic = icone(s["icone"]).replace('class="icone"', 'class="icone-carte"')
+    return f'<li class="carte">{ic}<h3><a href="{d}sections/{k}.html">{E(s["titre"])}</a></h3><p>{E(s["bref"])}</p>{bas}</li>'
+
+
+def accueil():
+    ecrire("commun/web/js/engel.js", "/* 235 ménages, Koenker et Bassett (1982) : [revenu, dépense alimentaire], francs belges. Produit depuis manuels/d-reg/donnees/engel.csv. */\nwindow.ENGEL=" + json.dumps(P, separators=(",", ":")) + ";")
+    ecrire("commun/web/_heros.qmd", NOTE + brut(f'''<div class="heros pleine-largeur"><div class="deux">
+<div><titre-page>ECONOMETRICS</titre-page><p class="devise">Comprendre, mesurer, modéliser et prévoir les phénomènes économiques.</p>
+<p class="intro">Une bibliothèque ouverte, en français, des premiers cours de licence à la recherche. Chaque résultat y est démontré, calculé à la main, vérifié en R, Python et Julia, puis appliqué à des données réelles.</p>
+<div class="actions"><a class="bouton" href="sections/econometrie.html">Explorer l'économétrie {icone("arrow-right")}</a><a class="bouton second" href="catalogue.html">Chercher une ressource</a><a class="bouton second" href="sections/programmation.html">Programmer</a><a class="bouton second" href="sections/recherche.html">Recherche et innovation</a></div></div>
+{figure_demo("regression", LEG["regression"], auto=True)}
+</div></div>'''))
+    ecrire("commun/web/_domaines.qmd", NOTE + brut('<ul class="grille">' + "".join(carte(k) for k in S) + "</ul>"))
+    ecrire("commun/web/_progression.qmd", NOTE + brut('<ol class="progression">' + "".join(
+        f'<li><h3><a href="parcours.html#{n.lower()}">{E(x["nom"])}</a></h3><p>{E(x["bref"])}</p></li>' for n, x in N.items()) + "</ol>"))
+    L = sorted((r for r in R.values()), key=lambda r: r["mise_a_jour"], reverse=True)
+    blocs = [("Manuels", ("MAN", "DOS")), ("Présentations", ("BEA",)), ("Code et carnets", ("COD", "CAR")), ("Animations et illustrations", ("INT", "ANI", "VID"))]
+    ecrire("commun/web/_recents.qmd", NOTE + brut('<div class="duo">' + "".join(
+        f"<div><h3>{t}</h3>{liste_ressources(x[:4])}</div>" for t, ty in blocs if (x := [r for r in L if r["type"] in ty])) + "</div>"))
+
+
+def parcours():
+    s = f'---\ntitle: "Parcours, de la licence à la recherche"\nsubtitle: "Ce que chaque niveau apprend, ce qu\'il demande, et par quels volumes il passe."\nsidebar: false\n---\n\n{NOTE}\n'
+    for n, x in N.items():
+        L = [i for i in V if n in V[i]["niveaux"]]
+        s += f"## {x['nom']} {{#{n.lower()}}}\n\n{x['bref']}\n\n**On le montre par :** {x['preuve'][0].lower() + x['preuve'][1:]}\n\n"
+        dispo = [r for r in R.values() if n in r["niveaux"]]
+        if dispo:
+            s += "**Déjà disponible.**\n\n" + brut(liste_ressources(dispo))
+        s += "\n**Les volumes de ce niveau.**\n\n" + brut('<ul class="themes">' + "".join(
+            f"<li><h3>{E(B[b]['nom'])}</h3><ul>" + "".join(f'<li><span class="cote">{i}</span><a href="{url_vol(i)}">{E(V[i]["titre"])}</a></li>' for i in L if i[0] == b) + "</ul></li>"
+            for b in B if any(i[0] == b for i in L)) + "</ul>")
+        s += f"\n[Tout le catalogue pour ce niveau](catalogue.html?niveau={n})\n\n"
+    ecrire("parcours.qmd", s)
+
+
+def fiches():
+    for i, r in R.items():
+        v, t = V.get(r["volume"]), T[r["type"]]
+        prem = f'<nav class="fil" aria-label="Fil d\'Ariane"><a href="../index.html">Accueil</a> › ' + (f'<a href="../sections/{section_de[r["volume"][0]]}.html">{E(S[section_de[r["volume"][0]]]["titre"])}</a> › <a href="{url_vol(r["volume"], "../")}">{r["volume"]}</a> › ' if v else "") + i + "</nav>"
+        s = f'---\npagetitle: "{r["titre"]} ({t["nom"].lower()}) | ECONOMETRICS"\nsidebar: false\ntoc: false\n---\n\n{NOTE}\n'
+        s += brut(prem + f'<titre-page>{E(r["titre"])}</titre-page>' + (f'<p class="chapeau">{t["nom"]} du volume {r["volume"]}, {E(v["titre"])}.</p>' if v else f'<p class="chapeau">{t["nom"]}.</p>') + badges(r))
+        s += "\n" + brut('<div class="actions">' + "".join(f'<a class="bouton{" second" if k else ""}" href="{lien(u, "../")}">{E(a)}</a>' for k, (a, u) in enumerate(r["liens"].items())) + "</div>")
+        s += "\n## Objectifs\n\n" + "\n".join(f"- {o}." for o in r["objectifs"]) + "\n\n"
+        if r["type"] == "MAN":
+            s += "## Table des matières\n\n" + "\n".join(f"{k}. {c}" for k, c in enumerate(v["chapitres"], 1)) + "\n\nLes chapitres publiés sont ceux qui ont un lien « en ligne » ci-dessus.\n\n"
+        if r["type"] in ("COD", "CAR"):
+            s += "## Ce qu'il faut installer\n\n" + ("Rien : le carnet s'ouvre dans Google Colab. Choisissez l'environnement du langage si Colab le demande.\n\n" if r["type"] == "CAR" else "R seul ; Python avec NumPy ; ou Julia seul. Aucun package d'économétrie. Lancez le script depuis le dossier `code/`, pour qu'il trouve les données.\n\n")
+            s += "Les trois langages donnent les mêmes résultats, à $10^{-8}$ près. Ce contrôle est refait à chaque modification.\n\n"
+        s += "## Fiche\n\n" + brut('<dl class="fiche-meta">' + "".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in [
+            ("Identifiant", i), ("Auteur", "Hicham Kebieche, Université Abderrahmane Mira de Béjaïa"),
+            ("Prérequis", ", ".join(f'<a href="{url_vol(p, "../")}">{p}</a>' for p in r["prerequis"]) or "aucun"),
+            ("Version", f'{r["version"]}, créée le {date(r["creation"])}, mise à jour le {date(r["mise_a_jour"])}'),
+            ("État", r["statut"]), ("Contrôles", ", ".join(n for n, k in (("compilation", "compilation"), ("calculs", "calculs"), ("références", "references")) if r["controles"][k])),
+            ("Relecture scientifique", E(r["controles"]["relecture"]) or "à faire")]) + "</dl>")
+        autres = [x for x in R.values() if x["volume"] == r["volume"] and x["id"] != i and v]
+        if autres:
+            s += "\n## Dans le même volume\n\n" + brut(liste_ressources(autres, "../"))
+        if r["bibliographie"]:
+            s += "\n## Références\n\n::: {#refs}\n:::\n"
+            s = s.replace("sidebar: false\n", "sidebar: false\nnocite: |\n  " + ", ".join("@" + c for c in r["bibliographie"]) + "\n", 1)
+        ecrire(f"fiches/{ident(i)}.qmd", s)
+
+
+def mediatheque():
+    vides = [t["nom"].lower() for k, t in T.items() if t["groupe"] == "medias" and not any(r["type"] == k for r in R.values())]
+    s = f'---\ntitle: "Médiathèque"\nsubtitle: "Des figures à manipuler. Chacune est calculée à partir de sa formule."\nsidebar: false\n---\n\n{NOTE}\n'
+    for d, i in NOM_DEMO.items():
+        s += f"## {R[i]['titre']}\n\n" + brut(figure_demo(d, LEG[d])) + f"\nVolume [{R[i]['volume']}]({url_vol(R[i]['volume'])}). [Fiche de la ressource](fiches/{ident(i)}.qmd).\n\n"
+    s += "## Présentations\n\n" + brut(liste_ressources([r for r in R.values() if r["type"] == "BEA"]))
+    s += "\n## Vidéos et animations filmées\n\nAucune n'est encore publiée ici. " + "Une vidéo ne se corrige pas : elle est produite après la relecture du chapitre qu'elle illustre. La [feuille de route](gouvernance/feuille-de-route.qmd) dit quand.\n"
+    s += "\n" + brut('<script src="commun/web/js/engel.js"></script><script src="commun/web/js/demos.js"></script>')
+    ecrire("mediatheque.qmd", s)
+
+
+def documents():
+    s = f'---\ntitle: "Ressources"\nsubtitle: "Manuels, présentations, code, carnets et données, avec leur état réel."\nsidebar: false\n---\n\n{NOTE}\n'
+    for k, t in T.items():
+        L = [r for r in R.values() if r["type"] == k]
+        if L:
+            s += f"## {t['nom'] + ('x' if t['nom'].endswith('eau') else '' if t['nom'].endswith('s') or t['nom'] == 'Code' or t['nom'] == 'Beamer' else 's')}\n\n" + brut(liste_ressources(L)) + "\n"
+    s += "## Jeux de données\n\n| Données | Observations | Source | Licence |\n|:--|:--|:--|:--|\n" + "\n".join(
+        f"| [{d['titre']}](https://github.com/kebhic/econometrics/blob/main/{d['fichier']}) | {d['observations']} | {d['source']} | {d['licence']} |" for d in DON.values()) + '\n\n: Données réelles utilisées dans les chapitres {tbl-colwidths="[34,14,30,22]"}\n\n'
+    s += "## Documents de cours déjà en ligne\n\nCes manuels viennent des sites de cours. Ils seront repris volume par volume.\n\n" + "\n".join(f"- [{x['titre']}]({x['url']}), {x['pages']} pages" for x in H) + "\n\n"
+    s += "## Chercher autrement\n\nLe [catalogue](catalogue.qmd) permet de filtrer par niveau, discipline, type, langage, difficulté et état. Les [références](references.qmd) réunissent toute la bibliographie.\n"
+    ecrire("ressources.qmd", s)
+
+
+def references():
+    ecrire("references.qmd", f'---\ntitle: "Références"\nsubtitle: "Toute la bibliographie de la plateforme. Chaque entrée a été contrôlée dans une base indépendante ou sur le site de son éditeur."\nsidebar: false\ntoc: false\nnocite: |\n  @*\n---\n\n{NOTE}\n::: {{#refs}}\n:::\n')
+
+
+def catalogue():
+    noms_b = {b: d["nom"] for b, d in B.items()}
+    L = []
+    dif = lambda ns: list(dict.fromkeys(DIFF[n] for n in ns))
+    for i, r in R.items():
+        L.append(dict(id=i, titre=r["titre"], resume=" ; ".join(r["objectifs"]) + ".", texte=" ".join(r["bibliographie"]) + (" " + V[r["volume"]]["titre"] if r["volume"] else ""), url=f"fiches/{ident(i)}.html",
+                      type=T[r["type"]]["nom"], discipline=r["volume"][:1], niveau=r["niveaux"], langage=r["langages"], difficulte=dif(r["niveaux"]), statut=r["statut"], disponible=1))
+    for x in H:
+        ns = sorted({n for v in x["volumes"] for n in V[v]["niveaux"]}, key=NIV.index)
+        L.append(dict(id="", titre=x["titre"], resume=f"Manuel de cours de {x['pages']} pages, sur le site {x['site']}.", texte=" ".join(V[v]["titre"] for v in x["volumes"]), url=x["url"], type="Manuel de cours",
+                      discipline=x["volumes"][0][0], niveau=ns, langage=[], difficulte=dif(ns), statut="Sur un site de cours", disponible=1))
+    for t in G:
+        L.append(dict(id="", titre=t["fr"][0].upper() + t["fr"][1:], resume=f"{t['en']}. {t['definition']}", texte="", url="glossaire.html#" + ancre(t["fr"]), type="Notion", discipline=t["volume"][0], niveau=[], langage=[], difficulte=[], statut="", disponible=1))
+    for c, a in entrees_bib():
+        L.append(dict(id="", titre=a["title"], resume=f"{a['author']}, {a['year']}.", texte=c + " " + a.get("journal", ""), url=f"references.html#ref-{c}", type="Référence", discipline="", niveau=[], langage=[], difficulte=[], statut="", disponible=1))
+    for i, v in V.items():
+        L.append(dict(id=i, titre=v["titre"], resume=f"Volume de {nch(i)} chapitres, vague {v['vague']}.", texte=B[i[0]]["nom"], url=url_vol(i), type="Volume", discipline=i[0], niveau=v["niveaux"], langage=v["langages"], difficulte=dif(v["niveaux"]), statut=v["statut"], disponible=0))
+        for k, c in enumerate(v["chapitres"], 1):
+            pub = {("D-REG", 1): "lecture/d-reg/01-modele.html", ("D-REG", 2): "lecture/d-reg/02-projection.html"}.get((i, k))
+            L.append(dict(id=i, titre=c, resume=f"Chapitre {k} du volume {v['titre']}.", texte="", url=pub or url_vol(i), type="Chapitre", discipline=i[0], niveau=v["niveaux"], langage=v["langages"], difficulte=dif(v["niveaux"]),
+                          statut="Première version" if pub else "Planifié", disponible=int(bool(pub))))
+    syn = [[t["fr"], *re.split(r"[(),]", t["en"])] for t in G]
+    syn = [[x.strip() for x in g if x.strip()] for g in syn] + [["MCO", "moindres carrés ordinaires", "OLS"], ["2SLS", "doubles moindres carrés", "DMC"], ["panel", "panel data", "longitudinal"], ["série temporelle", "time series", "chronique"],
+        ["apprentissage automatique", "machine learning", "apprentissage statistique"], ["apprentissage profond", "deep learning", "réseaux de neurones", "neural networks"], ["forêts aléatoires", "random forest"], ["économétrie spatiale", "spatial econometrics"],
+        ["prévision", "forecasting"], ["volatilité", "GARCH", "volatility"], ["bayésien", "bayesian"], ["ACP", "analyse en composantes principales", "PCA"], ["appariement", "matching", "propensity score"], ["contrôle synthétique", "synthetic control"]]
+    ecrire("commun/web/js/catalogue-donnees.js", "/* Produit par outils/site_web.py depuis le registre. */\nwindow.CATALOGUE=" + json.dumps(L, ensure_ascii=False, separators=(",", ":")) + ";\nwindow.SYNONYMES=" + json.dumps(syn, ensure_ascii=False, separators=(",", ":")) + ";\nwindow.NIVEAUX=" + json.dumps({k: x["nom"] for k, x in N.items()}, ensure_ascii=False) + ";")
+    opt = lambda vals: "".join(f'<option value="{E(a)}">{E(b)}</option>' for a, b in vals)
+    uniq = lambda k: [(x, x) for x in dict.fromkeys(y for e in L for y in ([e[k]] if isinstance(e[k], str) else e[k]) if y)]
+    f = lambda i, nom, tous, vals: f'<label for="{i}">{nom}<select id="{i}"><option value="">{tous}</option>{opt(vals)}</select></label>'
+    ecrire("catalogue.qmd", f'---\ntitle: "Catalogue"\nsubtitle: "Manuels, chapitres, notions, références et volumes. En français ou en anglais."\nsidebar: false\ntoc: false\npage-layout: full\n---\n\n{NOTE}\n' + brut(
+        f'''<form class="filtres" role="search" aria-label="Catalogue" onsubmit="return false"><label class="q" for="q">Rechercher<input id="q" type="search" autocomplete="off" placeholder="cointégration, instrumental variable, D-REG"></label>
+{f("discipline", "Discipline", "toutes", noms_b.items())}{f("niveau", "Niveau", "tous", [(k, x["nom"]) for k, x in N.items()])}{f("type", "Type", "tous", uniq("type"))}{f("langage", "Langage", "tous", uniq("langage"))}{f("difficulte", "Difficulté", "toutes", [(x, x) for x in dict.fromkeys(DIFF.values())])}{f("statut", "État", "tous", uniq("statut"))}</form>
+<div class="bilan"><span id="nb" role="status" aria-live="polite"></span><button type="button" class="bouton second" data-effacer>Effacer les filtres</button></div>
+<noscript><p class="note">Le catalogue demande JavaScript. Sans lui, passez par les <a href="ressources.html">ressources</a> ou les <a href="bibliotheques/index.html">bibliothèques</a>.</p></noscript>
+<ul class="resultats" id="resultats"></ul>
+<div id="vide" class="note" hidden><p><strong>Aucun résultat.</strong> Essayez un mot plus court, le terme anglais, ou retirez un filtre.</p><p><button type="button" class="bouton second" data-effacer>Tout effacer</button></p></div>
+<p><button type="button" class="bouton second" id="plus" hidden>Afficher la suite</button></p>
+<script src="commun/web/js/catalogue-donnees.js"></script><script src="commun/web/js/catalogue.js"></script>'''))
+
+
+def ancre(t):
+    import unicodedata
+    t = "".join(c for c in unicodedata.normalize("NFD", t.lower()) if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
+def entrees_bib():
+    s = (racine / "bibliographie/references.bib").read_text(encoding="utf-8")
+    for c, corps in re.findall(r"@\w+\{([^,]+),(.*?)\}\s*(?=@|\Z|%)", s, re.S):
+        a = {k: re.sub(r"[{}]", "", v).replace("``", "« ").replace("''", " »") for k, v in re.findall(r"(\w+)=\{((?:[^{}]|\{[^{}]*\})*)\}", corps)}
+        a["author"] = a["author"].replace(" and others", " et al.").replace(" and ", " ; ")
+        yield c, a
+
+
+def guide_couleurs():
+    c = D["couleurs"]
+    pas = lambda h: f'<span style="display:inline-block;width:1.5em;height:1.5em;border:1px solid var(--bordure-forte);background:{h};vertical-align:-.4em"></span> <code>{h}</code>'
+    ecrire("gouvernance/_gen_palette.qmd", brut('<table class="table"><caption>Jetons de couleur</caption><thead><tr><th scope="col">Jeton</th><th scope="col">Rôle</th><th scope="col">Clair</th><th scope="col">Sombre</th></tr></thead><tbody>' + "".join(
+        f'<tr><th scope="row"><code>--{k}</code></th><td>{E(v["role"])}</td><td>{pas(v["clair"])}</td><td>{pas(v["sombre"])}</td></tr>' for k, v in c.items()) + "</tbody></table>"))
+    f = lambda x: f"{x:.1f}".replace(".", ",")
+    ecrire("gouvernance/_gen_contrastes.qmd", "| Texte ou contour | Fond | Clair | Sombre | Minimum |\n|:--|:--|--:|--:|--:|\n" + "\n".join(
+        f"| {a} | {b} | {f(contraste(c[a]['clair'], c[b]['clair']))} | {f(contraste(c[a]['sombre'], c[b]['sombre']))} | {f(s)} |" for a, b, s in D["controle"]["paires"]) + '\n\n: Rapports de contraste, calculés à chaque génération {tbl-colwidths="[30,25,15,15,15]"}\n')
+
+
+def tout():
+    jetons(); sections(); accueil(); parcours(); fiches(); mediatheque(); documents(); references(); catalogue(); guide_couleurs()
+    print(f"interface : {len(S)} sections, {len(R)} fiches, {len(N)} niveaux ; {caches} ménage(s) hors cadre")
+
+
+if __name__ == "__main__":
+    tout()

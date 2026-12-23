@@ -63,7 +63,7 @@ def main(ident, num):
     ecrire(d / f"{base}.qmd", f"# {titre}\n\n{{{{< include chapitres/_{base}.qmd >}}}}\n")
     corps = "::: {.objectifs}\n**À la fin de ce chapitre, vous saurez**\n\n- à compléter.\n:::\n"
     for s, t, aide in SECTIONS:
-        corps += f"\n## {t} {{#sec-{s}}}\n\n<!-- {aide} -->\n\nÀ rédiger.\n"
+        corps += f"\n## {t} {{#sec-{num:02d}-{s}}}\n\n<!-- {aide} -->\n\nÀ rédiger.\n"
     ecrire(d / "chapitres" / f"_{base}.qmd", corps)
     for f in ("_quarto.yml", "_quarto-clair.yml", "_quarto-sombre.yml"):
         ecrire(d / "beamer" / f, (modele / "beamer" / f).read_text(encoding="utf-8"))

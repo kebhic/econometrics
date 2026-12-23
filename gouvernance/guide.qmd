@@ -1,0 +1,84 @@
+---
+title: "Ajouter un contenu"
+subtitle: "Un guide pas à pas, qui ne demande pas de toucher au design."
+---
+
+La règle est toujours la même : **on décrit le contenu dans le registre, puis on génère**. Les pages, les listes, le catalogue et le suivi se mettent à jour ensemble.
+
+```text
+python outils/verifier.py      refuse une description incohérente
+python outils/generer.py       produit les pages
+quarto preview                 montre le résultat
+```
+
+## Un chapitre ou un manuel
+
+1. `python outils/nouveau_volume.py A-ALG 5` crée le dossier du volume et le chapitre 5, avec ses onze sections.
+2. Rédiger `manuels/a-alg/chapitres/_05-….qmd`, en suivant la [charte éditoriale](editoriale.qmd).
+3. Déclarer la ressource dans `registre/ressources.toml` (modèle ci-dessous).
+4. Passer le volume à « En préparation » dans `registre/volumes.toml`.
+5. `python outils/construire.py a-alg` compile le manuel, les diaporamas et le site.
+
+## Une ressource, quel que soit son type
+
+```toml
+[A-ALG-BEA-05]
+titre = "La projection orthogonale"
+type = "BEA"
+volume = "A-ALG"
+niveaux = ["L2"]
+langages = []
+objectifs = ["Présenter la projection en dix minutes"]
+prerequis = ["A-ANA"]
+version = "0.1.0"
+creation = 2027-02-01
+mise_a_jour = 2027-02-01
+statut = "Première version"
+liens = { "Clair" = "telechargements/A-ALG-BEA-05-clair.pdf" }
+bibliographie = []
+controles = { compilation = true, calculs = true, references = true, relecture = "" }
+```
+
+La fiche de la ressource, sa place dans la section, dans le parcours, dans le catalogue et sur l'accueil sont créées automatiquement. Les types admis sont dans `registre/types.toml`.
+
+## Une présentation
+
+Écrire `manuels/<volume>/beamer/NN-titre.qmd`. Le script `construire.py` produit les versions claire et sombre. Déclarer ensuite une ressource de type `BEA`.
+
+## Une animation ou une vidéo
+
+1. Attendre que le chapitre soit validé.
+2. Garder le script Manim dans `manuels/<volume>/animations/`, jamais le fichier vidéo.
+3. Publier la vidéo sur YouTube, avec des sous-titres.
+4. Copier `modeles/video.qmd`, qui demande l'objectif, le scénario, la durée et la transcription.
+5. Déclarer une ressource de type `ANI` ou `VID`, dont le lien mène à la vidéo.
+
+## Une figure interactive
+
+Ajouter une fonction dans `commun/web/js/demos.js`, puis sa légende dans `outils/site_web.py`. Trois conditions : la figure est calculée depuis une formule, elle se règle au clavier, elle reste immobile si l'utilisateur a demandé moins d'animations.
+
+## Un domaine
+
+Ajouter un bloc à `registre/sections.toml`, avec son icône Lucide dans `commun/web/icones/`, puis son lien dans le menu de `_quarto.yml`. Le contrôle refuse qu'une bibliothèque appartienne à deux domaines. Un nouveau domaine modifie l'architecture : il demande une décision au [registre](decisions.qmd).
+
+## Une page de recherche ou un tutoriel
+
+Le dossier `modeles/` contient des pages à copier.
+
+| Modèle | Pour |
+|:---|:------|
+| `modeles/cours.qmd` | une séance de cours : manuel, Beamer, exercices, données |
+| `modeles/tutoriel.qmd` | un tutoriel de programmation, avec la sortie attendue |
+| `modeles/recherche.qmd` | une fiche de recherche en dix points |
+| `modeles/video.qmd` | une vidéo ou une animation |
+
+: Modèles de pages {tbl-colwidths="[38,62]"}
+
+Ces fichiers ne sont pas publiés. Copiez-les dans le dossier voulu et ajoutez ce dossier à la liste `render` de `_quarto.yml` s'il est nouveau.
+
+## Avant de publier
+
+- `python outils/verifier.py` ne signale rien.
+- La page se lit sur un téléphone, au clavier, dans les deux modes.
+- Aucun nombre, aucune date, aucune référence n'est inventé.
+- `CHANGELOG.md` dit ce qui change.

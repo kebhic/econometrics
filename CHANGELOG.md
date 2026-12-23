@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 0.3.0, 23 décembre 2026
+
+- Refonte du site : identité ECONOMETRICS, modes clair et sombre, douze sections en cinq menus.
+- Accueil avec figure interactive calculée sur 235 ménages, domaines, parcours, nouveautés tirées du registre.
+- Pages générées : neuf domaines, parcours par niveau, une fiche par ressource, médiathèque, ressources, références.
+- Catalogue de recherche en français et en anglais, avec six filtres.
+- Quatre figures interactives : droite des moindres carrés, loi normale, descente de gradient, processus AR(1).
+- Palette commune au site, aux PDF, aux Beamer et aux figures.
+- Contrastes vérifiés à chaque génération ; script de test du site ; modèles de pages ; guide d'ajout.
+- D-REG, chapitre 1 : manuel, page web, Beamer clair et sombre, codes et carnets.
+
 ## 0.2.0, 23 décembre 2026
 
 - Décisions DEC-001 à DEC-010 acceptées.

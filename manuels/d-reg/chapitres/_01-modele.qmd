@@ -8,7 +8,7 @@
 - dire pourquoi une différence de moyennes n'est pas toujours un effet.
 :::
 
-## Le problème économique {#sec-probleme}
+## Le problème économique {#sec-01-probleme}
 
 En 2008, le recensement algérien relève un taux d'analphabétisme de 11,6 % à Alger et de 35,5 % à Djelfa [@ons2008]. Un ministère veut agir. Il peut poser au moins quatre questions, et elles n'appellent pas la même réponse.
 
@@ -31,9 +31,9 @@ L'*économétrie* (*econometrics*) est l'ensemble des méthodes qui, à partir d
 
 Les mots importants sont « hypothèses explicites ». Les données seules ne disent jamais ce qu'elles mesurent. En 1927, Working montre que des points observés de prix et de quantités peuvent dessiner la courbe de demande, la courbe d'offre, ou ni l'une ni l'autre [@working1927]. Le calcul est pourtant le même dans les trois cas. Vingt ans plus tard, Koopmans résume ce danger dans le titre d'un article : « Measurement without theory » [@koopmans1947].
 
-![De la question à la réponse. La critique peut ramener au modèle : une étude n'est presque jamais linéaire.](../../commun/figures/boucle){#fig-boucle width=92%}
+![De la question à la réponse. La critique peut ramener au modèle : une étude n'est presque jamais linéaire.](../../commun/figures/boucle){#fig-boucle fig-alt="Boucle de six étapes : question, modèle, données, estimation, critique, réponse ; la critique peut renvoyer au modèle." width=92%}
 
-## Le modèle {#sec-modele}
+## Le modèle {#sec-01-modele}
 
 ### De la relation économique au modèle
 
@@ -104,9 +104,9 @@ Le modèle décrit une loi ; les données en sont des réalisations. Leur struct
 
 On distingue aussi les données *expérimentales*, où le chercheur fixe $x$ au hasard, et les données *d'observation*, où $x$ résulte des choix des agents et de l'histoire. Les secondes dominent en économie. C'est la principale raison d'être de l'économétrie.
 
-## Les hypothèses {#sec-hypotheses}
+## Les hypothèses {#sec-01-hypotheses}
 
-| | Hypothèse | Sert à |
+| N° | Hypothèse | Sert à |
 |:--|:--------|:------|
 | **H1** | $\mathbb E(y^2) < \infty$ | donner un sens aux moyennes et aux variances |
 | **H2** | les couples $(x_i, y_i)$ sont tirés de façon indépendante dans une même loi | apprendre cette loi à partir de l'échantillon |
@@ -118,7 +118,7 @@ H1 suffit pour *décrire* : les théorèmes de la section suivante ne demandent 
 
 Remarquez ce qui n'est pas une hypothèse. Que $u$ soit de moyenne nulle quel que soit $x$ ne se suppose pas : cela résulte du choix (1.3), comme le montre le théorème qui suit.
 
-## La méthode : l'espérance conditionnelle {#sec-methode}
+## La méthode : l'espérance conditionnelle {#sec-01-methode}
 
 ### Toute variable se décompose
 
@@ -193,7 +193,10 @@ $$
 :::
 
 ::: {.proof}
-D'après (1.4), $y = m(x) + u$. D'après (1.5) avec $h = m$, $\operatorname{Cov}(m(x), u) = 0$. Donc $\mathbb V(y) = \mathbb V(m(x)) + \mathbb V(u)$. Enfin $\mathbb E(u) = 0$, donc $\mathbb V(u) = \mathbb E(u^2) = \mathbb E\big(\mathbb E(u^2 \mid x)\big) = \mathbb E\big(\mathbb V(y \mid x)\big)$.
+D'après (1.4), $y = m(x) + u$. D'après (1.5) avec $h = m$, $\operatorname{Cov}(m(x), u) = 0$. Donc $\mathbb V(y) = \mathbb V(m(x)) + \mathbb V(u)$. Enfin $\mathbb E(u) = 0$, donc
+$$
+\mathbb V(u) = \mathbb E(u^2) = \mathbb E\big(\mathbb E(u^2 \mid x)\big) = \mathbb E\big(\mathbb V(y \mid x)\big) .
+$$
 :::
 
 Le rapport $\mathbb V(m(x)) / \mathbb V(y)$, compris entre 0 et 1, est la part de la variance de $y$ que $x$ explique, au sens statistique du mot.
@@ -316,7 +319,7 @@ $$
 \tag{1.16}
 $$
 
-## Le calcul à la main {#sec-main}
+## Le calcul à la main {#sec-01-main}
 
 ### Huit communes, trois zones
 
@@ -344,7 +347,10 @@ $$
 \hat\mu = \begin{pmatrix} 72/3 \\ 32/2 \\ 36/3 \end{pmatrix} = \begin{pmatrix} 24 \\ 16 \\ 12 \end{pmatrix} .
 $$
 
-La moyenne générale est $\bar y = 140/8 = 17{,}5$. C'est aussi la moyenne des $\bar y_g$ pondérée par les effectifs : $(3 \times 24 + 2 \times 16 + 3 \times 12)/8 = 17{,}5$.
+La moyenne générale est $\bar y = 140/8 = 17{,}5$. C'est aussi la moyenne des $\bar y_g$ pondérée par les effectifs :
+$$
+\frac{3 \times 24 + 2 \times 16 + 3 \times 12}{8} = 17{,}5 .
+$$
 
 **Étape 3. Les écarts et leur contrôle.**
 
@@ -371,7 +377,7 @@ Le calcul direct donne $\text{SCT} = \sum (y_i - 17{,}5)^2 = 270$, et l'on a bie
 
 Un programme d'alphabétisation est offert à deux communes sur quatre, celles qui en ont le plus besoin. Le tableau, **construit**, montre les deux résultats potentiels, ce qu'aucune donnée réelle ne permet.
 
-| Commune | $d_i$ | $y_i(0)$ | $y_i(1)$ | Effet | Observé $y_i$ |
+| Commune | Traité $d_i$ | Sans $y_i(0)$ | Avec $y_i(1)$ | Effet | Observé $y_i$ |
 |:--|--:|--:|--:|--:|--:|
 | 1 | 1 | 30 | 26 | $-4$ | 26 |
 | 2 | 1 | 28 | 24 | $-4$ | 24 |
@@ -388,7 +394,7 @@ $$
 
 L'équation (1.11) donne la clé. L'effet sur les traités est $-4$. Le biais de sélection est $\frac{30+28}{2} - \frac{16+14}{2} = 29 - 15 = 14$. Et $-4 + 14 = 10$. Une lecture naïve conclurait que le programme aggrave l'analphabétisme.
 
-## La vérification dans trois langages {#sec-codes}
+## La vérification dans trois langages {#sec-01-codes}
 
 On passe aux **données réelles** : les 48 wilayas au recensement de 2008 [@ons2008]. Elles sont regroupées en trois zones. Ce regroupement est celui du cours ; il n'est pas officiel. Chaque script calcule les moyennes par (1.13), contrôle (1.14), décompose la dispersion par (1.15) et trace la droite par (1.16).
 
@@ -408,9 +414,9 @@ On passe aux **données réelles** : les 48 wilayas au recensement de 2008 [@ons
 
 Les trois langages s'accordent sur les dix chiffres affichés, sauf pour `orthogonalite`. Cette ligne mesure (1.14), qui vaut zéro en théorie ; elle ne contient que des erreurs d'arrondi.
 
-## L'interprétation économique {#sec-interpretation}
+## L'interprétation économique {#sec-01-interpretation}
 
-![Taux d'analphabétisme des 48 wilayas en 2008, par zone. Le trait épais est la moyenne de la zone. Source : ONS, RGPH 2008.](../../commun/figures/zones){#fig-zones width=88%}
+![Taux d'analphabétisme des 48 wilayas en 2008, par zone. Le trait épais est la moyenne de la zone. Source : ONS, RGPH 2008.](../../commun/figures/zones){#fig-zones fig-alt="Points des 48 wilayas par zone. Moyennes : Nord 22,0, Hauts-Plateaux 27,8, Sud 19,4 ; moyenne générale 23,2." width=88%}
 
 **Prédire.** Sans rien savoir d'une wilaya, la meilleure prévision est la moyenne, 23,2 %. Si l'on connaît sa zone, elle devient 22,0 % dans le Nord, 27,8 % dans les Hauts-Plateaux et 19,4 % dans le Sud.
 
@@ -420,11 +426,11 @@ Les trois langages s'accordent sur les dix chiffres affichés, sauf pour `orthog
 
 **Mesurer une pente.** La droite sur les 48 wilayas a pour pente $-0{,}196$ : 10 points d'urbanisation en plus s'accompagnent de 2 points d'analphabétisme en moins, en moyenne.
 
-![Urbanisation et analphabétisme en 2008. Trait plein : droite sur les 48 wilayas. Tirets : droites calculées dans chaque zone.](../../commun/figures/urbanisation){#fig-urbanisation width=100%}
+![Urbanisation et analphabétisme en 2008. Trait plein : droite sur les 48 wilayas. Tirets : droites calculées dans chaque zone.](../../commun/figures/urbanisation){#fig-urbanisation fig-alt="Nuage des 48 wilayas. La droite générale descend ; elle descend aussi dans le Nord et le Sud, mais monte dans les Hauts-Plateaux." width=100%}
 
 **Changer de question, changer de réponse.** À l'intérieur des zones, la pente est de $-0{,}281$ dans le Nord et de $-0{,}108$ dans le Sud. Dans les Hauts-Plateaux elle est *positive*, $+0{,}138$, mais elle ne repose que sur 14 wilayas. Ces nombres ne se contredisent pas : $\mathbb E(y \mid \text{urbanisation})$ et $\mathbb E(y \mid \text{urbanisation}, \text{zone})$ sont deux fonctions différentes, qui répondent à deux questions différentes. Choisir les variables par lesquelles on conditionne est la première décision de l'économètre.
 
-## Les limites {#sec-limites}
+## Les limites {#sec-01-limites}
 
 1. **Ces écarts ne sont pas des effets.** Rien n'indique que déplacer une wilaya, ou l'urbaniser, changerait son taux. Les zones diffèrent par l'âge de la population, l'histoire de la scolarisation, le revenu. Le biais de sélection de (1.11) n'a aucune raison d'être nul.
 2. **Une wilaya n'est pas une personne.** Une relation entre taux de wilayas peut différer, jusque dans son signe, de la relation entre individus. C'est l'*erreur écologique* (*ecological fallacy*), mise en évidence par @robinson1950. On ne peut donc pas conclure que les citadins sont moins souvent analphabètes à partir de ces seules données.
@@ -432,7 +438,7 @@ Les trois langages s'accordent sur les dix chiffres affichés, sauf pour `orthog
 4. **Le regroupement est un choix.** Une autre frontière entre Nord et Hauts-Plateaux donnerait d'autres moyennes.
 5. **La moyenne n'est qu'un résumé.** Deux zones de même moyenne peuvent avoir des dispersions très différentes. La régression quantile, dans le volume D-EST, étudie le reste de la distribution.
 
-## Exercices {#sec-exercices}
+## Exercices {#sec-01-exercices}
 
 ::: {#exr-verbes}
 ## Application
@@ -470,7 +476,7 @@ On mesure l'erreur par $\mathbb E\,|y - c|$ au lieu de $\mathbb E(y-c)^2$, et $y
 Montrer que l'indépendance de $u$ et $x$, jointe à $\mathbb E(u) = 0$, entraîne $\mathbb E(u \mid x) = 0$, qui entraîne à son tour $\operatorname{Cov}(x,u) = 0$. Montrer par deux exemples qu'aucune des réciproques n'est vraie.
 :::
 
-## Corrigés {#sec-corriges}
+## Corrigés {#sec-01-corriges}
 
 **@Exr-verbes.** (a) Prédire : seule compte la qualité du classement. (b) Identifier : on demande l'effet d'une décision. (c) Inférer : on compare un écart à son incertitude. (d) Estimer un paramètre ; mais si l'entreprise veut s'en servir pour fixer ses prix, il faut aussi l'identifier, car les prix passés ont pu répondre à la demande.
 
@@ -500,7 +506,7 @@ En dérivant, les termes aux bornes sont nuls, et $S'(c) = F(c) - (1 - F(c)) = 2
 
 *Seconde réciproque fausse.* Soit $x$ égal à $-1$, 0 ou 1 avec probabilité 1/3, et $u = x^2 - 2/3$. Alors $\mathbb E(u) = 0$ et $\mathbb E(xu) = \mathbb E(x^3) - \frac23 \mathbb E(x) = 0$, donc la covariance est nulle. Pourtant $\mathbb E(u \mid x = 0) = -2/3 \neq 0$.
 
-## Synthèse {#sec-synthese}
+## Synthèse {#sec-01-synthese}
 
 | Idée | Écriture | Condition |
 |:-----|:----|:--|

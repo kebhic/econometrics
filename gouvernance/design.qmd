@@ -1,0 +1,102 @@
+---
+title: "Identité visuelle et composants"
+subtitle: "Ce qui rend la plateforme reconnaissable, et comment l'employer."
+---
+
+## La marque
+
+::: {.actions}
+![Marque sur fond sombre : le vecteur y, son projeté et le résidu.](../commun/web/favicon.svg){width=96 fig-alt="Marque : le vecteur y, son projeté et le résidu, à angle droit."}
+:::
+
+La marque est la figure centrale de l'économétrie : un vecteur, sa projection et le résidu, à angle droit. Elle dit ce que fait la discipline, sans illustration empruntée. Le nom s'écrit ECONOMETRICS, en capitales espacées, dans la police de l'interface.
+
+- Le trait oblique est l'observation, le trait horizontal la valeur ajustée, le tireté le résidu.
+- Ne pas tourner, étirer, ni recolorer la marque. Ne pas l'employer à moins de 20 pixels.
+
+## Les couleurs
+
+Le bleu nuit porte les titres. Le bleu sarcelle signale une quantité ou une valeur ajustée. L'ambre sert à mettre en évidence, donc rarement. L'ivoire repose l'œil pendant une longue lecture. Le mode sombre a ses propres valeurs ; il n'est pas une inversion du mode clair.
+
+{{< include _gen_palette.qmd >}}
+
+Une couleur garde son sens partout : **sarcelle pour l'ajusté, rouge pour le résidu, ambre pour la droite cherchée**. Aucune information n'est portée par la couleur seule : la forme, le trait ou le texte la répète.
+
+## Les caractères
+
+| Usage | Police | Taille |
+|:---|:----|:---|
+| Titre de page | Source Serif 4, demi-gras | 1,9 à 2,6 rem |
+| Titres de sections | Source Serif 4, demi-gras | 1,6 puis 1,22 rem |
+| Texte d'interface | Source Sans 3 | 1,06 rem |
+| Texte des chapitres | Source Serif 4 | 1,09 rem, interligne 1,68 |
+| Navigation, étiquettes | Source Sans 3 | 0,92 à 1 rem |
+| Formules | MathJax, police TeX | celle du texte |
+| Code et identifiants | JetBrains Mono | 0,875 em |
+
+: Le système typographique {tbl-colwidths="[34,40,26]"}
+
+Les polices sont libres et hébergées avec le site : aucune requête n'est envoyée à un serveur tiers.
+
+## Le langage graphique
+
+Chaque domaine a un motif, et chaque motif est **une figure exacte**, tracée depuis sa formule : les équations normales de l'exemple à cinq ménages pour les mathématiques, trois densités normales pour la statistique, une régression calculée pour l'économétrie, une loi binomiale et son approximation normale pour la recherche. Un motif décoratif sans contenu n'est pas admis.
+
+Les icônes viennent toutes de Lucide. Une icône accompagne un texte, elle ne le remplace pas.
+
+## Les composants
+
+### Boutons
+
+::: {.actions}
+[Action principale](#les-composants){.bouton}
+[Action secondaire](#les-composants){.bouton .second}
+:::
+
+Une page a au plus une action principale. Le libellé dit ce qui se passe.
+
+### Étiquettes
+
+```{=html}
+<ul class="etiquettes" aria-label="Exemples d'étiquettes"><li class="badge-e">Manuel</li><li class="badge-e">Licence 3</li><li class="badge-e">Python</li><li class="badge-e statut-actif">Première version</li><li class="badge-e statut-plan">Planifié</li></ul>
+```
+
+Ordre fixe : type, niveau, langage, état. Un contenu planifié a un contour en tirets.
+
+### Notes
+
+::: {.note}
+**Information.** Un complément utile, qui peut être sauté.
+:::
+
+::: {.note .alerte}
+**Attention.** Une erreur fréquente, ou une condition à vérifier.
+:::
+
+::: {.note .erreur}
+**Ne pas faire.** Une pratique qui donne un résultat faux.
+:::
+
+### Cartes, listes et tableaux
+
+Une carte présente un domaine. Une liste présente des ressources. Un tableau compare. Une carte n'est jamais employée pour un simple paragraphe. Les exemples réels sont sur l'[accueil](../index.qmd), les [ressources](../ressources.qmd) et la page de [suivi](suivi.qmd).
+
+### Figures interactives
+
+Quatre figures sont disponibles : `regression`, `normale`, `gradient`, `ar1`. Elles se règlent au clavier et n'animent rien sans demande, sauf celle de l'accueil. Elles sont réunies dans la [médiathèque](../mediatheque.qmd).
+
+## Où se trouve chaque règle
+
+| Fichier | Contenu |
+|:----|:-------|
+| `registre/design.toml` | les couleurs, et les contrastes à respecter |
+| `commun/web/css/jetons.css` | les jetons, **produits** depuis le registre |
+| `commun/web/css/base.css` | polices, texte, focus, mouvement réduit |
+| `commun/web/css/navigation.css` | en-tête, menus, pied de page |
+| `commun/web/css/composants.css` | boutons, étiquettes, cartes, tableaux, notes, figures |
+| `commun/web/css/pages.css` | accueil, sections, parcours, catalogue |
+| `commun/web/css/lecture.css` | chapitres : énoncés, code, sorties |
+
+: Organisation des styles {tbl-colwidths="[42,58]"}
+
+Pour changer une couleur, on modifie `registre/design.toml` et on relance `python outils/generer.py`. Si un contraste devient insuffisant, `outils/verifier.py` le refuse.

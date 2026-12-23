@@ -8,13 +8,13 @@
 - dire ce que le résultat ne prouve pas.
 :::
 
-## Le problème économique {#sec-probleme}
+## Le problème économique {#sec-02-probleme}
 
 Quand le revenu d'un ménage augmente, sa dépense alimentaire augmente aussi, mais moins vite. La *part* du budget consacrée à l'alimentation diminue donc. C'est la loi d'Engel, l'une des plus anciennes régularités quantitatives de l'économie.
 
 Pour l'examiner, on observe $n$ ménages. Le ménage $i$ a un revenu $x_i$ et une dépense alimentaire $y_i$. On cherche la droite qui résume le mieux le nuage des points $(x_i, y_i)$. Deux questions se posent alors : que veut dire « le mieux », et comment trouver cette droite ?
 
-## Le modèle {#sec-modele}
+## Le modèle {#sec-02-modele}
 
 On écrit, pour chaque ménage,
 
@@ -50,11 +50,11 @@ $$
 
 Ici $k = 2$. Tout ce qui suit reste vrai pour un nombre $k$ quelconque de colonnes.
 
-## Les hypothèses {#sec-hypotheses}
+## Les hypothèses {#sec-02-hypotheses}
 
 On sépare ce qui sert à *calculer* de ce qui sert à *interpréter*.
 
-| | Hypothèse | Sert à |
+| N° | Hypothèse | Sert à |
 |:--|:--------|:-------|
 | **H1** | les colonnes de $X$ sont linéairement indépendantes : $\operatorname{rang}(X) = k$ | obtenir une solution unique |
 | **H2** | $\mathbb E(u \mid X) = 0$ | un estimateur sans biais de $\beta$ |
@@ -64,7 +64,7 @@ On sépare ce qui sert à *calculer* de ce qui sert à *interpréter*.
 
 La géométrie de ce chapitre ne demande que **H1**. C'est un point essentiel : on peut toujours calculer une droite des moindres carrés, même quand elle n'a aucun sens causal.
 
-## La méthode : minimiser une distance {#sec-methode}
+## La méthode : minimiser une distance {#sec-02-methode}
 
 Pour un vecteur $b$ quelconque, les écarts entre les observations et la droite forment le vecteur $y - Xb$. Le critère des moindres carrés est le carré de sa longueur :
 
@@ -75,7 +75,7 @@ $$
 
 Quand $b$ varie, $Xb$ décrit un sous-espace de $\mathbb R^n$ : l'espace engendré par les colonnes de $X$, noté $\mathcal C(X)$. Minimiser $S(b)$, c'est donc chercher **le point de $\mathcal C(X)$ le plus proche de $y$**. La géométrie donne la réponse : c'est le pied de la perpendiculaire.
 
-![Le vecteur $y$, sa projection $\hat y$ sur l'espace des colonnes de $X$, et le résidu $\hat e$, perpendiculaire à cet espace.](../../commun/figures/projection){#fig-projection width=78%}
+![Le vecteur $y$, sa projection $\hat y$ sur l'espace des colonnes de $X$, et le résidu $\hat e$, perpendiculaire à cet espace.](../../commun/figures/projection){#fig-projection fig-alt="Le vecteur y au-dessus d'un plan, sa projection sur ce plan et le résidu, perpendiculaire au plan." width=78%}
 
 ::: {#def-projecteur}
 ## Projecteur orthogonal
@@ -142,7 +142,11 @@ Alors : (a) $H$ et $M$ sont des projecteurs orthogonaux ; (b) $\hat y = Hy$ et $
 :::
 
 ::: {.proof}
-**(a)** $H$ est symétrique, car $(X'X)^{-1}$ l'est. De plus $H^2 = X(X'X)^{-1}X'X(X'X)^{-1}X' = H$. Ensuite $M' = M$ et $M^2 = I_n - 2H + H^2 = I_n - H = M$.
+**(a)** $H$ est symétrique, car $(X'X)^{-1}$ l'est. De plus
+$$
+H^2 = X(X'X)^{-1}X'X(X'X)^{-1}X' = X(X'X)^{-1}X' = H .
+$$
+Ensuite $M' = M$ et $M^2 = I_n - 2H + H^2 = I_n - H = M$.
 **(b)** $\hat y = X\hat\beta = Hy$ d'après (2.6), puis $\hat e = y - \hat y = My$.
 **(c)** $HX = X(X'X)^{-1}X'X = X$, donc $MX = 0$ ; et $HM = H - H^2 = 0$.
 **(d)** La trace est invariante par permutation circulaire : $\operatorname{tr}(H) = \operatorname{tr}\big((X'X)^{-1}X'X\big) = \operatorname{tr}(I_k) = k$, et $\operatorname{tr}(M) = n - k$.
@@ -169,7 +173,7 @@ $$
 \tag{2.10}
 $$
 
-## Le calcul à la main {#sec-main}
+## Le calcul à la main {#sec-02-main}
 
 Prenons cinq ménages. Ces nombres sont **construits pour l'exercice** ; les données réelles viennent ensuite. Revenus et dépenses sont en centaines de francs :
 
@@ -225,7 +229,7 @@ $$
 
 **Lecture.** Sur 100 francs de revenu supplémentaire, 60 vont à l'alimentation. La constante est positive : la part alimentaire prédite passe de $0{,}4/2 + 0{,}6 = 80\ \%$ pour le ménage le plus pauvre à $0{,}4/10 + 0{,}6 = 64\ \%$ pour le plus riche.
 
-## La vérification dans trois langages {#sec-codes}
+## La vérification dans trois langages {#sec-02-codes}
 
 Le même calcul est maintenant appliqué à **235 ménages ouvriers européens du XIX^e^ siècle**. Ces données ont été utilisées par @koenker1982, puis par @koenker2001. Chaque script suit les équations (2.6) à (2.10) sans aucun package d'économétrie.
 
@@ -247,9 +251,9 @@ Les trois langages donnent les mêmes dix chiffres significatifs. Seule la derni
 
 **Pourquoi la décomposition QR ?** Les scripts n'inversent pas $X'X$ directement pour obtenir $\hat\beta$. Former $X'X$ élève au carré le conditionnement de $X$ (en norme 2), donc amplifie les erreurs d'arrondi quand les colonnes sont presque colinéaires. En écrivant $X = QR$, avec $Q'Q = I_k$ et $R$ triangulaire inversible, l'équation (2.5) devient $R\hat\beta = Q'y$. C'est la voie suivie par la fonction `lm` de R et par l'opérateur `\` de Julia pour une matrice rectangulaire ; `numpy.linalg.lstsq` utilise une décomposition en valeurs singulières.
 
-## L'interprétation économique {#sec-interpretation}
+## L'interprétation économique {#sec-02-interpretation}
 
-![Dépense alimentaire et revenu de 235 ménages, avec la droite des moindres carrés.](../../commun/figures/engel){#fig-engel width=88%}
+![Dépense alimentaire et revenu de 235 ménages, avec la droite des moindres carrés.](../../commun/figures/engel){#fig-engel fig-alt="Nuage de 235 ménages. La dépense alimentaire croît avec le revenu et sa dispersion augmente." width=88%}
 
 La droite estimée est
 
@@ -261,14 +265,14 @@ $$
 - **La constante.** Elle est positive et vaut plus de neuf fois son écart-type classique (15,96). La part alimentaire prédite diminue donc avec le revenu, conformément à la loi d'Engel. La valeur 147,48 n'est pas la dépense d'un ménage sans revenu : aucun ménage observé n'a un revenu inférieur à 377 francs.
 - **La précision.** L'écart-type classique de la pente est 0,0144. L'écart-type robuste HC1 est 0,0520, soit 3,6 fois plus. La figure montre pourquoi : la dispersion augmente avec le revenu, et H3 n'est pas crédible. C'est l'écart-type robuste qu'il faut publier.
 
-## Les limites {#sec-limites}
+## Les limites {#sec-02-limites}
 
 1. **Une projection n'est pas une cause.** L'équation (2.4) vaut pour n'importe quelles données. Lire $\hat\beta_1$ comme un effet du revenu demande H2, qu'aucun calcul fait à partir de $\hat e$ ne peut vérifier : les résidus sont orthogonaux à $X$ *par construction*.
 2. **La taille du ménage est absente.** Si elle est liée au revenu et à la dépense alimentaire, la pente mélange les deux influences. Ce biais est étudié dans le volume D-DIA.
 3. **La moyenne ne dit pas tout.** Quand la dispersion augmente avec le revenu, la relation peut différer entre petits et gros consommateurs. C'est l'objet de la régression quantile, que @koenker2001 illustrent précisément avec ces données.
 4. **Quelques points pèsent lourd.** Le ménage le plus riche (4 958 francs) est très éloigné des autres ; son poids $h_{ii}$ dans la projection est élevé.
 
-## Exercices {#sec-exercices}
+## Exercices {#sec-02-exercices}
 
 ::: {#exr-somme}
 ## Application
@@ -300,7 +304,7 @@ On partage $X = (X_1 \; X_2)$ et $\hat\beta = (\hat\beta_1', \hat\beta_2')'$. So
 Soit $A$ une matrice $k \times k$ inversible. Montrer que remplacer $X$ par $XA$ ne change ni $\hat y$ ni $\hat e$. En déduire l'exercice sur les unités.
 :::
 
-## Corrigés {#sec-corriges}
+## Corrigés {#sec-02-corriges}
 
 **@Exr-somme.** Le vecteur $y$ devient $y + \mathbf 1$, et $\mathbf 1$ est la première colonne de $X$. D'après (2.6), $\hat\beta$ augmente de $(X'X)^{-1}X'\mathbf 1 = (1, 0)'$. Le nouveau vecteur est donc $(1{,}4\,;\ 0{,}6)'$. Les résidus sont inchangés, car $M\mathbf 1 = 0$.
 
@@ -316,7 +320,7 @@ On multiplie par $X_2'$. Comme $X_2'\hat e = 0$, il vient $X_2'M_1y = X_2'M_1X_2
 
 **@Exr-invariance.** Tout vecteur $XAc$ s'écrit $X(Ac)$, et tout $Xc$ s'écrit $XA(A^{-1}c)$ : $\mathcal C(XA) = \mathcal C(X)$. La projection sur un même espace est la même, donc $\hat y$ et $\hat e$ ne changent pas. Le changement d'unité est le cas $A = \operatorname{diag}(1, 100)$.
 
-## Synthèse {#sec-synthese}
+## Synthèse {#sec-02-synthese}
 
 | Idée | Écriture | Condition |
 |:----|:----|:--|

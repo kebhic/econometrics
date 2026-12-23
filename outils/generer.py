@@ -5,6 +5,8 @@ modifiez le registre, puis relancez ce script.
 """
 import collections, html, json, math, pathlib, tomllib, unicodedata
 
+import site_web
+
 racine = pathlib.Path(__file__).resolve().parent.parent
 NOTE = "<!-- Fichier généré par outils/generer.py : ne pas modifier à la main. -->\n"
 NIVEAUX = ["L1", "L2", "L3", "M1", "M2", "D", "R"]
@@ -24,6 +26,7 @@ def ecrire(chemin, texte):
 
 B, V, M, R, H = (lire(n) for n in ("bibliotheques", "volumes", "modules", "ressources", "heritage"))
 DOCS = H["document"]
+TYPES = lire("types")
 mods = collections.defaultdict(list)
 for c, m in M.items():
     mods[m["volume"]].append(c)
@@ -56,9 +59,9 @@ ecrire("gouvernance/_gen_inventaire.qmd", tableau(
     [32, 17, 14, 19, 18], "Contenu des dépôts publics existants"))
 
 ecrire("gouvernance/_gen_bibliotheques.qmd", tableau(
-    ["", "Bibliothèque", "Volumes", "Frontière"],
+    ["Lettre", "Bibliothèque", "Volumes", "Frontière"],
     [(f"**{b}**", d["nom"], len(vols[b]), d["frontiere"]) for b, d in B.items()],
-    [5, 27, 11, 57], "Les treize bibliothèques et leurs frontières"))
+    [9, 25, 11, 55], "Les treize bibliothèques et leurs frontières"))
 
 ts = lambda i, vu=None: {p for q in V if i in V[q]["prerequis"] for p in {q} | ts(q)}
 aval = {i: len(ts(i)) for i in V}
@@ -113,12 +116,12 @@ def dos(i, prefixe):
     v = V[i]
     etat = "present" if i in actifs else ("matiere" if herit[i] else "planifie")
     lib = {"present": "commencé ici", "matiere": "planifié, matière existante", "planifie": "planifié"}[etat]
-    return (f'<a class="dos {etat}" style="--ep:{nch(i)}" href="{prefixe}bibliotheques/{i[0].lower()}.html#{i.lower()}" '
+    return (f'<a class="dos {etat}" style="--ep:{nch(i)}" href="{prefixe}{i[0].lower()}.html#{i.lower()}" '
             f'title="{html.escape(v["titre"])} ({niv(v)}) : {lib}"><span class="cote">{i}</span><span class="tit">{html.escape(v["titre"])}</span></a>')
 
 
 rayons = "".join(
-    f'<section class="rayon" style="--c:{d["couleur"]}"><h3><a href="bibliotheques/{b.lower()}.html"><b>{b}</b> {html.escape(d["nom"])}</a></h3>'
+    f'<section class="rayon" style="--c:{d["couleur"]}"><h2><a href="{b.lower()}.html"><b>{b}</b> {html.escape(d["nom"])}</a></h2>'
     f'<div class="livres">{"".join(dos(i, "") for i in vols[b])}</div></section>' for b, d in B.items())
 n_mat = sum(1 for i in V if herit[i] and i not in actifs)
 ecrire("commun/web/_etagere.qmd", NOTE + '```{=html}\n<div class="etagere">' + rayons + "</div>\n"
@@ -147,7 +150,7 @@ for b, d in B.items():
         res = [(j, r) for j, r in R.items() if r["volume"] == i]
         if res:
             s += "**Disponible :**\n\n" + "\n".join(
-                f"- {r['titre']} : " + ", ".join(f"[{t}]({u if u.startswith('http') else '../' + u})" for t, u in r["liens"].items()) for _, r in res) + "\n\n"
+                f"- [{r['titre']}](../fiches/{j.lower()}.qmd) ({TYPES[r['type']]['nom'].lower()})" for j, r in res) + "\n\n"
         if herit[i]:
             s += "**Documents de cours déjà en ligne sur ce thème :** " + " ; ".join(f"[{h['titre']}]({h['url']})" for h in herit[i]) + ".\n\n"
         if mods[i]:
@@ -155,58 +158,15 @@ for b, d in B.items():
     ecrire(f"bibliotheques/{b.lower()}.qmd", s)
 s = f'---\ntitle: "Les treize bibliothèques"\nsubtitle: "{len(V)} volumes et {total} chapitres prévus."\n---\n\n{NOTE}\n'
 s += "\n".join(f"- **[{b}. {d['nom']}]({b.lower()}.qmd)** ({len(vols[b])} volume{'s' if len(vols[b]) > 1 else ''})  \n  {d['objet']}" for b, d in B.items())
+s = s.replace("\n\n- **[A.", "\n\nChaque dos est un volume ; son épaisseur suit le nombre de chapitres prévus. Un dos plein contient déjà quelque chose ici.\n\n{{< include ../commun/web/_etagere.qmd >}}\n\n## La liste\n\n- **[A.", 1)
 ecrire("bibliotheques/index.qmd", s)
-
-# ---------------------------------------------------------------- catalogue filtrable
-L = []
-for i, r in R.items():
-    L.append((i, r["titre"], r["type"], r["volume"][:1], r["niveaux"], r["statut"], r["liens"], f"v{r['version']}, {r['mise_a_jour']:%d/%m/%Y}"))
-for d in DOCS:
-    v0 = d["volumes"][0]
-    nv = sorted({n for v in d["volumes"] for n in V[v]["niveaux"]}, key=NIVEAUX.index)
-    L.append(("", d["titre"], "Document de cours", v0[0], nv, "À reprendre", {"PDF": d["url"]}, f"{milliers(d['pages'])} pages, site {d['site']}"))
-for i, v in V.items():
-    if i not in actifs:
-        L.append((i, v["titre"], "Volume", i[0], v["niveaux"], v["statut"], {"Fiche": f"bibliotheques/{i[0].lower()}.html#{i.lower()}"}, f"{nch(i)} chapitres, vague {v['vague']}"))
-opt = lambda vals: "".join(f'<option value="{html.escape(a)}">{html.escape(t)}</option>' for a, t in vals)
-corps = "".join(
-    f'<tr data-b="{b}" data-n="{" ".join(n)}" data-s="{html.escape(s)}"><td class="cote">{i or "&ndash;"}</td><td>{html.escape(t)}<small>{html.escape(x)}</small></td>'
-    f'<td>{ty}</td><td>{" ".join(n)}</td><td>{s}</td><td>{" ".join(f"<a href={json.dumps(u)}>{html.escape(k)}</a>" for k, u in li.items())}</td></tr>'
-    for i, t, ty, b, n, s, li, x in L)
-ecrire("catalogue.qmd", f'''---
-title: "Catalogue"
-subtitle: "Tout ce qui existe et tout ce qui est prévu, avec son état réel."
-toc: false
-page-layout: full
----
-
-{NOTE}
-```{{=html}}
-<form class="filtres" onsubmit="return false">
-<label>Rechercher <input id="q" type="search" placeholder="cointégration, D-REG, Python"></label>
-<label>Bibliothèque <select id="fb"><option value="">toutes</option>{opt((b, b + ". " + d["nom"]) for b, d in B.items())}</select></label>
-<label>Niveau <select id="fn"><option value="">tous</option>{opt(NOM_NIV.items())}</select></label>
-<label>État <select id="fs"><option value="">tous</option>{opt((x, x) for x in sorted({l[5] for l in L}))}</select></label>
-<output id="nb" aria-live="polite"></output></form>
-<div class="defile"><table class="catalogue"><thead><tr><th>Identifiant</th><th>Titre</th><th>Type</th><th>Niveaux</th><th>État</th><th>Accès</th></tr></thead><tbody>{corps}</tbody></table></div>
-<p id="vide" hidden>Aucune ressource ne correspond. Élargissez un filtre.</p>
-<script>
-(function(){{const $=i=>document.getElementById(i),N=s=>s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase(),
-T=[...document.querySelectorAll(".catalogue tbody tr")];T.forEach(t=>t._x=N(t.textContent));
-function f(){{const q=N($("q").value.trim());let n=0;T.forEach(t=>{{const ok=(!q||t._x.includes(q))&&(!$("fb").value||t.dataset.b===$("fb").value)
-&&(!$("fn").value||t.dataset.n.split(" ").includes($("fn").value))&&(!$("fs").value||t.dataset.s===$("fs").value);t.hidden=!ok;n+=ok}});
-$("nb").textContent=n+(n>1?" ressources":" ressource");$("vide").hidden=n>0}}
-["q","fb","fn","fs"].forEach(i=>$(i).addEventListener("input",f));f()}})();
-</script>
-```
-''')
 
 # ---------------------------------------------------------------- glossaire
 G = lire("glossaire")["terme"]
 cle = lambda x: "".join(c for c in unicodedata.normalize("NFD", x.lower()) if not unicodedata.combining(c))
 g = f'---\ntitle: "Glossaire français-anglais"\nsubtitle: "{len(G)} termes. Chacun renvoie au volume qui le traite."\ntoc: false\n---\n\n{NOTE}\n'
 for t in sorted(G, key=lambda t: cle(t["fr"])):
-    g += f"**{t['fr']}** (*{t['en']}*)\n: {t['definition']} [{t['volume']}](bibliotheques/{t['volume'][0].lower()}.qmd#{t['volume'].lower()})\n\n"
+    g += f"[**{t['fr']}**]{{#{site_web.ancre(t['fr'])}}} (*{t['en']}*)\n: {t['definition']} [{t['volume']}](bibliotheques/{t['volume'][0].lower()}.qmd#{t['volume'].lower()})\n\n"
 ecrire("glossaire.qmd", g)
 
 # ---------------------------------------------------------------- suivi
@@ -218,7 +178,7 @@ s += tableau(["Ressource", "Version", "Statut", "Compilation", "Calculs", "Réf�
                r["controles"]["relecture"] or "**à faire**") for i, r in R.items()], [20, 9, 16, 14, 12, 13, 16], "Ressources produites et contrôles réellement effectués")
 s += f"\n## Ce qui est en cours et ce qui reste\n\n"
 s += tableau(["Statut", "Volumes"], [(k, n) for k, n in st.items()], [60, 40], "Volumes par statut")
-s += f"\nChapitres rédigés dans ce dépôt : **1 sur {total}**. Chapitres validés par un relecteur : **0**.\n\n"
+s += f"\nChapitres rédigés dans ce dépôt : **2 sur {total}**. Chapitres validés par un relecteur : **0**.\n\n"
 s += "## Ce qui nécessite une vérification\n\nLes ressources en « Première version » attendent une relecture ligne à ligne par un spécialiste.\n\n"
 s += (racine / "gouvernance/_etapes.md").read_text(encoding="utf-8")
 ecrire("gouvernance/suivi.qmd", s)
@@ -257,4 +217,5 @@ for k, (nom, a, z, c) in enumerate(bornes):
     t += f"\\fill[{c}{'' if c != 'laiton' else '!65'}] ({X(a):.2f},{y:.2f}) rectangle ({X(z):.2f},{y - .36:.2f});"
     t += (f"\\node[anchor=west] at ({X(z) + .08:.2f},{y - .18:.2f}) {{{nom}}};\n" if z < fin - 2.6 else f"\\node[anchor=east] at ({X(a) - .08:.2f},{y - .18:.2f}) {{{nom}}};\n")
 ecrire("commun/figures/src/calendrier.tex", t + "\\end{tikzpicture}\n\\end{document}")
-print(f"{len(B)} pages de bibliothèques, catalogue de {len(L)} lignes ; fin du calendrier : {x:.2f}")
+site_web.tout()
+print(f"{len(B)} pages de bibliothèques ; fin du calendrier : {x:.2f}")
