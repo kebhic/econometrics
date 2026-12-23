@@ -1,9 +1,7 @@
 # Sélection de modèles et inférence après sélection, équations (8.1) à (8.9), NumPy
-import csv
 import numpy as np
 
-with open("../donnees/croissance.csv", encoding="utf-8") as fichier:
-    d = np.array(list(csv.reader(fichier))[1:], float)
+d = np.loadtxt("../donnees/croissance.csv", delimiter=",", skiprows=1)
 y, x, W = d[:, 0], d[:, 1], d[:, 2:]; n, p = W.shape
 
 def pval(t, nu):                                               # p-valeur de Student : aire, méthode de Simpson

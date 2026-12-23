@@ -89,6 +89,11 @@ def main():
                 if r.keys() != res[0].keys() or not all(egal(r[c], res[0][c]) for c in r):
                     err.append(f"{dos.parent.parent.name}/{nom} : les sorties enregistrées divergent")
 
+    # Les carnets lisent les données par une adresse web : open() de Python n'en est pas capable.
+    for f in (pathlib.Path(__file__).resolve().parent.parent / "manuels").glob("*/code/*.py"):
+        if 'open("../donnees' in f.read_text(encoding="utf-8"):
+            err.append(f"{f.name} : lire les données avec NumPy, open() échoue dans le carnet en ligne")
+
     import site_web
     err += site_web.controle_contrastes()
     for k, x in site_web.S.items():
