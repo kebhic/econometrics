@@ -13,9 +13,11 @@ E = html.escape
 def publies():
     """Chapitres rédigés, lus dans manuels/ : {("D-REG", 1): "lecture/d-reg/01-modele.html", ...}."""
     base = pathlib.Path(__file__).resolve().parent.parent
-    return {(q.parent.parent.name.upper(), int(q.name[1:3])): f"lecture/{q.parent.parent.name}/{q.stem[1:]}.html"
-            for q in sorted(base.glob("manuels/*/chapitres/_[0-9][0-9]-*.qmd"))
-            if "\nÀ rédiger.\n" not in q.read_text(encoding="utf-8")}
+    P = {(q.parent.parent.name.upper(), int(q.name[1:3])): f"lecture/{q.parent.parent.name}/{q.stem[1:]}.html"
+         for q in base.glob("manuels/*/chapitres/_[0-9][0-9]-*.qmd")
+         if "\nÀ rédiger.\n" not in q.read_text(encoding="utf-8")}
+    rang = list(V)   # ordre du registre, qui est l'ordre d'apprentissage
+    return dict(sorted(P.items(), key=lambda x: (rang.index(x[0][0]), x[0][1])))
 
 
 def lire(nom):
@@ -122,13 +124,14 @@ LEG = {
     "gradient": "Descente de gradient sur f(t) = (t − 2)², depuis t = −2,5. Un pas trop petit avance lentement, un pas supérieur à 1 diverge.",
     "ar1": "Série simulée de 200 dates, y(t) = φ y(t − 1) + e(t). Les chocs e(t) sont les mêmes pour toutes les valeurs de φ ; seule la mémoire change.",
     "regles": "Simulation sur les revenus des 235 ménages d'Engel. À chaque tirage, on fabrique de nouvelles dépenses avec une vraie pente de 0,485 et des erreurs normales de même variance, puis on applique les trois règles. Toutes visent juste en moyenne ; la première se disperse le moins.",
+    "colineaire": "Trois cents échantillons simulés, avec les mêmes tirages au sort pour tous les réglages. Les vrais effets sont 2 et 3, l'erreur a une variance de 16 et les deux variables une variance de 1. L'ellipse contient 95 % des estimations en moyenne. Augmentez la corrélation : le nuage s'étire le long de la droite où la somme des effets vaut 5. Augmentez ensuite le nombre d'observations.",
     "prevision": "175 pays en 2019, Penn World Table 10.01, en milliers de dollars par habitant. La bande contient 95 % des pays si le modèle est juste. Changez de forme, puis déplacez le PIB du pays à prévoir vers les valeurs faibles, et vers les valeurs fortes.",
     "groupes": "144 pays en 2019, Penn World Table 10.01. En ambre, les 41 pays d'Afrique. Choisissez un modèle : une seule droite, deux droites parallèles, ou deux droites libres. La somme des carrés des résidus diminue toujours quand le modèle s'enrichit ; la question est de savoir si elle diminue assez.",
     "student": "Entrez vos propres nombres, avec une virgule ou un point. Au départ : l'effet du capital humain dans 144 pays, avec l'écart-type classique. Remplacez 0,175 par 0,263, l'écart-type robuste, et regardez la conclusion changer. La statistique est tracée au bord du cadre si elle dépasse 6.",
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -222,14 +225,32 @@ def accueil():
 {figure_demo("regression", LEG["regression"], auto=True)}
 </div></div>'''))
     ecrire("commun/web/_domaines.qmd", NOTE + brut('<ul class="grille">' + "".join(carte(k) for k in S) + "</ul>"))
-    vol = next(iter(publies()))[0]
-    ecrire("commun/web/_a-lire.qmd", NOTE + brut(sommaire(vol, court=True)) + "\n" + brut(f'<div class="actions"><a class="bouton" href="lecture/{vol.lower()}/index.html">Sommaire du volume</a><a class="bouton second" href="telechargements/{vol}-MAN.pdf">Manuel PDF</a></div>'))
+    ecrire("commun/web/_a-lire.qmd", NOTE + brut(rayon()))
     ecrire("commun/web/_progression.qmd", NOTE + brut('<ol class="progression">' + "".join(
         f'<li><h3><a href="parcours.html#{n.lower()}">{E(x["nom"])}</a></h3><p>{E(x["bref"])}</p></li>' for n, x in N.items()) + "</ol>"))
     L = [r for _, _, r in sorted(((r["mise_a_jour"], k, r) for k, r in enumerate(R.values())), key=lambda x: x[:2], reverse=True)]
     blocs = [("Manuels", ("MAN", "DOS")), ("Présentations", ("BEA",)), ("Code et carnets", ("COD", "CAR")), ("Animations et illustrations", ("INT", "ANI", "VID"))]
     ecrire("commun/web/_recents.qmd", NOTE + brut('<div class="duo">' + "".join(
         f"<div><h3>{t}</h3>{liste_ressources(x[:4])}</div>" for t, ty in blocs if (x := [r for r in L if r["type"] in ty])) + "</div>"))
+
+
+def barre(faits, n):
+    return f'<div class="avancement" role="img" aria-label="{len(faits)} chapitre{"s" if len(faits) > 1 else ""} rédigé{"s" if len(faits) > 1 else ""} sur {n}">' + "".join(f'<i class="{"fait" if k in faits else ""}"></i>' for k in range(1, n + 1)) + "</div>"
+
+
+def rayon(d=""):
+    """Accueil : une ligne par volume commencé, puis le dernier chapitre écrit."""
+    pub, h = publies(), ""
+    for vol in dict.fromkeys(v for v, _ in pub):
+        faits = [k for v, k in pub if v == vol]
+        rev = (racine / f"manuels/{vol.lower()}/revision/_fiches.qmd").exists()
+        h += (f'<li><p class="cote">{vol}</p><h3><a href="{d}lecture/{vol.lower()}/index.html">{E(V[vol]["titre"])}</a></h3>{barre(faits, nch(vol))}'
+              f'<p class="compte">{len(faits)} chapitre{"s" if len(faits) > 1 else ""} sur {nch(vol)}, niveau {" et ".join(V[vol]["niveaux"])}</p>'
+              f'<p class="liens"><a href="{d}lecture/{pathlib.Path(vol.lower()) / pathlib.Path(pub[vol, faits[0]]).name}">Commencer</a><a href="{d}telechargements/{vol}-MAN.pdf">Manuel PDF</a>'
+              + (f'<a href="{d}lecture/{vol.lower()}/revision.html">Fiches de révision</a>' if rev else "") + "</p></li>")
+    vol = list(LEC)[-1]; k = int(list(LEC[vol])[-1])
+    return (f'<ul class="en-lecture">{h}</ul><p class="dernier"><span>Dernier chapitre écrit</span><a href="{d}{pub[vol, k]}">{E(V[vol]["chapitres"][k - 1])}</a><span>{E(LEC[vol][str(k)]["question"])}</span></p>'
+            f'<div class="actions"><a class="bouton second" href="{d}lecture/index.html">Tous les chapitres à lire</a></div>')
 
 
 def sommaire(vol, d="", court=False):
@@ -265,7 +286,11 @@ SCRIPTS = '<script src="{0}commun/web/js/engel.js"></script><script src="{0}comm
 
 def lecture():
     pub = publies()
-    for vol in sorted({v for v, _ in pub}):
+    t = f'---\ntitle: "Lire en ligne"\nsubtitle: "Tous les chapitres écrits, volume par volume, dans l\'ordre d\'apprentissage."\nsidebar: false\n---\n\n{NOTE}\n'
+    for vol in dict.fromkeys(v for v, _ in pub):
+        t += f"## {V[vol]['titre']} {{#{vol.lower()}}}\n\n" + brut(barre([k for w, k in pub if w == vol], nch(vol)) + sommaire(vol, "../", court=True)) + f"\n[Page du volume {vol}]({vol.lower()}/index.qmd)\n\n"
+    ecrire("lecture/index.qmd", t)
+    for vol in dict.fromkeys(v for v, _ in pub):
         v, man, dos = V[vol], f"{vol}-MAN", vol.lower()
         faits = [k for w, k in pub if w == vol]
         rev = (racine / f"manuels/{dos}/revision/_fiches.qmd").exists()
@@ -292,14 +317,20 @@ def lecture():
                 t += brut(SCRIPTS.format("../../")) + "\n"
             voisins = "".join(f'<a class="{c}" href="{pathlib.Path(pub[vol, n]).name}"><span>{a}</span>{E(v["chapitres"][n-1])}</a>' if n in faits else ""
                               for n, a, c in ((k - 1, "Chapitre précédent", "avant"), (k + 1, "Chapitre suivant", "apres")))
+            if k == len(v["chapitres"]):
+                suite = next((w for w, c in pub if vol in V[w]["prerequis"] and c == 1), None)
+                if suite:
+                    voisins += f'<a class="apres" href="../{suite.lower()}/index.html"><span>Volume suivant</span>{E(V[suite]["titre"])}</a>'
             t += "## Références {.unnumbered}\n\n::: {#refs}\n:::\n\n" + brut(f'<nav class="voisins" aria-label="Chapitres voisins">{voisins}<a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>')
             ecrire(f"lecture/{dos}/{stem}.qmd", t)
         n, N2 = len(faits), len(v["chapitres"])
         t = f'---\npagetitle: "{v["titre"]} | ECONOMETRICS"\ntoc: false\nsidebar: false\nbody-classes: volume\n---\n\n{NOTE}\n'
         t += brut(f'<nav class="fil" aria-label="Fil d\'Ariane"><a href="../../index.html">Accueil</a> › <a href="../../sections/{section_de[vol[0]]}.html">{E(S[section_de[vol[0]]]["titre"])}</a> › {vol}</nav>'
-                  f'<titre-page>{E(v["titre"])}</titre-page><p class="chapeau">{n} chapitres rédigés sur {N2}, en première version. Chaque chapitre part d\'une question économique, démontre, calcule à la main, puis vérifie sur des données réelles.</p>'
-                  f'<div class="avancement" role="img" aria-label="{n} chapitres rédigés sur {N2}">' + "".join(f'<i class="{"fait" if k in faits else ""}"></i>' for k in range(1, N2 + 1)) + "</div>"
+                  f'<titre-page>{E(v["titre"])}</titre-page><p class="chapeau">{n} chapitre{"s" if n > 1 else ""} rédigé{"s" if n > 1 else ""} sur {N2}, en première version. Chaque chapitre part d\'une question économique, démontre, calcule à la main, puis vérifie sur des données réelles.</p>'
+                  + barre(faits, N2) +
                   f'<div class="actions"><a class="bouton" href="{pathlib.Path(pub[vol, faits[0]]).name}">Commencer la lecture {icone("arrow-right")}</a><a class="bouton second" href="../../telechargements/{man}.pdf">Manuel PDF</a>' + ('<a class="bouton second" href="revision.html">Fiches de révision</a>' if rev else "") + "</div>")
+        if (racine / f"manuels/{dos}/_guide.qmd").exists():
+            t += f"\n## Quel chapitre pour votre problème ?\n\n{{{{< include ../../manuels/{dos}/_guide.qmd >}}}}\n"
         t += "\n## Les chapitres\n\n" + brut(sommaire(vol, "../../"))
         t += "\n## Avant de commencer\n\n" + "Ce volume demande : " + ", ".join(f"[{p}, {V[p]['titre']}](../../{url_vol(p)})" for p in v["prerequis"]) + ".\n"
         t += "\n## Présentations, codes et carnets\n\n" + brut(liste_ressources([r for r in R.values() if r["volume"] == vol and r["type"] != "MAN"], "../../"))

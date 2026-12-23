@@ -1,0 +1,126 @@
+---
+title: "La multicolinéarité"
+subtitle: "D-DIA, chapitre 1, Licence 3 et Master 1"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## Un résultat étrange
+
+On étudie l'emploi aux États-Unis, de 1947 à 1962.
+
+| Modèle | effet du PNB |
+|:--|--:|
+| trois variables | $+0{,}041$ |
+| six variables | $-0{,}036$ |
+
+\cle{Le signe change. Pourquoi ?}
+
+## Des variables qui montent ensemble
+
+Le PNB monte. Les prix montent. La population monte.
+
+Elles montent les mêmes années.
+
+\cle{Les données ne peuvent pas\\ séparer leurs effets.}
+
+## Le bon mot
+
+C'est la **multicolinéarité** (des variables explicatives liées entre elles).
+
+- Les coefficients restent sans biais.
+- Les tests restent justes.
+- Mais les coefficients sont imprécis.
+
+\cle{Aucune hypothèse n'est violée.}
+
+## Mesurer le lien
+
+$$\text{VIF}_j = \frac{1}{1 - R_j^2}$$
+
+C'est le **facteur d'inflation** (il multiplie la variance).
+
+| $R_j^2$ | VIF | écart-type multiplié par |
+|--:|--:|--:|
+| 0,50 | 2 | 1,4 |
+| 0,90 | 10 | 3,2 |
+| 0,99 | 100 | 10 |
+
+## À la main : quatre magasins
+
+Télévision : $x_1 = (1, 3, 5, 7)$. En ligne : $x_2 = (2, 2, 4, 8)$.
+
+Ventes : $y = (8, 16, 20, 40)$.
+
+$$r^2 = \frac{20^2}{20 \times 24} = \frac{5}{6} \qquad\qquad \text{VIF} = 6$$
+
+$$\hat\beta_1 = 2 \qquad\qquad \hat\beta_2 = 3$$
+
+## La somme est mieux connue
+
+$$s^2S^{-1} = \begin{pmatrix} 6 & -5 \\ -5 & 5 \end{pmatrix}$$
+
+- La variance de $\hat\beta_1$ est 6.
+- La variance de la somme est $6 + 5 - 10 = 1$.
+
+\cle{On connaît l'effet total.\\ On ne sait pas le partager.}
+
+## Une image
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[color=texte]
+\begin{axis}[width=8.4cm,height=6cm,axis equal image,xlabel={premier effet},ylabel={second effet},xmin=0,xmax=4,ymin=1.2,ymax=4.8,
+axis lines=left,axis line style={discret},tick style={discret},ticklabel style={font=\scriptsize,color=texte},label style={font=\small,color=texte}]
+\addplot[accent,line width=1.4pt,domain=0:360,samples=120]({2+.4896*cos(x)},{3+.4896*sin(x)});
+\addplot[vif,line width=1.4pt,domain=0:360,samples=160]({2+.7071*(2.1893*cos(x)+.3506*sin(x))},{3+.7071*(-2.1893*cos(x)+.3506*sin(x))});
+\node[accent,font=\scriptsize] at (axis cs:2.95,3.45) {sans lien};
+\node[vif,font=\scriptsize,anchor=west] at (axis cs:.75,4.6) {corrélation 0,95};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+```
+
+Le nuage des estimations s'allonge dans une seule direction.
+
+## Faut-il un seuil ?
+
+On étudie 144 pays. Le VIF du capital est 5.
+
+Pourtant son effet est 0,73, à 0,04 près.
+
+\cle{On juge l'écart-type.\\ On ne juge pas le VIF.}
+
+## Que faire ?
+
+- Ne rien faire, si la précision suffit.
+- Estimer la somme des effets.
+- Réécrire le modèle.
+- Chercher d'autres données.
+
+\cle{Aucun calcul ne crée d'information.}
+
+## Le danger
+
+On retire une variable. Le coefficient devient précis.
+
+Mais il répond à une autre question.
+
+\cle{L'imprécision s'affiche.\\ Le biais, lui, reste caché.}
+
+## Ce qu'il faut retenir
+
+- Des variables liées donnent des effets **imprécis**.
+- Rien n'est faux : l'écart-type dit la vérité.
+- La somme peut rester **bien connue**.
+
+\cle{La réponse vient des données,\\ pas d'une formule.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Longley, 1967, doi 10.1080/01621459.1967.10500896 ; Penn World Table 10.01.}

@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.10.0, 23 décembre 2026
+
+- Ouverture du volume D-DIA, « Diagnostics, moindres carrés généralisés et inférence robuste ».
+- D-DIA, chapitre 1, « Multicolinéarité » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Figure interactive « Deux effets difficiles à séparer ».
+- Accueil : un rayon par volume commencé et le dernier chapitre écrit. Page « Lire en ligne », qui réunit tous les chapitres. Guide « Quel chapitre pour votre problème ? » sur la page de D-DIA.
+
 ## 0.9.0, 23 décembre 2026
 
 - D-REG, chapitre 8, « Forme fonctionnelle et prévision » : manuel, page web, Beamer clair et sombre, codes, carnets et quiz. Le volume est complet, en première version.

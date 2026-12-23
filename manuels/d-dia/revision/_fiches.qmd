@@ -1,0 +1,31 @@
+## 1. Multicolinéarité {#fiche-01}
+
+**La question.** Comment séparer les effets de variables qui bougent ensemble ?
+
+**L'idée.** Le lien ne crée pas de biais. Il gonfle la variance de chaque coefficient, mais pas celle de leur somme.
+
+$$
+\mathbb V(\hat\beta_j \mid X) = \frac{\sigma^2}{S_{jj}} \times \text{VIF}_j , \qquad \text{VIF}_j = \frac{1}{1 - R_j^2} = (R^{-1})_{jj}
+$$
+
+$$
+\mathbb V(c'\hat\beta \mid X) = \sigma^2\,c'(X'X)^{-1}c , \qquad \kappa = \sqrt{\lambda_1/\lambda_p}
+$$
+
+**À savoir faire**
+
+- Calculer un VIF à partir d'une corrélation, et le facteur $\sqrt{\text{VIF}}$ de l'écart-type.
+- Calculer la variance d'une somme de coefficients.
+- Dire ce que devient la question quand on retire une variable.
+
+**L'exemple.** $x_1 = (1, 3, 5, 7)$, $x_2 = (2, 2, 4, 8)$, $y = (8, 16, 20, 40)$ : VIF = 6, coefficients 2 et 3, variances 6 et 5, variance de la somme 1.
+
+**Ce qu'il faut vérifier.** Les écarts-types sont-ils trop grands *pour la question posée* ? Les signes changent-ils quand on retire une observation ?
+
+**Le piège.** « VIF supérieur à 10, donc on retire la variable. » Aucun seuil ne décide à notre place, et l'oubli d'une variable utile crée un biais.
+
+::: {.a-refaire}
+**À refaire sans regarder.** $x_1$ et $x_2$ ont une corrélation de 0,8. Calculer le VIF. L'écart-type de $\hat\beta_1$ est multiplié par combien ? Pour des variables réduites, comparer les variances de la somme et de la différence.
+
+**Réponse.** VIF $= 1/(1 - 0{,}64) \approx 2{,}78$ ; l'écart-type est multiplié par $1/0{,}6 \approx 1{,}67$. Le rapport des variances est $\frac{1 + 0{,}8}{1 - 0{,}8} = 9$ : la différence est neuf fois plus variable que la somme.
+:::

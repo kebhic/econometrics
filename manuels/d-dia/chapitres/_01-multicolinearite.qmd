@@ -1,0 +1,320 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- expliquer pourquoi deux variables liées rendent les coefficients imprécis ;
+- calculer un facteur d'inflation de la variance (VIF) et dire ce qu'il mesure ;
+- reconnaître ce que les données savent encore dire, malgré le lien ;
+- choisir une réponse adaptée, et souvent décider de ne rien faire.
+:::
+
+## Le problème économique {#sec-01-probleme}
+
+En 1967, James Longley explique l'emploi total aux États-Unis de 1947 à 1962 [@longley1967]. Il a seize années et six variables explicatives : le produit national brut (PNB), les prix, les chômeurs, l'armée, la population et l'année.
+
+On s'attend à un résultat simple : quand la production est plus forte, l'emploi est plus fort. Or, avec les six variables, le coefficient du PNB est **négatif**. Avec trois variables seulement, il est positif et très précis. Le $R^2$ dépasse pourtant 0,98 dans les deux cas.
+
+Le PNB, les prix et la population ont augmenté presque ensemble, année après année. **Comment séparer les effets de variables qui ne bougent jamais l'une sans l'autre ?** C'est le problème de la multicolinéarité (*multicollinearity*).
+
+## Le modèle {#sec-01-modele}
+
+Le modèle est celui du volume D-REG :
+
+$$
+y = X\beta + u , \qquad y_i = \beta_0 + \beta_1x_{i1} + \dots + \beta_px_{ip} + u_i .
+\tag{1.1}
+$$
+
+Il a $k = p + 1$ coefficients. On distingue deux situations.
+
+- **Colinéarité exacte.** Une colonne de $X$ est une combinaison des autres. Alors $X'X$ n'a pas d'inverse, et $\hat\beta$ n'est pas unique. C'est une erreur d'écriture, comme le piège des indicatrices.
+- **Multicolinéarité.** Les colonnes sont liées, mais pas exactement. L'estimateur existe. Il est imprécis.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $S_{jj}$ | somme des carrés des écarts de $x_j$ à sa moyenne |
+| $R_j^2$ | $R^2$ de la régression de $x_j$ sur les autres variables explicatives |
+| $R$ | matrice des corrélations entre les variables explicatives, $p \times p$ |
+| $\lambda_1 \geq \dots \geq \lambda_p$ | valeurs propres de $R$ |
+| $\text{VIF}_j$ | facteur d'inflation de la variance de $\hat\beta_j$ |
+
+: Symboles du chapitre {tbl-colwidths="[24,76]"}
+
+## Les hypothèses {#sec-01-hypotheses}
+
+**La multicolinéarité ne viole aucune hypothèse.** C'est le point le plus important du chapitre.
+
+| Hypothèse | Est-elle touchée ? |
+|:----|:------|
+| **H1**, colonnes indépendantes | non, sauf si le lien est exact |
+| **H2**, $\mathbb E(u \mid X) = 0$ | non : les coefficients restent sans biais |
+| **H3**, variance constante, pas de corrélation | non : les écarts-types affichés sont justes |
+| **H4**, erreurs normales | non : les tests restent valables |
+
+: Ce que la multicolinéarité ne change pas {tbl-colwidths="[42,58]"}
+
+Le théorème de Gauss-Markov s'applique donc toujours. Un grand écart-type n'est pas une erreur de calcul. C'est un **message exact** : les données contiennent peu d'information sur cet effet.
+
+## La méthode : mesurer, comprendre, décider {#sec-01-methode}
+
+### Le facteur d'inflation de la variance
+
+Le chapitre 4 du volume D-REG a établi que
+
+$$
+\mathbb V(\hat\beta_j \mid X) = \frac{\sigma^2}{S_{jj}} \times \frac{1}{1 - R_j^2} .
+\tag{1.2}
+$$
+
+Le premier facteur est la variance que l'on aurait si $x_j$ n'était liée à aucune autre variable. Le second dit de combien elle est multipliée. On l'appelle **facteur d'inflation de la variance** (*variance inflation factor*, VIF), un terme employé par @marquardt1970 :
+
+$$
+\text{VIF}_j = \frac{1}{1 - R_j^2} .
+\tag{1.3}
+$$
+
+L'écart-type, lui, est multiplié par $\sqrt{\text{VIF}_j}$. Un VIF de 4 double l'écart-type.
+
+::: {#thm-vif}
+## Tous les VIF en une seule matrice
+
+Si $R$ est la matrice des corrélations des variables explicatives, alors
+
+$$
+\text{VIF}_j = \big(R^{-1}\big)_{jj} .
+\tag{1.4}
+$$
+:::
+
+::: {.proof}
+Le VIF ne dépend pas de l'unité, car $R_j^2$ n'en dépend pas. On peut donc centrer et réduire chaque variable. La matrice des variables transformées, $Z$, vérifie $Z'Z = (n-1)R$. La variance des coefficients est alors $\sigma^2(Z'Z)^{-1} = \frac{\sigma^2}{n-1}R^{-1}$, et son $j$-ième élément diagonal est $\frac{\sigma^2}{n-1}(R^{-1})_{jj}$. Or $S_{jj} = n - 1$ pour une variable réduite, donc (1.2) donne $\frac{\sigma^2}{n-1}\text{VIF}_j$ pour le même élément. Les deux expressions sont égales.
+:::
+
+### Ce que les données savent encore dire
+
+Un coefficient imprécis ne rend pas tout imprécis. Pour un effet combiné $c'\beta$,
+
+$$
+\mathbb V(c'\hat\beta \mid X) = \sigma^2\,c'(X'X)^{-1}c .
+\tag{1.5}
+$$
+
+Prenons deux variables réduites, de corrélation $r$ positive. Alors
+$\mathbb V(\hat\beta_1 + \hat\beta_2) = \frac{2\sigma^2}{(n-1)(1 + r)}$ et $\mathbb V(\hat\beta_1 - \hat\beta_2) = \frac{2\sigma^2}{(n-1)(1 - r)}$. Quand $r$ approche de 1, la variance de la **différence** explose, et celle de la **somme** diminue. Les données connaissent l'effet total ; elles ne savent pas le partager.
+
+::: {#prp-directions}
+## Directions bien connues, directions mal connues
+
+Les variables étant centrées et réduites, soit $v_j$ un vecteur propre de $R$, de norme 1, et $\lambda_j$ sa valeur propre. Alors
+
+$$
+\mathbb V(v_j'\hat\beta \mid X) = \frac{\sigma^2}{(n-1)\,\lambda_j} , \qquad
+\kappa = \sqrt{\frac{\lambda_1}{\lambda_p}} .
+\tag{1.6}
+$$
+
+Le nombre $\kappa$, appelé **nombre de condition** (*condition number*), est le rapport entre l'écart-type de la combinaison la moins bien estimée et celui de la mieux estimée.
+:::
+
+::: {.proof}
+Si $Rv_j = \lambda_jv_j$, alors $R^{-1}v_j = v_j/\lambda_j$. D'après (1.5), avec $c = v_j$ et $(Z'Z)^{-1} = R^{-1}/(n-1)$, la variance vaut $\frac{\sigma^2}{n-1}v_j'R^{-1}v_j = \frac{\sigma^2}{(n-1)\lambda_j}v_j'v_j$, et $v_j'v_j = 1$. Le rapport des écarts-types extrêmes est $\sqrt{\lambda_1/\lambda_p}$.
+:::
+
+Attention : $\kappa$ dépend de l'échelle et du centrage des variables. @belsley1984 rappelle que centrer peut masquer un lien avec la constante. On dit donc toujours sur quelle matrice il est calculé. Ici, c'est la matrice des corrélations.
+
+### Faut-il retirer une variable ?
+
+Retirer $x_2$ rend $\hat\beta_1$ plus précis, mais crée un biais si $\beta_2 \neq 0$. On compare les deux avec l'erreur quadratique moyenne, EQM = variance + biais².
+
+::: {#prp-omission}
+## Quand l'oubli améliore la précision
+
+Avec deux variables explicatives, l'EQM de la pente de $x_1$ est plus petite **sans** $x_2$ si et seulement si
+
+$$
+\frac{\beta_2^2}{\mathbb V(\hat\beta_2 \mid X)} < 1 .
+\tag{1.7}
+$$
+:::
+
+::: {.proof}
+Soit $r$ la corrélation de $x_1$ et $x_2$. Avec les deux variables, l'EQM est la variance $\frac{\sigma^2}{S_{11}(1 - r^2)}$. Sans $x_2$, la variance est $\sigma^2/S_{11}$ et le biais $\beta_2S_{12}/S_{11}$. L'oubli est donc préférable si
+$$
+\beta_2^2\frac{S_{12}^2}{S_{11}^2} < \frac{\sigma^2}{S_{11}}\Big(\frac{1}{1 - r^2} - 1\Big) = \frac{\sigma^2}{S_{11}}\,\frac{r^2}{1 - r^2} .
+$$
+Comme $S_{12}^2 = r^2S_{11}S_{22}$, cela se simplifie, si $r \neq 0$, en $\beta_2^2 < \frac{\sigma^2}{S_{22}(1 - r^2)} = \mathbb V(\hat\beta_2 \mid X)$.
+:::
+
+Ce critère, étudié par @toro1968, porte sur la **vraie** valeur $\beta_2$, que l'on ne connaît pas. La statistique $t$ n'en est qu'une estimation. Retirer une variable parce que son $t$ est petit reste donc un pari.
+
+### Les réponses possibles
+
+1. **Ne rien faire**, si l'effet qui intéresse est assez précis, ou si l'on veut seulement prévoir.
+2. **Estimer ce qui est estimable** : la somme des effets, plutôt que chaque effet.
+3. **Réécrire le modèle** avec l'économie : un PIB par habitant, un prix relatif, un taux de croissance.
+4. **Chercher d'autres données**, où les variables bougent séparément. C'est la seule réponse qui ajoute de l'information.
+5. **Accepter un petit biais.** La régression ridge [@hoerl1970] ajoute une constante $\theta > 0$ à la diagonale :
+
+$$
+\hat\beta(\theta) = (Z'Z + \theta I)^{-1}Z'y .
+\tag{1.8}
+$$
+
+Ses écarts-types plus petits ne sont pas gratuits : ils viennent d'une hypothèse, à savoir que les coefficients ne sont pas très grands. @leamer1973 l'exprime ainsi : devant des données peu informatives, le résultat dépend de ce que l'on croit déjà.
+
+## Le calcul à la main {#sec-01-main}
+
+Quatre magasins, **construits pour l'exercice**. On note $x_1$ la dépense de publicité à la télévision, $x_2$ la dépense en ligne, $y$ les ventes :
+
+$$
+x_1 = (1,\ 3,\ 5,\ 7)' , \qquad x_2 = (2,\ 2,\ 4,\ 8)' , \qquad y = (8,\ 16,\ 20,\ 40)' .
+$$
+
+Les magasins qui dépensent plus à la télévision dépensent aussi plus en ligne.
+
+**Étape 1. Le lien entre les variables.** Les moyennes sont 4, 4 et 21. On calcule $S_{11} = 20$, $S_{22} = 24$ et $S_{12} = 20$. Donc $r^2 = \frac{20^2}{20 \times 24} = \frac56$ et $\text{VIF} = \frac{1}{1 - 5/6} = 6$ pour les deux variables.
+
+**Étape 2. Les coefficients.** On a $S_{1y} = 100$ et $S_{2y} = 112$. Avec $S$ la matrice des sommes de carrés et de produits,
+
+$$
+S = \begin{pmatrix} 20 & 20 \\ 20 & 24 \end{pmatrix}, \quad
+S^{-1} = \frac{1}{80}\begin{pmatrix} 24 & -20 \\ -20 & 20 \end{pmatrix}, \quad
+\begin{pmatrix}\hat\beta_1 \\ \hat\beta_2\end{pmatrix} = S^{-1}\begin{pmatrix} 100 \\ 112 \end{pmatrix} = \begin{pmatrix} 2 \\ 3 \end{pmatrix} ,
+$$
+
+et $\hat\beta_0 = 21 - 2 \times 4 - 3 \times 4 = 1$.
+
+**Étape 3. Les variances.** Les résidus sont $(-1;\ 3;\ -3;\ 1)$, donc $\text{SCR} = 20$ et $s^2 = 20/1 = 20$. On en déduit
+
+$$
+s^2S^{-1} = \begin{pmatrix} 6 & -5 \\ -5 & 5 \end{pmatrix} .
+$$
+
+Sans le lien, la variance de $\hat\beta_1$ serait $20/20 = 1$. Elle vaut 6 : c'est le VIF.
+
+**Étape 4. La somme.** $\hat\beta_1 + \hat\beta_2 = 5$, et sa variance est $6 + 5 - 2 \times 5 = 1$. L'écart-type de la somme est 1, contre 2,45 et 2,24 pour chaque effet. **L'effet d'une unité de plus dans les deux médias est bien mieux connu que l'effet d'un seul.**
+
+**Étape 5. L'instabilité.** On change chaque vente d'une seule unité : $y = (9,\ 15,\ 19,\ 41)'$. Les coefficients deviennent $(1;\ 4)$. Encore une unité, $y = (10,\ 14,\ 18,\ 42)'$, et ils deviennent $(0;\ 5)$ : la télévision n'a plus d'effet. La somme, elle, vaut toujours 5.
+
+Avec un seul degré de liberté, aucun test sérieux n'est possible. L'exemple sert à comparer des précisions, pas à conclure.
+
+![À gauche : la région où se trouvent 95 % des estimations, sans lien puis avec une corrélation de 0,95. Elle s'allonge le long de la droite où la somme des effets est constante. À droite : le VIF selon la corrélation.](../../commun/figures/colinearite){#fig-ellipses fig-alt="À gauche, un cercle et une ellipse très allongée, de même centre, l'ellipse suivant une droite descendante. À droite, une courbe du VIF qui reste proche de 1 puis monte très vite quand la corrélation approche de 1." width=100%}
+
+## La vérification dans trois langages {#sec-01-codes}
+
+Le programme traite deux jeux de données réelles : les **16 années de Longley**, puis les **144 pays** du chapitre 4 de D-REG [@feenstra2015]. Pour ces derniers, on explique la production par le capital, l'emploi et le capital humain, tous en logarithmes.
+
+Longley voulait surtout tester les programmes de calcul de son époque, et beaucoup donnaient des résultats faux. Le piège existe toujours. Avec les variables brutes et la constante, le nombre de condition de $X$ est $2{,}4 \times 10^7$. Celui de $X'X$ est son carré, $5{,}7 \times 10^{14}$ : calculer avec $X'X$ peut faire perdre 14 des 16 chiffres dont dispose l'ordinateur. Les programmes centrent donc les variables et utilisent la décomposition QR, sans former $X'X$.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="colinearite.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="colinearite.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="colinearite.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-01-interpretation}
+
+### L'emploi américain : un signe qui change
+
+L'emploi est en millions de personnes, le PNB en milliards de dollars.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Modèle | Coefficient du PNB | Écart-type | VIF du PNB |
+|:------|--:|--:|--:|
+| six variables | $-0{,}036$ | 0,033 | 1 789 |
+| PNB, chômeurs, armée | $+0{,}041$ | 0,002 | 3,1 |
+
+: L'effet estimé du PNB sur l'emploi {tbl-colwidths="[37,25,19,19]"}
+
+- **Le signe négatif n'est pas une découverte.** Il demande ce qui se passe quand le PNB augmente alors que l'année, la population et les prix ne changent pas. Dans ces données, cela n'arrive presque jamais. L'intervalle contient d'ailleurs zéro.
+- **Le modèle court est précis, mais il répond à une autre question.** Son coefficient mêle le PNB et tout ce qui a augmenté avec lui.
+- **Le modèle court n'est pas validé pour autant.** Un test de Fisher sur les trois variables retirées donne $F = 6{,}9$ et $p = 0{,}010$ : ensemble, elles apportent de l'information. Aucune ligne du tableau n'est « la bonne ».
+- **Une seule année suffit à changer un signe.** Le coefficient de la population est $-0{,}051$ avec les seize années, et $+0{,}051$ sans 1962.
+
+Le nombre de condition est 111 : la combinaison la moins bien connue l'est 111 fois moins bien que la mieux connue.
+
+### Les 144 pays : un VIF de 5, et rien à faire
+
+Le capital et l'emploi sont liés, car les grands pays ont plus des deux. Le VIF du capital est 5,0. Certains manuels parlent alors de problème. Pourtant l'élasticité du capital est 0,73, avec un écart-type de 0,04 : elle est très bien estimée. L'échantillon est assez grand, et le modèle explique presque tout.
+
+@obrien2007 montre pour cette raison que les seuils automatiques, comme « VIF supérieur à 10 », conduisent à de mauvaises décisions. **On juge l'écart-type, pas le VIF.** Le VIF explique d'où vient un grand écart-type ; il ne dit pas s'il est trop grand.
+
+On retrouve aussi l'effet du calcul à la main. L'écart-type de la **somme** des deux élasticités est 0,020, moins que celui de chacune (0,038 et 0,041). Celui de leur **différence** est 0,076.
+
+## Les limites {#sec-01-limites}
+
+1. **Aucun calcul ne crée d'information.** Le VIF décrit le problème. Il ne le résout pas.
+2. **Retirer une variable change la question.** Si elle compte vraiment, on remplace une imprécision honnête par un biais caché (chapitre 6).
+3. **Le VIF compare à une situation imaginaire**, celle où la variable ne serait liée à aucune autre. Cette situation n'est pas toujours possible.
+4. **Les données de Longley sont une série de seize années.** Les erreurs de deux années voisines peuvent être liées. Les écarts-types affichés supposent que non (chapitre 3).
+5. **Prévoir reste possible, sous condition.** Le lien entre les variables doit durer. S'il se rompt, les prévisions deviennent très incertaines.
+
+## Exercices {#sec-01-exercices}
+
+::: {#exr-vif}
+## Application
+
+Calculer le VIF et le facteur qui multiplie l'écart-type pour $R_j^2 = 0{,}5$, $0{,}9$ et $0{,}99$. Combien d'observations en plus faut-il environ pour compenser un $R_j^2$ de 0,9 ?
+:::
+
+::: {#exr-difference}
+## Application
+
+Avec les quatre magasins, calculer la variance de $\hat\beta_1 - \hat\beta_2$ et la comparer à celle de la somme. Calculer aussi la pente de la régression de $y$ sur $x_1$ seul, et l'expliquer.
+:::
+
+::: {#exr-centrer}
+## Application : le carré d'une variable
+
+Soit $x = (1, 2, 3, 4, 5)'$. Calculer la corrélation entre $x$ et $x^2$, puis le VIF. Refaire le calcul avec $x - 3$ et $(x - 3)^2$. Le modèle quadratique est-il devenu meilleur ?
+:::
+
+::: {#exr-deux-variables}
+## Avancé
+
+Pour deux variables réduites de corrélation $r > 0$, trouver les valeurs propres et les vecteurs propres de $R$. En déduire $\kappa$, et retrouver les variances de la somme et de la différence.
+:::
+
+::: {#exr-ridge}
+## Avancé : un petit biais peut améliorer
+
+Les variables sont centrées et réduites. On pose $\mu = (n-1)\lambda_j$ et $\alpha = v_j'\beta$. Montrer que l'EQM de l'estimateur ridge dans la direction $v_j$ est $\frac{\sigma^2\mu + \theta^2\alpha^2}{(\mu + \theta)^2}$. Montrer qu'elle diminue quand $\theta$ s'éloigne un peu de zéro. Pourquoi ce résultat ne donne-t-il pas la valeur de $\theta$ à utiliser ?
+:::
+
+## Corrigés {#sec-01-corriges}
+
+**@Exr-vif.** Les VIF sont 2, 10 et 100. L'écart-type est multiplié par 1,41, 3,16 et 10. La variance diminue à peu près comme $1/n$ : pour compenser un VIF de 10, il faut environ dix fois plus d'observations.
+
+**@Exr-difference.** $\mathbb V(\hat\beta_1 - \hat\beta_2)$ est estimée par $6 + 5 + 2 \times 5 = 21$, contre 1 pour la somme. La pente de $y$ sur $x_1$ seul est $S_{1y}/S_{11} = 100/20 = 5$. Elle vaut $\hat\beta_1 + \hat\beta_2 \times S_{12}/S_{11} = 2 + 3 \times 1$ : le premier média reçoit aussi le mérite du second.
+
+**@Exr-centrer.** La moyenne de $x^2$ est 11. On a $S_{12} = \sum(x - 3)x^2 = 60$, $S_{11} = 10$ et $S_{22} = 979 - 605 = 374$, donc $r^2 = 3\,600/3\,740 \approx 0{,}963$ et $\text{VIF} \approx 26{,}7$. Avec $x - 3 = (-2, -1, 0, 1, 2)$, la somme $\sum(x-3)^3$ est nulle : la corrélation est 0 et le VIF vaut 1. Mais les valeurs ajustées, les résidus et le coefficient du carré sont les mêmes. Seul le sens du coefficient de $x$ a changé : c'est la pente en $x = 3$, et non en $x = 0$. Le modèle n'est pas meilleur ; il est plus facile à lire.
+
+**@Exr-deux-variables.** $R = \begin{pmatrix} 1 & r \\ r & 1\end{pmatrix}$ a pour valeurs propres $1 + r$ et $1 - r$, avec les vecteurs $\frac{1}{\sqrt2}(1, 1)'$ et $\frac{1}{\sqrt2}(1, -1)'$. Donc $\kappa = \sqrt{\frac{1+r}{1-r}}$. D'après (1.6), $\mathbb V\big(\frac{\hat\beta_1 + \hat\beta_2}{\sqrt2}\big) = \frac{\sigma^2}{(n-1)(1+r)}$. On multiplie par 2 pour obtenir la somme, et de même avec $1 - r$ pour la différence.
+
+**@Exr-ridge.** Comme $Z'Zv_j = \mu v_j$, on a $v_j'\hat\beta(\theta) = \frac{v_j'Z'y}{\mu + \theta}$. Son espérance est $\frac{\mu\alpha}{\mu + \theta}$, donc son biais est $-\frac{\theta\alpha}{\mu + \theta}$. Sa variance est $\frac{\sigma^2\mu}{(\mu + \theta)^2}$. On additionne la variance et le carré du biais. La dérivée par rapport à $\theta$, prise en $\theta = 0$, vaut $-2\sigma^2/\mu^2 < 0$ : l'EQM commence par baisser, et d'autant plus vite que $\mu$ est petit. La meilleure valeur, $\theta = \sigma^2/\alpha^2$, dépend de $\sigma^2$ et de $\alpha$, que l'on ne connaît pas. En pratique, on choisit $\theta$ par validation croisée.
+
+## Synthèse {#sec-01-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| Le lien gonfle la variance | $\text{VIF}_j = 1/(1 - R_j^2)$ | aucune hypothèse n'est violée |
+| Un calcul donne tous les VIF | $(R^{-1})_{jj}$ | sans unité |
+| L'effet total reste précis | $\mathbb V(c'\hat\beta) = \sigma^2c'(X'X)^{-1}c$ | on estime ce qui est estimable |
+| Oublier une variable est un pari | $\beta_2^2 < \mathbb V(\hat\beta_2)$ | le vrai $\beta_2$ est inconnu |
+| On juge l'écart-type, pas le VIF | aucun seuil automatique | plus de données, ou une autre question |
+
+: Ce qu'il faut retenir {tbl-colwidths="[36,32,32]"}

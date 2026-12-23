@@ -216,6 +216,32 @@
       trace(2);
     },
 
+    /* multicolinéarité : nuage des estimations de deux coefficients et ellipse à 95 % */
+    colineaire(fig) {
+      const W = 560, H = 400, g = 44, b = 40, c = 44, B1 = 2, B2 = 3, N = 300, s2 = 16, px = v => g + (v + 2) * c, py = v => H - b - (v + 1) * c;
+      const svg = cadre(fig, W, H, "Estimations du premier effet en abscisse et du second effet en ordonnée, sur trois cents échantillons");
+      const coupe = el("clipPath", { id: "coupe-colineaire" }, svg); el("rect", { x: g, y: 8, width: W - g - 8, height: H - b - 8 }, coupe);
+      for (let k = -2; k <= 9; k++) { if (px(k) <= W - 8) { el("line", { x1: px(k), x2: px(k), y1: 8, y2: H - b, class: k ? "grille" : "axe" }, svg); txt(svg, px(k), H - b + 16, fr(k, 0), { "text-anchor": "middle" }); } }
+      for (let k = -1; k <= 6; k++) { el("line", { x1: g, x2: W - 8, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, g - 6, py(k) + 4, fr(k, 0), { "text-anchor": "end" }); }
+      const Z = el("g", { "clip-path": "url(#coupe-colineaire)" }, svg);
+      el("line", { x1: px(-2), y1: py(7), x2: px(6), y2: py(-1), class: "vrai" }, Z);
+      const E = el("path", { class: "aire" }, Z), G = el("g", { class: "points" }, Z); el("circle", { cx: px(B1), cy: py(B2), r: 5, class: "cible" }, Z);
+      txt(svg, W - 8, H - 6, "premier effet", { "text-anchor": "end" }); txt(svg, g + 66, 22, "second effet");
+      let h = 20261223; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; };
+      const T = Array.from({ length: N }, () => { const a = Math.sqrt(-2 * Math.log(u())), t = 2 * Math.PI * u(); return [a * Math.cos(t), a * Math.sin(t)]; });
+      const D = T.map(() => el("circle", { r: 2.4 }, G)), d = commandes(fig); let r = 0.5, n = 100;
+      curseur(d, "Corrélation entre les deux variables", 0, 0.99, 0.01, 0.5, 2, v => { r = v; trace(); });
+      curseur(d, "Nombre d'observations", 30, 1000, 10, 100, 0, v => { n = v; trace(); });
+      const o = sortie(d);
+      function trace() {
+        const lo = Math.sqrt(s2 / ((n - 1) * (1 - r)) / 2), co = Math.sqrt(s2 / ((n - 1) * (1 + r)) / 2), pos = (a, e) => [B1 + lo * a + co * e, B2 - lo * a + co * e];
+        let faux = 0; T.forEach((t, i) => { const [x, y] = pos(t[0], t[1]); if (x < 0) faux++; D[i].setAttribute("cx", px(x).toFixed(1)); D[i].setAttribute("cy", py(y).toFixed(1)); });
+        E.setAttribute("d", chemin(Array.from({ length: 121 }, (_, i) => { const a = i * Math.PI / 60, q = pos(2.4477 * Math.cos(a), 2.4477 * Math.sin(a)); return [px(q[0]), py(q[1])]; })) + "Z");
+        o.textContent = `VIF : ${fr(1 / (1 - r * r), 1)}. Écart-type du premier effet : ${fr(Math.sqrt(lo * lo + co * co), 2)} ; écart-type de la somme des deux effets : ${fr(2 * co, 2)}. Le premier effet est estimé négatif, donc avec le mauvais signe, dans ${faux} échantillon${faux > 1 ? "s" : ""} sur 300.`;
+      }
+      trace();
+    },
+
     /* prévision de la consommation : trois formes, bande à 95 % et erreur hors échantillon */
     prevision(fig) {
       const D = window.CONSO, n = D.length, X = D.map(p => p[0]), Y = D.map(p => p[1]), W = 560, H = 370, g = 44, b = 44, x1 = 116, y0 = -10, y1 = 90;

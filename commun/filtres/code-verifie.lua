@@ -8,9 +8,19 @@ local function lire(p)
   local s = f:read("a"); f:close()
   return (s:gsub("\r\n", "\n"):gsub("%s+$", ""))
 end
+-- Le volume se lit dans le chemin du document : manuels/d-dia/... ou lecture/d-dia/...
+local function dossier_code()
+  local pistes = { (quarto and quarto.doc and quarto.doc.input_file) or "", pandoc.system.get_working_directory() }
+  for _, p in ipairs(pistes) do
+    p = p:gsub("\\", "/")
+    local v = p:match("/manuels/([%w%-]+)") or p:match("/lecture/([%w%-]+)")
+    if v then return "../../manuels/" .. v .. "/code/" end
+  end
+  error("code-verifie : volume introuvable ; indiquez l'attribut dossier=\"...\"")
+end
 function Div(d)
   if not d.classes:includes("code-verifie") then return nil end
-  local L, base = d.attributes.langue, d.attributes.dossier or "../../manuels/d-reg/code/"
+  local L, base = d.attributes.langue, d.attributes.dossier or dossier_code()
   local src, out = lire(base .. d.attributes.script), lire(base .. "sorties/" .. d.attributes.script .. ".txt")
   local entree = pandoc.CodeBlock(src, pandoc.Attr("", { classes[L] }))
   local sortie = pandoc.CodeBlock(out, pandoc.Attr("", { "sortie" }))
