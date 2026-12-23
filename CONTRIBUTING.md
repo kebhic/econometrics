@@ -16,6 +16,10 @@ C'est l'aide la plus utile. Le relecteur refait les démonstrations et les calcu
 4. Lancer `python outils/verifier.py`, puis `python outils/generer.py`.
 5. Noter le changement dans `CHANGELOG.md`.
 
+## Licence des contributions
+
+Toute contribution acceptée est diffusée sous les licences du dépôt : CC BY-NC-SA 4.0 pour les textes et les figures, MIT pour les programmes. Voir [LICENSE.md](LICENSE.md).
+
 ## Usage de l'IA
 
 Une IA peut aider à rédiger, programmer et contrôler ; c'est le cas de la première version de ce dépôt. Elle ne valide aucun contenu. La responsabilité scientifique revient à l'auteur et aux relecteurs nommés.

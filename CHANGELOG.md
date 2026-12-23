@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.11.1, 23 décembre 2026
+
+- Licences : CC BY-NC-SA 4.0 pour les textes et les figures, MIT pour les programmes (DEC-016).
+- Données des 48 wilayas : droit de diffusion confirmé par l'auteur du projet (DEC-017).
+- Registre des décisions : un tableau coupé en deux est réparé.
+
 ## 0.11.0, 23 décembre 2026
 
 - D-DIA, chapitre 2, « Hétéroscédasticité et variances robustes » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

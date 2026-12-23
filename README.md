@@ -52,3 +52,7 @@ La branche `main` contient les sources et le site compilé, installé à la raci
 ## Organisation
 
 Le dossier `registre/` décrit ce qui existe et ce qui est prévu. Un volume occupe un seul dossier, dans `manuels/`, avec son texte, son code, ses données et ses diaporamas. Le détail est dans l'[architecture documentaire](https://kebhic.github.io/econometrics/gouvernance/documentaire.html).
+
+## Licences
+
+Textes et figures : CC BY-NC-SA 4.0. Programmes : MIT. Les données et les éléments de tiers gardent leurs conditions. Voir [LICENSE.md](LICENSE.md).
