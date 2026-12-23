@@ -180,7 +180,7 @@ def sections():
             t += "\n## À manipuler\n\n" + brut(figure_demo(s["demo"], LEG[s["demo"]]) + '<script>window.ENGEL=window.ENGEL||[]</script><script src="../commun/web/js/engel.js"></script><script src="../commun/web/js/demos.js"></script>')
         elif med:
             t += "\n## Animations et illustrations\n\n" + brut(liste_ressources(med, "../"))
-        t += "\n## Exercices\n\n" + ("Les exercices corrigés sont dans les chapitres publiés : " + ", ".join(f"[{a}](../lecture/d-reg/{f}.html#sec-{f[:2]}-exercices)" for a, f in (("chapitre 1 de D-REG", "01-modele"), ("chapitre 2 de D-REG", "02-projection"))) + ".\n" if k == "econometrie" else "Chaque chapitre publié contiendra des exercices d'application et avancés, avec leurs corrigés.\n")
+        t += "\n## Exercices\n\n" + ("Les exercices corrigés sont dans les chapitres publiés : " + ", ".join(f"[{a}](../lecture/d-reg/{f}.html#sec-{f[:2]}-exercices)" for a, f in (("chapitre 1 de D-REG", "01-modele"), ("chapitre 2 de D-REG", "02-projection"), ("chapitre 3 de D-REG", "03-simple"))) + ".\n" if k == "econometrie" else "Chaque chapitre publié contiendra des exercices d'application et avancés, avec leurs corrigés.\n")
         cles = sorted({c for r in L for c in r["bibliographie"]})
         if cles:
             t += "\n## Références citées\n\n" + "\n".join(f"- @{c}" for c in cles) + "\n"
@@ -305,7 +305,7 @@ def catalogue():
     for i, v in V.items():
         L.append(dict(id=i, titre=v["titre"], resume=f"Volume de {nch(i)} chapitres, vague {v['vague']}.", texte=B[i[0]]["nom"], url=url_vol(i), type="Volume", discipline=i[0], niveau=v["niveaux"], langage=v["langages"], difficulte=dif(v["niveaux"]), statut=v["statut"], disponible=0))
         for k, c in enumerate(v["chapitres"], 1):
-            pub = {("D-REG", 1): "lecture/d-reg/01-modele.html", ("D-REG", 2): "lecture/d-reg/02-projection.html"}.get((i, k))
+            pub = {("D-REG", 1): "lecture/d-reg/01-modele.html", ("D-REG", 2): "lecture/d-reg/02-projection.html", ("D-REG", 3): "lecture/d-reg/03-simple.html"}.get((i, k))
             L.append(dict(id=i, titre=c, resume=f"Chapitre {k} du volume {v['titre']}.", texte="", url=pub or url_vol(i), type="Chapitre", discipline=i[0], niveau=v["niveaux"], langage=v["langages"], difficulte=dif(v["niveaux"]),
                           statut="Première version" if pub else "Planifié", disponible=int(bool(pub))))
     syn = [[t["fr"], *re.split(r"[(),]", t["en"])] for t in G]

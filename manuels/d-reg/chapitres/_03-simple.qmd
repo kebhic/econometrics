@@ -1,0 +1,410 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire la pente comme une covariance divisée par une variance ;
+- démontrer que l'estimateur est sans biais, et calculer sa variance ;
+- vérifier ces deux résultats à la main, en énumérant tous les échantillons possibles ;
+- dire pourquoi régresser $y$ sur $x$ n'est pas régresser $x$ sur $y$ ;
+- lire une droite estimée sur 175 pays, et reconnaître ce qu'elle cache.
+:::
+
+## Le problème économique {#sec-03-probleme}
+
+Les pays riches consomment plus que les pays pauvres. Mais consomment-ils la même *part* de leur revenu ? @keynes1936 a proposé une réponse pour une société donnée : quand le revenu augmente, la consommation augmente, mais moins que le revenu. Il jugeait aussi probable que la part épargnée s'élève avec le revenu.
+
+On pose ici une question voisine, entre pays. On observe le PIB par habitant $x_i$ et la consommation par habitant $y_i$ de 175 pays et territoires en 2019. **De combien la consommation diffère-t-elle, en moyenne, entre deux pays dont le PIB par habitant diffère de 1 000 dollars ?**
+
+Le [chapitre 2](02-projection.qmd) a donné la droite. Il reste à savoir ce qu'elle vaut : un autre échantillon aurait donné une autre droite. De combien aurait-elle changé ?
+
+## Le modèle {#sec-03-modele}
+
+Le modèle de régression simple n'a qu'une variable explicative :
+
+$$
+y_i = \beta_0 + \beta_1 x_i + u_i , \qquad i = 1, \dots, n .
+\tag{3.1}
+$$
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Symbole | Nom | Sens économique |
+|:--|:-----|:----------|
+| $y_i$ | variable expliquée (*dependent variable*) | consommation par habitant du pays $i$ |
+| $x_i$ | variable explicative (*regressor*) | PIB par habitant du pays $i$ |
+| $\beta_1$ | pente (*slope*) | différence moyenne de $y$ pour une différence d'une unité de $x$ |
+| $\beta_0$ | constante (*intercept*) | hauteur de la droite en $x = 0$ |
+| $u_i$ | terme d'erreur (*error term*) | tout ce qui agit sur $y_i$ sans passer par la droite |
+
+: Les éléments du modèle {tbl-colwidths="[12,38,50]"}
+
+Si $\mathbb E(u \mid x) = 0$ et si $\mathbb V(x) > 0$, la pente a une expression directe. On prend la covariance de $x$ avec les deux membres de (3.1). Comme $\operatorname{Cov}(x, u) = 0$, il reste
+
+$$
+\beta_1 = \frac{\operatorname{Cov}(x, y)}{\mathbb V(x)} , \qquad \beta_0 = \mathbb E(y) - \beta_1 \mathbb E(x) .
+\tag{3.2}
+$$
+
+La part consommée est $y/x$. Sur la droite, elle vaut $\beta_1 + \beta_0/x$. **Dire que cette part baisse avec le revenu, c'est donc dire que $\beta_0 > 0$**, comme pour la loi d'Engel.
+
+## Les hypothèses {#sec-03-hypotheses}
+
+Ce sont celles du chapitre 2, écrites pour une seule variable explicative. On note $x = (x_1, \dots, x_n)$ l'ensemble des valeurs observées.
+
+| N° | Hypothèse | Sert à |
+|:--|:--------|:-------|
+| **H1** | les $x_i$ ne sont pas tous égaux | calculer une pente |
+| **H2** | $\mathbb E(u_i \mid x) = 0$ pour tout $i$ | ne pas se tromper en moyenne |
+| **H3** | $\mathbb V(u_i \mid x) = \sigma^2$ et $\operatorname{Cov}(u_i, u_j \mid x) = 0$ si $i \neq j$ | mesurer la précision par la formule classique |
+
+: Le rôle de chaque hypothèse {tbl-colwidths="[8,52,40]"}
+
+H1 se vérifie d'un coup d'œil. H2 ne se vérifie pas avec les seules données $(x_i, y_i)$ : c'est un jugement économique. H3 se discute devant le graphique des résidus. **La loi normale n'est pas demandée** ; elle n'interviendra qu'au chapitre 6, pour les tests.
+
+## La méthode : une moyenne pondérée {#sec-03-methode}
+
+### Les formules de la droite
+
+On note $\bar x$ et $\bar y$ les moyennes, puis
+
+$$
+S_{xx} = \sum_{i=1}^n (x_i - \bar x)^2 , \qquad S_{yy} = \sum_{i=1}^n (y_i - \bar y)^2 , \qquad S_{xy} = \sum_{i=1}^n (x_i - \bar x)(y_i - \bar y) .
+$$
+
+::: {#prp-formules}
+## Les moindres carrés avec une variable
+
+Sous H1, la droite des moindres carrés a pour coefficients
+
+$$
+\hat\beta_1 = \frac{S_{xy}}{S_{xx}} , \qquad \hat\beta_0 = \bar y - \hat\beta_1 \bar x .
+\tag{3.3}
+$$
+:::
+
+::: {.proof}
+Avec $X = (\mathbf 1 \;\; x)$, les équations normales $X'X\hat\beta = X'y$ du chapitre 2 s'écrivent
+$$
+\begin{pmatrix} n & \sum x_i \\ \sum x_i & \sum x_i^2 \end{pmatrix}
+\begin{pmatrix} \hat\beta_0 \\ \hat\beta_1 \end{pmatrix}
+= \begin{pmatrix} \sum y_i \\ \sum x_i y_i \end{pmatrix} .
+$$
+La première ligne, divisée par $n$, donne $\hat\beta_0 = \bar y - \hat\beta_1\bar x$. On reporte dans la seconde :
+$$
+\hat\beta_1\Big(\sum x_i^2 - n\bar x^2\Big) = \sum x_i y_i - n\bar x\bar y ,
+$$
+c'est-à-dire $\hat\beta_1 S_{xx} = S_{xy}$. H1 assure $S_{xx} > 0$.
+:::
+
+La formule (3.3) est la formule (3.2) où la covariance et la variance de l'échantillon remplacent celles de la population. La droite passe toujours par le point moyen $(\bar x, \bar y)$.
+
+### Ce que la pente fait des observations
+
+Comme $\sum (x_i - \bar x)\bar y = 0$, la pente est une somme pondérée des $y_i$ :
+
+$$
+\hat\beta_1 = \sum_{i=1}^n w_i y_i , \qquad w_i = \frac{x_i - \bar x}{S_{xx}} , \qquad
+\sum w_i = 0 , \quad \sum w_i x_i = 1 , \quad \sum w_i^2 = \frac{1}{S_{xx}} .
+\tag{3.4}
+$$
+
+Le poids $w_i$ grandit avec la distance de $x_i$ à la moyenne. **Les observations extrêmes décident de la pente** ; celles du milieu comptent peu. On reporte (3.1) dans (3.4) :
+
+$$
+\hat\beta_1 = \beta_1 + \sum_{i=1}^n w_i u_i .
+\tag{3.5}
+$$
+
+Tout le chapitre tient dans cette égalité : l'estimateur est la vraie pente, plus une combinaison des erreurs.
+
+### L'absence de biais et la variance
+
+```{=latex}
+\needspace{17\baselineskip}
+```
+
+::: {#thm-moments}
+## Moyenne et variance des estimateurs
+
+(a) Sous H1 et H2,
+
+$$
+\mathbb E(\hat\beta_1 \mid x) = \beta_1 , \qquad \mathbb E(\hat\beta_0 \mid x) = \beta_0 .
+\tag{3.6}
+$$
+
+(b) Si de plus H3 est vraie,
+
+$$
+\mathbb V(\hat\beta_1 \mid x) = \frac{\sigma^2}{S_{xx}} ,
+\qquad
+\mathbb V(\hat\beta_0 \mid x) = \sigma^2\Big(\frac1n + \frac{\bar x^2}{S_{xx}}\Big) .
+\tag{3.7}
+$$
+:::
+
+::: {.proof}
+**(a)** Les poids $w_i$ ne dépendent que de $x$. D'après (3.5), $\mathbb E(\hat\beta_1 \mid x) = \beta_1 + \sum w_i\,\mathbb E(u_i \mid x) = \beta_1$. Pour la constante, $\bar y = \beta_0 + \beta_1\bar x + \bar u$ donne
+$$
+\hat\beta_0 - \beta_0 = \bar u - (\hat\beta_1 - \beta_1)\,\bar x ,
+$$
+dont l'espérance conditionnelle est nulle.
+
+**(b)** Sous H3, les covariances disparaissent et $\mathbb V(\hat\beta_1 \mid x) = \sigma^2 \sum w_i^2 = \sigma^2 / S_{xx}$ d'après (3.4). De plus,
+$$
+\operatorname{Cov}(\bar u, \hat\beta_1 \mid x) = \frac{\sigma^2}{n}\sum w_i = 0 .
+$$
+La variance de $\hat\beta_0$ est donc la somme de $\sigma^2/n$ et de $\bar x^2\sigma^2/S_{xx}$.
+:::
+
+La variance de la pente dit comment être précis. Il faut **peu de bruit** ($\sigma^2$ petit) et **des $x_i$ dispersés** ($S_{xx}$ grand). Ajouter des observations aide, car $S_{xx}$ augmente ; ajouter des observations toutes proches de $\bar x$ n'aide presque pas.
+
+### Estimer la variance des erreurs
+
+::: {#prp-s2}
+## Pourquoi $n - 2$
+
+Sous H1, H2 et H3,
+
+$$
+s^2 = \frac{1}{n-2}\sum_{i=1}^n \hat e_i^{\,2} \qquad\text{vérifie}\qquad \mathbb E(s^2 \mid x) = \sigma^2 .
+\tag{3.8}
+$$
+:::
+
+::: {.proof}
+On soustrait la droite estimée du modèle : $\hat e_i = (u_i - \bar u) - (\hat\beta_1 - \beta_1)(x_i - \bar x)$. On élève au carré et on somme. D'après (3.5), $\sum (x_i - \bar x)(u_i - \bar u) = S_{xx}(\hat\beta_1 - \beta_1)$, donc
+$$
+\sum \hat e_i^{\,2} = \sum (u_i - \bar u)^2 - S_{xx}(\hat\beta_1 - \beta_1)^2 .
+$$
+Le premier terme a pour espérance $(n-1)\sigma^2$, le second $S_{xx} \times \sigma^2/S_{xx} = \sigma^2$. La différence est $(n-2)\sigma^2$.
+:::
+
+On perd un degré de liberté pour la moyenne et un autre pour la pente. En remplaçant $\sigma^2$ par $s^2$ dans (3.7), on obtient les écarts-types estimés (*standard errors*) :
+
+$$
+\operatorname{et}(\hat\beta_1) = \frac{s}{\sqrt{S_{xx}}} ,
+\qquad
+\operatorname{et}(\hat\beta_0) = s\sqrt{\frac1n + \frac{\bar x^2}{S_{xx}}} .
+\tag{3.9}
+$$
+
+### Le $R^2$ et la droite inverse
+
+En régression simple, le $R^2$ est le carré du coefficient de corrélation. En effet la somme des carrés expliquée vaut $\hat\beta_1^2 S_{xx}$, donc
+
+$$
+R^2 = \frac{\hat\beta_1^2 S_{xx}}{S_{yy}} = \frac{S_{xy}^2}{S_{xx}S_{yy}} = r_{xy}^2 .
+\tag{3.10}
+$$
+
+Que se passe-t-il si l'on échange les rôles, et que l'on régresse $x$ sur $y$ ? La pente devient $\hat\delta_1 = S_{xy}/S_{yy}$. Le produit des deux pentes est
+
+$$
+\hat\beta_1 \times \hat\delta_1 = r_{xy}^2 \leq 1 .
+\tag{3.11}
+$$
+
+Les deux droites ne coïncident que si tous les points sont alignés. **Choisir quelle variable on explique n'est pas une convention d'écriture** : la première droite mesure les écarts à la verticale, la seconde à l'horizontale.
+
+### Une pente sans unité
+
+La pente dépend des unités de $x$ et de $y$. L'élasticité, elle, n'en dépend pas. Au point moyen,
+
+$$
+\hat\eta = \hat\beta_1\,\frac{\bar x}{\bar y} .
+\tag{3.12}
+$$
+
+Elle se lit ainsi : autour de la moyenne, un écart de 1 % de $x$ s'accompagne d'un écart d'environ $\hat\eta$ % de $y$.
+
+## Le calcul à la main {#sec-03-main}
+
+### Cinq pays
+
+Ces nombres sont **construits pour l'exercice**. Le PIB et la consommation par habitant sont en milliers de dollars.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+**Étape 1. Les écarts à la moyenne.** On a $\bar x = 150/5 = 30$ et $\bar y = 140/5 = 28$.
+
+| PIB $x_i$ | conso. $y_i$ | écart de $x$ | écart de $y$ | carré ($x$) | produit | carré ($y$) |
+|--:|--:|--:|--:|--:|--:|--:|
+| 10 | 12 | −20 | −16 | 400 | 320 | 256 |
+| 20 | 19 | −10 | −9 | 100 | 90 | 81 |
+| 30 | 29 | 0 | 1 | 0 | 0 | 1 |
+| 40 | 36 | 10 | 8 | 100 | 80 | 64 |
+| 50 | 44 | 20 | 16 | 400 | 320 | 256 |
+| **150** | **140** | **0** | **0** | **1 000** | **810** | **658** |
+
+: Le tableau de calcul ; la dernière ligne donne les sommes
+
+**Étape 2. Les coefficients.** $\hat\beta_1 = 810/1\,000 = 0{,}81$, puis $\hat\beta_0 = 28 - 0{,}81 \times 30 = 3{,}7$.
+
+**Étape 3. Les résidus.** Les valeurs ajustées sont $11{,}8$ ; $19{,}9$ ; $28$ ; $36{,}1$ ; $44{,}2$. Les résidus sont $0{,}2$ ; $-0{,}9$ ; $1$ ; $-0{,}1$ ; $-0{,}2$. Leur somme est nulle, comme prévu. La somme de leurs carrés est $0{,}04 + 0{,}81 + 1 + 0{,}01 + 0{,}04 = 1{,}9$.
+
+**Étape 4. La précision.** $s^2 = 1{,}9/3 \approx 0{,}633$, donc $s \approx 0{,}796$ et
+$$
+\operatorname{et}(\hat\beta_1) = \frac{0{,}796}{\sqrt{1\,000}} \approx 0{,}025 , \qquad
+\operatorname{et}(\hat\beta_0) = 0{,}796\sqrt{\tfrac15 + \tfrac{900}{1\,000}} \approx 0{,}835 .
+$$
+
+**Étape 5. L'ajustement.** $R^2 = 1 - 1{,}9/658 \approx 0{,}997$. L'autre formule donne le même nombre : $810^2/(1\,000 \times 658) \approx 0{,}997$.
+
+**Lecture.** Entre deux de ces pays, 1 000 dollars de PIB en plus vont avec 810 dollars de consommation en plus.
+
+### Tous les échantillons possibles
+
+Le théorème parle d'une moyenne sur *tous* les échantillons possibles. Dans un cas assez petit, on peut les écrire tous. Prenons $x = (1, 2, 3)$, la vraie droite $\beta_0 = 1$, $\beta_1 = 2$, et des erreurs indépendantes qui valent $+1$ ou $-1$ avec la même probabilité. Alors $\mathbb E(u_i) = 0$ et $\sigma^2 = 1$. Il y a $2^3 = 8$ échantillons, tous également probables.
+
+```{=latex}
+\needspace{17\baselineskip}
+```
+
+Ici $\bar x = 2$ et $S_{xx} = 2$, donc $\hat\beta_1 = (y_3 - y_1)/2$.
+
+| erreurs $u$ | observations $y$ | pente $\hat\beta_1$ | constante $\hat\beta_0$ | variance $s^2$ |
+|:--|:--|--:|--:|--:|
+| $(+,+,+)$ | $(4, 6, 8)$ | 2 | 2 | 0 |
+| $(+,+,-)$ | $(4, 6, 6)$ | 1 | 10/3 | 2/3 |
+| $(+,-,+)$ | $(4, 4, 8)$ | 2 | 4/3 | 8/3 |
+| $(+,-,-)$ | $(4, 4, 6)$ | 1 | 8/3 | 2/3 |
+| $(-,+,+)$ | $(2, 6, 8)$ | 3 | −2/3 | 2/3 |
+| $(-,+,-)$ | $(2, 6, 6)$ | 2 | 2/3 | 8/3 |
+| $(-,-,+)$ | $(2, 4, 8)$ | 3 | −4/3 | 2/3 |
+| $(-,-,-)$ | $(2, 4, 6)$ | 2 | 0 | 0 |
+| **moyenne** | | **2** | **1** | **1** |
+
+: Les huit échantillons et ce que l'on estime sur chacun
+
+Les trois moyennes sont exactement $\beta_1$, $\beta_0$ et $\sigma^2$. La variance de $\hat\beta_1$ est
+$$
+\tfrac18\big(0 + 1 + 0 + 1 + 1 + 0 + 1 + 0\big) = \tfrac12 = \frac{\sigma^2}{S_{xx}} ,
+$$
+comme l'annonce (3.7).
+
+![La distribution des estimateurs sur les huit échantillons. Le trait pointillé marque la vraie valeur.](../../commun/figures/enumeration){#fig-enumeration fig-alt="Deux diagrammes en barres. La pente estimée vaut 1, 2 ou 3 avec les probabilités un quart, un demi, un quart. La variance estimée vaut 0, deux tiers ou huit tiers." width=88%}
+
+**« Sans biais » ne veut pas dire « exact ».** Quatre échantillons sur huit donnent une pente fausse. Et aucun ne donne $s^2 = 1$ : l'estimateur est juste en moyenne sans jamais l'être.
+
+## La vérification dans trois langages {#sec-03-codes}
+
+Les mêmes formules sont maintenant appliquées aux **175 pays et territoires** de la Penn World Table, version 10.01 [@feenstra2015]. Le PIB et la consommation sont en milliers de dollars par habitant, à parité de pouvoir d'achat. La consommation réunit celle des ménages et celle des administrations.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="simple.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="simple.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="simple.jl"}
+:::
+:::
+
+Les lignes `R2` et `r_carre` suivent deux chemins différents et donnent le même nombre, comme le veut (3.10). Le produit de `pente` et de `pente_inverse` redonne aussi le $R^2$, comme le veut (3.11).
+
+## L'interprétation économique {#sec-03-interpretation}
+
+La droite estimée est
+
+$$
+\widehat{\text{consommation}} = 4{,}09 + 0{,}525 \times \text{PIB}, \qquad R^2 = 0{,}817, \qquad n = 175 .
+$$
+
+- **La pente.** Entre deux pays dont le PIB par habitant diffère de 1 000 dollars, la consommation par habitant diffère en moyenne de 525 dollars.
+- **La constante.** Elle est positive. La part consommée, lue sur la droite, baisse donc quand le PIB augmente.
+- **L'élasticité.** Au point moyen, 1 % de PIB en plus va avec 0,74 % de consommation en plus.
+- **L'Algérie.** Son PIB par habitant est de 11 703 dollars. La droite prévoit une consommation de 10 234 dollars ; elle est de 8 486. Le résidu est de −1 748 dollars : l'Algérie consomme moins que la moyenne des pays de même revenu. La droite constate cet écart, elle ne l'explique pas.
+- **La précision.** L'écart-type classique de la pente est 0,019. L'écart-type robuste HC1, présenté au chapitre 2, est 0,048, soit 2,5 fois plus. La dispersion augmente avec le revenu, et H3 n'est pas crédible.
+
+### Ce que la droite cache
+
+![Consommation et PIB par habitant en 2019. Les douze pays au-delà de 60 000 dollars font basculer la droite.](../../commun/figures/pays){#fig-pays fig-alt="Nuage de 175 pays avec deux droites. La droite calculée sans les douze pays les plus riches est nettement plus raide." width=92%}
+
+Retirons les douze pays dont le PIB dépasse 60 000 dollars par habitant. La pente passe de **0,525 à 0,720**. Douze observations sur 175 suffisent à la changer de plus d'un tiers : elles sont loin de la moyenne, donc leur poids $w_i$ est grand.
+
+Ce n'est pas un détail. Si H2 était vraie, choisir les pays *selon leur PIB* ne changerait pas la pente en moyenne : les deux droites estimeraient le même $\beta_1$. Un tel écart met donc en doute la forme linéaire elle-même. Le nuage se courbe. Le chapitre 8 y reviendra avec les logarithmes.
+
+### Deux droites pour un même nuage
+
+![Le même nuage, avec la droite qui explique la consommation et celle qui explique le PIB.](../../commun/figures/deux_droites){#fig-deux fig-alt="Deux droites se croisent au point moyen du nuage. La droite qui explique le PIB par la consommation est plus raide." width=92%}
+
+La régression du PIB sur la consommation a pour pente 1,555. Tracée dans le même repère, avec le PIB en abscisse, cette droite a pour pente $1/1{,}555 \approx 0{,}643$, et non 0,525. Les deux se croisent au point moyen. La première prévoit la consommation d'un pays dont on connaît le PIB ; la seconde, le PIB d'un pays dont on connaît la consommation.
+
+## Les limites {#sec-03-limites}
+
+1. **Ce n'est pas la propension marginale à consommer de Keynes.** Il parlait d'une société dont le revenu varie. Nous comparons des pays différents, la même année, et notre consommation inclut celle des administrations.
+2. **La consommation est une partie du PIB.** Le PIB est la somme de la consommation, de l'investissement et du solde extérieur. Les deux variables sont donc liées par la comptabilité, avant tout comportement. H2 est difficile à défendre, et la pente n'est pas un effet causal.
+3. **Un pays compte pour un, quelle que soit sa taille.** Montserrat, avec quelque 5 000 habitants, pèse autant que la Chine à PIB égal.
+4. **Un $R^2$ élevé ne valide pas un modèle.** Ici il vaut 0,82, et pourtant la droite se trompe de forme. @anscombe1973 a construit quatre petits jeux de données qui ont presque exactement la même droite et le même $R^2$, alors qu'un seul ressemble à une relation linéaire ordinaire. **On regarde toujours le nuage.**
+
+## Exercices {#sec-03-exercices}
+
+::: {#exr-sommes}
+## Application
+
+Sur $n = 10$ observations, on connaît $\sum x_i = 50$, $\sum y_i = 80$, $\sum x_i^2 = 350$, $\sum x_i y_i = 460$ et $\sum y_i^2 = 700$. Calculer $\hat\beta_1$, $\hat\beta_0$, $R^2$, $s^2$ et l'écart-type estimé de la pente.
+:::
+
+::: {#exr-origine}
+## Application
+
+On impose à la droite de passer par l'origine : on minimise $\sum (y_i - b x_i)^2$. Montrer que la solution est $\tilde\beta = \sum x_i y_i / \sum x_i^2$. La calculer pour les cinq pays. À quelle condition est-elle sans biais pour $\beta_1$, si le modèle (3.1) est vrai ?
+:::
+
+::: {#exr-plan}
+## Application
+
+Un chercheur peut choisir dix valeurs $x_i$ entre 0 et 10. Où doit-il les placer pour que la variance de $\hat\beta_1$ soit la plus petite possible ? Quel risque prend-il ?
+:::
+
+::: {#exr-paires}
+## Avancé
+
+Pour $x_i \neq x_j$, la pente de la droite qui joint les points $i$ et $j$ est $p_{ij} = (y_i - y_j)/(x_i - x_j)$. Montrer que $\hat\beta_1$ est la moyenne des $p_{ij}$, pondérée par $(x_i - x_j)^2$.
+:::
+
+::: {#exr-galton}
+## Avancé : la régression vers la moyenne
+
+@galton1886 constate que les enfants de parents très grands sont grands, mais en moyenne moins que leurs parents. On note $x$ la taille des parents et $y$ celle des enfants, de même moyenne $\mu$ et de même variance, avec une corrélation $\rho$ telle que $0 < \rho < 1$ et une espérance conditionnelle linéaire. Expliquer ce constat. Les tailles deviennent-elles de plus en plus semblables d'une génération à l'autre ?
+:::
+
+## Corrigés {#sec-03-corriges}
+
+**@Exr-sommes.** $\bar x = 5$ et $\bar y = 8$. Puis $S_{xx} = 350 - 10 \times 25 = 100$, $S_{xy} = 460 - 10 \times 40 = 60$ et $S_{yy} = 700 - 10 \times 64 = 60$. Donc $\hat\beta_1 = 0{,}6$ et $\hat\beta_0 = 8 - 3 = 5$. Ensuite $R^2 = 60^2/(100 \times 60) = 0{,}6$. La somme des carrés des résidus est $(1 - 0{,}6) \times 60 = 24$, donc $s^2 = 24/8 = 3$. Enfin $\operatorname{et}(\hat\beta_1) = \sqrt{3/100} \approx 0{,}173$.
+
+**@Exr-origine.** C'est le problème du chapitre 2 avec $X = x$, une seule colonne : $\tilde\beta = (x'x)^{-1}x'y$. Pour les cinq pays, $\sum x_iy_i = 5\,010$ et $\sum x_i^2 = 5\,500$, donc $\tilde\beta \approx 0{,}911$ au lieu de 0,81. En reportant (3.1),
+$$
+\mathbb E(\tilde\beta \mid x) = \beta_1 + \beta_0\,\frac{n\bar x}{\sum x_i^2} .
+$$
+L'estimateur est sans biais si $\beta_0 = 0$ ou si $\bar x = 0$. Supprimer la constante est donc une hypothèse forte, à justifier.
+
+**@Exr-plan.** Il faut rendre $S_{xx}$ maximal. La moyenne minimise la somme des carrés des écarts, donc $S_{xx} \leq \sum (x_i - 5)^2 \leq 10 \times 25 = 250$. Cette borne est atteinte avec cinq valeurs en 0 et cinq valeurs en 10. Le risque est de ne plus rien voir entre les deux : une relation courbe passerait inaperçue.
+
+**@Exr-paires.** On développe, en sommant sur tous les couples $(i, j)$ :
+$$
+\sum_{i,j}(x_i - x_j)(y_i - y_j) = 2n\sum x_iy_i - 2\Big(\sum x_i\Big)\Big(\sum y_i\Big) = 2n S_{xy} .
+$$
+De même $\sum_{i,j}(x_i - x_j)^2 = 2nS_{xx}$. Les couples où $x_i = x_j$ n'apportent rien aux deux sommes. Pour les autres, $(x_i - x_j)(y_i - y_j) = (x_i - x_j)^2 p_{ij}$. Le rapport des deux sommes est $\hat\beta_1$, et c'est la moyenne pondérée annoncée.
+
+**@Exr-galton.** D'après (3.2), avec des variances égales, $\beta_1 = \rho$. Donc $\mathbb E(y \mid x) - \mu = \rho\,(x - \mu)$ : l'écart moyen des enfants est plus petit que celui des parents, d'un facteur $\rho$. C'est l'origine du mot *régression*. Mais les tailles ne se resserrent pas, puisque la variance de $y$ est celle de $x$ par hypothèse. On trouverait d'ailleurs le même constat en sens inverse : $\mathbb E(x \mid y) - \mu = \rho\,(y - \mu)$, si cette espérance est linéaire elle aussi. Les enfants très grands ont des parents, en moyenne, moins grands qu'eux. L'effet vient de la corrélation imparfaite, pas d'une force qui ramènerait vers la moyenne.
+
+## Synthèse {#sec-03-synthese}
+
+| Idée | Écriture | Condition |
+|:----|:----|:--|
+| La pente est une covariance divisée par une variance | $\hat\beta_1 = S_{xy}/S_{xx}$ | H1 |
+| L'estimateur est la vérité plus une moyenne d'erreurs | $\hat\beta_1 = \beta_1 + \sum w_iu_i$ | H1, modèle (3.1) |
+| Il est juste en moyenne | $\mathbb E(\hat\beta_1 \mid x) = \beta_1$ | H1, H2 |
+| Il est précis si les $x_i$ sont dispersés | $\mathbb V(\hat\beta_1 \mid x) = \sigma^2/S_{xx}$ | H1, H2, H3 |
+| Échanger $y$ et $x$ change la droite | $\hat\beta_1\hat\delta_1 = R^2$ | H1, $S_{yy} > 0$ |
+
+: Ce qu'il faut retenir, et sous quelle condition {tbl-colwidths="[46,32,22]"}

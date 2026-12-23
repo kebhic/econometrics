@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.4.0, 23 décembre 2026
+
+- D-REG, chapitre 3, « Régression simple » : manuel, page web, Beamer clair et sombre, codes et carnets.
+- Données : 175 pays de la Penn World Table 10.01 (CC BY 4.0).
+- Quatre références et deux termes de glossaire ajoutés.
+
 ## 0.3.0, 23 décembre 2026
 
 - Refonte du site : identité ECONOMETRICS, modes clair et sombre, douze sections en cinq menus.

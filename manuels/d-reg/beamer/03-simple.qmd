@@ -1,0 +1,161 @@
+---
+title: "Régression simple"
+subtitle: "D-REG, chapitre 3, Licence 3"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+copier: [../donnees/pays_2019.csv]
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## Une question simple
+
+Les pays riches consomment plus que les pays pauvres.
+
+Mais de combien ?
+
+On compare 175 pays, en 2019.
+
+\cle{Pour 1 000 dollars de PIB en plus,\\ combien de consommation en plus ?}
+
+## Le modèle
+
+Pour chaque pays $i$ :
+
+$$y_i = \beta_0 + \beta_1 x_i + u_i$$
+
+- $y_i$ : la consommation par habitant
+- $x_i$ : le PIB par habitant
+- $u_i$ : tout le reste
+
+\cle{La réponse est la pente, $\beta_1$.}
+
+## Deux formules
+
+On mesure les écarts à la moyenne :
+
+$$\hat\beta_1 = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sum (x_i - \bar x)^2} = \frac{S_{xy}}{S_{xx}} \qquad\qquad \hat\beta_0 = \bar y - \hat\beta_1\bar x$$
+
+En haut, $x$ et $y$ varient ensemble.
+
+En bas, $x$ varie seul.
+
+\cle{La droite passe toujours par le point moyen.}
+
+## À la main : cinq pays
+
+\small
+
+| $x_i$ | $y_i$ | $x_i - 30$ | $y_i - 28$ | $(x_i-30)^2$ | produit |
+|--:|--:|--:|--:|--:|--:|
+| 10 | 12 | −20 | −16 | 400 | 320 |
+| 20 | 19 | −10 | −9 | 100 | 90 |
+| 30 | 29 | 0 | 1 | 0 | 0 |
+| 40 | 36 | 10 | 8 | 100 | 80 |
+| 50 | 44 | 20 | 16 | 400 | 320 |
+| | | | **somme** | **1 000** | **810** |
+
+\normalsize
+
+$$\hat\beta_1 = \frac{810}{1\,000} = 0{,}81 \qquad\qquad \hat\beta_0 = 28 - 0{,}81 \times 30 = 3{,}7$$
+
+## D'où vient l'erreur ?
+
+La pente estimée est la vraie pente, plus un mélange des erreurs :
+
+$$\hat\beta_1 = \beta_1 + \sum w_i u_i \qquad\text{avec}\qquad w_i = \frac{x_i - \bar x}{S_{xx}}$$
+
+Un point loin du centre a un grand poids.
+
+\cle{Les points extrêmes décident de la pente.}
+
+## Juste en moyenne
+
+Si les erreurs sont nulles en moyenne, alors :
+
+$$\mathbb E(\hat\beta_1 \mid x) = \beta_1$$
+
+On dit que l'estimateur est **sans biais** (il ne se trompe pas en moyenne).
+
+$$\mathbb V(\hat\beta_1 \mid x) = \frac{\sigma^2}{S_{xx}}$$
+
+\cle{Pour être précis : peu de bruit, et des $x$ bien étalés.}
+
+## On peut tout vérifier à la main
+
+Trois points, $x = (1, 2, 3)$. La vraie pente est 2.
+
+Chaque erreur vaut $+1$ ou $-1$. Cela fait huit échantillons.
+
+| pente estimée | 1 | 2 | 3 |
+|:--|:-:|:-:|:-:|
+| nombre d'échantillons | 2 | 4 | 2 |
+
+La moyenne est $\dfrac{2 \times 1 + 4 \times 2 + 2 \times 3}{8} = 2$.
+
+\cle{Juste en moyenne, mais faux une fois sur deux.}
+
+## Sur données réelles : 175 pays
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[color=texte]
+\begin{axis}[width=12.4cm,height=5.7cm,xlabel={PIB par habitant (milliers de dollars)},ylabel={Consommation},xmin=0,xmax=115,ymin=0,ymax=66,
+axis lines=left,axis line style={discret},tick style={discret},ticklabel style={font=\scriptsize,color=texte},label style={font=\small,color=texte}]
+\addplot[only marks,mark=*,mark size=1.1pt,color=accent,opacity=.75] table[x=pib_hab,y=conso_hab,col sep=comma]{_figures/pays_2019.csv};
+\addplot[vif,line width=1.4pt,domain=0:112,samples=2]{4.08941759+0.5250568274*x};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+```
+
+$\hat\beta_0 = 4{,}09$ et $\hat\beta_1 = 0{,}525$. Pour 1 000 dollars de plus, 525 dollars.
+
+## Et l'Algérie ?
+
+- PIB par habitant : 11 703 dollars
+- consommation prévue par la droite : 10 234 dollars
+- consommation observée : 8 486 dollars
+
+Le résidu est de −1 748 dollars.
+
+\cle{La droite montre un écart.\\ Elle ne dit pas pourquoi.}
+
+## Attention aux points extrêmes
+
+Douze pays dépassent 60 000 dollars par habitant.
+
+| | 175 pays | sans ces 12 pays |
+|:--|--:|--:|
+| pente | 0,525 | 0,720 |
+
+La pente change de plus d'un tiers.
+
+\cle{Le nuage se courbe.\\ On regarde toujours le graphique.}
+
+## Trois langages, un seul résultat
+
+| | R | Python | Julia |
+|:--|--:|--:|--:|
+| constante | 4,089418 | 4,089418 | 4,089418 |
+| pente | 0,525057 | 0,525057 | 0,525057 |
+| écart-type classique | 0,018924 | 0,018924 | 0,018924 |
+| écart-type robuste | 0,047758 | 0,047758 | 0,047758 |
+| $R^2$ | 0,816502 | 0,816502 | 0,816502 |
+
+L'écart-type robuste est 2,5 fois plus grand.
+
+## Ce qu'il faut retenir
+
+- La pente est une **covariance** divisée par une **variance**.
+- Elle est juste **en moyenne**, pas à chaque fois.
+- Expliquer $y$ par $x$ n'est pas expliquer $x$ par $y$.
+
+\cle{La consommation est une partie du PIB.\\ Cette pente décrit, elle ne prouve pas une cause.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Penn World Table 10.01, doi 10.1257/aer.20130954.}
