@@ -1,0 +1,56 @@
+---
+title: "Moindres carrés généralisés"
+subtitle: "[Diagnostics, moindres carrés généralisés et inférence robuste](index.qmd), chapitre 4 sur 8. Première version, en attente de relecture."
+description: "Peut-on obtenir une droite plus précise, en écoutant davantage les observations sûres ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-DIA-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-DIA-BEA-04-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-DIA-BEA-04-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/04-moindres-generalises-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/04-moindres-generalises-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/04-moindres-generalises-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-04">fiche de révision</a></li></ul></div>
+```
+
+{{< include ../../manuels/d-dia/chapitres/_04-moindres-generalises.qmd >}}
+
+## Vérifiez vos acquis {#sec-04-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. L'écart-type de l'erreur est proportionnel au revenu <span class="math inline">\(x_i\)</span>. Quel poids donner à l'observation <span class="math inline">\(i\)</span> ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Un poids proportionnel à <span class="math inline">\(x_i^2\)</span></span></label><label><input type="radio" name="quiz-1" value="2"> <span>Un poids proportionnel à <span class="math inline">\(1/x_i^2\)</span></span></label><label><input type="radio" name="quiz-1" value="3"> <span>Un poids proportionnel à <span class="math inline">\(1/x_i\)</span></span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. La forme supposée de <span class="math inline">\(\Omega\)</span> est fausse, mais H1 et H2 sont vraies. Que devient l'estimateur pondéré ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Il reste sans biais, mais son écart-type habituel est faux</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Il devient biaisé</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Il reste le plus précis</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Pour les 48 wilayas, pondérer par la population augmente l'écart-type robuste. Pourquoi ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Parce que 48 observations ne suffisent jamais</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Parce que la population est mal mesurée</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Parce que les écarts entre wilayas ne diminuent pas avec leur population</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>4. Pour une erreur autorégressive, quelles colonnes de <span class="math inline">\(X\)</span> faut-il quasi-différencier ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Toutes, y compris la constante</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Toutes, sauf la constante</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Seulement la première variable</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Un poids proportionnel à <span class="math inline">\(1/x_i^2\)</span>.</strong> <span class="pourquoi">Le poids est l'inverse de la variance, et la variance est proportionnelle à <span class="math inline">\(x_i^2\)</span>.</span></li><li><strong>Il reste sans biais, mais son écart-type habituel est faux.</strong> <span class="pourquoi">Les poids ne dépendent que de <span class="math inline">\(X\)</span> : pas de biais. On calcule donc HC3 sur le modèle pondéré.</span></li><li><strong>Parce que les écarts entre wilayas ne diminuent pas avec leur population.</strong> <span class="pourquoi">Le hasard individuel a presque disparu, même dans une petite wilaya. Les autres causes de dispersion ne dépendent pas de la taille.</span></li><li><strong>Toutes, y compris la constante.</strong> <span class="pourquoi">On multiplie toute l'équation par <span class="math inline">\(P\)</span>. La constante devient <span class="math inline">\(1 - \varphi\)</span>, et <span class="math inline">\(\sqrt{1 - \varphi^2}\)</span> à la première date.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-04-figure}
+
+```{=html}
+<figure class="demo" id="demo-poids" data-demo="poids"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Revenus réels des 235 ménages d'Engel. On suppose que la variance de l'erreur est proportionnelle à une puissance du revenu : 0 pour une variance constante, 2 pour un écart-type proportionnel au revenu. La courbe donne, par la formule exacte, la précision obtenue selon la puissance que vous supposez. Au-delà de 200 %, le point reste en haut de la figure.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Moindres carrés généralisés. Dans <cite>Diagnostics, moindres carrés généralisés et inférence robuste</cite> (D-DIA, chapitre 4, version 0.4.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-dia/04-moindres-generalises.html">https://kebhic.github.io/econometrics/lecture/d-dia/04-moindres-generalises.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_ddia_04,
+  author    = {Kebieche, Hicham},
+  title     = {Moindres carrés généralisés},
+  booktitle = {Diagnostics, moindres carrés généralisés et inférence robuste},
+  chapter   = {4},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.4.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-dia/04-moindres-generalises.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="03-autocorrelation.html"><span>Chapitre précédent</span>Autocorrélation et variances HAC</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+```

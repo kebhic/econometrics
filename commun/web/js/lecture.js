@@ -45,3 +45,28 @@ document.addEventListener("DOMContentLoaded", function () {
   ouvre(); addEventListener("hashchange", ouvre);
   addEventListener("beforeprint", () => document.querySelectorAll("details.corrige").forEach(d => { d.open = true; }));
 });
+/* « Quel écart-type choisir ? » : la liste complète reste lisible sans JavaScript ; avec lui, on répond et une seule ligne s'affiche */
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+  document.querySelectorAll("[data-choisir]").forEach(boite => {
+    const lignes = [...boite.querySelectorAll("li[data-cle]")], ul = boite.querySelector("ul"), f = document.createElement("form"), rep = { type: "coupe", passe: "non", forme: "non" };
+    const question = (nom, titre, choix) => {
+      const s = document.createElement("fieldset"), l = document.createElement("legend"); l.textContent = titre; s.append(l);
+      choix.forEach(([v, t]) => {
+        const e = document.createElement("label"), i = document.createElement("input"); i.type = "radio"; i.name = "choisir-" + nom; i.value = v; i.checked = rep[nom] === v;
+        i.addEventListener("change", () => { rep[nom] = v; maj(); }); e.append(i, " " + t); s.append(e);
+      });
+      f.append(s); return s;
+    };
+    question("type", "Que contiennent vos données ?", [["coupe", "Des unités différentes, à une seule date"], ["serie", "Une série dans le temps"], ["groupes", "Des personnes réunies en groupes"]]);
+    const Q2 = question("passe", "Le modèle contient-il la valeur passée de y ?", [["non", "Non"], ["oui", "Oui"]]);
+    const Q3 = question("forme", "Avez-vous une forme plausible pour la dispersion ou la mémoire des erreurs ?", [["non", "Non, ou je ne sais pas"], ["oui", "Oui"]]);
+    f.addEventListener("submit", e => e.preventDefault());
+    const maj = () => {
+      const passe = rep.type === "serie" && rep.passe === "oui", cle = rep.type === "groupes" ? "groupes" : passe ? "serie-passe" : rep.type + "-" + rep.forme;
+      Q2.hidden = rep.type !== "serie"; Q3.hidden = rep.type === "groupes" || passe;
+      lignes.forEach(l => { l.hidden = l.dataset.cle !== cle; });
+    };
+    boite.insertBefore(f, ul); boite.classList.add("actif"); ul.setAttribute("aria-live", "polite"); maj();
+  });
+});

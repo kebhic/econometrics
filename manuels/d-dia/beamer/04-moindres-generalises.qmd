@@ -1,0 +1,116 @@
+---
+title: "Moindres carrés généralisés"
+subtitle: "D-DIA, chapitre 4, Licence 3 et Master 1"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## Deux témoins
+
+Un témoin est sûr. Un autre hésite.
+
+Un bon juge écoute davantage le premier.
+
+\cle{Une bonne régression fait la même chose.}
+
+## Jusqu'ici, et maintenant
+
+- Avant : on garde la droite, on corrige l'écart-type.
+- Maintenant : on change la droite.
+
+\cle{On cherche une droite plus précise.}
+
+## L'idée
+
+On suppose que l'on connaît la forme des erreurs.
+
+$$\mathbb V(u \mid X) = \sigma^2\,\Omega$$
+
+On transforme les données. Les erreurs redeviennent simples.
+
+\cle{Ensuite, on fait des moindres carrés ordinaires.}
+
+## Cas 1 : pondérer
+
+L'erreur est plus forte pour les grandes valeurs de $x$.
+
+On divise tout par $x$.
+
+$$\frac{y}{x} = \beta_0\,\frac{1}{x} + \beta_1 + \text{erreur}$$
+
+\cle{Les observations précises comptent plus.}
+
+## À la main : quatre entreprises
+
+Employés : $x = (1, 2, 3, 6)$. Dépense : $y = (8, 12, 6, 24)$.
+
+On divise : $y/x = (8, 6, 2, 4)$.
+
+| Méthode | droite |
+|:--|:--|
+| ordinaire | $3{,}07 + 3{,}14\,x$ |
+| pondérée | $6 + 2\,x$ |
+
+\cle{La variance est presque divisée par deux.}
+
+## Le théorème d'Aitken
+
+Si $\Omega$ est juste, cette méthode est la **meilleure**
+
+(la plus précise, parmi les méthodes linéaires et sans biais).
+
+\cle{Si $\Omega$ est fausse, cette garantie disparaît.}
+
+## Les 235 ménages d'Engel
+
+| Méthode | pente | écart-type robuste |
+|:--|--:|--:|
+| ordinaire | 0,485 | 0,066 |
+| pondérée | 0,574 | 0,017 |
+
+\cle{La précision est quatre fois meilleure.}
+
+## Un seul ménage ne décide plus
+
+On retire le ménage le plus riche.
+
+- La pente ordinaire bouge beaucoup : 0,061.
+- La pente pondérée bouge très peu : 0,006.
+
+\cle{Un point flou n'a plus tout le pouvoir.}
+
+## Les 48 wilayas : attention
+
+On pondère par la population. Est-ce mieux ?
+
+| Poids | écart-type robuste |
+|:--|--:|
+| aucun | 0,051 |
+| population | 0,065 |
+
+\cle{Non. L'écart-type augmente.}
+
+## Cas 2 : la mémoire
+
+L'erreur d'aujourd'hui garde une part de l'erreur d'hier.
+
+$$y_t - \varphi\,y_{t-1} \qquad\qquad x_t - \varphi\,x_{t-1}$$
+
+On enlève cette part, partout. Même dans la constante.
+
+## Ce qu'il faut retenir
+
+- On donne plus de poids aux observations **précises**.
+- Il faut dire **pourquoi** l'on pondère.
+- On garde un écart-type **robuste**, par prudence.
+
+\cle{On montre toujours les deux résultats.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Engel (Koenker et Bassett, 1982) ; ONS, recensement de 2008.}

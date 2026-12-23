@@ -94,3 +94,36 @@ $$
 
 **Réponse.** $\hat G_0 = 10$ et $\hat G_1 = 2 - 1 + 2 = 3$. Pour $L = 0$ : $\sqrt{10/25} \approx 0{,}63$. Pour $L = 1$ : $\hat S = 10 + 2 \times \frac12 \times 3 = 13$ et $\sqrt{13/25} \approx 0{,}72$.
 :::
+
+## 4. Moindres carrés généralisés {#fiche-04}
+
+**La question.** Peut-on obtenir une droite plus précise, et pas seulement un écart-type corrigé ?
+
+**L'idée.** On transforme le modèle pour que ses erreurs redeviennent simples, puis on applique les MCO.
+
+$$
+\mathbb V(u \mid X) = \sigma^2\Omega , \quad P'P = \Omega^{-1} , \quad
+\tilde\beta = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y , \quad \mathbb V(\tilde\beta) = \sigma^2(X'\Omega^{-1}X)^{-1}
+$$
+
+$$
+\text{pondérer} : \ w_i = \frac{1}{v_i} \qquad\quad \text{mémoire} : \ y_t - \varphi y_{t-1} , \quad \sqrt{1 - \varphi^2}\,y_1
+$$
+
+**À savoir faire**
+
+- Diviser chaque ligne par l'écart-type relatif, puis régresser.
+- Transformer aussi la constante.
+- Comparer MCO robustes et MCG, et expliquer un écart.
+
+**L'exemple.** $x = (1,2,3,6)$, $y = (8,12,6,24)$, $v_i = x_i^2$ : MCO $3{,}07 + 3{,}14x$, MCP $6 + 2x$.
+
+**Ce qu'il faut vérifier.** La forme de $\Omega$ est-elle plausible ? L'écart-type **robuste** diminue-t-il vraiment ?
+
+**Le piège.** Pondérer par la population « parce que les grands comptent plus ». Il faut une raison : précision, ou question différente.
+
+::: {.a-refaire}
+**À refaire sans regarder.** Deux mesures de la même quantité : 20 (écart-type 1) et 26 (écart-type 2). Calculer l'estimateur pondéré et sa variance. Comparer à la moyenne simple.
+
+**Réponse.** Poids 1 et $\frac14$ : $\frac{20 + 6{,}5}{1{,}25} = 21{,}2$, de variance $\frac{1}{1{,}25} = 0{,}8$. La moyenne simple est 23, de variance $\frac{1 + 4}{4} = 1{,}25$.
+:::

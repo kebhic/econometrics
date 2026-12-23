@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.13.0, 23 décembre 2026
+
+- D-DIA, chapitre 4, « Moindres carrés généralisés » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Outil « Quel écart-type choisir ? » sur la page du volume D-DIA : trois questions, une recommandation et le chapitre à lire. La liste complète reste lisible sans JavaScript.
+- Figure interactive « Quand faut-il pondérer ? ».
+
 ## 0.12.0, 23 décembre 2026
 
 - D-DIA, chapitre 3, « Autocorrélation et variances HAC », sur des données algériennes : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

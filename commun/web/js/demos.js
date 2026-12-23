@@ -216,6 +216,30 @@
       trace(2);
     },
 
+    /* pondération : écart-type théorique de la pente selon la puissance supposée, rapporté aux MCO ; revenus d'Engel */
+    poids(fig) {
+      const X = (window.ENGEL || []).map(p => p[0] / 1000), W = 560, H = 320, g = 52, b = 40, px = v => g + v / 4 * (W - g - 12), py = v => H - b - Math.min(v, 2) / 2 * (H - b - 14);
+      const svg = cadre(fig, W, H, "Écart-type de la pente pondérée, en pourcentage de celui des moindres carrés ordinaires, selon la puissance supposée");
+      for (let k = 0; k <= 4; k++) { el("line", { x1: px(k), x2: px(k), y1: 14, y2: H - b, class: k ? "grille" : "axe" }, svg); txt(svg, px(k), H - b + 16, fr(k, 0), { "text-anchor": "middle" }); }
+      for (let k = 0; k <= 4; k++) { el("line", { x1: g, x2: W - 12, y1: py(k / 2), y2: py(k / 2), class: k ? "grille" : "axe" }, svg); txt(svg, g - 6, py(k / 2) + 4, fr(50 * k, 0), { "text-anchor": "end" }); }
+      el("line", { x1: g, x2: W - 12, y1: py(1), y2: py(1), class: "vrai" }, svg);
+      txt(svg, W - 12, H - 6, "puissance supposée", { "text-anchor": "end" }); txt(svg, g + 8, 30, "écart-type de la pente (en %)"); txt(svg, W - 16, py(1) - 6, "moindres carrés ordinaires", { "text-anchor": "end" });
+      const coupe = el("clipPath", { id: "coupe-poids" }, svg); el("rect", { x: g, y: 14, width: W - g - 12, height: H - b - 14 }, coupe);
+      const c = el("path", { class: "droite", fill: "none", "clip-path": "url(#coupe-poids)" }, svg), pt = el("circle", { r: 6, class: "cible" }, svg);
+      const et = (q, p) => { let sw = 0, sx = 0, S = 0, V = 0; const w = X.map(x => Math.pow(x, -p)); X.forEach((x, i) => { sw += w[i]; sx += w[i] * x; }); const m = sx / sw; X.forEach((x, i) => { S += w[i] * (x - m) ** 2; V += (w[i] * (x - m)) ** 2 * Math.pow(x, q); }); return Math.sqrt(V) / S; };
+      const d = commandes(fig); let q = 2, p = 1;
+      curseur(d, "Vraie puissance de la variance", 0, 4, 0.1, 2, 1, v => { q = v; trace(); });
+      curseur(d, "Puissance supposée", 0, 4, 0.1, 1, 1, v => { p = v; trace(); });
+      const o = sortie(d);
+      function trace() {
+        const m = et(q, 0), r = et(q, p) / m, s = et(q, q) / m;
+        c.setAttribute("d", chemin(Array.from({ length: 81 }, (_, i) => [px(i / 20), H - b - et(q, i / 20) / m / 2 * (H - b - 14)])));
+        pt.setAttribute("cx", px(p)); pt.setAttribute("cy", py(r));
+        o.textContent = `Avec vos poids, l'écart-type de la pente vaut ${fr(100 * r, 0)}\u00a0% de celui des moindres carrés ordinaires. ` + (Math.abs(p - q) < 0.05 ? "C'est le minimum : la forme supposée est la bonne." : `Le minimum, ${fr(100 * s, 0)}\u00a0%, est atteint quand la puissance supposée est la vraie, ${fr(q, 1)}.`) + (r > 1.005 ? " Ici, pondérer fait pire que ne rien faire." : "");
+      }
+      trace();
+    },
+
     /* mémoire : x et u autorégressifs et indépendants, vraie pente nulle ; fausses alarmes des deux écarts-types */
     memoire(fig) {
       const W = 560, H = 270, g = 34, b = 34, M = 1000, px = (t, n) => g + t / (n - 1) * (W - g - 10), py = v => 10 + (4 - v) / 8 * (H - b - 10);

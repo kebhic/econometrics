@@ -1,0 +1,326 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- transformer un modèle pour retrouver des erreurs simples ;
+- calculer des moindres carrés pondérés à la main ;
+- traiter une erreur autorégressive ;
+- décider quand pondérer, et quand s'en abstenir.
+:::
+
+## Le problème économique {#sec-04-probleme}
+
+Les chapitres 2 et 3 ont gardé la droite des moindres carrés ordinaires (MCO) et corrigé son écart-type. C'est prudent, mais c'est accepter une droite imprécise. Peut-on faire mieux ?
+
+Chez les 235 ménages d'Engel, un ménage pauvre donne une information précise : sa dépense est proche de la moyenne de ses semblables. Un ménage riche donne une information floue. Les MCO leur accordent pourtant la même confiance. **Un bon juge n'écoute pas de la même façon un témoin sûr et un témoin hésitant.** Il faut donner plus de poids au premier.
+
+C'est l'idée des **moindres carrés généralisés** (MCG, *generalized least squares*). Elle promet une droite plus précise. Elle demande en échange de connaître la forme des erreurs.
+
+## Le modèle {#sec-04-modele}
+
+$$
+y = X\beta + u , \qquad \mathbb E(u \mid X) = 0 , \qquad \mathbb V(u \mid X) = \sigma^2\,\Omega .
+\tag{4.1}
+$$
+
+La matrice $\Omega$ est **connue**, symétrique et définie positive. Seul $\sigma^2$ est inconnu. Deux cas couvrent l'essentiel des usages.
+
+$$
+\Omega = \begin{pmatrix} v_1 & & 0 \\ & \ddots & \\ 0 & & v_n \end{pmatrix}
+\qquad\text{ou}\qquad
+\Omega = \frac{1}{1 - \varphi^2}\begin{pmatrix} 1 & \varphi & \varphi^2 & \cdots \\ \varphi & 1 & \varphi & \cdots \\ \varphi^2 & \varphi & 1 & \cdots \\ \vdots & \vdots & \vdots & \ddots \end{pmatrix} .
+\tag{4.2}
+$$
+
+À gauche, des variances différentes. À droite, une erreur autorégressive $u_t = \varphi u_{t-1} + \varepsilon_t$, où $\sigma^2$ est la variance de $\varepsilon_t$.
+
+| Symbole | Sens |
+|:--|:------|
+| $\Omega$ | forme des variances et covariances des erreurs |
+| $P$ | matrice de transformation, telle que $P'P = \Omega^{-1}$ |
+| $v_i,\ w_i = 1/v_i$ | variance relative et poids de l'observation $i$ |
+| $\tilde\beta$ | estimateur des moindres carrés généralisés |
+
+: Symboles du chapitre {tbl-colwidths="[24,76]"}
+
+## Les hypothèses {#sec-04-hypotheses}
+
+| Hypothèse | Rôle |
+|:----|:------|
+| **H1** et **H2** | comme avant : sans elles, pondérer ne répare rien |
+| $\Omega$ connue | remplace H3 ; c'est l'hypothèse nouvelle, et la plus forte |
+| **H4** | seulement pour les tests exacts en petit échantillon |
+
+: Ce que demande la méthode {tbl-colwidths="[30,70]"}
+
+Que se passe-t-il si la forme de $\Omega$ est fausse ? L'estimateur reste sans biais, car les poids ne dépendent que de $X$. Mais il n'est plus le meilleur, et son écart-type habituel est faux. Nous verrons comment s'en protéger.
+
+## La méthode : transformer pour simplifier {#sec-04-methode}
+
+### Revenir à un cas connu
+
+Comme $\Omega$ est définie positive, il existe une matrice $P$ inversible telle que $P'P = \Omega^{-1}$. On multiplie tout le modèle par $P$ :
+
+$$
+\underbrace{Py}_{y^*} = \underbrace{PX}_{X^*}\beta + \underbrace{Pu}_{u^*} , \qquad \mathbb V(u^* \mid X) = \sigma^2P\Omega P' = \sigma^2I .
+\tag{4.3}
+$$
+
+La dernière égalité vient de $\Omega = (P'P)^{-1} = P^{-1}(P')^{-1}$. Le modèle transformé vérifie H3. On lui applique les MCO :
+
+$$
+\tilde\beta = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y , \qquad \mathbb V(\tilde\beta \mid X) = \sigma^2(X'\Omega^{-1}X)^{-1} .
+\tag{4.4}
+$$
+
+::: {#thm-aitken}
+## Aitken
+
+Sous H1, H2 et $\mathbb V(u \mid X) = \sigma^2\Omega$, l'estimateur $\tilde\beta$ est le plus précis des estimateurs linéaires et sans biais de $\beta$.
+:::
+
+::: {.proof}
+Le modèle transformé (4.3) vérifie les hypothèses du théorème de Gauss-Markov. $\tilde\beta$ est donc le meilleur parmi les estimateurs linéaires en $y^*$ et sans biais. Or $P$ est inversible : tout estimateur linéaire en $y$, $Cy$, s'écrit $(CP^{-1})y^*$, et réciproquement. Les deux familles sont les mêmes.
+:::
+
+Ce résultat est dû à @aitken1936. Les MCO font partie des concurrents : leur vraie variance, le sandwich du chapitre 2, ne peut pas être plus petite.
+
+### Des variances différentes : pondérer
+
+Si $\Omega$ est diagonale, $P$ l'est aussi, avec $1/\sqrt{v_i}$ sur la diagonale. On divise chaque ligne par l'écart-type relatif de son erreur. On minimise alors une somme pondérée :
+
+$$
+\min_\beta\ \sum_{i=1}^n w_i\,(y_i - x_i'\beta)^2 , \qquad w_i = \frac{1}{v_i} .
+\tag{4.5}
+$$
+
+Ce sont les **moindres carrés pondérés** (MCP, *weighted least squares*). Si l'écart-type est proportionnel à $x_i$, alors $v_i = x_i^2$, et diviser par $x_i$ donne
+
+$$
+\frac{y_i}{x_i} = \beta_0\,\frac{1}{x_i} + \beta_1 + u_i^* .
+$$
+
+La pente $\beta_1$ est devenue la constante. On explique maintenant la **part** du revenu consacrée à l'alimentation.
+
+### Une erreur qui a de la mémoire : quasi-différences
+
+::: {#prp-quasi}
+## Transformer une erreur autorégressive
+
+Si $u_t = \varphi u_{t-1} + \varepsilon_t$ avec $|\varphi| < 1$ et des $\varepsilon_t$ non corrélés de variance $\sigma^2$, les erreurs suivantes sont non corrélées et de variance $\sigma^2$ :
+
+$$
+u_1^* = \sqrt{1 - \varphi^2}\;u_1 , \qquad u_t^* = u_t - \varphi u_{t-1} \quad (t \geq 2) .
+\tag{4.6}
+$$
+:::
+
+::: {.proof}
+Pour $t \geq 2$, $u_t^* = \varepsilon_t$ : variance $\sigma^2$, sans corrélation entre dates. Comme l'erreur est stationnaire, $\mathbb V(u_1) = \varphi^2\mathbb V(u_1) + \sigma^2$, donc $\mathbb V(u_1) = \frac{\sigma^2}{1 - \varphi^2}$ et $\mathbb V(u_1^*) = \sigma^2$. Enfin $u_1$ ne dépend que du passé jusqu'à la date 1, donc n'est pas lié à $\varepsilon_2, \varepsilon_3, \dots$
+:::
+
+On applique la même transformation à $y$ et à **toutes** les colonnes de $X$, y compris la constante. La méthode de @cochrane1949 abandonne la première date ; celle de Prais et Winsten la garde, ce qui est préférable dans un échantillon court.
+
+### Quand $\Omega$ est inconnue
+
+En pratique, on ne connaît pas $\Omega$. On estime sa forme sur les résidus des MCO, puis on applique (4.4). Ce sont les MCG **faisables** (*feasible GLS*).
+
+- **Variance.** On suppose $\sigma_i^2 = \sigma^2x_i^{\gamma}$ [@harvey1976] et on estime $\gamma$ par la régression
+
+$$
+\ln\hat e_i^2 = a + \gamma\,\ln x_i + \text{erreur} , \qquad \hat v_i = x_i^{\hat\gamma} .
+\tag{4.7}
+$$
+
+- **Mémoire.** On estime $\varphi$ sur les résidus, on transforme, on réestime, et on recommence jusqu'à ce que $\hat\varphi$ ne change plus :
+
+$$
+\hat\varphi = \frac{\sum_{t \geq 2}\hat e_t\hat e_{t-1}}{\sum_{t \geq 2}\hat e_{t-1}^2} .
+\tag{4.8}
+$$
+
+L'estimateur n'est alors plus exactement linéaire, et le théorème d'Aitken ne vaut plus que de façon approchée, dans un grand échantillon.
+
+### Se protéger d'une erreur sur $\Omega$
+
+On pondère avec la forme que l'on croit bonne, **et** on calcule l'écart-type robuste sur le modèle transformé :
+
+$$
+\hat V = (X'WX)^{-1}\Big(\sum_{i=1}^n\frac{w_i^2\,\hat e_i^2}{(1 - h_{ii})^2}\,x_ix_i'\Big)(X'WX)^{-1} , \qquad W = \operatorname{diag}(w_1, \dots, w_n) ,
+\tag{4.9}
+$$
+
+où $h_{ii}$ est le levier dans le modèle transformé. C'est HC3, appliqué aux données pondérées. Si la forme est à peu près juste, on gagne en précision. Si elle est fausse, l'écart-type reste honnête. @romano2017 défendent cette combinaison.
+
+### Comparer les deux estimateurs
+
+Si le modèle est bien écrit, MCO et MCG visent la **même** valeur. Un grand écart entre les deux est donc un signal. Quand les MCG sont efficaces, @hausman1978 montre que la variance de l'écart est la différence des variances :
+
+$$
+z = \frac{\hat\beta_{\text{MCO}} - \tilde\beta}{\sqrt{\hat{\mathbb V}(\hat\beta_{\text{MCO}}) - \hat{\mathbb V}(\tilde\beta)}} ,
+\tag{4.10}
+$$
+
+à comparer à une loi normale. Un rejet ne dit pas quel estimateur est bon. Il dit que le modèle a un problème.
+
+## Le calcul à la main {#sec-04-main}
+
+Quatre entreprises, **construites pour l'exercice**. On note $x$ le nombre d'employés et $y$ la dépense annuelle :
+
+$$
+x = (1,\ 2,\ 3,\ 6)' , \qquad y = (8,\ 12,\ 6,\ 24)' .
+$$
+
+On suppose que l'écart-type de l'erreur est proportionnel à la taille : $v_i = x_i^2$.
+
+**Étape 1. Les MCO.** $\bar x = 3$, $\bar y = 12{,}5$, $S_{xx} = 14$ et $S_{xy} = 44$. Donc $\hat\beta_1 = 3{,}14$ et $\hat\beta_0 = 3{,}07$.
+
+**Étape 2. Transformer.** On divise chaque ligne par $x_i$ :
+
+$$
+\frac yx = (8,\ 6,\ 2,\ 4)' , \qquad \frac1x = \Big(1,\ \frac12,\ \frac13,\ \frac16\Big)' .
+$$
+
+**Étape 3. Régresser $\frac yx$ sur $\frac1x$.** Les moyennes sont 5 et $\frac12$. Les écarts de $\frac1x$ sont $\big(\frac12, 0, -\frac16, -\frac13\big)$, de somme des carrés $\frac{7}{18}$. La somme des produits est $\frac12 \times 3 - \frac16 \times (-3) - \frac13 \times (-1) = \frac73$. La pente est donc $\tilde\beta_0 = \frac73 \times \frac{18}{7} = 6$, et la constante $\tilde\beta_1 = 5 - 6 \times \frac12 = 2$.
+
+**Étape 4. Comparer les droites.** MCO : $3{,}07 + 3{,}14x$. MCP : $6 + 2x$. La grande entreprise attirait la droite vers le haut ; elle compte maintenant beaucoup moins.
+
+**Étape 5. Comparer les précisions.** Les deux variances de la pente, si $v_i = x_i^2$, sont
+
+$$
+\text{MCO} : \frac{\sigma^2}{S_{xx}^2}\sum(x_i - \bar x)^2x_i^2 = \frac{4 + 4 + 0 + 324}{196}\,\sigma^2 = 1{,}69\,\sigma^2 ,
+\qquad
+\text{MCP} : \frac{25}{28}\,\sigma^2 = 0{,}89\,\sigma^2 .
+$$
+
+Pondérer divise la variance par 1,9. Il faudrait presque deux fois plus d'entreprises pour obtenir la même précision avec les MCO.
+
+**Étape 6. L'écart-type.** Les résidus transformés sont $(0, 1, -2, 1)$. Donc $s^2 = 6/2 = 3$, et l'écart-type de $\tilde\beta_1$ est $\sqrt{3 \times 25/28} \approx 1{,}64$.
+
+## La vérification dans trois langages {#sec-04-codes}
+
+Trois jeux de données déjà connus, pour trois situations : les ménages d'Engel, les 48 wilayas, et les prix et la monnaie en Algérie.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="mcg.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="mcg.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="mcg.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-04-interpretation}
+
+### Engel : pondérer aide beaucoup
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Estimateur | Pente | Écart-type HC3 | Sans le ménage le plus riche |
+|:----|--:|--:|--:|
+| MCO | 0,485 | 0,066 | 0,547 |
+| MCP, $v_i = x_i^2$ | 0,574 | 0,017 | 0,580 |
+| MCG faisables, $\hat\gamma = 1{,}90$ | 0,571 | 0,017 | |
+
+: Dépense alimentaire et revenu, 235 ménages {tbl-colwidths="[34,16,22,28]"}
+
+- **La précision est quatre fois meilleure**, même avec l'écart-type robuste.
+- **La forme choisie est plausible.** L'exposant estimé, 1,90, est proche de 2 : la dispersion est à peu près proportionnelle au revenu.
+- **Un seul ménage ne décide plus de tout.** Le retirer déplace la pente des MCO de 0,061, et celle des MCP de 0,006 seulement.
+- **Les deux pentes diffèrent-elles ?** L'écart de 0,089 semble grand, mais la statistique (4.10), calculée avec les écarts-types HC3, vaut $-1{,}38$ : il reste compatible avec le hasard.
+
+Pour un franc de plus, un ménage dépense environ 57 centimes pour se nourrir.
+
+![À gauche : les deux droites. Celle des MCO est tirée vers le bas par le ménage le plus riche, en rouge. À droite : les résidus divisés par le revenu, dont la dispersion est à peu près constante.](../../commun/figures/ponderer){#fig-ponderer fig-alt="À gauche, un nuage de 235 points avec deux droites ; la droite pondérée est plus pentue et passe au-dessus du ménage le plus riche. À droite, les résidus relatifs forment une bande régulière autour de zéro." width=100%}
+
+### Les wilayas : pondérer n'aide pas
+
+Le taux d'analphabétisme d'une wilaya est une moyenne sur sa population. On pourrait penser que sa variance est proportionnelle à $1/\text{population}$, et pondérer par la population.
+
+| Pondération | Effet d'un point d'urbanisation | Écart-type HC3 |
+|:----|--:|--:|
+| aucune | $-0{,}196$ | 0,051 |
+| par la population | $-0{,}252$ | 0,065 |
+
+: Urbanisation et analphabétisme dans les 48 wilayas, 2008 {tbl-colwidths="[36,36,28]"}
+
+L'écart-type robuste **augmente**. La forme supposée est donc mauvaise. La raison est simple : avec des centaines de milliers d'habitants, le hasard individuel a presque disparu, même dans une petite wilaya. Les écarts viennent de l'histoire, du relief ou de l'économie de chacune, et ils ne diminuent pas avec la population. @dickens1990 a montré que pondérer des moyennes de groupes est, pour cette raison, souvent une erreur.
+
+Les deux nombres répondent d'ailleurs à des questions différentes : le lien moyen entre **wilayas**, ou le lien vu par l'**habitant** moyen. @solon2015 conseillent de toujours dire pourquoi l'on pondère.
+
+### La monnaie et les prix : même conclusion
+
+L'estimation de Prais et Winsten donne $\hat\varphi = 0{,}91$, une pente de 0,047 et un écart-type de 0,038, contre 0,063 pour les MCO avec Newey-West. On gagne en précision, mais $t = 1{,}22$ : la conclusion du chapitre 3 ne change pas. L'autocorrélation des résidus transformés n'est plus que 0,07.
+
+Attention cependant. Nous savons que cette mémoire vient surtout du calcul sur douze mois, qui ne suit pas un modèle autorégressif. La forme de $\Omega$ est ici une approximation, et l'écart-type de 0,038 est sans doute optimiste.
+
+## Les limites {#sec-04-limites}
+
+1. **On remplace une hypothèse par une autre.** Le gain dépend de la forme de $\Omega$. On donne donc toujours les deux résultats, MCO robustes et MCG.
+2. **Les MCG ne corrigent aucun biais.** Une variable oubliée reste oubliée.
+3. **En série temporelle, H2 devient plus exigeante.** La transformation mélange les dates $t$ et $t-1$ : l'erreur d'aujourd'hui ne doit pas influencer les variables de demain.
+4. **Dans un petit échantillon, estimer $\Omega$ coûte.** L'écart-type affiché ignore cette incertitude.
+5. **Pondérer change l'importance de chacun.** Si l'effet n'est pas le même pour tous, MCO et MCP estiment deux moyennes différentes.
+
+## Exercices {#sec-04-exercices}
+
+::: {#exr-poids}
+## Application
+
+On mesure la même quantité $\mu$ avec trois appareils, d'écarts-types 1, 2 et 3. Les mesures sont 10, 12 et 16. Calculer la moyenne simple, l'estimateur des MCP, et la variance de chacun.
+:::
+
+::: {#exr-prais}
+## Application
+
+Une série vaut $y = (10, 11, 9, 12)$. On suppose $y_t = \mu + u_t$ et $\varphi = 0{,}6$. Transformer $y$ **et** la constante, puis calculer $\tilde\mu$. Comparer à la moyenne.
+:::
+
+::: {#exr-groupes}
+## Application : des moyennes à la place des individus
+
+On ne dispose que de moyennes par groupe, $\bar y_g$, calculées sur $n_g$ personnes qui ont toutes le même $x_g$. Montrer que les MCP avec les poids $n_g$ donnent la même droite que les MCO sur les personnes.
+:::
+
+::: {#exr-perte}
+## Avancé
+
+Avec les trois appareils du premier exercice, écrire la vraie variance d'une moyenne pondérée par des poids quelconques $a_1, a_2, a_3$ de somme 1. Montrer qu'elle est minimale pour $a_i$ proportionnel à $1/\sigma_i^2$. Que perd-on en utilisant par erreur des poids proportionnels à $1/\sigma_i$ ?
+:::
+
+::: {#exr-egalite}
+## Avancé : quand les MCO sont déjà optimaux
+
+Montrer que s'il existe une matrice $C$ inversible telle que $\Omega X = XC$, alors MCO et MCG donnent exactement le même estimateur. En déduire le cas où $X$ ne contient que la constante et où toutes les corrélations entre erreurs sont égales.
+:::
+
+## Corrigés {#sec-04-corriges}
+
+**@Exr-poids.** La moyenne simple est 12,67, de variance $\frac{1 + 4 + 9}{9} \approx 1{,}56$. Les poids des MCP sont $1$, $\frac14$ et $\frac19$, de somme $\frac{49}{36}$. L'estimateur est $\frac{10 + 3 + 1{,}78}{1{,}361} \approx 10{,}86$, de variance $\frac{36}{49} \approx 0{,}73$. C'est moins que la variance du meilleur appareil, qui vaut 1 : même une mesure floue apporte un peu.
+
+**@Exr-prais.** $\sqrt{1 - 0{,}36} = 0{,}8$. On obtient $y^* = (8;\ 5;\ 2{,}4;\ 6{,}6)$ et, pour la constante, $c^* = (0{,}8;\ 0{,}4;\ 0{,}4;\ 0{,}4)$. Donc $\tilde\mu = \frac{\sum c^*y^*}{\sum c^{*2}} = \frac{12}{1{,}12} \approx 10{,}71$, contre 10,5 pour la moyenne. Une erreur fréquente est d'oublier de transformer la constante.
+
+**@Exr-groupes.** Pour une personne $i$ du groupe $g$, $y_i - \beta_0 - \beta_1x_g = (y_i - \bar y_g) + (\bar y_g - \beta_0 - \beta_1x_g)$. On élève au carré et on additionne dans le groupe : le double produit disparaît, car $\sum_i(y_i - \bar y_g) = 0$. Il reste $\sum_i(y_i - \bar y_g)^2 + n_g(\bar y_g - \beta_0 - \beta_1x_g)^2$. Le premier terme ne dépend pas de $\beta$. Minimiser la somme sur les personnes revient donc à minimiser la somme pondérée par $n_g$.
+
+**@Exr-perte.** La variance est $\sum a_i^2\sigma_i^2$. Avec $a_i^* = \frac{1/\sigma_i^2}{\sum1/\sigma_j^2}$ et $a_i = a_i^* + d_i$, $\sum d_i = 0$, le double produit $2\sum a_i^*d_i\sigma_i^2$ est proportionnel à $\sum d_i = 0$. La variance vaut donc $\sum a_i^{*2}\sigma_i^2 + \sum d_i^2\sigma_i^2$, minimale pour $d = 0$. Avec des poids en $1/\sigma_i$, soit $\big(1, \frac12, \frac13\big)$ divisés par $\frac{11}{6}$, la variance est $\frac{3}{(11/6)^2} \approx 0{,}89$, contre 0,73 au mieux et 1,56 sans poids. Des poids imparfaits valent souvent mieux que pas de poids.
+
+**@Exr-egalite.** De $\Omega X = XC$, on tire $\Omega^{-1}X = XC^{-1}$, donc $X'\Omega^{-1} = (C^{-1})'X'$. Alors $\tilde\beta = \big((C^{-1})'X'X\big)^{-1}(C^{-1})'X'y = (X'X)^{-1}X'y$. Si $X$ est la colonne de 1 et si toutes les corrélations valent $\rho$, chaque ligne de $\Omega$ a la même somme, $1 + (n-1)\rho$ : la condition est vérifiée. La moyenne ordinaire est alors optimale, bien que les observations soient liées. Sa variance, elle, n'est pas $\sigma^2/n$ (chapitre 5).
+
+## Synthèse {#sec-04-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| Transformer pour simplifier | $P'P = \Omega^{-1}$ | on retrouve H3 |
+| Pondérer | $w_i = 1/v_i$ | plus de poids aux observations précises |
+| Quasi-différencier | $y_t - \varphi y_{t-1}$ | sans oublier la constante |
+| Le meilleur, si $\Omega$ est juste | théorème d'Aitken | hypothèse forte |
+| Rester honnête | pondérer et HC3 | (4.9) |
+| Pondérer n'est pas toujours utile | les 48 wilayas | dire pourquoi l'on pondère |
+
+: Ce qu'il faut retenir {tbl-colwidths="[34,32,34]"}
