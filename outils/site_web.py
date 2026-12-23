@@ -124,6 +124,7 @@ LEG = {
     "gradient": "Descente de gradient sur f(t) = (t − 2)², depuis t = −2,5. Un pas trop petit avance lentement, un pas supérieur à 1 diverge.",
     "ar1": "Série simulée de 200 dates, y(t) = φ y(t − 1) + e(t). Les chocs e(t) sont les mêmes pour toutes les valeurs de φ ; seule la mémoire change.",
     "regles": "Simulation sur les revenus des 235 ménages d'Engel. À chaque tirage, on fabrique de nouvelles dépenses avec une vraie pente de 0,485 et des erreurs normales de même variance, puis on applique les trois règles. Toutes visent juste en moyenne ; la première se disperse le moins.",
+    "memoire": "Une variable explicative et une erreur, toutes deux avec la même mémoire, mais sans aucun lien entre elles. La vraie pente est nulle : un bon test à 5 % ne devrait se tromper que dans 5 % des cas. Augmentez la mémoire, puis le nombre de retards corrigés.",
     "dispersion": "Revenus réels des ménages d'Engel, dépenses simulées avec une vraie pente de 0,5. À 0, la dispersion est constante. Au-dessus de 0, elle augmente avec le revenu ; en dessous, elle diminue. La zone colorée contient environ 95 % des ménages. Comparez les deux derniers nombres à 95 %.",
     "colineaire": "Trois cents échantillons simulés, avec les mêmes tirages au sort pour tous les réglages. Les vrais effets sont 2 et 3, l'erreur a une variance de 16 et les deux variables une variance de 1. L'ellipse contient 95 % des estimations en moyenne. Augmentez la corrélation : le nuage s'étire le long de la droite où la somme des effets vaut 5. Augmentez ensuite le nombre d'observations.",
     "prevision": "175 pays en 2019, Penn World Table 10.01, en milliers de dollars par habitant. La bande contient 95 % des pays si le modèle est juste. Changez de forme, puis déplacez le PIB du pays à prévoir vers les valeurs faibles, et vers les valeurs fortes.",
@@ -132,7 +133,7 @@ LEG = {
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -407,11 +408,32 @@ def documents():
         L = [r for r in R.values() if r["type"] == k]
         if L:
             s += f"## {t['nom'] + ('x' if t['nom'].endswith('eau') else '' if t['nom'].endswith('s') or t['nom'] == 'Code' or t['nom'] == 'Beamer' else 's')}\n\n" + brut(liste_ressources(L)) + "\n"
-    s += "## Jeux de données\n\n| Données | Observations | Source | Licence |\n|:--|:--|:--|:--|\n" + "\n".join(
-        f"| [{d['titre']}](https://github.com/kebhic/econometrics/blob/main/{d['fichier']}) | {d['observations']} | {d['source']} | {d['licence']} |" for d in DON.values()) + '\n\n: Données réelles utilisées dans les chapitres {tbl-colwidths="[34,14,30,22]"}\n\n'
+    s += "## Jeux de données\n\n" + f"{len(DON)} jeux de données réelles, avec leurs variables, leurs unités et leurs sources : [page des données](donnees.qmd).\n\n"
     s += "## Documents de cours déjà en ligne\n\nCes manuels viennent des sites de cours. Ils seront repris volume par volume.\n\n" + "\n".join(f"- [{x['titre']}]({x['url']}), {x['pages']} pages" for x in H) + "\n\n"
     s += "## Chercher autrement\n\nLe [catalogue](catalogue.qmd) permet de filtrer par niveau, discipline, type, langage, difficulté et état. Les [références](references.qmd) réunissent toute la bibliographie.\n"
     ecrire("ressources.qmd", s)
+
+
+def donnees():
+    """Une fiche par jeu de données ; les chapitres qui l'utilisent sont trouvés dans les scripts."""
+    pub, usage = publies(), {}
+    for md in sorted(racine.glob("manuels/*/carnets/[0-9][0-9]-*.md")):
+        vol, k = md.parent.parent.name.upper(), int(md.name[:2])
+        code = (md.parent.parent / "code" / (re.search(r"<!-- script: (\w+) -->", md.read_text(encoding="utf-8"))[1] + ".py")).read_text(encoding="utf-8")
+        for f in re.findall(r"donnees/([\w.-]+)", code):
+            usage.setdefault(f, []).append((vol, k))
+    s = f'---\ntitle: "Données"\nsubtitle: "{len(DON)} jeux de données réelles, prêts à charger. Chacun dit d\'où il vient et ce que mesurent ses colonnes."\nsidebar: false\n---\n\n{NOTE}\n'
+    s += "Les fichiers sont au format CSV : une virgule sépare les colonnes, un point marque les décimales. Pour en charger un, copiez son adresse.\n\n"
+    for i, d in DON.items():
+        nom = pathlib.Path(d["fichier"]).name
+        ad = "https://raw.githubusercontent.com/kebhic/econometrics/main/" + d["fichier"]
+        ch = ", ".join(f'<a href="{pub[v, k]}">{v}, chapitre {k}</a>' for v, k in sorted(set(usage.get(nom, [])), key=lambda x: list(pub).index(x)))
+        s += f"## {d['titre']} {{#{i.replace('_', '-')}}}\n\n" + brut(f'<dl class="fiche-meta"><dt>Observations</dt><dd>{d["observations"]}</dd><dt>Source</dt><dd>{E(d["source"])}</dd><dt>Conditions</dt><dd>{E(d["licence"])}</dd>'
+              + (f"<dt>Utilisé dans</dt><dd>{ch}</dd>" if ch else "") + f'</dl><p class="telecharger"><a class="bouton second" href="{ad}">{nom}</a></p>'
+              + '<table class="table"><caption>Colonnes</caption><thead><tr><th scope="col">Nom</th><th scope="col">Ce qu\'elle mesure</th></tr></thead><tbody>'
+              + "".join(f'<tr><th scope="row"><code>{E(a)}</code></th><td>{E(b)}</td></tr>' for a, b in d["variables"].items()) + "</tbody></table>") + "\n"
+    s += "## Charger un fichier\n\n| Langage | Commande |\n|:--|:--------|\n| R | `read.csv(\"adresse\")` |\n| Python | `pandas.read_csv(\"adresse\")` |\n| Julia | `readdlm(Downloads.download(\"adresse\"), ',', header = true)` |\n\n: Lire un fichier depuis son adresse {tbl-colwidths=\"[20,80]\"}\n"
+    ecrire("donnees.qmd", s)
 
 
 def references():
@@ -483,7 +505,7 @@ def guide_couleurs():
 
 
 def tout():
-    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); references(); catalogue(); guide_couleurs()
+    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); donnees(); references(); catalogue(); guide_couleurs()
     print(f"interface : {len(S)} sections, {len(R)} fiches, {len(N)} niveaux ; {caches} ménage(s) hors cadre")
 
 

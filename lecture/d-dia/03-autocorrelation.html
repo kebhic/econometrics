@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="264 mois valent-ils 264 informations ?">
+
+<title>Autocorrélation et variances HAC – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../lecture/index.html"> 
+<span class="menu-text">Lire</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../donnees.html">
+ <span class="dropdown-text">Données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-03-probleme" id="toc-sec-03-probleme" class="nav-link active" data-scroll-target="#sec-03-probleme">Le problème économique</a></li>
+  <li><a href="#sec-03-modele" id="toc-sec-03-modele" class="nav-link" data-scroll-target="#sec-03-modele">Le modèle</a></li>
+  <li><a href="#sec-03-hypotheses" id="toc-sec-03-hypotheses" class="nav-link" data-scroll-target="#sec-03-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-03-methode" id="toc-sec-03-methode" class="nav-link" data-scroll-target="#sec-03-methode">La méthode&nbsp;: mesurer l’information</a>
+  <ul class="collapse">
+  <li><a href="#ce-que-coûte-la-mémoire" id="toc-ce-que-coûte-la-mémoire" class="nav-link" data-scroll-target="#ce-que-coûte-la-mémoire">Ce que coûte la mémoire</a></li>
+  <li><a href="#lécart-type-de-newey-et-west" id="toc-lécart-type-de-newey-et-west" class="nav-link" data-scroll-target="#lécart-type-de-newey-et-west">L’écart-type de Newey et West</a></li>
+  <li><a href="#combien-de-retards" id="toc-combien-de-retards" class="nav-link" data-scroll-target="#combien-de-retards">Combien de retards ?</a></li>
+  <li><a href="#doù-vient-lautocorrélation-ici" id="toc-doù-vient-lautocorrélation-ici" class="nav-link" data-scroll-target="#doù-vient-lautocorrélation-ici">D’où vient l’autocorrélation ici ?</a></li>
+  <li><a href="#deux-tests" id="toc-deux-tests" class="nav-link" data-scroll-target="#deux-tests">Deux tests</a></li>
+  </ul></li>
+  <li><a href="#sec-03-main" id="toc-sec-03-main" class="nav-link" data-scroll-target="#sec-03-main">Le calcul à la main</a></li>
+  <li><a href="#sec-03-codes" id="toc-sec-03-codes" class="nav-link" data-scroll-target="#sec-03-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-03-interpretation" id="toc-sec-03-interpretation" class="nav-link" data-scroll-target="#sec-03-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#un-résultat-significatif-qui-disparaît" id="toc-un-résultat-significatif-qui-disparaît" class="nav-link" data-scroll-target="#un-résultat-significatif-qui-disparaît">Un résultat «&nbsp;significatif&nbsp;» qui disparaît</a></li>
+  <li><a href="#une-autocorrélation-fabriquée-par-le-calcul" id="toc-une-autocorrélation-fabriquée-par-le-calcul" class="nav-link" data-scroll-target="#une-autocorrélation-fabriquée-par-le-calcul">Une autocorrélation fabriquée par le calcul</a></li>
+  <li><a href="#même-une-moyenne-est-concernée" id="toc-même-une-moyenne-est-concernée" class="nav-link" data-scroll-target="#même-une-moyenne-est-concernée">Même une moyenne est concernée</a></li>
+  </ul></li>
+  <li><a href="#sec-03-limites" id="toc-sec-03-limites" class="nav-link" data-scroll-target="#sec-03-limites">Les limites</a></li>
+  <li><a href="#sec-03-exercices" id="toc-sec-03-exercices" class="nav-link" data-scroll-target="#sec-03-exercices">Exercices</a></li>
+  <li><a href="#sec-03-corriges" id="toc-sec-03-corriges" class="nav-link" data-scroll-target="#sec-03-corriges">Corrigés</a></li>
+  <li><a href="#sec-03-synthese" id="toc-sec-03-synthese" class="nav-link" data-scroll-target="#sec-03-synthese">Synthèse</a></li>
+  <li><a href="#sec-03-quiz" id="toc-sec-03-quiz" class="nav-link" data-scroll-target="#sec-03-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-03-figure" id="toc-sec-03-figure" class="nav-link" data-scroll-target="#sec-03-figure">À manipuler</a></li>
+  <li><a href="#citer-ce-chapitre" id="toc-citer-ce-chapitre" class="nav-link" data-scroll-target="#citer-ce-chapitre">Citer ce chapitre</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Autocorrélation et variances HAC</h1>
+<p class="subtitle lead"><a href="../../lecture/d-dia/index.html">Diagnostics, moindres carrés généralisés et inférence robuste</a>, chapitre 3 sur 8. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    264 mois valent-ils 264 informations ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-DIA-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-DIA-BEA-03-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-DIA-BEA-03-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/03-autocorrelation-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/03-autocorrelation-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/03-autocorrelation-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-03">fiche de révision</a></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>reconnaître des erreurs qui se suivent, avec un graphique et un test ;</li>
+<li>expliquer pourquoi 264 mois ne valent pas 264 informations ;</li>
+<li>calculer un écart-type de Newey et West à la main ;</li>
+<li>choisir le nombre de retards, et savoir quand cette correction ne suffit pas.</li>
+</ul>
+</div>
+<section id="sec-03-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-probleme">Le problème économique</h2>
+<p>En Algérie, la monnaie fait-elle monter les prix ? La Banque d’Algérie publie chaque mois l’indice des prix à la consommation et la masse monétaire M2. De 2003 à 2024, on calcule pour chaque mois la hausse des prix sur douze mois, et celle de la monnaie sur douze mois. Cela fait 264 observations.</p>
+<p>La régression donne une pente de 0,058, avec <span class="math inline">\(t = 2{,}05\)</span>. Au seuil de 5&nbsp;%, l’effet est «&nbsp;significatif&nbsp;». On pourrait s’arrêter là et conclure.</p>
+<p>Regardons pourtant les résidus. S’ils sont positifs un mois, ils le sont presque toujours le mois suivant. Leur corrélation d’un mois à l’autre est <strong>0,91</strong>. L’inflation de mars ressemble à celle de février, parce que onze mois sur douze sont les mêmes ! <strong>Avons-nous vraiment 264 informations ?</strong></p>
+</section>
+<section id="sec-03-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-modele">Le modèle</h2>
+<p>L’indice <span class="math inline">\(t\)</span> désigne maintenant le temps. Les erreurs peuvent être liées entre elles&nbsp;:</p>
+<p><span class="math display">\[
+y_t = x_t'\beta + u_t , \qquad \operatorname{cov}(u_t, u_{t-l}) = \gamma_l , \qquad \rho_l = \frac{\gamma_l}{\gamma_0} .
+\tag{3.1}
+\]</span></p>
+<p>On suppose que ce lien ne dépend que de l’écart <span class="math inline">\(l\)</span> entre les deux dates, et non de la date elle-même. La matrice des variances n’est plus diagonale&nbsp;:</p>
+<p><span class="math display">\[
+\Omega = \gamma_0\begin{pmatrix} 1 &amp; \rho_1 &amp; \rho_2 &amp; \cdots \\ \rho_1 &amp; 1 &amp; \rho_1 &amp; \cdots \\ \rho_2 &amp; \rho_1 &amp; 1 &amp; \cdots \\ \vdots &amp; \vdots &amp; \vdots &amp; \ddots \end{pmatrix} .
+\tag{3.2}
+\]</span></p>
+<p>Ce lien s’appelle l’<strong>autocorrélation</strong> (<em>autocorrelation</em> ou <em>serial correlation</em>). L’exemple le plus simple est l’erreur autorégressive d’ordre 1, <span class="math inline">\(u_t = \varphi u_{t-1} + \varepsilon_t\)</span> avec <span class="math inline">\(|\varphi| &lt; 1\)</span>, pour laquelle <span class="math inline">\(\rho_l = \varphi^l\)</span>&nbsp;: la mémoire s’efface petit à petit.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Symboles du chapitre</caption>
+<colgroup>
+<col style="width: 24%">
+<col style="width: 76%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(l\)</span></td>
+<td style="text-align: left;">retard&nbsp;: nombre de périodes entre deux dates</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\gamma_l,\ \rho_l\)</span></td>
+<td style="text-align: left;">autocovariance et autocorrélation au retard <span class="math inline">\(l\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\varphi\)</span></td>
+<td style="text-align: left;">force de la mémoire d’une erreur autorégressive</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(L\)</span></td>
+<td style="text-align: left;">nombre de retards pris en compte dans la correction</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(z_t = x_t\hat e_t\)</span></td>
+<td style="text-align: left;">contribution de la date <span class="math inline">\(t\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-03-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-hypotheses">Les hypothèses</h2>
+<p>C’est la seconde moitié de H3 qui tombe&nbsp;: l’absence de corrélation entre les erreurs.</p>
+<div class="defile"><table class="caption-top table">
+<caption>L’autocorrélation change de gravité selon le modèle</caption>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 27%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situation</th>
+<th style="text-align: left;">Coefficient <span class="math inline">\(\hat\beta\)</span></th>
+<th style="text-align: left;">Écart-type classique</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">H2 vraie, erreurs autocorrélées</td>
+<td style="text-align: left;">sans biais</td>
+<td style="text-align: left;"><strong>faux</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(y_{t-1}\)</span> parmi les variables, erreurs autocorrélées</td>
+<td style="text-align: left;"><strong>biaisé, et ne converge pas</strong></td>
+<td style="text-align: left;">faux</td>
+</tr>
+</tbody>
+</table></div>
+<p>La seconde ligne est importante. Si <span class="math inline">\(y_{t-1}\)</span> explique <span class="math inline">\(y_t\)</span>, il contient <span class="math inline">\(u_{t-1}\)</span>, qui est lié à <span class="math inline">\(u_t\)</span>. La variable explicative est donc liée à l’erreur&nbsp;: H2 est fausse. Aucun écart-type ne répare cela.</p>
+<p>Dans H2, l’erreur d’une date ne doit être liée aux variables explicatives <strong>d’aucune</strong> date, passée ou future. En économie, c’est exigeant&nbsp;: une hausse des prix aujourd’hui peut modifier la politique monétaire de demain.</p>
+</section>
+<section id="sec-03-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-methode">La méthode&nbsp;: mesurer l’information</h2>
+<section id="ce-que-coûte-la-mémoire" class="level3">
+<h3 class="anchored" data-anchor-id="ce-que-coûte-la-mémoire">Ce que coûte la mémoire</h3>
+<div id="prp-moyenne" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Variance d’une moyenne)</strong></span> Si les observations ont la variance <span class="math inline">\(\gamma_0\)</span> et les autocorrélations <span class="math inline">\(\rho_l\)</span>, alors</p>
+<p><span class="math display">\[
+\mathbb V(\bar y) = \frac{\gamma_0}{n}\Big[1 + 2\sum_{l=1}^{n-1}\Big(1 - \frac ln\Big)\rho_l\Big] .
+\tag{3.3}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span><span class="math inline">\(\mathbb V(\bar y) = \frac{1}{n^2}\sum_t\sum_s\operatorname{cov}(y_t, y_s)\)</span>. Il y a <span class="math inline">\(n\)</span> paires avec <span class="math inline">\(t = s\)</span>, qui apportent <span class="math inline">\(\gamma_0\)</span>. Pour chaque retard <span class="math inline">\(l \geq 1\)</span>, il y a <span class="math inline">\(n - l\)</span> paires avec <span class="math inline">\(t - s = l\)</span> et autant avec <span class="math inline">\(s - t = l\)</span>, qui apportent <span class="math inline">\(\gamma_l = \gamma_0\rho_l\)</span>. Donc <span class="math inline">\(\mathbb V(\bar y) = \frac{\gamma_0}{n^2}\big[n + 2\sum(n - l)\rho_l\big]\)</span>.</p>
+</div>
+<p>Le crochet dit par combien la formule habituelle <span class="math inline">\(\gamma_0/n\)</span> est fausse. Pour <span class="math inline">\(\rho_l = \varphi^l\)</span> et un grand <span class="math inline">\(n\)</span>, il tend vers <span class="math inline">\(\frac{1 + \varphi}{1 - \varphi}\)</span>. Avec <span class="math inline">\(\varphi = 0{,}5\)</span>, c’est 3&nbsp;: 300 observations n’en valent que 100. Avec <span class="math inline">\(\varphi = 0{,}9\)</span>, c’est 19.</p>
+</section>
+<section id="lécart-type-de-newey-et-west" class="level3">
+<h3 class="anchored" data-anchor-id="lécart-type-de-newey-et-west">L’écart-type de Newey et West</h3>
+<p>Pour une régression, on reprend le sandwich du chapitre 2. La garniture contient maintenant tous les produits croisés, pas seulement les carrés. On estime l’autocovariance des <span class="math inline">\(z_t = x_t\hat e_t\)</span>&nbsp;:</p>
+<p><span class="math display">\[
+\hat G_l = \sum_{t=l+1}^n z_tz_{t-l}' .
+\tag{3.4}
+\]</span></p>
+<p>Peut-on tout additionner ? Non. Les équations normales disent que <span class="math inline">\(\sum z_t = X'\hat e = 0\)</span>, donc la somme de <strong>tous</strong> les produits est exactement nulle. Il faut s’arrêter à un retard <span class="math inline">\(L\)</span>. Mais une coupure brutale peut donner une variance négative. <span class="citation" data-cites="newey1987">Newey &amp; West (<a href="#ref-newey1987" role="doc-biblioref">1987</a>)</span> proposent des poids qui descendent en ligne droite&nbsp;:</p>
+<p><span class="math display">\[
+\hat S = \hat G_0 + \sum_{l=1}^L w_l\,(\hat G_l + \hat G_l') , \qquad w_l = 1 - \frac{l}{L + 1} ,
+\tag{3.5}
+\]</span></p>
+<p><span class="math display">\[
+\hat V_{\text{HAC}} = (X'X)^{-1}\,\hat S\,(X'X)^{-1} .
+\tag{3.6}
+\]</span></p>
+<p>HAC signifie <em>heteroskedasticity and autocorrelation consistent</em>&nbsp;: la formule accepte à la fois une variance qui change et des erreurs liées. Pour <span class="math inline">\(L = 0\)</span>, on retrouve HC0.</p>
+<div id="thm-newey" class="theorem">
+<p><span class="theorem-title"><strong>Théorème 1 (Une variance jamais négative)</strong></span> Avec les poids <span class="math inline">\(w_l = 1 - \frac{l}{L+1}\)</span>, la matrice <span class="math inline">\(\hat S\)</span> est semi-définie positive.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Soit <span class="math inline">\(c\)</span> un vecteur et <span class="math inline">\(a_t = c'z_t\)</span>, avec <span class="math inline">\(a_t = 0\)</span> pour <span class="math inline">\(t &lt; 1\)</span> et <span class="math inline">\(t &gt; n\)</span>. On considère les sommes de <span class="math inline">\(L + 1\)</span> termes voisins, <span class="math inline">\(A_j = a_j + a_{j-1} + \dots + a_{j-L}\)</span>, pour <span class="math inline">\(j\)</span> de 1 à <span class="math inline">\(n + L\)</span>. Dans <span class="math inline">\(\sum_jA_j^2\)</span>, le carré <span class="math inline">\(a_t^2\)</span> apparaît <span class="math inline">\(L + 1\)</span> fois. Le produit <span class="math inline">\(a_ta_{t-l}\)</span> apparaît, avec un facteur 2, dans toutes les fenêtres qui contiennent les deux dates&nbsp;: il y en a <span class="math inline">\(L + 1 - l\)</span>. Donc <span class="math display">\[
+\frac{1}{L + 1}\sum_jA_j^2 = \sum_ta_t^2 + 2\sum_{l=1}^L\Big(1 - \frac{l}{L+1}\Big)\sum_ta_ta_{t-l} = c'\hat Sc .
+\]</span> Une somme de carrés n’est jamais négative.</p>
+</div>
+<p>La démonstration dit aussi ce que fait la méthode&nbsp;: elle regroupe les dates par <strong>fenêtres</strong> de <span class="math inline">\(L + 1\)</span> périodes, et traite ces fenêtres comme les vraies unités d’information.</p>
+</section>
+<section id="combien-de-retards" class="level3">
+<h3 class="anchored" data-anchor-id="combien-de-retards">Combien de retards ?</h3>
+<p><span class="citation" data-cites="newey1987">Newey &amp; West (<a href="#ref-newey1987" role="doc-biblioref">1987</a>)</span> démontrent la convergence si <span class="math inline">\(L\)</span> augmente avec <span class="math inline">\(n\)</span>, mais lentement. En pratique&nbsp;:</p>
+<ul>
+<li><strong>si l’on connaît la source de l’autocorrélation</strong>, on s’en sert. Des variations sur douze mois créent un lien sur onze retards&nbsp;: il faut <span class="math inline">\(L \geq 11\)</span> ;</li>
+<li><strong>sinon</strong>, <span class="citation" data-cites="lazarus2018">Lazarus et al. (<a href="#ref-lazarus2018" role="doc-biblioref">2018</a>)</span> recommandent <span class="math inline">\(L \approx 1{,}3\sqrt n\)</span>, plus que l’habitude, avec des seuils un peu plus grands que ceux de la loi normale ;</li>
+<li>on montre toujours le résultat pour <strong>plusieurs valeurs</strong> de <span class="math inline">\(L\)</span>.</li>
+</ul>
+</section>
+<section id="doù-vient-lautocorrélation-ici" class="level3">
+<h3 class="anchored" data-anchor-id="doù-vient-lautocorrélation-ici">D’où vient l’autocorrélation ici ?</h3>
+<div id="prp-chevauchement" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Le chevauchement crée de la mémoire)</strong></span> Soit <span class="math inline">\(v_t\)</span> des variations mensuelles non corrélées et de même variance. La variation sur douze mois, <span class="math inline">\(y_t = v_t + v_{t-1} + \dots + v_{t-11}\)</span>, a pour autocorrélations <span class="math inline">\(\rho_l = 1 - \frac{l}{12}\)</span> pour <span class="math inline">\(l \leq 12\)</span>, et 0 ensuite.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span><span class="math inline">\(y_t\)</span> et <span class="math inline">\(y_{t-l}\)</span> ont <span class="math inline">\(12 - l\)</span> mois en commun. Leur covariance est donc <span class="math inline">\((12 - l)\,\mathbb V(v)\)</span>, et leur variance est <span class="math inline">\(12\,\mathbb V(v)\)</span>.</p>
+</div>
+<p>Même si les hausses de prix mensuelles étaient sans aucun lien, l’inflation annuelle aurait donc <span class="math inline">\(\rho_1 = 11/12 \approx 0{,}92\)</span>. <span class="citation" data-cites="hansen1980">Hansen &amp; Hodrick (<a href="#ref-hansen1980" role="doc-biblioref">1980</a>)</span> ont montré l’importance de ce problème pour les taux de change.</p>
+</section>
+<section id="deux-tests" class="level3">
+<h3 class="anchored" data-anchor-id="deux-tests">Deux tests</h3>
+<p>L’autocorrélation des résidus et la statistique de <span class="citation" data-cites="durbin1950">Durbin &amp; Watson (<a href="#ref-durbin1950" role="doc-biblioref">1950</a>)</span> sont</p>
+<p><span class="math display">\[
+\hat\rho_l = \frac{\sum_{t&gt;l}\hat e_t\hat e_{t-l}}{\sum\hat e_t^2} , \qquad
+\text{DW} = \frac{\sum_{t \geq 2}(\hat e_t - \hat e_{t-1})^2}{\sum\hat e_t^2} \approx 2\,(1 - \hat\rho_1) .
+\tag{3.7}
+\]</span></p>
+<p>Une valeur proche de 2 indique l’absence de lien d’une date à l’autre ; proche de 0, un lien fort et positif. Le test DW ne regarde que le premier retard, et n’est pas valable si <span class="math inline">\(y_{t-1}\)</span> est dans le modèle. Le test de <span class="citation" data-cites="breusch1978">Breusch (<a href="#ref-breusch1978" role="doc-biblioref">1978</a>)</span> et <span class="citation" data-cites="godfrey1978">Godfrey (<a href="#ref-godfrey1978" role="doc-biblioref">1978</a>)</span> n’a pas ces défauts. On régresse <span class="math inline">\(\hat e_t\)</span> sur <span class="math inline">\(x_t\)</span> et sur <span class="math inline">\(p\)</span> retards de <span class="math inline">\(\hat e_t\)</span>&nbsp;:</p>
+<p><span class="math display">\[
+\text{BG} = n\,R^2 \ \longrightarrow\ \chi^2(p) .
+\tag{3.8}
+\]</span></p>
+</section>
+</section>
+<section id="sec-03-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-main">Le calcul à la main</h2>
+<p>Huit trimestres, <strong>construits pour l’exercice</strong>. On note <span class="math inline">\(x_t\)</span> la dépense publique et <span class="math inline">\(y_t\)</span> la production&nbsp;:</p>
+<p><span class="math display">\[
+x = (1,\ 1,\ 3,\ 3,\ 1,\ 1,\ 3,\ 3)' , \qquad y = (4,\ 4,\ 12,\ 12,\ 6,\ 6,\ 10,\ 10)' .
+\]</span></p>
+<p><strong>Étape 1. La droite.</strong> <span class="math inline">\(\bar x = 2\)</span>, <span class="math inline">\(\bar y = 8\)</span>, <span class="math inline">\(S_{xx} = 8\)</span> et <span class="math inline">\(S_{xy} = 24\)</span>. Donc <span class="math inline">\(\hat\beta_1 = 3\)</span> et <span class="math inline">\(\hat\beta_0 = 2\)</span>.</p>
+<p><strong>Étape 2. Les résidus.</strong> <span class="math inline">\(\hat e = (-1, -1,\ 1,\ 1,\ 1,\ 1, -1, -1)\)</span>. Ils changent de signe deux fois seulement&nbsp;: ils se suivent.</p>
+<p><strong>Étape 3. Les deux mesures.</strong> <span class="math inline">\(\sum\hat e_t^2 = 8\)</span> et <span class="math inline">\(\sum\hat e_t\hat e_{t-1} = 3\)</span>, donc <span class="math inline">\(\hat\rho_1 = 0{,}375\)</span>. Deux sauts de 2 donnent <span class="math inline">\(\text{DW} = \frac{4 + 4}{8} = 1\)</span>. L’approximation <span class="math inline">\(2(1 - \hat\rho_1) = 1{,}25\)</span> est grossière, car l’échantillon est très court.</p>
+<p><strong>Étape 4. Les contributions.</strong> Pour la pente, <span class="math inline">\(z_t = (x_t - \bar x)\hat e_t\)</span>, avec <span class="math inline">\(x_t - \bar x = (-1, -1, 1, 1, -1, -1, 1, 1)\)</span>&nbsp;:</p>
+<p><span class="math display">\[
+z = (1,\ 1,\ 1,\ 1,\ -1,\ -1,\ -1,\ -1)' .
+\]</span></p>
+<p>Leur somme est nulle, comme annoncé. On calcule <span class="math inline">\(\hat G_0 = 8\)</span>, <span class="math inline">\(\hat G_1 = 3 - 1 + 3 = 5\)</span> et <span class="math inline">\(\hat G_2 = 2 - 2 + 2 = 2\)</span>.</p>
+<p><strong>Étape 5. L’écart-type.</strong> La variance de la pente est <span class="math inline">\(\hat S/S_{xx}^2 = \hat S/64\)</span>.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Quatre écarts-types pour la même pente</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 42%">
+<col style="width: 15%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Formule</th>
+<th style="text-align: left;">Somme <span class="math inline">\(\hat S\)</span></th>
+<th style="text-align: right;">Variance</th>
+<th style="text-align: right;">Écart-type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">classique</td>
+<td style="text-align: left;"><span class="math inline">\(s^2/S_{xx}\)</span>, avec <span class="math inline">\(s^2 = 8/6\)</span></td>
+<td style="text-align: right;">0,167</td>
+<td style="text-align: right;">0,41</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HC0, <span class="math inline">\(L = 0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(8\)</span></td>
+<td style="text-align: right;">0,125</td>
+<td style="text-align: right;">0,35</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Newey-West, <span class="math inline">\(L = 1\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(8 + 2 \times \frac12 \times 5 = 13\)</span></td>
+<td style="text-align: right;">0,203</td>
+<td style="text-align: right;">0,45</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Newey-West, <span class="math inline">\(L = 2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(8 + 2\big(\frac23 \times 5 + \frac13 \times 2\big) = 16\)</span></td>
+<td style="text-align: right;">0,250</td>
+<td style="text-align: right;">0,50</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Vérification avec les fenêtres.</strong> Pour <span class="math inline">\(L = 1\)</span>, les sommes de deux voisins sont <span class="math display">\[
+(1,\ 2,\ 2,\ 2,\ 0,\ -2,\ -2,\ -2,\ -1) .
+\]</span> La somme de leurs carrés est 26, et <span class="math inline">\(26/2 = 13\)</span>. On retrouve <span class="math inline">\(\hat S\)</span>.</p>
+<p><strong>Lecture.</strong> La correction augmente l’écart-type, car <span class="math inline">\(x\)</span> et les résidus ont <strong>tous les deux</strong> de la mémoire. Si l’un des deux n’en avait pas, les produits <span class="math inline">\(z_tz_{t-1}\)</span> se compenseraient et rien ne changerait.</p>
+</section>
+<section id="sec-03-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-codes">La vérification dans trois langages</h2>
+<p>Le fichier contient l’indice des prix et la masse monétaire M2 de janvier 2002 à décembre 2024 <span class="citation" data-cites="banquealgerie2026">(<a href="#ref-banquealgerie2026" role="doc-biblioref">Banque d’Algérie, 2026</a>)</span>. Les variations sur douze mois sont calculées en logarithmes. Le test de Breusch-Godfrey utilise deux retards.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<div class="etiquette">
+R : autocorrelation.R
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Autocorrélation, équations (3.4) à (3.8), R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/algerie_mensuel.csv"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>annuel <span class="ot">&lt;-</span> <span class="cf">function</span>(v) <span class="dv">100</span> <span class="sc">*</span> <span class="fu">diff</span>(<span class="fu">log</span>(v), <span class="at">lag =</span> <span class="dv">12</span>)             <span class="co"># variation sur douze mois, en %</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>infl <span class="ot">&lt;-</span> <span class="fu">annuel</span>(d<span class="sc">$</span>ipc); monnaie <span class="ot">&lt;-</span> <span class="fu">annuel</span>(d<span class="sc">$</span>m2); n <span class="ot">&lt;-</span> <span class="fu">length</span>(infl)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>hac <span class="ot">&lt;-</span> <span class="cf">function</span>(X, e, L) {                                     <span class="co"># (3.6), Newey et West</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="fu">chol2inv</span>(<span class="fu">qr.R</span>(<span class="fu">qr</span>(X))); z <span class="ot">&lt;-</span> X <span class="sc">*</span> e; S <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(z)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (l <span class="cf">in</span> <span class="fu">seq_len</span>(L)) {</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    G <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(z[<span class="sc">-</span><span class="fu">seq_len</span>(l), , <span class="at">drop =</span> <span class="cn">FALSE</span>], z[<span class="fu">seq_len</span>(n <span class="sc">-</span> l), , <span class="at">drop =</span> <span class="cn">FALSE</span>])</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    S <span class="ot">&lt;-</span> S <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> l <span class="sc">/</span> (L <span class="sc">+</span> <span class="dv">1</span>)) <span class="sc">*</span> (G <span class="sc">+</span> <span class="fu">t</span>(G))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  A <span class="sc">%*%</span> S <span class="sc">%*%</span> A</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>retard <span class="ot">&lt;-</span> <span class="cf">function</span>(e, l) <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>, l), e[<span class="fu">seq_len</span>(n <span class="sc">-</span> l)])</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, monnaie)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">qr.coef</span>(<span class="fu">qr</span>(X), infl); e <span class="ot">&lt;-</span> <span class="fu">drop</span>(infl <span class="sc">-</span> X <span class="sc">%*%</span> b); SCR <span class="ot">&lt;-</span> <span class="fu">sum</span>(e<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>et_cl <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(SCR <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">2</span>) <span class="sc">*</span> <span class="fu">chol2inv</span>(<span class="fu">qr.R</span>(<span class="fu">qr</span>(X)))[<span class="dv">2</span>, <span class="dv">2</span>])</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>et <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">12</span>, <span class="dv">24</span>), <span class="cf">function</span>(L) <span class="fu">sqrt</span>(<span class="fu">hac</span>(X, e, L)[<span class="dv">2</span>, <span class="dv">2</span>]))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">6</span>, <span class="dv">12</span>), <span class="cf">function</span>(l) <span class="fu">sum</span>(e <span class="sc">*</span> <span class="fu">retard</span>(e, l)) <span class="sc">/</span> SCR)   <span class="co"># (3.7)</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>r2 <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(<span class="fu">qr.resid</span>(<span class="fu">qr</span>(<span class="fu">cbind</span>(X, <span class="fu">retard</span>(e, <span class="dv">1</span>), <span class="fu">retard</span>(e, <span class="dv">2</span>))), e)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> SCR</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>un <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span>, n, <span class="dv">1</span>); m <span class="ot">&lt;-</span> <span class="fu">mean</span>(infl)                         <span class="co"># inflation moyenne</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">obs =</span> n, <span class="at">pente =</span> b[[<span class="dv">2</span>]], <span class="at">et_classique =</span> et_cl, <span class="at">et_hc0 =</span> et[<span class="dv">1</span>], <span class="at">et_nw4 =</span> et[<span class="dv">2</span>],</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>         <span class="at">et_nw12 =</span> et[<span class="dv">3</span>], <span class="at">et_nw24 =</span> et[<span class="dv">4</span>], <span class="at">t_classique =</span> b[[<span class="dv">2</span>]] <span class="sc">/</span> et_cl, <span class="at">t_nw12 =</span> b[[<span class="dv">2</span>]] <span class="sc">/</span> et[<span class="dv">3</span>],</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">rho1 =</span> rho[<span class="dv">1</span>], <span class="at">rho6 =</span> rho[<span class="dv">2</span>], <span class="at">rho12 =</span> rho[<span class="dv">3</span>],</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>         <span class="at">durbin_watson =</span> <span class="fu">sum</span>(<span class="fu">diff</span>(e)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> SCR, <span class="at">breusch_godfrey =</span> n <span class="sc">*</span> r2,   <span class="co"># (3.8)</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>         <span class="at">moyenne =</span> m, <span class="at">et_moy_cl =</span> <span class="fu">sd</span>(infl) <span class="sc">/</span> <span class="fu">sqrt</span>(n), <span class="at">et_moy_nw12 =</span> <span class="fu">sqrt</span>(<span class="fu">hac</span>(un, infl <span class="sc">-</span> m, <span class="dv">12</span>)[<span class="dv">1</span>, <span class="dv">1</span>]))</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">names</span>(res), res), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie R
+</div>
+<pre class="sortie"><code>obs              264
+pente            0.05828628086
+et_classique     0.02843421664
+et_hc0           0.0244002273
+et_nw4           0.04698111704
+et_nw12          0.06349912125
+et_nw24          0.07197551386
+t_classique      2.049864134
+t_nw12           0.9179068893
+rho1             0.9081046319
+rho6             0.5861051692
+rho12            0.1766612909
+durbin_watson    0.1654989182
+breusch_godfrey  218.2701033
+moyenne          4.63798446
+et_moy_cl        0.1532648932
+et_moy_nw12      0.4575667208</code></pre>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Python : autocorrelation.py
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Autocorrélation, équations (3.4) à (3.8), NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/algerie_mensuel.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>annuel <span class="op">=</span> <span class="kw">lambda</span> v: <span class="dv">100</span> <span class="op">*</span> (np.log(v[<span class="dv">12</span>:]) <span class="op">-</span> np.log(v[:<span class="op">-</span><span class="dv">12</span>]))    <span class="co"># variation sur douze mois, en %</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>infl, monnaie <span class="op">=</span> annuel(d[<span class="st">"ipc"</span>]), annuel(d[<span class="st">"m2"</span>])</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="bu">len</span>(infl)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hac(X, e, L):                                              <span class="co"># (3.6), Newey et West</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    A, z <span class="op">=</span> np.linalg.inv(X.T <span class="op">@</span> X), X <span class="op">*</span> e[:, <span class="va">None</span>]</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> z.T <span class="op">@</span> z</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> l <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, L <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        G <span class="op">=</span> z[l:].T <span class="op">@</span> z[:<span class="op">-</span>l]</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        S <span class="op">+=</span> (<span class="dv">1</span> <span class="op">-</span> l <span class="op">/</span> (L <span class="op">+</span> <span class="dv">1</span>)) <span class="op">*</span> (G <span class="op">+</span> G.T)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> A <span class="op">@</span> S <span class="op">@</span> A</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>retard <span class="op">=</span> <span class="kw">lambda</span> e, l: np.concatenate([np.zeros(l), e[:<span class="op">-</span>l]])</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.column_stack([np.ones(n), monnaie])</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.linalg.solve(X.T <span class="op">@</span> X, X.T <span class="op">@</span> infl)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>e <span class="op">=</span> infl <span class="op">-</span> X <span class="op">@</span> b</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>SCR <span class="op">=</span> e <span class="op">@</span> e</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>et_cl <span class="op">=</span> np.sqrt(SCR <span class="op">/</span> (n <span class="op">-</span> <span class="dv">2</span>) <span class="op">*</span> np.linalg.inv(X.T <span class="op">@</span> X)[<span class="dv">1</span>, <span class="dv">1</span>])</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>et <span class="op">=</span> [np.sqrt(hac(X, e, L)[<span class="dv">1</span>, <span class="dv">1</span>]) <span class="cf">for</span> L <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">12</span>, <span class="dv">24</span>)]</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>rho <span class="op">=</span> [e <span class="op">@</span> retard(e, l) <span class="op">/</span> SCR <span class="cf">for</span> l <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">6</span>, <span class="dv">12</span>)]             <span class="co"># (3.7)</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> np.column_stack([X, retard(e, <span class="dv">1</span>), retard(e, <span class="dv">2</span>)])</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> e <span class="op">-</span> Z <span class="op">@</span> np.linalg.solve(Z.T <span class="op">@</span> Z, Z.T <span class="op">@</span> e)</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>un, m <span class="op">=</span> np.ones((n, <span class="dv">1</span>)), infl.mean()                           <span class="co"># inflation moyenne</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> {<span class="st">"obs"</span>: n, <span class="st">"pente"</span>: b[<span class="dv">1</span>], <span class="st">"et_classique"</span>: et_cl, <span class="st">"et_hc0"</span>: et[<span class="dv">0</span>], <span class="st">"et_nw4"</span>: et[<span class="dv">1</span>],</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>       <span class="st">"et_nw12"</span>: et[<span class="dv">2</span>], <span class="st">"et_nw24"</span>: et[<span class="dv">3</span>], <span class="st">"t_classique"</span>: b[<span class="dv">1</span>] <span class="op">/</span> et_cl, <span class="st">"t_nw12"</span>: b[<span class="dv">1</span>] <span class="op">/</span> et[<span class="dv">2</span>],</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>       <span class="st">"rho1"</span>: rho[<span class="dv">0</span>], <span class="st">"rho6"</span>: rho[<span class="dv">1</span>], <span class="st">"rho12"</span>: rho[<span class="dv">2</span>],</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>       <span class="st">"durbin_watson"</span>: np.<span class="bu">sum</span>(np.diff(e)<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> SCR,</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>       <span class="st">"breusch_godfrey"</span>: n <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> r <span class="op">@</span> r <span class="op">/</span> SCR),               <span class="co"># (3.8)</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>       <span class="st">"moyenne"</span>: m, <span class="st">"et_moy_cl"</span>: np.std(infl, ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> np.sqrt(n),</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>       <span class="st">"et_moy_nw12"</span>: np.sqrt(hac(un, infl <span class="op">-</span> m, <span class="dv">12</span>)[<span class="dv">0</span>, <span class="dv">0</span>])}</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, val <span class="kw">in</span> res.items():</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:&lt;16}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Python
+</div>
+<pre class="sortie"><code>obs              264
+pente            0.05828628086
+et_classique     0.02843421664
+et_hc0           0.0244002273
+et_nw4           0.04698111704
+et_nw12          0.06349912125
+et_nw24          0.07197551386
+t_classique      2.049864134
+t_nw12           0.9179068893
+rho1             0.9081046319
+rho6             0.5861051692
+rho12            0.1766612909
+durbin_watson    0.1654989182
+breusch_godfrey  218.2701033
+moyenne          4.63798446
+et_moy_cl        0.1532648932
+et_moy_nw12      0.4575667208</code></pre>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Julia : autocorrelation.jl
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Autocorrélation, équations (3.4) à (3.8), bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">Statistics</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>d, _ <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/algerie_mensuel.csv"</span>, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">annuel</span>(v) <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> (<span class="fu">log</span>.(v[<span class="fl">13</span><span class="op">:</span><span class="kw">end</span>]) <span class="op">-</span> <span class="fu">log</span>.(v[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">12</span>]))        <span class="co"># variation sur douze mois, en %</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>infl, monnaie <span class="op">=</span> <span class="fu">annuel</span>(d[<span class="op">:</span>, <span class="fl">3</span>]), <span class="fu">annuel</span>(d[<span class="op">:</span>, <span class="fl">4</span>])</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fu">length</span>(infl)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">hac</span>(X, <span class="cn">e</span>, L)                                          <span class="co"># (3.6), Newey et West</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    A, z <span class="op">=</span> <span class="fu">inv</span>(X<span class="op">'</span>X), X <span class="op">.*</span> <span class="cn">e</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> z<span class="op">'</span>z</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> l <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>L</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        G <span class="op">=</span> z[l<span class="op">+</span><span class="fl">1</span><span class="op">:</span><span class="kw">end</span>, <span class="op">:</span>]<span class="ch">' * z[1:end-l, :]</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        S <span class="op">+=</span> (<span class="fl">1</span> <span class="op">-</span> l <span class="op">/</span> (L <span class="op">+</span> <span class="fl">1</span>)) <span class="op">*</span> (G <span class="op">+</span> G<span class="op">'</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    A <span class="op">*</span> S <span class="op">*</span> A</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="fu">retard</span>(<span class="cn">e</span>, l) <span class="op">=</span> [<span class="fu">zeros</span>(l); <span class="cn">e</span>[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span>l]]</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> [<span class="fu">ones</span>(n) monnaie]</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> X <span class="op">\</span> infl; <span class="cn">e</span> <span class="op">=</span> infl <span class="op">-</span> X <span class="op">*</span> b; SCR <span class="op">=</span> e<span class="op">'</span>e</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>et_cl <span class="op">=</span> <span class="fu">sqrt</span>(SCR <span class="op">/</span> (n <span class="op">-</span> <span class="fl">2</span>) <span class="op">*</span> <span class="fu">inv</span>(X<span class="op">'</span>X)[<span class="fl">2</span>, <span class="fl">2</span>])</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>et <span class="op">=</span> [<span class="fu">sqrt</span>(<span class="fu">hac</span>(X, <span class="cn">e</span>, L)[<span class="fl">2</span>, <span class="fl">2</span>]) for L <span class="kw">in</span> (<span class="fl">0</span>, <span class="fl">4</span>, <span class="fl">12</span>, <span class="fl">24</span>)]</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>rho <span class="op">=</span> [e<span class="op">'</span><span class="fu">retard</span>(<span class="cn">e</span>, l) <span class="op">/</span> SCR for l <span class="kw">in</span> (<span class="fl">1</span>, <span class="fl">6</span>, <span class="fl">12</span>)]               <span class="co"># (3.7)</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> [X <span class="fu">retard</span>(<span class="cn">e</span>, <span class="fl">1</span>) <span class="fu">retard</span>(<span class="cn">e</span>, <span class="fl">2</span>)]</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> <span class="cn">e</span> <span class="op">-</span> Z <span class="op">*</span> (Z <span class="op">\</span> <span class="cn">e</span>)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>un, m <span class="op">=</span> <span class="fu">ones</span>(n, <span class="fl">1</span>), <span class="fu">mean</span>(infl)                                 <span class="co"># inflation moyenne</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> [<span class="st">"obs"</span> <span class="op">=&gt;</span> n, <span class="st">"pente"</span> <span class="op">=&gt;</span> b[<span class="fl">2</span>], <span class="st">"et_classique"</span> <span class="op">=&gt;</span> et_cl, <span class="st">"et_hc0"</span> <span class="op">=&gt;</span> et[<span class="fl">1</span>], <span class="st">"et_nw4"</span> <span class="op">=&gt;</span> et[<span class="fl">2</span>],</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>       <span class="st">"et_nw12"</span> <span class="op">=&gt;</span> et[<span class="fl">3</span>], <span class="st">"et_nw24"</span> <span class="op">=&gt;</span> et[<span class="fl">4</span>], <span class="st">"t_classique"</span> <span class="op">=&gt;</span> b[<span class="fl">2</span>] <span class="op">/</span> et_cl, <span class="st">"t_nw12"</span> <span class="op">=&gt;</span> b[<span class="fl">2</span>] <span class="op">/</span> et[<span class="fl">3</span>],</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>       <span class="st">"rho1"</span> <span class="op">=&gt;</span> rho[<span class="fl">1</span>], <span class="st">"rho6"</span> <span class="op">=&gt;</span> rho[<span class="fl">2</span>], <span class="st">"rho12"</span> <span class="op">=&gt;</span> rho[<span class="fl">3</span>],</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>       <span class="st">"durbin_watson"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(abs2, <span class="fu">diff</span>(<span class="cn">e</span>)) <span class="op">/</span> SCR,</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>       <span class="st">"breusch_godfrey"</span> <span class="op">=&gt;</span> n <span class="op">*</span> (<span class="fl">1</span> <span class="op">-</span> r<span class="op">'</span>r <span class="op">/</span> SCR),               <span class="co"># (3.8)</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>       <span class="st">"moyenne"</span> <span class="op">=&gt;</span> m, <span class="st">"et_moy_cl"</span> <span class="op">=&gt;</span> <span class="fu">std</span>(infl) <span class="op">/</span> <span class="fu">sqrt</span>(n),</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>       <span class="st">"et_moy_nw12"</span> <span class="op">=&gt;</span> <span class="fu">sqrt</span>(<span class="fu">hac</span>(un, infl <span class="op">.-</span> m, <span class="fl">12</span>)[<span class="fl">1</span>, <span class="fl">1</span>])]</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, val) <span class="kw">in</span> res</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@printf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, nom, val)</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Julia
+</div>
+<pre class="sortie"><code>obs              264
+pente            0.05828628086
+et_classique     0.02843421664
+et_hc0           0.0244002273
+et_nw4           0.04698111704
+et_nw12          0.06349912125
+et_nw24          0.07197551386
+t_classique      2.049864134
+t_nw12           0.9179068893
+rho1             0.9081046319
+rho6             0.5861051692
+rho12            0.1766612909
+durbin_watson    0.1654989182
+breusch_godfrey  218.2701033
+moyenne          4.63798446
+et_moy_cl        0.1532648932
+et_moy_nw12      0.4575667208</code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-03-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-interpretation">L’interprétation économique</h2>
+<section id="un-résultat-significatif-qui-disparaît" class="level3">
+<h3 class="anchored" data-anchor-id="un-résultat-significatif-qui-disparaît">Un résultat «&nbsp;significatif&nbsp;» qui disparaît</h3>
+<div class="defile"><table class="caption-top table">
+<caption>La même pente, 0,058, avec cinq mesures de sa précision</caption>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Écart-type de la pente</th>
+<th style="text-align: right;">Valeur</th>
+<th style="text-align: right;">Statistique <span class="math inline">\(t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">classique</td>
+<td style="text-align: right;">0,028</td>
+<td style="text-align: right;">2,05</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HC0</td>
+<td style="text-align: right;">0,024</td>
+<td style="text-align: right;">2,39</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Newey-West, 4 retards</td>
+<td style="text-align: right;">0,047</td>
+<td style="text-align: right;">1,24</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Newey-West, 12 retards</td>
+<td style="text-align: right;">0,063</td>
+<td style="text-align: right;">0,92</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Newey-West, 24 retards</td>
+<td style="text-align: right;">0,072</td>
+<td style="text-align: right;">0,81</td>
+</tr>
+</tbody>
+</table></div>
+<p>Avec 12 retards, l’écart-type est <strong>2,2 fois</strong> plus grand que l’écart-type classique. L’effet n’est plus distinguable de zéro. La correction du chapitre 2, HC0, est ici trompeuse&nbsp;: elle va dans le mauvais sens, car elle ignore le temps.</p>
+<p><strong>Ce que l’on peut dire.</strong> Sur cette période, une même année, il n’y a pas de lien linéaire net entre la croissance de M2 et l’inflation mesurée à Alger.</p>
+<p><strong>Ce que l’on ne peut pas dire.</strong> Que la monnaie n’a aucun effet. L’intervalle à 95&nbsp;% va d’environ <span class="math inline">\(-0{,}07\)</span> à <span class="math inline">\(0{,}18\)</span>&nbsp;: il contient zéro, mais aussi des effets qui compteraient. L’effet peut aussi prendre du temps, ou dépendre des importations, du taux de change et des prix administrés, absents du modèle. Nous avons essayé des décalages de 6, 12, 18 et 24 mois&nbsp;: avec 12 retards de correction, aucun ne donne une statistique <span class="math inline">\(t\)</span> supérieure à 2 en valeur absolue.</p>
+</section>
+<section id="une-autocorrélation-fabriquée-par-le-calcul" class="level3">
+<h3 class="anchored" data-anchor-id="une-autocorrélation-fabriquée-par-le-calcul">Une autocorrélation fabriquée par le calcul</h3>
+<p>Les autocorrélations observées sont 0,91 au premier retard et 0,59 au sixième. La proposition sur le chevauchement prévoit 0,92 et 0,50. De même, elle prévoit <span class="math inline">\(\text{DW} \approx 2 \times (1 - 0{,}92) = 0{,}17\)</span>, et l’on observe 0,165. <strong>Une grande partie de la mémoire vient donc de la façon de calculer l’inflation.</strong> Il en reste un peu&nbsp;: à partir du quatrième mois, les autocorrélations observées dépassent celles que prévoit le chevauchement. C’est la mémoire propre des prix.</p>
+<div id="fig-memoire" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, deux séries de 2003 à 2024 ; la monnaie varie beaucoup plus que l'inflation. À droite, des barres décroissantes de 0,91 à environ 0,2 au douzième retard, proches d'une droite qui descend de 0,92 à zéro.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-memoire-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/algerie_memoire.svg" class="img-fluid figure-img" style="width:100.0%" alt="À gauche, deux séries de 2003 à 2024 ; la monnaie varie beaucoup plus que l'inflation. À droite, des barres décroissantes de 0,91 à environ 0,2 au douzième retard, proches d'une droite qui descend de 0,92 à zéro.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-memoire-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: À gauche&nbsp;: inflation et croissance de M2 en Algérie, sur douze mois. À droite&nbsp;: autocorrélations des résidus (barres) et valeurs prévues par le seul chevauchement (ligne).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="même-une-moyenne-est-concernée" class="level3">
+<h3 class="anchored" data-anchor-id="même-une-moyenne-est-concernée">Même une moyenne est concernée</h3>
+<p>L’inflation moyenne est de 4,64&nbsp;% par an. L’écart-type habituel de cette moyenne est 0,15 point ; celui de Newey et West est 0,46, trois fois plus. Le rapport des variances est d’environ 9&nbsp;: pour connaître cette moyenne, nos 264 mois ne valent qu’une trentaine d’observations indépendantes. C’est à peine plus que le nombre d’années.</p>
+</section>
+</section>
+<section id="sec-03-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-limites">Les limites</h2>
+<ol type="1">
+<li><strong>HAC ne corrige que l’écart-type.</strong> Si <span class="math inline">\(y_{t-1}\)</span> est dans le modèle et que les erreurs sont liées, c’est <span class="math inline">\(\hat\beta\)</span> qui est faux. Il faut alors revoir la dynamique (volume F-UNI).</li>
+<li><strong>Deux séries avec une tendance se ressemblent toujours.</strong> <span class="citation" data-cites="granger1974">Granger &amp; Newbold (<a href="#ref-granger1974" role="doc-biblioref">1974</a>)</span> montrent que deux séries sans aucun lien, mais qui dérivent, donnent très souvent un <span class="math inline">\(t\)</span> élevé et un DW très faible. HAC ne protège pas contre ces <strong>régressions fallacieuses</strong> (<em>spurious regressions</em>).</li>
+<li><strong>La correction est souvent insuffisante.</strong> Quand la mémoire est forte, Newey-West rejette encore trop souvent. Un <span class="math inline">\(t\)</span> de 2,1 n’est pas une preuve solide.</li>
+<li><strong>L’autocorrélation est parfois un message.</strong> Une variable oubliée qui évolue lentement, ou une mauvaise forme, laisse des résidus qui se suivent.</li>
+<li><strong>L’indice utilisé est celui de la ville d’Alger.</strong> Il ne décrit pas tout le pays.</li>
+</ol>
+</section>
+<section id="sec-03-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-exercices">Exercices</h2>
+<div id="exr-effectif" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application)</strong></span> On observe 240 mois d’une série dont l’autocorrélation est <span class="math inline">\(\rho_l = \varphi^l\)</span>. À combien d’observations indépendantes cela correspond-il, pour estimer la moyenne, si <span class="math inline">\(\varphi = 0{,}3\)</span>, <span class="math inline">\(0{,}6\)</span> et <span class="math inline">\(0{,}9\)</span> ?</p>
+</div>
+<div id="exr-fenetres" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application)</strong></span> Reprendre les huit trimestres avec <span class="math inline">\(L = 3\)</span>. Calculer <span class="math inline">\(\hat G_3\)</span>, puis <span class="math inline">\(\hat S\)</span> et l’écart-type. Que se passe-t-il si l’on additionne tous les retards, sans poids ?</p>
+</div>
+<div id="exr-dw" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application)</strong></span> Démontrer que <span class="math inline">\(\text{DW} = 2(1 - \hat\rho_1) - \frac{\hat e_1^2 + \hat e_n^2}{\sum\hat e_t^2}\)</span>, et vérifier cette égalité sur les huit trimestres.</p>
+</div>
+<div id="exr-coupure" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé&nbsp;: pourquoi des poids ?)</strong></span> Soit <span class="math inline">\(a = (1, -1, 1, -1)\)</span>. Calculer <span class="math inline">\(\hat G_0\)</span>, <span class="math inline">\(\hat G_1\)</span>, puis la somme <span class="math inline">\(\hat G_0 + 2\hat G_1\)</span> sans poids. Que donne-t-elle ? Refaire le calcul avec le poids de Newey et West.</p>
+</div>
+<div id="exr-retarde" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: quand le coefficient lui-même est faux)</strong></span> Soit <span class="math inline">\(y_t = \beta y_{t-1} + u_t\)</span> avec <span class="math inline">\(u_t = \varphi u_{t-1} + \varepsilon_t\)</span>, <span class="math inline">\(|\beta| &lt; 1\)</span> et <span class="math inline">\(|\varphi| &lt; 1\)</span>. Montrer que <span class="math inline">\(y_{t-1}\)</span> et <span class="math inline">\(u_t\)</span> sont corrélés. Montrer que la pente des moindres carrés converge vers la première autocorrélation de <span class="math inline">\(y\)</span>, qui vaut <span class="math inline">\(\frac{\beta + \varphi}{1 + \beta\varphi}\)</span>. Faire le calcul pour <span class="math inline">\(\beta = 0{,}5\)</span> et <span class="math inline">\(\varphi = 0{,}5\)</span>.</p>
+</div>
+</section>
+<section id="sec-03-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-corriges">Corrigés</h2>
+<p><strong><a href="#exr-effectif" class="quarto-xref">Exercice&nbsp;1</a>.</strong> On divise 240 par <span class="math inline">\(\frac{1 + \varphi}{1 - \varphi}\)</span>, soit <span class="math inline">\(1{,}86\)</span>, <span class="math inline">\(4\)</span> et <span class="math inline">\(19\)</span>. On trouve environ 129, 60 et 13 observations.</p>
+<p><strong><a href="#exr-fenetres" class="quarto-xref">Exercice&nbsp;2</a>.</strong> Les paires à trois dates d’écart donnent <span class="math inline">\(\hat G_3 = 1 - 1 - 1 - 1 + 1 = -1\)</span>. Les poids sont <span class="math inline">\(\frac34\)</span>, <span class="math inline">\(\frac12\)</span> et <span class="math inline">\(\frac14\)</span>, donc <span class="math inline">\(\hat S = 8 + 2\big(\frac34 \times 5 + \frac12 \times 2 - \frac14\big) = 17\)</span>. L’écart-type est <span class="math inline">\(\sqrt{17/64} \approx 0{,}52\)</span>. Sans poids et avec tous les retards, la somme vaut <span class="math inline">\(\big(\sum z_t\big)^2 = 0\)</span>&nbsp;: une variance nulle, ce qui est absurde.</p>
+<p><strong><a href="#exr-dw" class="quarto-xref">Exercice&nbsp;3</a>.</strong> On développe <span class="math inline">\(\sum_{t \geq 2}(\hat e_t - \hat e_{t-1})^2 = \sum_{t \geq 2}\hat e_t^2 + \sum_{t \geq 2}\hat e_{t-1}^2 - 2\sum_{t \geq 2}\hat e_t\hat e_{t-1}\)</span>. La première somme est <span class="math inline">\(\sum\hat e_t^2 - \hat e_1^2\)</span>, la deuxième <span class="math inline">\(\sum\hat e_t^2 - \hat e_n^2\)</span>. On divise par <span class="math inline">\(\sum\hat e_t^2\)</span>. Pour les huit trimestres&nbsp;: <span class="math inline">\(2 \times 0{,}625 - \frac{1 + 1}{8} = 1\)</span>.</p>
+<p><strong><a href="#exr-coupure" class="quarto-xref">Exercice&nbsp;4</a>.</strong> <span class="math inline">\(\hat G_0 = 4\)</span> et <span class="math inline">\(\hat G_1 = -3\)</span>. Sans poids, <span class="math inline">\(4 - 6 = -2\)</span>&nbsp;: une variance négative. Avec <span class="math inline">\(w_1 = \frac12\)</span>, on obtient <span class="math inline">\(4 - 3 = 1 &gt; 0\)</span>, comme le garantit le théorème.</p>
+<p><strong><a href="#exr-retarde" class="quarto-xref">Exercice&nbsp;5</a>.</strong> <span class="math inline">\(y_{t-1}\)</span> contient <span class="math inline">\(u_{t-1}\)</span>, et <span class="math inline">\(u_t = \varphi u_{t-1} + \varepsilon_t\)</span> aussi&nbsp;: ils sont liés si <span class="math inline">\(\varphi \neq 0\)</span>. En remplaçant <span class="math inline">\(u_{t-1}\)</span> par <span class="math inline">\(y_{t-1} - \beta y_{t-2}\)</span>, on obtient <span class="math inline">\(y_t = (\beta + \varphi)y_{t-1} - \beta\varphi\,y_{t-2} + \varepsilon_t\)</span>. On multiplie par <span class="math inline">\(y_{t-1}\)</span> et on prend l’espérance ; comme <span class="math inline">\(\varepsilon_t\)</span> n’est pas lié au passé, <span class="math inline">\(\gamma_1 = (\beta + \varphi)\gamma_0 - \beta\varphi\gamma_1\)</span>, donc <span class="math inline">\(\rho_1 = \frac{\beta + \varphi}{1 + \beta\varphi}\)</span>. La pente des moindres carrés, <span class="math inline">\(\frac{\sum y_ty_{t-1}}{\sum y_{t-1}^2}\)</span>, converge vers <span class="math inline">\(\rho_1\)</span>. Pour <span class="math inline">\(\beta = \varphi = 0{,}5\)</span>, elle converge vers <span class="math inline">\(\frac{1}{1{,}25} = 0{,}8\)</span> au lieu de 0,5.</p>
+</section>
+<section id="sec-03-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir</caption>
+<colgroup>
+<col style="width: 34%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">La mémoire réduit l’information</td>
+<td style="text-align: left;"><span class="math inline">\(\frac{1 + \varphi}{1 - \varphi}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(n\)</span> mois ne valent pas <span class="math inline">\(n\)</span> informations</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">On ajoute les produits croisés</td>
+<td style="text-align: left;"><span class="math inline">\(\hat G_0 + \sum w_l(\hat G_l + \hat G_l')\)</span></td>
+<td style="text-align: left;">poids décroissants</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Les poids évitent l’absurde</td>
+<td style="text-align: left;"><span class="math inline">\(w_l = 1 - l/(L+1)\)</span></td>
+<td style="text-align: left;">variance jamais négative</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Le calcul peut créer la mémoire</td>
+<td style="text-align: left;"><span class="math inline">\(\rho_l = 1 - l/12\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(L \geq 11\)</span> pour des variations annuelles</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Tester les résidus</td>
+<td style="text-align: left;">DW, Breusch-Godfrey</td>
+<td style="text-align: left;">avant de lire un <span class="math inline">\(t\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HAC ne répare pas <span class="math inline">\(\hat\beta\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(y_{t-1}\)</span> dans le modèle</td>
+<td style="text-align: left;">revoir la dynamique</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-03-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Pourquoi l'inflation sur douze mois est-elle très autocorrélée d'un mois à l'autre&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Parce que l'indice des prix est arrondi</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Parce que deux mois voisins ont onze mois de calcul en commun</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Parce que l'inflation est toujours positive</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. La statistique de Durbin et Watson vaut 0,2. Que dit-elle&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Les erreurs voisines sont très liées, dans le même sens</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Les erreurs voisines sont sans lien</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Les erreurs voisines sont liées en sens contraire</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Pourquoi Newey et West donnent-ils des poids décroissants aux retards&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Pour que la pente soit sans biais</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Pour que le calcul soit plus rapide</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Pour que la variance estimée ne soit jamais négative</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Le modèle contient <span class="math inline">\(y_{t-1}\)</span> et les erreurs sont autocorrélées. Que faire&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Utiliser un écart-type de Newey-West, cela suffit</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Revoir le modèle, car la pente elle-même est fausse</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Augmenter le nombre de retards <span class="math inline">\(L\)</span></span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Parce que deux mois voisins ont onze mois de calcul en commun.</strong> <span class="pourquoi">Le chevauchement suffit à créer une autocorrélation de 11/12, même si les hausses mensuelles sont sans lien.</span></li><li><strong>Les erreurs voisines sont très liées, dans le même sens.</strong> <span class="pourquoi">DW est proche de <span class="math inline">\(2(1 - \hat\rho_1)\)</span>. Une valeur de 0,2 correspond à une autocorrélation d'environ 0,9.</span></li><li><strong>Pour que la variance estimée ne soit jamais négative.</strong> <span class="pourquoi">Avec ces poids, la somme s'écrit comme une somme de carrés sur des fenêtres de <span class="math inline">\(L + 1\)</span> dates.</span></li><li><strong>Revoir le modèle, car la pente elle-même est fausse.</strong> <span class="pourquoi">La variable <span class="math inline">\(y_{t-1}\)</span> est alors liée à l'erreur&nbsp;: H2 est fausse. Aucun écart-type ne corrige un biais.</span></li></ol></details></form>
+</section>
+<section id="sec-03-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-figure">À manipuler</h2>
+<figure class="demo figure" id="demo-memoire" data-demo="memoire"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Une variable explicative et une erreur, toutes deux avec la même mémoire, mais sans aucun lien entre elles. La vraie pente est nulle : un bon test à 5 % ne devrait se tromper que dans 5 % des cas. Augmentez la mémoire, puis le nombre de retards corrigés.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+<section id="citer-ce-chapitre" class="level2">
+<h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
+<div class="citer"><p>Kebieche, H. (2026). Autocorrélation et variances HAC. Dans <cite>Diagnostics, moindres carrés généralisés et inférence robuste</cite> (D-DIA, chapitre 3, version 0.3.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-dia/03-autocorrelation.html">https://kebhic.github.io/econometrics/lecture/d-dia/03-autocorrelation.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_ddia_03,
+  author    = {Kebieche, Hicham},
+  title     = {Autocorrélation et variances HAC},
+  booktitle = {Diagnostics, moindres carrés généralisés et inférence robuste},
+  chapter   = {3},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.3.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-dia/03-autocorrelation.html}
+}</code></pre></details></div>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-banquealgerie2026" class="csl-entry" role="listitem">
+Banque d’Algérie. (2026). <em>Séries statistiques : indice des prix à la consommation et situation monétaire</em>. <a href="https://www.bank-of-algeria.dz/statistiques/">https://www.bank-of-algeria.dz/statistiques/</a>
+</div>
+<div id="ref-breusch1978" class="csl-entry" role="listitem">
+Breusch, T. S. (1978). Testing for autocorrelation in dynamic linear models. <em>Australian Economic Papers</em>, <em>17</em>(31), 334‑355. <a href="https://doi.org/10.1111/j.1467-8454.1978.tb00635.x">https://doi.org/10.1111/j.1467-8454.1978.tb00635.x</a>
+</div>
+<div id="ref-durbin1950" class="csl-entry" role="listitem">
+Durbin, J., &amp; Watson, G. S. (1950). Testing for serial correlation in least squares regression: <span>I</span>. <em>Biometrika</em>, <em>37</em>(3-4), 409‑428. <a href="https://doi.org/10.1093/biomet/37.3-4.409">https://doi.org/10.1093/biomet/37.3-4.409</a>
+</div>
+<div id="ref-godfrey1978" class="csl-entry" role="listitem">
+Godfrey, L. G. (1978). Testing against general autoregressive and moving average error models when the regressors include lagged dependent variables. <em>Econometrica</em>, <em>46</em>(6), 1293‑1301. <a href="https://doi.org/10.2307/1913829">https://doi.org/10.2307/1913829</a>
+</div>
+<div id="ref-granger1974" class="csl-entry" role="listitem">
+Granger, C. W. J., &amp; Newbold, P. (1974). Spurious regressions in econometrics. <em>Journal of Econometrics</em>, <em>2</em>(2), 111‑120. <a href="https://doi.org/10.1016/0304-4076(74)90034-7">https://doi.org/10.1016/0304-4076(74)90034-7</a>
+</div>
+<div id="ref-hansen1980" class="csl-entry" role="listitem">
+Hansen, L. P., &amp; Hodrick, R. J. (1980). Forward exchange rates as optimal predictors of future spot rates: An econometric analysis. <em>Journal of Political Economy</em>, <em>88</em>(5), 829‑853. <a href="https://doi.org/10.1086/260910">https://doi.org/10.1086/260910</a>
+</div>
+<div id="ref-lazarus2018" class="csl-entry" role="listitem">
+Lazarus, E., Lewis, D. J., Stock, J. H., &amp; Watson, M. W. (2018). HAR inference: Recommendations for practice. <em>Journal of Business &amp; Economic Statistics</em>, <em>36</em>(4), 541‑559. <a href="https://doi.org/10.1080/07350015.2018.1506926">https://doi.org/10.1080/07350015.2018.1506926</a>
+</div>
+<div id="ref-newey1987" class="csl-entry" role="listitem">
+Newey, W. K., &amp; West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. <em>Econometrica</em>, <em>55</em>(3), 703‑708. <a href="https://doi.org/10.2307/1913610">https://doi.org/10.2307/1913610</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="02-heteroscedasticite.html"><span>Chapitre précédent</span>Hétéroscédasticité et variances robustes</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Textes et figures&nbsp;: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Détail des licences</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

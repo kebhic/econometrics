@@ -1,0 +1,320 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- reconnaître des erreurs qui se suivent, avec un graphique et un test ;
+- expliquer pourquoi 264 mois ne valent pas 264 informations ;
+- calculer un écart-type de Newey et West à la main ;
+- choisir le nombre de retards, et savoir quand cette correction ne suffit pas.
+:::
+
+## Le problème économique {#sec-03-probleme}
+
+En Algérie, la monnaie fait-elle monter les prix ? La Banque d'Algérie publie chaque mois l'indice des prix à la consommation et la masse monétaire M2. De 2003 à 2024, on calcule pour chaque mois la hausse des prix sur douze mois, et celle de la monnaie sur douze mois. Cela fait 264 observations.
+
+La régression donne une pente de 0,058, avec $t = 2{,}05$. Au seuil de 5 %, l'effet est « significatif ». On pourrait s'arrêter là et conclure.
+
+Regardons pourtant les résidus. S'ils sont positifs un mois, ils le sont presque toujours le mois suivant. Leur corrélation d'un mois à l'autre est **0,91**. L'inflation de mars ressemble à celle de février, parce que onze mois sur douze sont les mêmes ! **Avons-nous vraiment 264 informations ?**
+
+## Le modèle {#sec-03-modele}
+
+L'indice $t$ désigne maintenant le temps. Les erreurs peuvent être liées entre elles :
+
+$$
+y_t = x_t'\beta + u_t , \qquad \operatorname{cov}(u_t, u_{t-l}) = \gamma_l , \qquad \rho_l = \frac{\gamma_l}{\gamma_0} .
+\tag{3.1}
+$$
+
+On suppose que ce lien ne dépend que de l'écart $l$ entre les deux dates, et non de la date elle-même. La matrice des variances n'est plus diagonale :
+
+$$
+\Omega = \gamma_0\begin{pmatrix} 1 & \rho_1 & \rho_2 & \cdots \\ \rho_1 & 1 & \rho_1 & \cdots \\ \rho_2 & \rho_1 & 1 & \cdots \\ \vdots & \vdots & \vdots & \ddots \end{pmatrix} .
+\tag{3.2}
+$$
+
+Ce lien s'appelle l'**autocorrélation** (*autocorrelation* ou *serial correlation*). L'exemple le plus simple est l'erreur autorégressive d'ordre 1, $u_t = \varphi u_{t-1} + \varepsilon_t$ avec $|\varphi| < 1$, pour laquelle $\rho_l = \varphi^l$ : la mémoire s'efface petit à petit.
+
+| Symbole | Sens |
+|:--|:------|
+| $l$ | retard : nombre de périodes entre deux dates |
+| $\gamma_l,\ \rho_l$ | autocovariance et autocorrélation au retard $l$ |
+| $\varphi$ | force de la mémoire d'une erreur autorégressive |
+| $L$ | nombre de retards pris en compte dans la correction |
+| $z_t = x_t\hat e_t$ | contribution de la date $t$ |
+
+: Symboles du chapitre {tbl-colwidths="[24,76]"}
+
+## Les hypothèses {#sec-03-hypotheses}
+
+C'est la seconde moitié de H3 qui tombe : l'absence de corrélation entre les erreurs.
+
+| Situation | Coefficient $\hat\beta$ | Écart-type classique |
+|:------|:----|:----|
+| H2 vraie, erreurs autocorrélées | sans biais | **faux** |
+| $y_{t-1}$ parmi les variables, erreurs autocorrélées | **biaisé, et ne converge pas** | faux |
+
+: L'autocorrélation change de gravité selon le modèle {tbl-colwidths="[50,27,23]"}
+
+La seconde ligne est importante. Si $y_{t-1}$ explique $y_t$, il contient $u_{t-1}$, qui est lié à $u_t$. La variable explicative est donc liée à l'erreur : H2 est fausse. Aucun écart-type ne répare cela.
+
+Dans H2, l'erreur d'une date ne doit être liée aux variables explicatives **d'aucune** date, passée ou future. En économie, c'est exigeant : une hausse des prix aujourd'hui peut modifier la politique monétaire de demain.
+
+## La méthode : mesurer l'information {#sec-03-methode}
+
+### Ce que coûte la mémoire
+
+::: {#prp-moyenne}
+## Variance d'une moyenne
+
+Si les observations ont la variance $\gamma_0$ et les autocorrélations $\rho_l$, alors
+
+$$
+\mathbb V(\bar y) = \frac{\gamma_0}{n}\Big[1 + 2\sum_{l=1}^{n-1}\Big(1 - \frac ln\Big)\rho_l\Big] .
+\tag{3.3}
+$$
+:::
+
+::: {.proof}
+$\mathbb V(\bar y) = \frac{1}{n^2}\sum_t\sum_s\operatorname{cov}(y_t, y_s)$. Il y a $n$ paires avec $t = s$, qui apportent $\gamma_0$. Pour chaque retard $l \geq 1$, il y a $n - l$ paires avec $t - s = l$ et autant avec $s - t = l$, qui apportent $\gamma_l = \gamma_0\rho_l$. Donc $\mathbb V(\bar y) = \frac{\gamma_0}{n^2}\big[n + 2\sum(n - l)\rho_l\big]$.
+:::
+
+Le crochet dit par combien la formule habituelle $\gamma_0/n$ est fausse. Pour $\rho_l = \varphi^l$ et un grand $n$, il tend vers $\frac{1 + \varphi}{1 - \varphi}$. Avec $\varphi = 0{,}5$, c'est 3 : 300 observations n'en valent que 100. Avec $\varphi = 0{,}9$, c'est 19.
+
+### L'écart-type de Newey et West
+
+Pour une régression, on reprend le sandwich du chapitre 2. La garniture contient maintenant tous les produits croisés, pas seulement les carrés. On estime l'autocovariance des $z_t = x_t\hat e_t$ :
+
+$$
+\hat G_l = \sum_{t=l+1}^n z_tz_{t-l}' .
+\tag{3.4}
+$$
+
+Peut-on tout additionner ? Non. Les équations normales disent que $\sum z_t = X'\hat e = 0$, donc la somme de **tous** les produits est exactement nulle. Il faut s'arrêter à un retard $L$. Mais une coupure brutale peut donner une variance négative. @newey1987 proposent des poids qui descendent en ligne droite :
+
+$$
+\hat S = \hat G_0 + \sum_{l=1}^L w_l\,(\hat G_l + \hat G_l') , \qquad w_l = 1 - \frac{l}{L + 1} ,
+\tag{3.5}
+$$
+
+$$
+\hat V_{\text{HAC}} = (X'X)^{-1}\,\hat S\,(X'X)^{-1} .
+\tag{3.6}
+$$
+
+HAC signifie *heteroskedasticity and autocorrelation consistent* : la formule accepte à la fois une variance qui change et des erreurs liées. Pour $L = 0$, on retrouve HC0.
+
+::: {#thm-newey}
+## Une variance jamais négative
+
+Avec les poids $w_l = 1 - \frac{l}{L+1}$, la matrice $\hat S$ est semi-définie positive.
+:::
+
+::: {.proof}
+Soit $c$ un vecteur et $a_t = c'z_t$, avec $a_t = 0$ pour $t < 1$ et $t > n$. On considère les sommes de $L + 1$ termes voisins, $A_j = a_j + a_{j-1} + \dots + a_{j-L}$, pour $j$ de 1 à $n + L$. Dans $\sum_jA_j^2$, le carré $a_t^2$ apparaît $L + 1$ fois. Le produit $a_ta_{t-l}$ apparaît, avec un facteur 2, dans toutes les fenêtres qui contiennent les deux dates : il y en a $L + 1 - l$. Donc
+$$
+\frac{1}{L + 1}\sum_jA_j^2 = \sum_ta_t^2 + 2\sum_{l=1}^L\Big(1 - \frac{l}{L+1}\Big)\sum_ta_ta_{t-l} = c'\hat Sc .
+$$
+Une somme de carrés n'est jamais négative.
+:::
+
+La démonstration dit aussi ce que fait la méthode : elle regroupe les dates par **fenêtres** de $L + 1$ périodes, et traite ces fenêtres comme les vraies unités d'information.
+
+### Combien de retards ?
+
+@newey1987 démontrent la convergence si $L$ augmente avec $n$, mais lentement. En pratique :
+
+- **si l'on connaît la source de l'autocorrélation**, on s'en sert. Des variations sur douze mois créent un lien sur onze retards : il faut $L \geq 11$ ;
+- **sinon**, @lazarus2018 recommandent $L \approx 1{,}3\sqrt n$, plus que l'habitude, avec des seuils un peu plus grands que ceux de la loi normale ;
+- on montre toujours le résultat pour **plusieurs valeurs** de $L$.
+
+### D'où vient l'autocorrélation ici ?
+
+::: {#prp-chevauchement}
+## Le chevauchement crée de la mémoire
+
+Soit $v_t$ des variations mensuelles non corrélées et de même variance. La variation sur douze mois, $y_t = v_t + v_{t-1} + \dots + v_{t-11}$, a pour autocorrélations $\rho_l = 1 - \frac{l}{12}$ pour $l \leq 12$, et 0 ensuite.
+:::
+
+::: {.proof}
+$y_t$ et $y_{t-l}$ ont $12 - l$ mois en commun. Leur covariance est donc $(12 - l)\,\mathbb V(v)$, et leur variance est $12\,\mathbb V(v)$.
+:::
+
+Même si les hausses de prix mensuelles étaient sans aucun lien, l'inflation annuelle aurait donc $\rho_1 = 11/12 \approx 0{,}92$. @hansen1980 ont montré l'importance de ce problème pour les taux de change.
+
+### Deux tests
+
+L'autocorrélation des résidus et la statistique de @durbin1950 sont
+
+$$
+\hat\rho_l = \frac{\sum_{t>l}\hat e_t\hat e_{t-l}}{\sum\hat e_t^2} , \qquad
+\text{DW} = \frac{\sum_{t \geq 2}(\hat e_t - \hat e_{t-1})^2}{\sum\hat e_t^2} \approx 2\,(1 - \hat\rho_1) .
+\tag{3.7}
+$$
+
+Une valeur proche de 2 indique l'absence de lien d'une date à l'autre ; proche de 0, un lien fort et positif. Le test DW ne regarde que le premier retard, et n'est pas valable si $y_{t-1}$ est dans le modèle. Le test de @breusch1978 et @godfrey1978 n'a pas ces défauts. On régresse $\hat e_t$ sur $x_t$ et sur $p$ retards de $\hat e_t$ :
+
+$$
+\text{BG} = n\,R^2 \ \longrightarrow\ \chi^2(p) .
+\tag{3.8}
+$$
+
+## Le calcul à la main {#sec-03-main}
+
+Huit trimestres, **construits pour l'exercice**. On note $x_t$ la dépense publique et $y_t$ la production :
+
+$$
+x = (1,\ 1,\ 3,\ 3,\ 1,\ 1,\ 3,\ 3)' , \qquad y = (4,\ 4,\ 12,\ 12,\ 6,\ 6,\ 10,\ 10)' .
+$$
+
+**Étape 1. La droite.** $\bar x = 2$, $\bar y = 8$, $S_{xx} = 8$ et $S_{xy} = 24$. Donc $\hat\beta_1 = 3$ et $\hat\beta_0 = 2$.
+
+**Étape 2. Les résidus.** $\hat e = (-1, -1,\ 1,\ 1,\ 1,\ 1, -1, -1)$. Ils changent de signe deux fois seulement : ils se suivent.
+
+**Étape 3. Les deux mesures.** $\sum\hat e_t^2 = 8$ et $\sum\hat e_t\hat e_{t-1} = 3$, donc $\hat\rho_1 = 0{,}375$. Deux sauts de 2 donnent $\text{DW} = \frac{4 + 4}{8} = 1$. L'approximation $2(1 - \hat\rho_1) = 1{,}25$ est grossière, car l'échantillon est très court.
+
+**Étape 4. Les contributions.** Pour la pente, $z_t = (x_t - \bar x)\hat e_t$, avec $x_t - \bar x = (-1, -1, 1, 1, -1, -1, 1, 1)$ :
+
+$$
+z = (1,\ 1,\ 1,\ 1,\ -1,\ -1,\ -1,\ -1)' .
+$$
+
+Leur somme est nulle, comme annoncé. On calcule $\hat G_0 = 8$, $\hat G_1 = 3 - 1 + 3 = 5$ et $\hat G_2 = 2 - 2 + 2 = 2$.
+
+**Étape 5. L'écart-type.** La variance de la pente est $\hat S/S_{xx}^2 = \hat S/64$.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Formule | Somme $\hat S$ | Variance | Écart-type |
+|:----|:------|--:|--:|
+| classique | $s^2/S_{xx}$, avec $s^2 = 8/6$ | 0,167 | 0,41 |
+| HC0, $L = 0$ | $8$ | 0,125 | 0,35 |
+| Newey-West, $L = 1$ | $8 + 2 \times \frac12 \times 5 = 13$ | 0,203 | 0,45 |
+| Newey-West, $L = 2$ | $8 + 2\big(\frac23 \times 5 + \frac13 \times 2\big) = 16$ | 0,250 | 0,50 |
+
+: Quatre écarts-types pour la même pente {tbl-colwidths="[28,42,15,15]"}
+
+**Vérification avec les fenêtres.** Pour $L = 1$, les sommes de deux voisins sont
+$$
+(1,\ 2,\ 2,\ 2,\ 0,\ -2,\ -2,\ -2,\ -1) .
+$$
+La somme de leurs carrés est 26, et $26/2 = 13$. On retrouve $\hat S$.
+
+**Lecture.** La correction augmente l'écart-type, car $x$ et les résidus ont **tous les deux** de la mémoire. Si l'un des deux n'en avait pas, les produits $z_tz_{t-1}$ se compenseraient et rien ne changerait.
+
+## La vérification dans trois langages {#sec-03-codes}
+
+Le fichier contient l'indice des prix et la masse monétaire M2 de janvier 2002 à décembre 2024 [@banquealgerie2026]. Les variations sur douze mois sont calculées en logarithmes. Le test de Breusch-Godfrey utilise deux retards.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="autocorrelation.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="autocorrelation.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="autocorrelation.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-03-interpretation}
+
+### Un résultat « significatif » qui disparaît
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Écart-type de la pente | Valeur | Statistique $t$ |
+|:----|--:|--:|
+| classique | 0,028 | 2,05 |
+| HC0 | 0,024 | 2,39 |
+| Newey-West, 4 retards | 0,047 | 1,24 |
+| Newey-West, 12 retards | 0,063 | 0,92 |
+| Newey-West, 24 retards | 0,072 | 0,81 |
+
+: La même pente, 0,058, avec cinq mesures de sa précision {tbl-colwidths="[50,25,25]"}
+
+Avec 12 retards, l'écart-type est **2,2 fois** plus grand que l'écart-type classique. L'effet n'est plus distinguable de zéro. La correction du chapitre 2, HC0, est ici trompeuse : elle va dans le mauvais sens, car elle ignore le temps.
+
+**Ce que l'on peut dire.** Sur cette période, une même année, il n'y a pas de lien linéaire net entre la croissance de M2 et l'inflation mesurée à Alger.
+
+**Ce que l'on ne peut pas dire.** Que la monnaie n'a aucun effet. L'intervalle à 95 % va d'environ $-0{,}07$ à $0{,}18$ : il contient zéro, mais aussi des effets qui compteraient. L'effet peut aussi prendre du temps, ou dépendre des importations, du taux de change et des prix administrés, absents du modèle. Nous avons essayé des décalages de 6, 12, 18 et 24 mois : avec 12 retards de correction, aucun ne donne une statistique $t$ supérieure à 2 en valeur absolue.
+
+### Une autocorrélation fabriquée par le calcul
+
+Les autocorrélations observées sont 0,91 au premier retard et 0,59 au sixième. La proposition sur le chevauchement prévoit 0,92 et 0,50. De même, elle prévoit $\text{DW} \approx 2 \times (1 - 0{,}92) = 0{,}17$, et l'on observe 0,165. **Une grande partie de la mémoire vient donc de la façon de calculer l'inflation.** Il en reste un peu : à partir du quatrième mois, les autocorrélations observées dépassent celles que prévoit le chevauchement. C'est la mémoire propre des prix.
+
+![À gauche : inflation et croissance de M2 en Algérie, sur douze mois. À droite : autocorrélations des résidus (barres) et valeurs prévues par le seul chevauchement (ligne).](../../commun/figures/algerie_memoire){#fig-memoire fig-alt="À gauche, deux séries de 2003 à 2024 ; la monnaie varie beaucoup plus que l'inflation. À droite, des barres décroissantes de 0,91 à environ 0,2 au douzième retard, proches d'une droite qui descend de 0,92 à zéro." width=100%}
+
+### Même une moyenne est concernée
+
+L'inflation moyenne est de 4,64 % par an. L'écart-type habituel de cette moyenne est 0,15 point ; celui de Newey et West est 0,46, trois fois plus. Le rapport des variances est d'environ 9 : pour connaître cette moyenne, nos 264 mois ne valent qu'une trentaine d'observations indépendantes. C'est à peine plus que le nombre d'années.
+
+## Les limites {#sec-03-limites}
+
+1. **HAC ne corrige que l'écart-type.** Si $y_{t-1}$ est dans le modèle et que les erreurs sont liées, c'est $\hat\beta$ qui est faux. Il faut alors revoir la dynamique (volume F-UNI).
+2. **Deux séries avec une tendance se ressemblent toujours.** @granger1974 montrent que deux séries sans aucun lien, mais qui dérivent, donnent très souvent un $t$ élevé et un DW très faible. HAC ne protège pas contre ces **régressions fallacieuses** (*spurious regressions*).
+3. **La correction est souvent insuffisante.** Quand la mémoire est forte, Newey-West rejette encore trop souvent. Un $t$ de 2,1 n'est pas une preuve solide.
+4. **L'autocorrélation est parfois un message.** Une variable oubliée qui évolue lentement, ou une mauvaise forme, laisse des résidus qui se suivent.
+5. **L'indice utilisé est celui de la ville d'Alger.** Il ne décrit pas tout le pays.
+
+## Exercices {#sec-03-exercices}
+
+::: {#exr-effectif}
+## Application
+
+On observe 240 mois d'une série dont l'autocorrélation est $\rho_l = \varphi^l$. À combien d'observations indépendantes cela correspond-il, pour estimer la moyenne, si $\varphi = 0{,}3$, $0{,}6$ et $0{,}9$ ?
+:::
+
+::: {#exr-fenetres}
+## Application
+
+Reprendre les huit trimestres avec $L = 3$. Calculer $\hat G_3$, puis $\hat S$ et l'écart-type. Que se passe-t-il si l'on additionne tous les retards, sans poids ?
+:::
+
+::: {#exr-dw}
+## Application
+
+Démontrer que $\text{DW} = 2(1 - \hat\rho_1) - \frac{\hat e_1^2 + \hat e_n^2}{\sum\hat e_t^2}$, et vérifier cette égalité sur les huit trimestres.
+:::
+
+::: {#exr-coupure}
+## Avancé : pourquoi des poids ?
+
+Soit $a = (1, -1, 1, -1)$. Calculer $\hat G_0$, $\hat G_1$, puis la somme $\hat G_0 + 2\hat G_1$ sans poids. Que donne-t-elle ? Refaire le calcul avec le poids de Newey et West.
+:::
+
+::: {#exr-retarde}
+## Avancé : quand le coefficient lui-même est faux
+
+Soit $y_t = \beta y_{t-1} + u_t$ avec $u_t = \varphi u_{t-1} + \varepsilon_t$, $|\beta| < 1$ et $|\varphi| < 1$. Montrer que $y_{t-1}$ et $u_t$ sont corrélés. Montrer que la pente des moindres carrés converge vers la première autocorrélation de $y$, qui vaut $\frac{\beta + \varphi}{1 + \beta\varphi}$. Faire le calcul pour $\beta = 0{,}5$ et $\varphi = 0{,}5$.
+:::
+
+## Corrigés {#sec-03-corriges}
+
+**@Exr-effectif.** On divise 240 par $\frac{1 + \varphi}{1 - \varphi}$, soit $1{,}86$, $4$ et $19$. On trouve environ 129, 60 et 13 observations.
+
+**@Exr-fenetres.** Les paires à trois dates d'écart donnent $\hat G_3 = 1 - 1 - 1 - 1 + 1 = -1$. Les poids sont $\frac34$, $\frac12$ et $\frac14$, donc $\hat S = 8 + 2\big(\frac34 \times 5 + \frac12 \times 2 - \frac14\big) = 17$. L'écart-type est $\sqrt{17/64} \approx 0{,}52$. Sans poids et avec tous les retards, la somme vaut $\big(\sum z_t\big)^2 = 0$ : une variance nulle, ce qui est absurde.
+
+**@Exr-dw.** On développe $\sum_{t \geq 2}(\hat e_t - \hat e_{t-1})^2 = \sum_{t \geq 2}\hat e_t^2 + \sum_{t \geq 2}\hat e_{t-1}^2 - 2\sum_{t \geq 2}\hat e_t\hat e_{t-1}$. La première somme est $\sum\hat e_t^2 - \hat e_1^2$, la deuxième $\sum\hat e_t^2 - \hat e_n^2$. On divise par $\sum\hat e_t^2$. Pour les huit trimestres : $2 \times 0{,}625 - \frac{1 + 1}{8} = 1$.
+
+**@Exr-coupure.** $\hat G_0 = 4$ et $\hat G_1 = -3$. Sans poids, $4 - 6 = -2$ : une variance négative. Avec $w_1 = \frac12$, on obtient $4 - 3 = 1 > 0$, comme le garantit le théorème.
+
+**@Exr-retarde.** $y_{t-1}$ contient $u_{t-1}$, et $u_t = \varphi u_{t-1} + \varepsilon_t$ aussi : ils sont liés si $\varphi \neq 0$. En remplaçant $u_{t-1}$ par $y_{t-1} - \beta y_{t-2}$, on obtient $y_t = (\beta + \varphi)y_{t-1} - \beta\varphi\,y_{t-2} + \varepsilon_t$. On multiplie par $y_{t-1}$ et on prend l'espérance ; comme $\varepsilon_t$ n'est pas lié au passé, $\gamma_1 = (\beta + \varphi)\gamma_0 - \beta\varphi\gamma_1$, donc $\rho_1 = \frac{\beta + \varphi}{1 + \beta\varphi}$. La pente des moindres carrés, $\frac{\sum y_ty_{t-1}}{\sum y_{t-1}^2}$, converge vers $\rho_1$. Pour $\beta = \varphi = 0{,}5$, elle converge vers $\frac{1}{1{,}25} = 0{,}8$ au lieu de 0,5.
+
+## Synthèse {#sec-03-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| La mémoire réduit l'information | $\frac{1 + \varphi}{1 - \varphi}$ | $n$ mois ne valent pas $n$ informations |
+| On ajoute les produits croisés | $\hat G_0 + \sum w_l(\hat G_l + \hat G_l')$ | poids décroissants |
+| Les poids évitent l'absurde | $w_l = 1 - l/(L+1)$ | variance jamais négative |
+| Le calcul peut créer la mémoire | $\rho_l = 1 - l/12$ | $L \geq 11$ pour des variations annuelles |
+| Tester les résidus | DW, Breusch-Godfrey | avant de lire un $t$ |
+| HAC ne répare pas $\hat\beta$ | $y_{t-1}$ dans le modèle | revoir la dynamique |
+
+: Ce qu'il faut retenir {tbl-colwidths="[34,33,33]"}

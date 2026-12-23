@@ -24,6 +24,7 @@ Ils gardent leurs propres conditions. Les licences ci-dessus ne s'y appliquent p
 - données d'Engel : domaine public, d'après la notice de statsmodels ;
 - données de Longley : statistiques publiques américaines, distribuées avec R ;
 - données des 48 wilayas : ONS, recensement de 2008 ; diffusion dans ce dépôt confirmée par l'auteur du projet le 23 décembre 2026. Pour un autre usage, adressez-vous à l'ONS ;
+- prix et monnaie en Algérie : Banque d'Algérie, séries publiques, fournies par l'auteur du projet le 23 décembre 2026. Pour un autre usage, adressez-vous à la Banque d'Algérie ;
 - polices Source Serif 4, Source Sans 3 et JetBrains Mono : SIL Open Font License, dans `commun/web/polices/` ;
 - icônes Lucide : ISC License, dans `commun/web/icones/` ;
 - MathJax 3.2.2 : Apache License 2.0, dans `commun/web/mathjax/` ;

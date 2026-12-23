@@ -1,0 +1,114 @@
+---
+title: "Autocorrélation et variances HAC"
+subtitle: "D-DIA, chapitre 3, Licence 3 et Master 1"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## La monnaie et les prix
+
+En Algérie, la monnaie fait-elle monter les prix ?
+
+On a 264 mois, de 2003 à 2024.
+
+La pente est 0,058. La statistique $t$ est 2,05.
+
+\cle{On dirait un effet réel. Attention !}
+
+## Regardons les erreurs
+
+L'erreur de mars ressemble à l'erreur de février.
+
+Leur corrélation est **0,91**.
+
+\cle{Les erreurs ont de la mémoire.}
+
+## Le bon mot
+
+C'est l'**autocorrélation** (un lien entre une date et la suivante).
+
+$$\rho_l = \operatorname{corr}(u_t,\, u_{t-l})$$
+
+La pente reste sans biais. L'écart-type devient faux.
+
+## Moins d'informations que de mois
+
+Avec une mémoire de force $\varphi$ :
+
+| Mémoire $\varphi$ | 240 mois valent |
+|--:|--:|
+| 0,3 | 129 observations |
+| 0,6 | 60 observations |
+| 0,9 | 13 observations |
+
+\cle{Beaucoup de dates. Peu d'informations.}
+
+## L'idée de Newey et West
+
+On garde les carrés. On ajoute les produits entre voisins.
+
+$$\hat S = \hat G_0 + 2\sum_{l=1}^{L} w_l\,\hat G_l \qquad w_l = 1 - \frac{l}{L+1}$$
+
+\cle{Les voisins proches comptent plus.\\ Les voisins lointains comptent moins.}
+
+## À la main : huit trimestres
+
+Les contributions sont $z = (1, 1, 1, 1, -1, -1, -1, -1)$.
+
+$$\hat G_0 = 8 \qquad \hat G_1 = 5$$
+
+$$\hat S = 8 + 2 \times \tfrac12 \times 5 = 13$$
+
+\cle{L'écart-type passe de 0,35 à 0,45.}
+
+## Retour en Algérie
+
+| Écart-type | valeur | statistique $t$ |
+|:--|--:|--:|
+| classique | 0,028 | 2,05 |
+| Newey-West, 12 retards | 0,063 | 0,92 |
+
+\cle{L'effet n'est plus visible.}
+
+## D'où vient cette mémoire ?
+
+On mesure l'inflation sur douze mois.
+
+Mars et février ont onze mois en commun.
+
+$$\rho_1 = \frac{11}{12} \approx 0{,}92$$
+
+\cle{La mémoire vient surtout de notre calcul.}
+
+## Combien de retards ?
+
+- Pour des variations sur douze mois : au moins 11.
+- Sinon : environ $1{,}3\sqrt{n}$.
+- On montre plusieurs valeurs.
+
+\cle{On choisit avant de voir le résultat.}
+
+## Ce que l'on peut dire
+
+On ne voit pas de lien net, la même année.
+
+On ne dit pas : la monnaie n'a aucun effet.
+
+\cle{Ne pas voir n'est pas prouver l'absence.}
+
+## Ce qu'il faut retenir
+
+- Avec des dates, on regarde les **résidus**.
+- On utilise un écart-type **HAC** (il accepte la mémoire).
+- Il ne répare pas un mauvais modèle.
+
+\cle{264 mois ne sont pas 264 informations.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Banque d'Algérie, indice des prix (Alger) et masse monétaire M2.}

@@ -1,0 +1,56 @@
+---
+title: "Autocorrélation et variances HAC"
+subtitle: "[Diagnostics, moindres carrés généralisés et inférence robuste](index.qmd), chapitre 3 sur 8. Première version, en attente de relecture."
+description: "264 mois valent-ils 264 informations ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-DIA-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-DIA-BEA-03-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-DIA-BEA-03-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/03-autocorrelation-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/03-autocorrelation-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/03-autocorrelation-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-03">fiche de révision</a></li></ul></div>
+```
+
+{{< include ../../manuels/d-dia/chapitres/_03-autocorrelation.qmd >}}
+
+## Vérifiez vos acquis {#sec-03-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Pourquoi l'inflation sur douze mois est-elle très autocorrélée d'un mois à l'autre ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Parce que l'indice des prix est arrondi</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Parce que deux mois voisins ont onze mois de calcul en commun</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Parce que l'inflation est toujours positive</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. La statistique de Durbin et Watson vaut 0,2. Que dit-elle ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Les erreurs voisines sont très liées, dans le même sens</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Les erreurs voisines sont sans lien</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Les erreurs voisines sont liées en sens contraire</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Pourquoi Newey et West donnent-ils des poids décroissants aux retards ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Pour que la pente soit sans biais</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Pour que le calcul soit plus rapide</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Pour que la variance estimée ne soit jamais négative</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Le modèle contient <span class="math inline">\(y_{t-1}\)</span> et les erreurs sont autocorrélées. Que faire ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Utiliser un écart-type de Newey-West, cela suffit</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Revoir le modèle, car la pente elle-même est fausse</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Augmenter le nombre de retards <span class="math inline">\(L\)</span></span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Parce que deux mois voisins ont onze mois de calcul en commun.</strong> <span class="pourquoi">Le chevauchement suffit à créer une autocorrélation de 11/12, même si les hausses mensuelles sont sans lien.</span></li><li><strong>Les erreurs voisines sont très liées, dans le même sens.</strong> <span class="pourquoi">DW est proche de <span class="math inline">\(2(1 - \hat\rho_1)\)</span>. Une valeur de 0,2 correspond à une autocorrélation d'environ 0,9.</span></li><li><strong>Pour que la variance estimée ne soit jamais négative.</strong> <span class="pourquoi">Avec ces poids, la somme s'écrit comme une somme de carrés sur des fenêtres de <span class="math inline">\(L + 1\)</span> dates.</span></li><li><strong>Revoir le modèle, car la pente elle-même est fausse.</strong> <span class="pourquoi">La variable <span class="math inline">\(y_{t-1}\)</span> est alors liée à l'erreur : H2 est fausse. Aucun écart-type ne corrige un biais.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-03-figure}
+
+```{=html}
+<figure class="demo" id="demo-memoire" data-demo="memoire"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Une variable explicative et une erreur, toutes deux avec la même mémoire, mais sans aucun lien entre elles. La vraie pente est nulle : un bon test à 5 % ne devrait se tromper que dans 5 % des cas. Augmentez la mémoire, puis le nombre de retards corrigés.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Autocorrélation et variances HAC. Dans <cite>Diagnostics, moindres carrés généralisés et inférence robuste</cite> (D-DIA, chapitre 3, version 0.3.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-dia/03-autocorrelation.html">https://kebhic.github.io/econometrics/lecture/d-dia/03-autocorrelation.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_ddia_03,
+  author    = {Kebieche, Hicham},
+  title     = {Autocorrélation et variances HAC},
+  booktitle = {Diagnostics, moindres carrés généralisés et inférence robuste},
+  chapter   = {3},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.3.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-dia/03-autocorrelation.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="02-heteroscedasticite.html"><span>Chapitre précédent</span>Hétéroscédasticité et variances robustes</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+```

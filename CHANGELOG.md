@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.12.0, 23 décembre 2026
+
+- D-DIA, chapitre 3, « Autocorrélation et variances HAC », sur des données algériennes : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Nouveau jeu de données : prix à la consommation et masse monétaire en Algérie, 2002 à 2024.
+- Page « Données » : une fiche par jeu, avec ses colonnes, ses unités, sa source et les chapitres qui l'utilisent.
+- Figure interactive « Quand les erreurs ont de la mémoire ».
+
 ## 0.11.1, 23 décembre 2026
 
 - Licences : CC BY-NC-SA 4.0 pour les textes et les figures, MIT pour les programmes (DEC-016).

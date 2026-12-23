@@ -61,3 +61,36 @@ $$
 
 **Réponse.** $S_{xx} = 4$, $\text{SCR} = 20$, $s^2 = 10$ : classique 2,5. HC0 : $20/16 = 1{,}25$. Les leviers valent tous $\frac14 + \frac14 = 0{,}5$ : HC2 $= 2{,}5$ et HC3 $= 5$. Quand les points sont tous à la même distance de la moyenne, HC2 et la formule classique sont égales.
 :::
+
+## 3. Autocorrélation et variances HAC {#fiche-03}
+
+**La question.** Que vaut une régression quand les erreurs se suivent dans le temps ?
+
+**L'idée.** Des dates voisines répètent la même information. On ajoute les produits entre voisins, avec des poids décroissants.
+
+$$
+\mathbb V(\bar y) = \frac{\gamma_0}{n}\Big[1 + 2\sum_{l \geq 1}\big(1 - \tfrac ln\big)\rho_l\Big] , \qquad
+\hat S = \hat G_0 + \sum_{l=1}^L\big(1 - \tfrac{l}{L+1}\big)(\hat G_l + \hat G_l')
+$$
+
+$$
+\hat V_{\text{HAC}} = (X'X)^{-1}\hat S(X'X)^{-1} , \qquad \text{DW} \approx 2(1 - \hat\rho_1)
+$$
+
+**À savoir faire**
+
+- Calculer $\hat\rho_1$, DW, puis $\hat S$ pour $L = 1$ ou $2$.
+- Trouver le nombre d'observations équivalentes, $n\frac{1 - \varphi}{1 + \varphi}$.
+- Choisir $L$ : au moins 11 pour des variations sur douze mois.
+
+**L'exemple.** $z = (1,1,1,1,-1,-1,-1,-1)$ : $\hat G_0 = 8$, $\hat G_1 = 5$, $\hat S = 13$ pour $L = 1$.
+
+**Ce qu'il faut vérifier.** Y a-t-il $y_{t-1}$ dans le modèle ? Les séries ont-elles une tendance ? Dans ces deux cas, HAC ne suffit pas.
+
+**Le piège.** Croire que 264 mois donnent 264 informations. Et conclure « aucun effet » quand l'intervalle est large.
+
+::: {.a-refaire}
+**À refaire sans regarder.** Pour une pente, $z = (2, 1, -1, -2)$ et $S_{xx} = 5$. Calculer $\hat G_0$, $\hat G_1$, puis l'écart-type avec $L = 0$ et $L = 1$.
+
+**Réponse.** $\hat G_0 = 10$ et $\hat G_1 = 2 - 1 + 2 = 3$. Pour $L = 0$ : $\sqrt{10/25} \approx 0{,}63$. Pour $L = 1$ : $\hat S = 10 + 2 \times \frac12 \times 3 = 13$ et $\sqrt{13/25} \approx 0{,}72$.
+:::
