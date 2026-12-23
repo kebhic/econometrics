@@ -11,10 +11,11 @@ E = html.escape
 
 
 def publies():
-    """Chapitres publiés, lus dans lecture/ : {("D-REG", 1): "lecture/d-reg/01-modele.html", ...}."""
+    """Chapitres rédigés, lus dans manuels/ : {("D-REG", 1): "lecture/d-reg/01-modele.html", ...}."""
     base = pathlib.Path(__file__).resolve().parent.parent
-    return {(q.parent.name.upper(), int(q.name[:2])): f"lecture/{q.parent.name}/{q.stem}.html"
-            for q in sorted(base.glob("lecture/*/[0-9][0-9]-*.qmd"))}
+    return {(q.parent.parent.name.upper(), int(q.name[1:3])): f"lecture/{q.parent.parent.name}/{q.stem[1:]}.html"
+            for q in sorted(base.glob("manuels/*/chapitres/_[0-9][0-9]-*.qmd"))
+            if "\nÀ rédiger.\n" not in q.read_text(encoding="utf-8")}
 
 
 def lire(nom):
@@ -30,7 +31,7 @@ def ecrire(chemin, texte):
 
 B, V, R, S, N, T, G, H, D = (lire(n) for n in ("bibliotheques", "volumes", "ressources", "sections", "niveaux", "types", "glossaire", "heritage", "design"))
 G, H = G["terme"], H["document"]
-DON = lire("donnees")
+DON, LEC = lire("donnees"), lire("lecture")
 for i, r in R.items():
     r["id"] = i
 
@@ -120,8 +121,9 @@ LEG = {
     "normale": "Densité de la loi normale. En tirets, la loi centrée réduite. La moyenne déplace la courbe, l'écart-type l'étale : l'aire totale reste égale à 1.",
     "gradient": "Descente de gradient sur f(t) = (t − 2)², depuis t = −2,5. Un pas trop petit avance lentement, un pas supérieur à 1 diverge.",
     "ar1": "Série simulée de 200 dates, y(t) = φ y(t − 1) + e(t). Les chocs e(t) sont les mêmes pour toutes les valeurs de φ ; seule la mémoire change.",
+    "regles": "Simulation sur les revenus des 235 ménages d'Engel. À chaque tirage, on fabrique de nouvelles dépenses avec une vraie pente de 0,485 et des erreurs normales de même variance, puis on applique les trois règles. Toutes visent juste en moyenne ; la première se disperse le moins.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -215,12 +217,63 @@ def accueil():
 {figure_demo("regression", LEG["regression"], auto=True)}
 </div></div>'''))
     ecrire("commun/web/_domaines.qmd", NOTE + brut('<ul class="grille">' + "".join(carte(k) for k in S) + "</ul>"))
+    vol = next(iter(publies()))[0]
+    ecrire("commun/web/_a-lire.qmd", NOTE + brut(sommaire(vol, court=True)) + "\n" + brut(f'<div class="actions"><a class="bouton" href="lecture/{vol.lower()}/index.html">Sommaire du volume</a><a class="bouton second" href="telechargements/{vol}-MAN.pdf">Manuel PDF</a></div>'))
     ecrire("commun/web/_progression.qmd", NOTE + brut('<ol class="progression">' + "".join(
         f'<li><h3><a href="parcours.html#{n.lower()}">{E(x["nom"])}</a></h3><p>{E(x["bref"])}</p></li>' for n, x in N.items()) + "</ol>"))
-    L = sorted((r for r in R.values()), key=lambda r: r["mise_a_jour"], reverse=True)
+    L = [r for _, _, r in sorted(((r["mise_a_jour"], k, r) for k, r in enumerate(R.values())), key=lambda x: x[:2], reverse=True)]
     blocs = [("Manuels", ("MAN", "DOS")), ("Présentations", ("BEA",)), ("Code et carnets", ("COD", "CAR")), ("Animations et illustrations", ("INT", "ANI", "VID"))]
     ecrire("commun/web/_recents.qmd", NOTE + brut('<div class="duo">' + "".join(
         f"<div><h3>{t}</h3>{liste_ressources(x[:4])}</div>" for t, ty in blocs if (x := [r for r in L if r["type"] in ty])) + "</div>"))
+
+
+def sommaire(vol, d="", court=False):
+    """Liste des chapitres d'un volume ; ceux qui sont rédigés portent un lien et leur question."""
+    pub, li = publies(), ""
+    for k, c in enumerate(V[vol]["chapitres"], 1):
+        u = pub.get((vol, k))
+        if u:
+            li += f'<li class="ecrit"><h3><a href="{d}{u}">{E(c)}</a></h3><p>{E(LEC[vol][str(k)]["question"])}</p></li>'
+        elif not court:
+            li += f'<li><h3>{E(c)}</h3><p>Prévu.</p></li>'
+    return f'<ol class="sommaire">{li}</ol>'
+
+
+SCRIPTS = '<script src="{0}commun/web/js/engel.js"></script><script src="{0}commun/web/js/demos.js"></script>'
+
+
+def lecture():
+    pub = publies()
+    for vol in sorted({v for v, _ in pub}):
+        v, man, dos = V[vol], f"{vol}-MAN", vol.lower()
+        faits = [k for w, k in pub if w == vol]
+        for k in faits:
+            stem, x = pathlib.Path(pub[vol, k]).stem, LEC.get(vol, {}).get(str(k))
+            if not x:
+                raise SystemExit(f"registre/lecture.toml : il manque [{vol}.{k}] avec sa question.")
+            bea = f"{vol}-BEA-{k:02d}"
+            sous = f"[{v['titre']}](index.qmd), chapitre {k} sur {len(v['chapitres'])}. Première version, en attente de relecture."
+            t = f'---\ntitle: "{v["chapitres"][k-1]}"\nsubtitle: "{sous}"\ndescription: "{x["question"]}"\nsidebar: false\n---\n\n{NOTE}\n'
+            t += brut('<div class="supports"><span>Pour ce chapitre :</span><ul>' + f'<li><a href="../../telechargements/{man}.pdf">manuel PDF</a></li>'
+                      + (f'<li><a href="../../telechargements/{bea}-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/{bea}-sombre.pdf">Beamer sombre</a></li>' if bea in R else "")
+                      + "".join(f'<li><a href="{E(u)}">carnet {E(a)}</a></li>' for a, u in R.get(f"{vol}-CAR-{k:02d}", {"liens": {}})["liens"].items()) + "</ul></div>")
+            t += f"\n{{{{< include ../../manuels/{dos}/chapitres/_{stem}.qmd >}}}}\n\n"
+            if "figure" in x:
+                t += f"## À manipuler {{#sec-{k:02d}-figure}}\n\n" + brut(figure_demo(x["figure"], LEG[x["figure"]]) + SCRIPTS.format("../../")) + "\n"
+            voisins = "".join(f'<a class="{c}" href="{pathlib.Path(pub[vol, n]).name}"><span>{a}</span>{E(v["chapitres"][n-1])}</a>' if n in faits else ""
+                              for n, a, c in ((k - 1, "Chapitre précédent", "avant"), (k + 1, "Chapitre suivant", "apres")))
+            t += "## Références {.unnumbered}\n\n::: {#refs}\n:::\n\n" + brut(f'<nav class="voisins" aria-label="Chapitres voisins">{voisins}<a class="tout" href="index.html">Sommaire du volume</a></nav>')
+            ecrire(f"lecture/{dos}/{stem}.qmd", t)
+        n, N2 = len(faits), len(v["chapitres"])
+        t = f'---\npagetitle: "{v["titre"]} | ECONOMETRICS"\ntoc: false\nsidebar: false\nbody-classes: volume\n---\n\n{NOTE}\n'
+        t += brut(f'<nav class="fil" aria-label="Fil d\'Ariane"><a href="../../index.html">Accueil</a> › <a href="../../sections/{section_de[vol[0]]}.html">{E(S[section_de[vol[0]]]["titre"])}</a> › {vol}</nav>'
+                  f'<titre-page>{E(v["titre"])}</titre-page><p class="chapeau">{n} chapitres rédigés sur {N2}, en première version. Chaque chapitre part d\'une question économique, démontre, calcule à la main, puis vérifie sur des données réelles.</p>'
+                  f'<div class="avancement" role="img" aria-label="{n} chapitres rédigés sur {N2}">' + "".join(f'<i class="{"fait" if k in faits else ""}"></i>' for k in range(1, N2 + 1)) + "</div>"
+                  f'<div class="actions"><a class="bouton" href="{pathlib.Path(pub[vol, faits[0]]).name}">Commencer la lecture {icone("arrow-right")}</a><a class="bouton second" href="../../telechargements/{man}.pdf">Manuel PDF</a></div>')
+        t += "\n## Les chapitres\n\n" + brut(sommaire(vol, "../../"))
+        t += "\n## Avant de commencer\n\n" + "Ce volume demande : " + ", ".join(f"[{p}, {V[p]['titre']}](../../{url_vol(p)})" for p in v["prerequis"]) + ".\n"
+        t += "\n## Présentations, codes et carnets\n\n" + brut(liste_ressources([r for r in R.values() if r["volume"] == vol and r["type"] != "MAN"], "../../"))
+        ecrire(f"lecture/{dos}/index.qmd", t)
 
 
 def parcours():
@@ -247,7 +300,7 @@ def fiches():
         s += "\n" + brut('<div class="actions">' + "".join(f'<a class="bouton{" second" if k else ""}" href="{lien(u, "../")}">{E(a)}</a>' for k, (a, u) in enumerate(r["liens"].items())) + "</div>")
         s += "\n## Objectifs\n\n" + "\n".join(f"- {o}." for o in r["objectifs"]) + "\n\n"
         if r["type"] == "MAN":
-            s += "## Table des matières\n\n" + "\n".join(f"{k}. {c}" for k, c in enumerate(v["chapitres"], 1)) + "\n\nLes chapitres publiés sont ceux qui ont un lien « en ligne » ci-dessus.\n\n"
+            s += "## Table des matières\n\n" + "\n".join(f"{k}. {c}" for k, c in enumerate(v["chapitres"], 1)) + "\n\nLe sommaire en ligne indique les chapitres déjà rédigés.\n\n"
         if r["type"] in ("COD", "CAR"):
             s += "## Ce qu'il faut installer\n\n" + ("Rien : le carnet s'ouvre dans Google Colab. Choisissez l'environnement du langage si Colab le demande.\n\n" if r["type"] == "CAR" else "R seul ; Python avec NumPy ; ou Julia seul. Aucun package d'économétrie. Lancez le script depuis le dossier `code/`, pour qu'il trouve les données.\n\n")
             s += "Les trois langages donnent les mêmes résultats, à $10^{-8}$ près. Ce contrôle est refait à chaque modification.\n\n"
@@ -359,7 +412,7 @@ def guide_couleurs():
 
 
 def tout():
-    jetons(); sections(); accueil(); parcours(); fiches(); mediatheque(); documents(); references(); catalogue(); guide_couleurs()
+    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); references(); catalogue(); guide_couleurs()
     print(f"interface : {len(S)} sections, {len(R)} fiches, {len(N)} niveaux ; {caches} ménage(s) hors cadre")
 
 

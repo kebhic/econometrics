@@ -1,0 +1,139 @@
+---
+title: "Le théorème de Gauss-Markov"
+subtitle: "D-REG, chapitre 5, Licence 3"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## Une question simple
+
+On cherche la pente d'un nuage de points.
+
+- On peut utiliser les moindres carrés.
+- On peut joindre le premier point et le dernier.
+- On peut joindre deux moitiés.
+
+\cle{Trois règles, trois réponses.\\ Laquelle choisir ?}
+
+## Trois hypothèses
+
+| Hypothèse | Ce qu'elle dit |
+|:--|:-----|
+| **H1** | aucune variable ne répète les autres |
+| **H2** | l'erreur est nulle en moyenne |
+| **H3** | les erreurs ont la même variance et ne sont pas liées |
+
+\cle{Sans H2, on se trompe de cible.\\ Sans H3, on vise juste, mais moins bien.}
+
+## Une règle linéaire
+
+Une règle linéaire est une somme avec des poids :
+
+$$\tilde\beta_1 = \sum w_i\, y_i$$
+
+Elle est **sans biais** (juste en moyenne) si :
+
+$$\sum w_i = 0 \qquad\text{et}\qquad \sum w_i x_i = 1$$
+
+\cle{Sa variance est $\sigma^2 \sum w_i^2$.}
+
+## Le théorème
+
+Sous H1, H2 et H3 :
+
+$$\mathbb V(\tilde\beta \mid X) = \mathbb V(\hat\beta \mid X) + \sigma^2 DD'$$
+
+Le dernier terme n'est jamais négatif.
+
+\cle{Parmi les règles linéaires et sans biais,\\ les moindres carrés ont la plus petite variance.}
+
+## La preuve tient dans un dessin
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[>={Stealth[length=6pt]},scale=.92,line width=.9pt,color=texte]
+\coordinate (O) at (0,0);\coordinate (W) at (0,2.9);\coordinate (T) at (4.1,3.35);
+\fill[plage] (-2.6,2.05)--(5.6,2.05)--(7.2,4.1)--(-1,4.1)--cycle;
+\draw[->,accent,line width=1.4pt] (O)--(W) node[midway,left] {$\hat w$};
+\draw[->,texte,line width=1.2pt] (O)--(T) node[midway,below right] {$w$};
+\draw[->,vif,line width=1.2pt] (W)--(T) node[midway,above] {$d$};
+\draw[line width=.6pt] (0,2.64)--(.27,2.67)--(.27,2.93);
+\end{tikzpicture}
+\end{center}
+```
+
+Le plan contient toutes les règles sans biais.
+
+Les moindres carrés sont le chemin **le plus court**.
+
+## À la main : quatre points
+
+Avec $x = (1,2,3,4)'$ :
+
+| Règle | Poids | $\sum w_i^2$ |
+|:--|:--|--:|
+| moindres carrés | $(-0{,}3;\ -0{,}1;\ 0{,}1;\ 0{,}3)$ | **0,200** |
+| premier et dernier | $(-1/3;\ 0;\ 0;\ 1/3)$ | 0,222 |
+| deux moitiés | $(-1/4;\ -1/4;\ 1/4;\ 1/4)$ | 0,250 |
+| deux premiers | $(-1;\ 1;\ 0;\ 0)$ | 2,000 |
+
+\cle{Toutes sont justes en moyenne.\\ Les moindres carrés varient le moins.}
+
+## Sur données réelles : 235 ménages
+
+| Règle | Pente | Variance |
+|:--|--:|--:|
+| moindres carrés | 0,485 | 1 |
+| deux moitiés | 0,540 | 2,3 fois plus |
+| le plus pauvre et le plus riche | 0,339 | 6 fois plus |
+
+\cle{Une règle trop simple gaspille les données.}
+
+## Quand la variance change
+
+Chez les ménages riches, la dépense est plus dispersée.
+
+H3 est donc fausse.
+
+Le théorème d'Aitken dit : on donne **moins de poids** aux points dispersés.
+
+$$\hat\beta_G = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y$$
+
+\cle{On écoute plus les observations précises.}
+
+## Une surprise
+
+Si l'écart-type est proportionnel au revenu, on divise tout par $x_i$ :
+
+$$\frac{y_i}{x_i} = \beta_1 + \beta_0\,\frac{1}{x_i} + \frac{u_i}{x_i}$$
+
+À gauche, c'est la **part du budget** pour la nourriture.
+
+\cle{La statistique retrouve la loi d'Engel.}
+
+## Attention : « le meilleur » a des limites
+
+Le théorème compare des règles **linéaires** et **sans biais**.
+
+$$\text{erreur totale} = \text{variance} + \text{biais}^2$$
+
+Un petit biais peut réduire l'erreur totale.
+
+\cle{C'est l'idée de la régression ridge\\ et du Machine Learning.}
+
+## Ce qu'il faut retenir
+
+- La précision est une **longueur**.
+- Les moindres carrés sont la règle la plus courte.
+- C'est vrai si H1, H2 et H3 sont vraies.
+
+\cle{Le théorème ne protège pas\\ d'une variable oubliée.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Koenker et Bassett (1982), doi 10.2307/1912528.}

@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 0.6.0, 23 décembre 2026
+
+- D-REG, chapitre 5, « Hypothèses et théorème de Gauss-Markov » : manuel, page web, Beamer clair et sombre, codes et carnets.
+- Site : une page par volume avec son sommaire, sa progression et la question de chaque chapitre.
+- Site : chapitre précédent et suivant ; PDF, Beamer et carnets en tête de chaque chapitre.
+- Site : le manuel en cours est proposé dès l'accueil ; les nouveautés vont de la plus récente à la plus ancienne.
+- Figure interactive « Trois règles pour une pente », dans le chapitre 5 et la médiathèque.
+- Les pages de `lecture/` sont produites depuis `registre/lecture.toml`.
+
 ## 0.5.0, 23 décembre 2026
 
 - D-REG, chapitre 4, « Régression multiple et théorème de Frisch-Waugh-Lovell » : manuel, page web, Beamer clair et sombre, codes et carnets.

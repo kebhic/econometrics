@@ -1,0 +1,330 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- dire à quoi sert chaque hypothèse, et ce qui se passe quand elle est fausse ;
+- reconnaître un estimateur linéaire et vérifier à la main qu'il est sans biais ;
+- énoncer et démontrer le théorème de Gauss-Markov, et le voir sur un dessin ;
+- calculer la variance exacte de plusieurs estimateurs et les comparer ;
+- expliquer ce que le théorème ne dit pas : biais utile, pondération, débat récent.
+:::
+
+## Le problème économique {#sec-05-probleme}
+
+Pour mesurer la pente de la loi d'Engel, les moindres carrés ne sont pas la seule idée. On peut joindre le ménage le plus pauvre au ménage le plus riche. On peut aussi couper l'échantillon en deux moitiés, et joindre leurs points moyens ; @wald1940 a étudié ce type de règle pour des variables mesurées avec erreur. Ces règles sont simples, et elles ne se trompent pas en moyenne.
+
+Pourtant, sur les 235 ménages du chapitre 2, elles donnent trois pentes différentes : 0,485, 0,339 et 0,540. **Laquelle croire ?** On ne peut pas répondre en regardant les trois nombres, puisque la vraie pente est inconnue. Il faut comparer les *règles* : laquelle varie le moins d'un échantillon à l'autre ?
+
+## Le modèle {#sec-05-modele}
+
+C'est le modèle général du chapitre 4 :
+
+$$
+\underbrace{y}_{n \times 1} = \underbrace{X}_{n \times k}\,\underbrace{\beta}_{k \times 1} + \underbrace{u}_{n \times 1} .
+\tag{5.1}
+$$
+
+On suppose que les données ont été produites par cette équation, avec un vecteur $\beta$ inconnu. Un **estimateur** est une règle qui transforme les données en une valeur pour $\beta$. L'estimation est le nombre obtenu ; l'estimateur est la règle. C'est la règle que l'on juge.
+
+## Les hypothèses {#sec-05-hypotheses}
+
+Les chapitres précédents ont utilisé trois hypothèses. Les voici ensemble :
+
+$$
+\text{H1}:\ \operatorname{rang}(X) = k , \qquad
+\text{H2}:\ \mathbb E(u \mid X) = 0 , \qquad
+\text{H3}:\ \mathbb V(u \mid X) = \sigma^2 I_n .
+\tag{5.2}
+$$
+
+H3 contient deux affirmations, que l'on voit en écrivant la matrice :
+
+$$
+\mathbb V(u \mid X) =
+\begin{pmatrix}
+\sigma^2 & 0 & \cdots & 0 \\
+0 & \sigma^2 & \cdots & 0 \\
+\vdots & \vdots & \ddots & \vdots \\
+0 & 0 & \cdots & \sigma^2
+\end{pmatrix} .
+$$
+
+Sur la diagonale, toutes les erreurs ont la même variance : c'est l'**homoscédasticité** (*homoskedasticity*). Hors de la diagonale, les erreurs de deux observations ne sont pas corrélées.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Hypothèse | Si elle est fausse | Exemple économique | Volume |
+|:---|:-----|:-----|:--|
+| **H1** | la solution n'est pas unique | l'âge, l'année de naissance et l'année d'enquête ensemble | D-DIA |
+| **H2** | l'estimateur est **biaisé**, même avec beaucoup de données | variable oubliée, prix et quantité fixés ensemble, revenu mal mesuré | D-END |
+| **H3**, diagonale | sans biais, mais pas le meilleur ; écarts-types classiques faux | dépenses plus dispersées chez les riches | D-DIA |
+| **H3**, hors diagonale | sans biais, mais pas le meilleur ; écarts-types classiques faux | années qui se suivent, élèves d'une même classe | D-DIA |
+
+: Ce que coûte chaque hypothèse quand elle est fausse {tbl-colwidths="[16,32,38,14]"}
+
+**H2 est d'une autre nature que H3.** Quand H3 est fausse, on perd en précision et l'on corrige les écarts-types. Quand H2 est fausse, on mesure autre chose que ce que l'on cherche.
+
+Deux absences sont volontaires. La loi normale n'est pas supposée. Et rien ne dit que les $x_i$ sont fixés par un expérimentateur : on raisonne *à $X$ donné*.
+
+## La méthode : comparer toutes les règles à la fois {#sec-05-methode}
+
+### Les estimateurs linéaires sans biais
+
+Un estimateur est **linéaire** s'il s'écrit $\tilde\beta = Cy$, où la matrice $C$, de taille $k \times n$, ne dépend que de $X$. Les moindres carrés en font partie, avec $C = (X'X)^{-1}X'$. Sous H2, $\mathbb E(\tilde\beta \mid X) = CX\beta$. Donc
+
+$$
+\tilde\beta = Cy \ \text{ est sans biais pour tout } \beta \quad\Longleftrightarrow\quad CX = I_k .
+\tag{5.3}
+$$
+
+En régression simple, une pente linéaire est une somme $\sum w_iy_i$. La condition devient $\sum w_i = 0$ et $\sum w_ix_i = 1$ : deux vérifications faciles à la main.
+
+### Le théorème
+
+::: {#thm-gauss-markov}
+## Gauss-Markov
+
+Sous H1, H2 et H3, soit $\hat\beta$ l'estimateur des moindres carrés et $\tilde\beta = Cy$ un autre estimateur linéaire sans biais. Posons $D = C - (X'X)^{-1}X'$. Alors
+
+$$
+\mathbb V(\tilde\beta \mid X) = \mathbb V(\hat\beta \mid X) + \sigma^2 DD' .
+\tag{5.4}
+$$
+
+La matrice $DD'$ est semi-définie positive. Aucun estimateur linéaire sans biais n'a donc une variance plus petite, pour aucun coefficient ni pour aucune combinaison $\lambda'\beta$.
+:::
+
+::: {.proof}
+Les deux estimateurs sont sans biais, donc (5.3) donne $CX = I_k$ et $(X'X)^{-1}X'X = I_k$. Par différence, $DX = 0$. Sous H3,
+$$
+\mathbb V(\tilde\beta \mid X) = \sigma^2 CC' = \sigma^2\big[(X'X)^{-1}X' + D\big]\big[X(X'X)^{-1} + D'\big] .
+$$
+On développe. Les termes croisés contiennent $DX$ ou $X'D' = (DX)'$ : ils sont nuls. Il reste $\sigma^2(X'X)^{-1} + \sigma^2DD'$. Enfin, pour tout vecteur $\lambda$, $\lambda'DD'\lambda = \lVert D'\lambda\rVert^2 \geq 0$. En prenant pour $\lambda$ un vecteur de base, on obtient le résultat pour chaque coefficient.
+:::
+
+On résume souvent en disant que les moindres carrés sont **BLUE** (*best linear unbiased estimator*) : le meilleur estimateur linéaire sans biais. Le résultat est dû à Gauss ; le nom de Markov lui a été associé plus tard. @plackett1949 en retrace l'histoire.
+
+### La même preuve, en un dessin
+
+Pour la pente d'une régression simple, notons $\hat w$ les poids des moindres carrés, $w$ ceux d'un concurrent et $d = w - \hat w$. L'égalité (5.4) devient
+
+$$
+\sum w_i^2 = \sum \hat w_i^2 + \sum d_i^2 .
+\tag{5.5}
+$$
+
+C'est le théorème de Pythagore. La variance d'une pente linéaire est $\sigma^2\lVert w\rVert^2$ : **la précision est une longueur**. Les pentes sans biais forment un plan, et les moindres carrés sont le point de ce plan le plus proche de l'origine.
+
+![Chaque point du plan est une pente linéaire sans biais. Le vecteur $\hat w$ des moindres carrés est le plus court.](../../commun/figures/poids){#fig-poids fig-alt="Un plan incliné au-dessus de l'origine. Le vecteur des moindres carrés lui est perpendiculaire. Un autre vecteur, plus long, rejoint le plan ailleurs." width=74%}
+
+Au chapitre 2, on projetait $y$. Ici, on projette les poids. C'est la même géométrie.
+
+### Quand H3 est fausse
+
+Supposons $\mathbb V(u \mid X) = \sigma^2\Omega$, avec $\Omega$ connue et définie positive, mais différente de $I_n$. Les moindres carrés restent sans biais, car (5.3) n'utilise pas H3. Leur variance devient
+
+$$
+\mathbb V(\hat\beta \mid X) = \sigma^2(X'X)^{-1}X'\Omega X(X'X)^{-1} .
+\tag{5.6}
+$$
+
+::: {#thm-aitken}
+## Aitken
+
+Sous H1, H2 et $\mathbb V(u \mid X) = \sigma^2\Omega$, le meilleur estimateur linéaire sans biais est celui des **moindres carrés généralisés** (*generalized least squares*) :
+
+$$
+\hat\beta_{G} = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y , \qquad \mathbb V(\hat\beta_G \mid X) = \sigma^2(X'\Omega^{-1}X)^{-1} .
+\tag{5.7}
+$$
+:::
+
+::: {.proof}
+Soit $\Omega^{-1/2}$ la racine carrée symétrique de $\Omega^{-1}$. On multiplie le modèle par cette matrice : $y^* = X^*\beta + u^*$, avec $y^* = \Omega^{-1/2}y$, $X^* = \Omega^{-1/2}X$ et $u^* = \Omega^{-1/2}u$. Alors $\mathbb V(u^* \mid X) = \sigma^2\Omega^{-1/2}\Omega\,\Omega^{-1/2} = \sigma^2I_n$. Le modèle transformé vérifie H1, H2 et H3. Le théorème de Gauss-Markov s'y applique : le meilleur estimateur est $(X^{*\prime}X^*)^{-1}X^{*\prime}y^*$, qui est (5.7). Comme $\Omega^{-1/2}$ est inversible, tout estimateur linéaire en $y$ est linéaire en $y^*$, et réciproquement.
+:::
+
+Ce résultat est de @aitken1936. Si $\Omega$ est diagonale, chaque observation reçoit un poids inverse de sa variance : ce sont les **moindres carrés pondérés** (*weighted least squares*). On écoute davantage les observations précises.
+
+### Faut-il toujours refuser le biais ?
+
+L'erreur d'un estimateur a deux sources, sa variance et son biais. L'**écart quadratique moyen** (*mean squared error*) les additionne :
+
+$$
+\operatorname{EQM}(\tilde\beta) = \mathbb E\big[(\tilde\beta - \beta)^2\big] = \mathbb V(\tilde\beta) + \big[\mathbb E(\tilde\beta) - \beta\big]^2 .
+\tag{5.8}
+$$
+
+Réduisons l'estimateur en le multipliant par $c$, avec $0 < c < 1$. Notons $V$ la variance de $\hat\beta$. L'EQM de $c\hat\beta$ est $c^2V + (1-c)^2\beta^2$. Il est minimal pour
+
+$$
+c^* = \frac{\beta^2}{\beta^2 + V} < 1 .
+\tag{5.9}
+$$
+
+**Un peu de biais peut donc réduire l'erreur totale.** On ne peut pas utiliser $c^*$ directement, car il dépend de $\beta$, qui est inconnu. Mais l'idée est féconde : elle est à la base de la régression ridge de @hoerl1970, et d'une grande partie de l'apprentissage statistique (volume I-APP).
+
+## Le calcul à la main {#sec-05-main}
+
+### Quatre règles pour une pente
+
+Prenons quatre ménages **construits pour l'exercice**, avec $x = (1, 2, 3, 4)'$ et $y = (3, 4, 8, 9)'$. On a $\bar x = 2{,}5$ et $S_{xx} = 5$.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Règle | Poids $(w_1, w_2, w_3, w_4)$ | Pente estimée | Variance $\div\,\sigma^2$ |
+|:----|:-----|--:|--:|
+| A. moindres carrés | $(-0{,}3;\ -0{,}1;\ 0{,}1;\ 0{,}3)$ | 2,2 | **0,200** |
+| B. premier et dernier | $(-1/3;\ 0;\ 0;\ 1/3)$ | 2,0 | 0,222 |
+| C. deux moitiés | $(-1/4;\ -1/4;\ 1/4;\ 1/4)$ | 2,5 | 0,250 |
+| D. deux premiers | $(-1;\ 1;\ 0;\ 0)$ | 1,0 | 2,000 |
+
+: Quatre pentes linéaires sans biais, et leur variance exacte {tbl-colwidths="[25,37,18,20]"}
+
+**Étape 1. L'absence de biais.** Pour la règle C, la somme des poids est nulle et $\sum w_ix_i = (-1 - 2 + 3 + 4)/4 = 1$. La condition (5.3) est vérifiée. Elle l'est aussi pour les trois autres règles.
+
+**Étape 2. Les estimations.** Pour A : $-0{,}9 - 0{,}4 + 0{,}8 + 2{,}7 = 2{,}2$. Pour C : $(8 + 9)/4 - (3 + 4)/4 = 2{,}5$.
+
+**Étape 3. Les variances.** On additionne les carrés des poids. Pour A : $0{,}09 + 0{,}01 + 0{,}01 + 0{,}09 = 0{,}2$, soit bien $1/S_{xx}$. Pour C : $4 \times 1/16 = 0{,}25$.
+
+**Étape 4. Pythagore.** Entre C et A, l'écart des poids est $d = (0{,}05;\ -0{,}15;\ 0{,}15;\ -0{,}05)'$. La somme de ses carrés est $0{,}0025 + 0{,}0225 + 0{,}0225 + 0{,}0025 = 0{,}05$. Et $0{,}20 + 0{,}05 = 0{,}25$ : c'est l'égalité (5.5).
+
+**Lecture.** La règle D n'utilise que deux points voisins. Elle est sans biais elle aussi, mais sa variance est dix fois celle des moindres carrés. *Sans biais* ne suffit pas pour faire un bon estimateur.
+
+### Deux mesures d'inégale qualité
+
+On mesure deux fois un même prix $\mu$. La première mesure a une variance de 1, la seconde une variance de 4, et leurs erreurs sont indépendantes. Ici $X = (1, 1)'$ et $\Omega = \operatorname{diag}(1, 4)$.
+
+- La moyenne simple, qui est celle des moindres carrés, a pour variance $(1 + 4)/4 = 1{,}25$. **Elle fait moins bien que la première mesure seule**, dont la variance est 1.
+- La formule (5.7) donne les poids $\frac{1}{1 + 1/4} = 0{,}8$ et $\frac{1/4}{1 + 1/4} = 0{,}2$. La variance devient $0{,}64 \times 1 + 0{,}04 \times 4 = 0{,}8$.
+
+Quand H3 est fausse, traiter toutes les observations de la même façon gaspille de l'information.
+
+### Un biais utile
+
+Reprenons la règle A, avec $V = 0{,}2$ (pour $\sigma^2 = 1$), et supposons que la vraie pente soit $\beta = 1$. D'après (5.9), $c^* = 1/1{,}2 = 5/6$. L'EQM vaut alors
+$$
+\tfrac{25}{36} \times 0{,}2 + \tfrac{1}{36} \times 1 = \tfrac{5}{36} + \tfrac{1}{36} = \tfrac16 \approx 0{,}167 ,
+$$
+contre 0,2 pour les moindres carrés.
+
+![L'écart quadratique moyen de $c\hat\beta$ quand $\beta = 1$ et $V = 0{,}2$. Entre 2/3 et 1, réduire l'estimateur diminue l'erreur.](../../commun/figures/reduction){#fig-reduction fig-alt="Courbe en forme de U. Son minimum est en cinq sixièmes. Elle vaut 0,2 en deux tiers et en 1." width=74%}
+
+## La vérification dans trois langages {#sec-05-codes}
+
+On compare maintenant les règles A, B et C sur les revenus des **235 ménages** du chapitre 2 [@koenker1982]. Le ménage médian est écarté pour former deux moitiés égales. Aucune simulation n'est nécessaire : les variances sont calculées exactement, à $\sigma^2$ près, à partir des poids.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="gaussmarkov.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="gaussmarkov.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="gaussmarkov.jl"}
+:::
+:::
+
+La ligne `pythagore` est le rapport des deux membres de (5.5) : il vaut 1. Les scripts vérifient aussi la condition (5.3) pour les trois règles, et s'arrêtent si elle est fausse.
+
+## L'interprétation économique {#sec-05-interpretation}
+
+| Règle | Pente estimée | Variance, comparée aux moindres carrés |
+|:----|--:|--:|
+| A. moindres carrés | 0,485 | 1 |
+| B. le plus pauvre et le plus riche | 0,339 | 6,0 |
+| C. deux moitiés | 0,540 | 2,3 |
+
+: Trois règles sur 235 ménages, si H3 était vraie {tbl-colwidths="[40,24,36]"}
+
+- **Le coût d'une règle simple.** Joindre les deux moitiés multiplie la variance par 2,3. Pour atteindre la même précision, il faudrait environ 2,3 fois plus de ménages, soit plus de 540 au lieu de 235.
+- **Le coût des extrêmes.** La règle B ignore 233 ménages sur 235. Sa variance est multipliée par six.
+
+### Et si H3 est fausse ?
+
+Le chapitre 2 a montré que la dispersion augmente avec le revenu. Supposons que l'écart-type des erreurs soit *proportionnel* au revenu : $\mathbb V(u_i \mid x) = \sigma^2x_i^2$. Le théorème d'Aitken demande alors de pondérer chaque ménage par $1/x_i^2$. Cela revient à diviser l'équation par $x_i$ :
+
+$$
+\frac{y_i}{x_i} = \beta_1 + \beta_0\,\frac{1}{x_i} + \frac{u_i}{x_i} .
+\tag{5.10}
+$$
+
+**On retrouve la loi d'Engel telle qu'Engel la formulait : en part du budget.** La statistique et l'économie conduisent à la même équation.
+
+![Les deux droites sur les données d'Engel. La pondération donne moins de poids aux ménages riches, plus dispersés. Les ménages au-delà de 3 000 francs sont hors du cadre.](../../commun/figures/ponderes){#fig-ponderes fig-alt="Nuage de ménages avec deux droites. La droite pondérée est plus raide et part de plus bas." width=92%}
+
+- **La précision.** Si cette hypothèse est la bonne, la pente des moindres carrés ordinaires a une variance **4,6 fois** plus grande que la pente pondérée.
+- **La conclusion économique.** La constante pondérée est 66,2. Elle reste positive : la part alimentaire baisse avec le revenu, comme dans la loi d'Engel.
+- **Un avertissement.** Les deux pentes, 0,485 et 0,574, devraient estimer le même $\beta_1$ si le modèle était juste. Leur écart invite, comme au chapitre 3, à douter de la forme linéaire.
+
+## Les limites {#sec-05-limites}
+
+1. **« Le meilleur » a un sens étroit.** Le théorème compare des estimateurs linéaires *et* sans biais. Hors de cette famille, on peut faire mieux, comme le montrent (5.9) et l'exercice sur le milieu.
+2. **Le théorème suppose H2.** Il ne protège pas d'une variable oubliée. Un estimateur très précis d'une mauvaise quantité reste trompeur.
+3. **En pratique, $\Omega$ est inconnue.** Si on l'estime, les propriétés exactes de (5.7) sont perdues ; il ne reste que des propriétés approchées, pour de grands échantillons. Beaucoup d'économètres préfèrent donc garder les moindres carrés et corriger les écarts-types (volume D-DIA).
+4. **La linéarité est-elle nécessaire ?** @hansen2022 a proposé une version moderne du théorème, qui ne demande plus que l'estimateur soit linéaire, seulement qu'il soit sans biais pour une large famille de lois. @potscher2024 contestent la portée de ce résultat : selon eux, il se ramène aux théorèmes classiques ou ajoute des conditions qui leur sont étrangères. Un théorème enseigné depuis longtemps peut encore être discuté.
+
+## Exercices {#sec-05-exercices}
+
+::: {#exr-moyenne}
+## Application
+
+On observe $y_i = \mu + u_i$ sous H2 et H3. Un estimateur linéaire de $\mu$ s'écrit $\sum w_iy_i$. À quelle condition est-il sans biais ? Montrer que la moyenne $\bar y$ est le meilleur.
+:::
+
+::: {#exr-decalage}
+## Application
+
+Avec $x = (1, 2, 3, 4)'$, on considère $p = (y_3 - y_1)/2$ et $q = (y_4 - y_2)/2$. Montrer que chacun est sans biais, calculer leur variance, puis celle de leur moyenne. Quelle règle du tableau retrouve-t-on ?
+:::
+
+::: {#exr-prevoir}
+## Application
+
+Toujours avec $x = (1, 2, 3, 4)'$, on veut estimer le niveau moyen $\beta_0 + 5\beta_1$ pour un ménage de revenu 5. Quel est le meilleur estimateur linéaire sans biais ? Calculer sa variance, et sa valeur pour $y = (3, 4, 8, 9)'$.
+:::
+
+::: {#exr-inutile}
+## Avancé : une variable inutile
+
+La vraie valeur de $\beta_2$ est 0, mais on garde $x_2$ dans la régression. D'après le chapitre 4, la pente de $x_1$ est alors moins précise que dans la régression courte, elle aussi sans biais puisque $\beta_2 = 0$. Pourquoi cela ne contredit-il pas le théorème de Gauss-Markov ?
+:::
+
+::: {#exr-milieu}
+## Avancé : battre la moyenne
+
+On observe $y_i = \mu + u_i$ pour $i = 1, 2, 3$, où les $u_i$ sont indépendants et de loi uniforme sur $[-1, 1]$. Le *milieu* est $m = (\min y_i + \max y_i)/2$. On admet que, pour trois variables uniformes sur $[0, 1]$, le minimum et le maximum ont chacun pour variance $3/80$, et pour covariance $1/80$. Comparer les variances de $m$ et de $\bar y$. Le théorème est-il contredit ?
+:::
+
+## Corrigés {#sec-05-corriges}
+
+**@Exr-moyenne.** $\mathbb E(\sum w_iy_i) = \mu\sum w_i$, donc la condition est $\sum w_i = 1$. La variance est $\sigma^2\sum w_i^2$. Posons $w_i = 1/n + d_i$, avec $\sum d_i = 0$. Alors $\sum w_i^2 = 1/n + \sum d_i^2 \geq 1/n$, avec égalité si tous les $d_i$ sont nuls. C'est (5.5) dans le cas $X = \mathbf 1$.
+
+**@Exr-decalage.** Pour $p$, les poids sont $(-1/2, 0, 1/2, 0)$ : leur somme est nulle et $\sum w_ix_i = -1/2 + 3/2 = 1$. De même pour $q$, avec $-1 + 2 = 1$. Chaque variance est $\sigma^2/2$. Les deux règles n'ont aucune observation commune, donc leur covariance est nulle, et la variance de leur moyenne est $(1/2 + 1/2)\sigma^2/4 = \sigma^2/4$. C'est la règle C : $(p + q)/2 = (y_3 + y_4 - y_1 - y_2)/4$.
+
+**@Exr-prevoir.** On applique le théorème avec $\lambda = (1, 5)'$ : le meilleur estimateur est $\hat\beta_0 + 5\hat\beta_1$. En l'écrivant $\bar y + (5 - \bar x)\hat\beta_1$, et puisque $\bar y$ et $\hat\beta_1$ ne sont pas corrélés, sa variance est
+$$
+\sigma^2\Big(\frac14 + \frac{2{,}5^2}{5}\Big) = 1{,}5\,\sigma^2 .
+$$
+Elle est plus grande que celle d'une seule observation : prévoir hors des données coûte cher. Sa valeur est $6 + 2{,}5 \times 2{,}2 = 11{,}5$.
+
+**@Exr-inutile.** Le théorème compare des estimateurs sans biais **pour toutes les valeurs de $\beta$**. La pente courte n'est sans biais que si $\beta_2 = 0$ : elle n'appartient donc pas à la famille du théorème pour le modèle long. Si l'on *sait* que $\beta_2 = 0$, le modèle est le modèle court, et c'est dans celui-ci que les moindres carrés courts sont les meilleurs. Une information vraie sur les paramètres améliore la précision.
+
+**@Exr-milieu.** Passer de $[0, 1]$ à $[-1, 1]$ double les longueurs, donc quadruple les variances. Sur $[0, 1]$, la variance du milieu est $\tfrac14(3/80 + 3/80 + 2/80) = 1/40$ ; sur $[-1, 1]$, elle est $1/10$. La variance d'une loi uniforme sur $[-1, 1]$ est $1/3$, donc celle de $\bar y$ est $1/9$. Comme $1/10 < 1/9$, **le milieu fait mieux que la moyenne**. Il est sans biais par symétrie. Le théorème n'est pas contredit : le minimum et le maximum ne sont pas des fonctions linéaires de $y$. De plus, le milieu est biaisé pour beaucoup de lois non symétriques, alors que la moyenne ne l'est jamais.
+
+## Synthèse {#sec-05-synthese}
+
+| Idée | Écriture | Condition |
+|:----|:----|:--|
+| Une règle linéaire est sans biais | $CX = I_k$ | H2 |
+| Toute autre règle ajoute de la variance | $\mathbb V(\tilde\beta) = \mathbb V(\hat\beta) + \sigma^2DD'$ | H1, H2, H3 |
+| La précision est une longueur | $\sum w_i^2 = \sum\hat w_i^2 + \sum d_i^2$ | H1, règles sans biais |
+| Si les variances diffèrent, on pondère | $(X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y$ | H1, H2, $\Omega$ connue |
+| Un biais peut réduire l'erreur | $\text{EQM} = \text{variance} + \text{biais}^2$ | variance finie |
+
+: Ce qu'il faut retenir, et sous quelle condition {tbl-colwidths="[42,36,22]"}

@@ -51,7 +51,8 @@ def main(ident, num):
     lang = ident.lower()
 
     q = (modele / "_quarto.yml").read_text(encoding="utf-8")
-    q = q.replace('"Le modèle linéaire"', f'"{v["titre"]}"').replace("D-REG-MAN", f"{ident}-MAN").replace("02-projection.qmd", f"{base}.qmd")
+    q = q.replace('"Le modèle linéaire"', f'"{v["titre"]}"').replace("D-REG-MAN", f"{ident}-MAN")
+    q = re.sub(r"(    - index\.qmd\n)(?:    - \d\d-.*\n)+", rf"\1    - {base}.qmd\n", q)
     ecrire(d / "_quarto.yml", q)
     ecrire(d / "references.qmd", (modele / "references.qmd").read_text(encoding="utf-8"))
     ecrire(d / "page.tex", f"\\renewcommand{{\\cote}}{{{ident}}}\n\\renewcommand{{\\sousligne}}{{Volume en préparation}}\n"
@@ -67,9 +68,7 @@ def main(ident, num):
     ecrire(d / "chapitres" / f"_{base}.qmd", corps)
     for f in ("_quarto.yml", "_quarto-clair.yml", "_quarto-sombre.yml"):
         ecrire(d / "beamer" / f, (modele / "beamer" / f).read_text(encoding="utf-8"))
-    ecrire(racine / "lecture" / lang / f"{base}.qmd",
-           f'---\ntitle: "{titre}"\nsubtitle: "{ident}, *{v["titre"]}*, chapitre {num}. En préparation."\nsidebar: false\n---\n\n'
-           f"{{{{< include ../../manuels/{lang}/chapitres/_{base}.qmd >}}}}\n\n## Références {{.unnumbered}}\n")
+    print(f"\nLa page web sera créée quand le chapitre sera rédigé : ajoutez [{ident}.{num}] et sa question dans registre/lecture.toml.")
     print("\nEnsuite : passer le statut à « En préparation » dans registre/volumes.toml, rédiger, puis inscrire la ressource dans registre/ressources.toml.")
 
 
