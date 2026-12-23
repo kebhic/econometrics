@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Comment trouver la droite qui résume le mieux un nuage de points ?">
 
 <title>Les moindres carrés comme projection orthogonale – ECONOMETRICS</title>
 <style>
@@ -514,6 +515,7 @@ window.Quarto = {
   <li><a href="#sec-02-exercices" id="toc-sec-02-exercices" class="nav-link" data-scroll-target="#sec-02-exercices">Exercices</a></li>
   <li><a href="#sec-02-corriges" id="toc-sec-02-corriges" class="nav-link" data-scroll-target="#sec-02-corriges">Corrigés</a></li>
   <li><a href="#sec-02-synthese" id="toc-sec-02-synthese" class="nav-link" data-scroll-target="#sec-02-synthese">Synthèse</a></li>
+  <li><a href="#sec-02-figure" id="toc-sec-02-figure" class="nav-link" data-scroll-target="#sec-02-figure">À manipuler</a></li>
   <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
   </ul>
 </nav>
@@ -526,9 +528,14 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Les moindres carrés comme projection orthogonale</h1>
-<p class="subtitle lead">D-REG, <em>Le modèle linéaire</em>, chapitre 2. Première version, en attente de relecture. <a href="../../telechargements/D-REG-MAN.pdf">Manuel PDF</a>, Beamer <a href="../../telechargements/D-REG-BEA-02-clair.pdf">clair</a> et <a href="../../telechargements/D-REG-BEA-02-sombre.pdf">sombre</a>.</p>
+<p class="subtitle lead"><a href="../../lecture/d-reg/index.html">Le modèle linéaire</a>, chapitre 2 sur 8. Première version, en attente de relecture.</p>
 </div>
 
+<div>
+  <div class="description">
+    Comment trouver la droite qui résume le mieux un nuage de points ?
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -543,6 +550,8 @@ window.Quarto = {
 </header>
 
 
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-REG-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-REG-BEA-02-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-REG-BEA-02-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/02-projection-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/02-projection-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/02-projection-julia.ipynb">carnet Julia</a></li></ul></div>
 <div class="objectifs">
 <p><strong>À la fin de ce chapitre, vous saurez</strong></p>
 <ul>
@@ -697,7 +706,7 @@ X'X \hat\beta = X'y ,
 \]</span></p>
 </div>
 <div class="proof">
-<p><span class="proof-title"><em>Preuve</em>. </span><strong>La matrice <span class="math inline">\(X'X\)</span> est inversible.</strong> Soit <span class="math inline">\(c\)</span> tel que <span class="math inline">\(X'Xc = 0\)</span>. Alors <span class="math inline">\(c'X'Xc = \lVert Xc \rVert^2 = 0\)</span>, donc <span class="math inline">\(Xc = 0\)</span>. Les colonnes de <span class="math inline">\(X\)</span> étant indépendantes (H1), <span class="math inline">\(c = 0\)</span>. La matrice carrée <span class="math inline">\(X'X\)</span> est donc inversible, et (2.6) définit un vecteur <span class="math inline">\(\hat\beta\)</span> et un seul, qui vérifie (2.5) et (2.4).</p>
+<p><span class="proof-title"><em>Démonstration</em>. </span><strong>La matrice <span class="math inline">\(X'X\)</span> est inversible.</strong> Soit <span class="math inline">\(c\)</span> tel que <span class="math inline">\(X'Xc = 0\)</span>. Alors <span class="math inline">\(c'X'Xc = \lVert Xc \rVert^2 = 0\)</span>, donc <span class="math inline">\(Xc = 0\)</span>. Les colonnes de <span class="math inline">\(X\)</span> étant indépendantes (H1), <span class="math inline">\(c = 0\)</span>. La matrice carrée <span class="math inline">\(X'X\)</span> est donc inversible, et (2.6) définit un vecteur <span class="math inline">\(\hat\beta\)</span> et un seul, qui vérifie (2.5) et (2.4).</p>
 <p><strong>Ce vecteur minimise <span class="math inline">\(S\)</span>.</strong> Posons <span class="math inline">\(\hat e = y - X\hat\beta\)</span>. Pour tout <span class="math inline">\(b\)</span>,</p>
 <p><span class="math display">\[
 y - Xb = \hat e + X(\hat\beta - b).
@@ -718,7 +727,7 @@ H = X(X'X)^{-1}X' , \qquad M = I_n - H .
 <p>Alors&nbsp;: (a) <span class="math inline">\(H\)</span> et <span class="math inline">\(M\)</span> sont des projecteurs orthogonaux ; (b) <span class="math inline">\(\hat y = Hy\)</span> et <span class="math inline">\(\hat e = My\)</span> ; (c) <span class="math inline">\(HX = X\)</span>, <span class="math inline">\(MX = 0\)</span> et <span class="math inline">\(HM = 0\)</span> ; (d) <span class="math inline">\(\operatorname{tr}(H) = k\)</span> et <span class="math inline">\(\operatorname{tr}(M) = n - k\)</span>.</p>
 </div>
 <div class="proof">
-<p><span class="proof-title"><em>Preuve</em>. </span><strong>(a)</strong> <span class="math inline">\(H\)</span> est symétrique, car <span class="math inline">\((X'X)^{-1}\)</span> l’est. De plus <span class="math display">\[
+<p><span class="proof-title"><em>Démonstration</em>. </span><strong>(a)</strong> <span class="math inline">\(H\)</span> est symétrique, car <span class="math inline">\((X'X)^{-1}\)</span> l’est. De plus <span class="math display">\[
 H^2 = X(X'X)^{-1}X'X(X'X)^{-1}X' = X(X'X)^{-1}X' = H .
 \]</span> Ensuite <span class="math inline">\(M' = M\)</span> et <span class="math inline">\(M^2 = I_n - 2H + H^2 = I_n - H = M\)</span>. <strong>(b)</strong> <span class="math inline">\(\hat y = X\hat\beta = Hy\)</span> d’après (2.6), puis <span class="math inline">\(\hat e = y - \hat y = My\)</span>. <strong>(c)</strong> <span class="math inline">\(HX = X(X'X)^{-1}X'X = X\)</span>, donc <span class="math inline">\(MX = 0\)</span> ; et <span class="math inline">\(HM = H - H^2 = 0\)</span>. <strong>(d)</strong> La trace est invariante par permutation circulaire&nbsp;: <span class="math inline">\(\operatorname{tr}(H) = \operatorname{tr}\big((X'X)^{-1}X'X\big) = \operatorname{tr}(I_k) = k\)</span>, et <span class="math inline">\(\operatorname{tr}(M) = n - k\)</span>.</p>
 </div>
@@ -1015,14 +1024,13 @@ M_1y = M_1X_2\hat\beta_2 + \hat e .
 </tbody>
 </table></div>
 </section>
-<section id="références" class="level2 unnumbered">
-
-
-
-
+<section id="sec-02-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-figure">À manipuler</h2>
+<figure class="demo figure" id="demo-regression" data-demo="regression"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Revenu et dépense alimentaire de 235 ménages (Koenker et Bassett, 1982). La droite pivote autour du point moyen ; les traits rouges sont des écarts verticaux. Un ménage hors du cadre compte dans le calcul.</figcaption></figure><script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/demos.js"></script>
 </section>
-
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">Références</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
 <div id="ref-frisch1933" class="csl-entry" role="listitem">
 Frisch, R., &amp; Waugh, F. V. (1933). Partial time regressions as compared with individual trends. <em>Econometrica</em>, <em>1</em>(4), 387‑401. <a href="https://doi.org/10.2307/1907330">https://doi.org/10.2307/1907330</a>
 </div>
@@ -1041,7 +1049,13 @@ MacKinnon, J. G., &amp; White, H. (1985). Some heteroskedasticity-consistent cov
 <div id="ref-white1980" class="csl-entry" role="listitem">
 White, H. (1980). A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity. <em>Econometrica</em>, <em>48</em>(4), 817‑838. <a href="https://doi.org/10.2307/1912934">https://doi.org/10.2307/1912934</a>
 </div>
-</div></section></div></main> <!-- /main -->
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="01-modele.html"><span>Chapitre précédent</span>Qu'est-ce qu'un modèle économétrique ?</a><a class="apres" href="03-simple.html"><span>Chapitre suivant</span>Régression simple</a><a class="tout" href="index.html">Sommaire du volume</a></nav>
+
+
+</section>
+
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

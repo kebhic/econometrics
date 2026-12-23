@@ -139,6 +139,35 @@
           : phi === 0 ? "Bruit blanc : aucune mémoire" : `Un choc perd la moitié de son effet en ${fr(Math.log(0.5) / Math.log(phi), 1)} périodes. Échelle verticale : ± ${fr(M, 0)}`;
       }
       trace(0.6);
+    },
+
+    /* pente = somme w_i y_i ; trois listes de poids sans biais, appliquées aux mêmes tirages */
+    regles(fig) {
+      const x = window.ENGEL.map(p => p[0]).sort((a, b) => a - b), n = x.length, h = Math.floor(n / 2), S = 114.1, B = 0.4852, A = 147.48;
+      const som = v => v.reduce((s, t) => s + t, 0), mx = som(x) / n, sxx = x.reduce((s, t) => s + (t - mx) ** 2, 0), dg = som(x.slice(n - h)) - som(x.slice(0, h));
+      const REGLES = [["Moindres carrés", x.map(t => (t - mx) / sxx)], ["Deux moitiés", x.map((t, i) => i < h ? -1 / dg : i >= n - h ? 1 / dg : 0)],
+        ["Le plus pauvre et le plus riche", x.map((t, i) => (i === n - 1 ? 1 : i === 0 ? -1 : 0) / (x[n - 1] - x[0]))]];
+      const W = 560, H = 400, b = 34, lo = 0.365, hi = 0.605, K = 48, L = (H - b) / 3, px = v => (v - lo) / (hi - lo) * W;
+      const svg = cadre(fig, W, H, "Trois histogrammes superposés des pentes estimées, un par règle, autour de la vraie pente 0,485");
+      const G = REGLES.map(([nom], r) => { const g = el("g", { class: "barres b" + r }, svg); el("line", { x1: 0, x2: W, y1: L * (r + 1), y2: L * (r + 1), class: "axe" }, svg); txt(svg, 4, L * r + 20, nom); return g; });
+      el("line", { x1: px(B), x2: px(B), y1: 4, y2: H - b, class: "vrai" }, svg);
+      for (let v = 0.4; v < 0.6; v += 0.05) txt(svg, px(v), H - b + 20, fr(v, 2), { "text-anchor": "middle" });
+      const d = commandes(fig); let g, z, C, sm, sq, N, fin = () => {};
+      const u = () => { g = (Math.imul(g, 1664525) + 1013904223) >>> 0; return (g + 0.5) / 4294967296; };
+      const vide = () => { g = 20261223; C = REGLES.map(() => new Array(K).fill(0)); sm = [0, 0, 0]; sq = [0, 0, 0]; N = 0; };
+      const tire = m => { for (; m > 0; m--) { const y = x.map(t => A + B * t + S * Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u())); N++;
+        REGLES.forEach(([, w], r) => { let e = 0; for (let i = 0; i < n; i++) e += w[i] * y[i]; sm[r] += e; sq[r] += e * e; const k = Math.floor((e - lo) / (hi - lo) * K); if (k >= 0 && k < K) C[r][k]++; }); } };
+      const lance = (m, ms) => { fin(); let faits = 0; fin = anime(ms, t => { const v = Math.round(m * t); tire(v - faits); faits = v; trace(); }); };
+      bouton(d, "Tirer 10 échantillons", () => lance(10, 700));
+      bouton(d, "Tirer 500 échantillons", () => lance(500, 1800));
+      bouton(d, "Recommencer", () => { fin(); vide(); tire(200); trace(); });
+      const o = sortie(d);
+      function trace() {
+        const M = Math.max(4, ...C[0]) * 1.12;
+        C.forEach((c, r) => { G[r].replaceChildren(); c.forEach((v, k) => { if (v) { const q = v / M * (L - 26); el("rect", { x: (k * W / K + 0.7).toFixed(1), width: (W / K - 1.4).toFixed(1), y: (L * (r + 1) - q).toFixed(1), height: q.toFixed(1) }, G[r]); } }); });
+        o.textContent = `${N.toLocaleString("fr-FR")} échantillons. ` + REGLES.map(([nom], r) => `${nom} : moyenne ${fr(sm[r] / N, 3)}, écart-type ${fr(Math.sqrt(Math.max(0, sq[r] / N - (sm[r] / N) ** 2)), 3)}`).join(" ; ") + ".";
+      }
+      vide(); tire(200); trace();
     }
   };
   document.querySelectorAll("figure.demo").forEach(f => { if (DEMOS[f.dataset.demo]) { try { DEMOS[f.dataset.demo](f); f.classList.add("prete"); } catch (x) { console.error(x); } } });

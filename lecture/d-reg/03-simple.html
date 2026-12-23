@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Que vaut une pente estimée, si un autre échantillon en aurait donné une autre ?">
 
 <title>Régression simple – ECONOMETRICS</title>
 <style>
@@ -542,9 +543,14 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Régression simple</h1>
-<p class="subtitle lead">D-REG, <em>Le modèle linéaire</em>, chapitre 3. Première version, en attente de relecture. <a href="../../telechargements/D-REG-MAN.pdf">Manuel PDF</a>, Beamer <a href="../../telechargements/D-REG-BEA-03-clair.pdf">clair</a> et <a href="../../telechargements/D-REG-BEA-03-sombre.pdf">sombre</a>.</p>
+<p class="subtitle lead"><a href="../../lecture/d-reg/index.html">Le modèle linéaire</a>, chapitre 3 sur 8. Première version, en attente de relecture.</p>
 </div>
 
+<div>
+  <div class="description">
+    Que vaut une pente estimée, si un autre échantillon en aurait donné une autre ?
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -559,6 +565,8 @@ window.Quarto = {
 </header>
 
 
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-REG-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-REG-BEA-03-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-REG-BEA-03-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/03-simple-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/03-simple-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/03-simple-julia.ipynb">carnet Julia</a></li></ul></div>
 <div class="objectifs">
 <p><strong>À la fin de ce chapitre, vous saurez</strong></p>
 <ul>
@@ -684,7 +692,7 @@ S_{xx} = \sum_{i=1}^n (x_i - \bar x)^2 , \qquad S_{yy} = \sum_{i=1}^n (y_i - \ba
 \]</span></p>
 </div>
 <div class="proof">
-<p><span class="proof-title"><em>Preuve</em>. </span>Avec <span class="math inline">\(X = (\mathbf 1 \;\; x)\)</span>, les équations normales <span class="math inline">\(X'X\hat\beta = X'y\)</span> du chapitre 2 s’écrivent <span class="math display">\[
+<p><span class="proof-title"><em>Démonstration</em>. </span>Avec <span class="math inline">\(X = (\mathbf 1 \;\; x)\)</span>, les équations normales <span class="math inline">\(X'X\hat\beta = X'y\)</span> du chapitre 2 s’écrivent <span class="math display">\[
 \begin{pmatrix} n &amp; \sum x_i \\ \sum x_i &amp; \sum x_i^2 \end{pmatrix}
 \begin{pmatrix} \hat\beta_0 \\ \hat\beta_1 \end{pmatrix}
 = \begin{pmatrix} \sum y_i \\ \sum x_i y_i \end{pmatrix} .
@@ -731,7 +739,7 @@ S_{xx} = \sum_{i=1}^n (x_i - \bar x)^2 , \qquad S_{yy} = \sum_{i=1}^n (y_i - \ba
 \]</span></p>
 </div>
 <div class="proof">
-<p><span class="proof-title"><em>Preuve</em>. </span><strong>(a)</strong> Les poids <span class="math inline">\(w_i\)</span> ne dépendent que de <span class="math inline">\(x\)</span>. D’après (3.5), <span class="math inline">\(\mathbb E(\hat\beta_1 \mid x) = \beta_1 + \sum w_i\,\mathbb E(u_i \mid x) = \beta_1\)</span>. Pour la constante, <span class="math inline">\(\bar y = \beta_0 + \beta_1\bar x + \bar u\)</span> donne <span class="math display">\[
+<p><span class="proof-title"><em>Démonstration</em>. </span><strong>(a)</strong> Les poids <span class="math inline">\(w_i\)</span> ne dépendent que de <span class="math inline">\(x\)</span>. D’après (3.5), <span class="math inline">\(\mathbb E(\hat\beta_1 \mid x) = \beta_1 + \sum w_i\,\mathbb E(u_i \mid x) = \beta_1\)</span>. Pour la constante, <span class="math inline">\(\bar y = \beta_0 + \beta_1\bar x + \bar u\)</span> donne <span class="math display">\[
 \hat\beta_0 - \beta_0 = \bar u - (\hat\beta_1 - \beta_1)\,\bar x ,
 \]</span> dont l’espérance conditionnelle est nulle.</p>
 <p><strong>(b)</strong> Sous H3, les covariances disparaissent et <span class="math inline">\(\mathbb V(\hat\beta_1 \mid x) = \sigma^2 \sum w_i^2 = \sigma^2 / S_{xx}\)</span> d’après (3.4). De plus, <span class="math display">\[
@@ -750,7 +758,7 @@ s^2 = \frac{1}{n-2}\sum_{i=1}^n \hat e_i^{\,2} \qquad\text{vérifie}\qquad \math
 \]</span></p>
 </div>
 <div class="proof">
-<p><span class="proof-title"><em>Preuve</em>. </span>On soustrait la droite estimée du modèle&nbsp;: <span class="math inline">\(\hat e_i = (u_i - \bar u) - (\hat\beta_1 - \beta_1)(x_i - \bar x)\)</span>. On élève au carré et on somme. D’après (3.5), <span class="math inline">\(\sum (x_i - \bar x)(u_i - \bar u) = S_{xx}(\hat\beta_1 - \beta_1)\)</span>, donc <span class="math display">\[
+<p><span class="proof-title"><em>Démonstration</em>. </span>On soustrait la droite estimée du modèle&nbsp;: <span class="math inline">\(\hat e_i = (u_i - \bar u) - (\hat\beta_1 - \beta_1)(x_i - \bar x)\)</span>. On élève au carré et on somme. D’après (3.5), <span class="math inline">\(\sum (x_i - \bar x)(u_i - \bar u) = S_{xx}(\hat\beta_1 - \beta_1)\)</span>, donc <span class="math display">\[
 \sum \hat e_i^{\,2} = \sum (u_i - \bar u)^2 - S_{xx}(\hat\beta_1 - \beta_1)^2 .
 \]</span> Le premier terme a pour espérance <span class="math inline">\((n-1)\sigma^2\)</span>, le second <span class="math inline">\(S_{xx} \times \sigma^2/S_{xx} = \sigma^2\)</span>. La différence est <span class="math inline">\((n-2)\sigma^2\)</span>.</p>
 </div>
@@ -1286,13 +1294,8 @@ Figure&nbsp;3: Le même nuage, avec la droite qui explique la consommation et ce
 </table></div>
 </section>
 <section id="références" class="level2 unnumbered">
-
-
-
-
-</section>
-
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">Références</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
 <div id="ref-anscombe1973" class="csl-entry" role="listitem">
 Anscombe, F. J. (1973). Graphs in statistical analysis. <em>The American Statistician</em>, <em>27</em>(1), 17‑21. <a href="https://doi.org/10.1080/00031305.1973.10478966">https://doi.org/10.1080/00031305.1973.10478966</a>
 </div>
@@ -1305,7 +1308,13 @@ Galton, F. (1886). Regression towards mediocrity in hereditary stature. <em>The 
 <div id="ref-keynes1936" class="csl-entry" role="listitem">
 Keynes, J. M. (1936). <em>The general theory of employment, interest and money</em>. Macmillan. <a href="https://gutenberg.net.au/ebooks03/0300071h/chap08.html">https://gutenberg.net.au/ebooks03/0300071h/chap08.html</a>
 </div>
-</div></section></div></main> <!-- /main -->
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="02-projection.html"><span>Chapitre précédent</span>Les moindres carrés comme projection orthogonale</a><a class="apres" href="04-multiple.html"><span>Chapitre suivant</span>Régression multiple et théorème de Frisch-Waugh-Lovell</a><a class="tout" href="index.html">Sommaire du volume</a></nav>
+
+
+</section>
+
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

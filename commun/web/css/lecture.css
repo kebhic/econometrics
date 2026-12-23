@@ -20,3 +20,22 @@ main .quarto-figure img{background:#fff;padding:12px;border-radius:var(--rayon)}
 /* une formule en ligne plus large que l'écran défile avec son paragraphe */
 @media (max-width:480px){main :is(p,li):has(>.math.inline,>*>.math.inline){overflow-x:auto;overflow-y:hidden;padding-block:.12rem}}
 @media print{.navbar,#quarto-sidebar,#TOC,.nav-footer,.demo-commandes{display:none!important}}
+
+/* page d'un volume et passage d'un chapitre à l'autre */
+.sommaire{list-style:none;counter-reset:ch;margin:var(--e5) 0;padding:0;border-top:1px solid var(--bordure);max-width:52rem}
+.sommaire li{counter-increment:ch;position:relative;display:grid;grid-template-columns:3.2rem 1fr;column-gap:.6rem;padding:1rem .4rem;border-bottom:1px solid var(--bordure)}
+.sommaire li::before{content:counter(ch);grid-row:1/3;font:600 1.7rem/1.1 var(--serif);color:var(--bordure-forte)}
+.sommaire .ecrit::before{color:var(--accent)}
+.sommaire h3{margin:0;font-size:1.2rem}.sommaire li:not(.ecrit) h3{color:var(--texte-2);font-weight:500}
+.sommaire h3 a{color:var(--primaire);text-decoration:none}.sommaire h3 a::after{content:"";position:absolute;inset:0}
+.sommaire .ecrit:hover{background:var(--surface)}.sommaire .ecrit:hover h3 a{text-decoration:underline;text-underline-offset:.2em}
+.sommaire p{grid-column:2;margin:.2rem 0 0;color:var(--texte-2)}
+.avancement{display:flex;gap:4px;max-width:30rem;margin:var(--e4) 0}.avancement i{flex:1;height:8px;border:1px solid var(--bordure-forte)}.avancement .fait{background:var(--secondaire);border-color:var(--secondaire)}
+.supports{display:flex;flex-wrap:wrap;gap:.2rem .9rem;font:1rem var(--sans);color:var(--texte-2);margin-bottom:var(--e5)}
+.supports ul{display:contents;list-style:none}.lecture main .supports li{font:inherit;padding:.15rem 0}
+.voisins{display:grid;grid-template-columns:1fr 1fr;gap:var(--e4);margin:var(--e6,2.5rem) 0 0;font-family:var(--sans)}
+.voisins a{border:1px solid var(--bordure);border-radius:var(--rayon);background:var(--surface);padding:.8rem 1rem;font-weight:600;color:var(--primaire);text-decoration:none}
+.voisins a:hover{border-color:var(--secondaire);text-decoration:underline}.voisins span{display:block;font-weight:400;font-size:.95rem;color:var(--texte-2)}
+.voisins .apres{grid-column:2;text-align:right}.voisins .tout{grid-column:1/-1;text-align:center;background:transparent;font-weight:500}
+@media (max-width:600px){.voisins{grid-template-columns:1fr}.voisins .apres{grid-column:1}.sommaire li{grid-template-columns:2.2rem 1fr}}
+@media print{.voisins,.supports{display:none}}
