@@ -1,0 +1,404 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- dire ce qu'est une variable instrumentale, et les deux conditions qu'elle doit remplir ;
+- calculer un effet causal comme un rapport de deux écarts ;
+- distinguer ce que les données peuvent vérifier de ce qu'il faut défendre ;
+- mesurer ce qui arrive quand l'instrument n'est pas parfait.
+:::
+
+## Le problème économique {#sec-02-probleme}
+
+De combien les acheteurs de poisson réduisent-ils leurs achats quand le prix monte ? Au marché de Fulton, à New York, on connaît les prix et les quantités vendues de *whiting*, un poisson blanc, pendant 97 jours en 1991 et 1992 [@graddy1995]. Une régression donne une pente de $-0{,}49$ : pour un prix de 10 % plus élevé, 4,9 % de moins.
+
+Mais le chapitre 1 nous a prévenus. Cette droite n'est **ni l'offre, ni la demande**. Un jour de forte demande, le prix monte et la quantité aussi : les points remontent, et la demande paraît moins sensible au prix qu'elle ne l'est.
+
+Il nous faudrait des jours où le prix change **pour une raison qui n'intéresse pas les acheteurs**. Cette raison existe : la mer. Quand les vagues sont hautes, les bateaux pêchent moins. Le poisson devient rare, donc cher. L'acheteur, lui, ne regarde pas les vagues. Il ne voit que le prix.
+
+La hauteur des vagues est une **variable instrumentale** (*instrumental variable*), ou **instrument**. L'idée est née de cette même question, l'offre et la demande, dans les années 1920 [@stock2003].
+
+## Le modèle {#sec-02-modele}
+
+On cherche $\beta$ dans
+
+$$
+y = \beta x + u , \qquad \operatorname{Cov}(x, u) \neq 0 .
+\tag{2.1}
+$$
+
+Les variables sont centrées, comme au chapitre 1. On dispose d'une troisième variable $z$, qui agit sur $x$ :
+
+$$
+x = \pi z + v .
+\tag{2.2}
+$$
+
+L'équation (2.2) s'appelle la **première étape** (*first stage*). Le schéma est une chaîne :
+
+$$
+z \ \xrightarrow{\ \ \pi\ \ }\ x \ \xrightarrow{\ \ \beta\ \ }\ y , \qquad u \longrightarrow x , \quad u \longrightarrow y .
+$$
+
+Pour le marché, $z$ est la hauteur des vagues, $x$ le logarithme du prix et $y$ le logarithme de la quantité. Le paramètre $\beta$ est alors l'**élasticité** de la demande.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $z$ | instrument |
+| $\pi$ | effet de l'instrument sur $x$ |
+| $r = \beta\pi$ | effet de l'instrument sur $y$, à travers $x$ |
+| $\bar x_1,\ \bar x_0$ | moyennes de $x$ quand l'instrument vaut 1 ou 0 ; de même pour $y$ |
+| $\delta$ | effet direct de l'instrument sur $y$, que l'on voudrait nul |
+| $X,\ Z$ | variables du modèle ; variables exogènes et instruments |
+| $\rho_{zx}$ | corrélation entre l'instrument et $x$ |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-02-hypotheses}
+
+| Condition | Écriture | Peut-on la vérifier ? |
+|:-----|:----|:------|
+| **Pertinence** : l'instrument fait bouger $x$ | $\operatorname{Cov}(z, x) \neq 0$ | oui, dans la première étape |
+| **Exogénéité** : il n'est pas lié à l'erreur | $\operatorname{Cov}(z, u) = 0$ | non, il faut la défendre |
+
+: Les deux conditions d'un bon instrument {tbl-colwidths="[42,26,32]"}
+
+La seconde condition cache deux affirmations.
+
+1. **L'instrument est distribué comme au hasard.** Rien de ce qui agit sur $y$ ne décide aussi de $z$.
+2. **Il n'agit sur $y$ qu'à travers $x$.** C'est la **restriction d'exclusion** (*exclusion restriction*) : $z$ n'apparaît pas dans (2.1).
+
+Pour les vagues, la première est solide : la mer ne sait rien de la demande de poisson. La seconde se discute. Une tempête pourrait garder les clients chez eux.
+
+## La méthode {#sec-02-methode}
+
+### L'effet comme un rapport
+
+::: {#prp-identification}
+## Identification par un instrument
+
+Si $\operatorname{Cov}(z, u) = 0$ et $\operatorname{Cov}(z, x) \neq 0$, alors
+
+$$
+\beta = \frac{\operatorname{Cov}(z, y)}{\operatorname{Cov}(z, x)} .
+\tag{2.3}
+$$
+:::
+
+::: {.proof}
+On prend la covariance de (2.1) avec $z$ : $\operatorname{Cov}(z, y) = \beta\operatorname{Cov}(z, x) + \operatorname{Cov}(z, u)$. Le dernier terme est nul, et l'on peut diviser.
+:::
+
+Tout est là. Le membre de droite ne contient que des variables **observées**. On dit que $\beta$ est **identifié** : si l'on avait une infinité de données, on le connaîtrait exactement. Avec les moindres carrés, une infinité de données ne suffisait pas.
+
+L'estimateur remplace les covariances par celles de l'échantillon :
+
+$$
+\hat\beta_{IV} = \frac{\sum(z_i - \bar z)(y_i - \bar y)}{\sum(z_i - \bar z)(x_i - \bar x)} .
+\tag{2.4}
+$$
+
+### Une lecture simple
+
+Divisons le haut et le bas de (2.3) par $\operatorname{Var}(z)$. On obtient deux pentes ordinaires :
+
+$$
+\beta = \frac{\text{pente de } y \text{ sur } z}{\text{pente de } x \text{ sur } z} = \frac{r}{\pi} .
+$$
+
+Le numérateur s'appelle la **forme réduite** (*reduced form*). L'instrument fait monter $x$ de $\pi$ et changer $y$ de $r$. Si tout l'effet sur $y$ passe par $x$, alors une unité de $x$ change $y$ de $r/\pi$.
+
+Quand l'instrument ne prend que deux valeurs, c'est encore plus clair.
+
+::: {#prp-wald}
+## L'estimateur de Wald
+
+Si $z$ vaut 0 ou 1, l'estimateur (2.4) est le rapport de deux écarts de moyennes :
+
+$$
+\hat\beta_{IV} = \frac{\bar y_1 - \bar y_0}{\bar x_1 - \bar x_0} .
+\tag{2.5}
+$$
+:::
+
+::: {.proof}
+Notons $n_1$ et $n_0$ les effectifs des deux groupes. On a $\sum(z_i - \bar z)y_i = n_1\bar y_1 - \frac{n_1}{n}(n_1\bar y_1 + n_0\bar y_0) = \frac{n_1n_0}{n}(\bar y_1 - \bar y_0)$. Le même calcul vaut pour $x$, et le facteur $\frac{n_1n_0}{n}$ disparaît dans le rapport.
+:::
+
+L'idée remonte à @wald1940. On compare deux groupes que seul l'instrument sépare. On n'a plus besoin de comparer des gens qui ont **choisi** des valeurs différentes de $x$.
+
+### Pourquoi la mer révèle la demande
+
+Reprenons le marché du chapitre 1, et ajoutons les vagues dans l'offre :
+
+$$
+\text{demande :}\quad q = -a\,p + u_d , \qquad\qquad \text{offre :}\quad q = c\,p - s\,z + u_o .
+$$
+
+À l'équilibre, $p = \frac{s\,z + u_d - u_o}{a + c}$ : le prix monte avec les vagues. Et $q = -a\,p + u_d$. Donc, si $z$ n'est pas lié à $u_d$,
+
+$$
+\frac{\operatorname{Cov}(z, q)}{\operatorname{Cov}(z, p)} = -a .
+$$
+
+Les vagues déplacent l'offre, et **l'offre qui bouge dessine la demande**. C'est une règle générale : pour connaître une courbe, il faut une variable qui déplace **l'autre**. Pour connaître l'offre, il faudrait un instrument qui agit sur la demande, comme un jour de fête.
+
+### Plusieurs variables
+
+Le modèle contient souvent d'autres variables, exogènes : ici, le jour de la semaine. On range dans $X$ la constante, la variable endogène et ces variables. On range dans $Z$ les mêmes, mais **l'instrument prend la place de la variable endogène** :
+
+$$
+X = \begin{pmatrix} 1 & x_1 & w_1' \\ \vdots & \vdots & \vdots \\ 1 & x_n & w_n' \end{pmatrix} , \qquad
+Z = \begin{pmatrix} 1 & z_1 & w_1' \\ \vdots & \vdots & \vdots \\ 1 & z_n & w_n' \end{pmatrix} , \qquad
+\hat\beta_{IV} = (Z'X)^{-1}Z'y .
+\tag{2.6}
+$$
+
+Les variables exogènes $w$ servent d'instrument pour elles-mêmes. Avec $Z = X$, on retrouve les moindres carrés.
+
+::: {#prp-rang}
+## Conditions d'ordre et de rang
+
+Supposons $\mathbb E(Z_iu_i) = 0$. Le vecteur $\beta$ est identifié si et seulement si la matrice $\mathbb E(Z_iX_i')$ est de rang $k$, le nombre de coefficients. Il faut pour cela **au moins autant d'instruments que de variables endogènes**.
+:::
+
+::: {.proof}
+En multipliant $y_i = X_i'\beta + u_i$ par $Z_i$ et en prenant l'espérance, on obtient $\mathbb E(Z_iy_i) = \mathbb E(Z_iX_i')\,\beta$ : un système linéaire. Il a une solution unique si et seulement si les colonnes de la matrice sont indépendantes. Elle a $k$ colonnes, donc il lui faut au moins $k$ lignes. Les variables exogènes comptent autant dans les lignes que dans les colonnes ; il reste à comparer le nombre d'instruments et le nombre de variables endogènes.
+:::
+
+La **condition d'ordre** consiste à compter. Elle est nécessaire, mais pas suffisante : deux instruments qui ne sont pas liés à $x$ ne servent à rien. La **condition de rang** dit que les instruments font vraiment bouger les variables endogènes. Quand il y a plus d'instruments que nécessaire, on les combine ; c'est l'objet du chapitre 3.
+
+### Ce que les données ne diront pas
+
+Les résidus $\hat u = y - X\hat\beta_{IV}$ vérifient
+
+$$
+Z'\hat u = Z'y - Z'X(Z'X)^{-1}Z'y = 0 .
+\tag{2.7}
+$$
+
+L'instrument n'est **jamais** corrélé avec les résidus, bon ou mauvais. C'est la même leçon qu'au chapitre 1. Avec un seul instrument, on ne peut pas tester l'exogénéité. Il faut un argument économique, et parfois un placebo.
+
+### Quand l'instrument n'est pas parfait
+
+Supposons que $z$ ait un petit effet direct $\delta$ sur $y$ : $\ y = \beta x + \delta z + \varepsilon$, avec $\varepsilon$ non lié à $z$.
+
+::: {#prp-imparfait}
+## Le prix d'un instrument imparfait
+
+La limite de l'estimateur est alors
+
+$$
+\beta + \frac{\delta}{\pi} .
+\tag{2.8}
+$$
+:::
+
+::: {.proof}
+$\operatorname{Cov}(z, y) = \beta\operatorname{Cov}(z, x) + \delta\operatorname{Var}(z)$. On divise par $\operatorname{Cov}(z, x) = \pi\operatorname{Var}(z)$.
+:::
+
+**Le défaut est divisé par $\pi$.** Si l'instrument est faible, un petit défaut devient un grand biais. Le remède peut alors être pire que le mal.
+
+La formule est utile en pratique. On ne connaît pas $\delta$, mais on peut demander : quelle valeur de $\delta$ annulerait l'effet ? La réponse est $\delta = r$, la forme réduite tout entière. On juge ensuite si c'est plausible. @conley2012 en font une méthode complète.
+
+### La précision
+
+::: {#prp-precision}
+## Le prix de la prudence
+
+Si l'erreur a une variance constante $\sigma^2$ sachant $z$, la variance de l'estimateur est, dans un grand échantillon,
+
+$$
+\operatorname{Var}(\hat\beta_{IV}) \approx \frac{\sigma^2}{n\operatorname{Var}(x)} \times \frac{1}{\rho_{zx}^2} .
+\tag{2.9}
+$$
+:::
+
+::: {.proof}
+D'après (2.4), $\hat\beta_{IV} - \beta = \frac{\frac1n\sum(z_i - \bar z)u_i}{\frac1n\sum(z_i - \bar z)(x_i - \bar x)}$. Le numérateur a pour variance $\sigma^2\operatorname{Var}(z)/n$, et le dénominateur tend vers $\operatorname{Cov}(z, x)$. Le rapport a donc pour variance $\frac{\sigma^2\operatorname{Var}(z)}{n\operatorname{Cov}(z, x)^2}$, et $\operatorname{Cov}(z, x)^2 = \rho_{zx}^2\operatorname{Var}(z)\operatorname{Var}(x)$.
+:::
+
+Le premier facteur est celui des moindres carrés. Avec $\rho_{zx} = 0{,}5$, l'écart-type est à peu près **doublé**. L'instrument n'utilise qu'une partie des mouvements de $x$ : la bonne partie, mais une partie seulement.
+
+Si la variance n'est pas constante, on utilise la version robuste, comme au chapitre 2 de D-DIA :
+
+$$
+\hat V = \frac{n}{n - k}\,(Z'X)^{-1}\Big(\sum_i \hat u_i^2\,Z_iZ_i'\Big)(X'Z)^{-1} .
+\tag{2.10}
+$$
+
+## Le calcul à la main {#sec-02-main}
+
+Les nombres sont **construits pour l'exercice**. La demande est $q = 12 - p + u_d$. L'offre est $q = 4 + p - 4z$, où $z = 1$ les jours de forte mer. Les chocs de demande valent $u_d = \pm 2$. À l'équilibre, $p = (8 + 4z + u_d)/2$.
+
+| Jour | mer | choc $u_d$ | prix | quantité |
+|:--|:--|--:|--:|--:|
+| 1 | calme ($z = 0$) | 2 | 5 | 9 |
+| 2 | calme ($z = 0$) | $-2$ | 3 | 7 |
+| 3 | forte ($z = 1$) | 2 | 7 | 7 |
+| 4 | forte ($z = 1$) | $-2$ | 5 | 5 |
+| **Moyenne** | | 0 | **5** | **7** |
+
+: Quatre jours de marché {tbl-colwidths="[18,28,18,18,18]"}
+
+**Étape 1. Les moindres carrés.** Les écarts à la moyenne sont $(0, 2)$, $(-2, 0)$, $(2, 0)$ et $(0, -2)$. Chaque produit est nul. La pente est **zéro** : on conclurait que le prix ne compte pas.
+
+**Étape 2. L'instrument.** On compare les jours calmes et les jours de forte mer.
+
+$$
+\bar p_1 - \bar p_0 = 6 - 4 = 2 , \qquad \bar q_1 - \bar q_0 = 6 - 8 = -2 , \qquad \hat\beta_{IV} = \frac{-2}{2} = -1 .
+$$
+
+C'est la vraie pente de la demande.
+
+**Étape 3. La formule (2.4) donne la même chose.** Avec $z - \bar z = \mp 0{,}5$ :
+
+$$
+\frac{-0{,}5 \times 2 - 0{,}5 \times 0 + 0{,}5 \times 0 + 0{,}5 \times (-2)}{-0{,}5 \times 0 - 0{,}5 \times (-2) + 0{,}5 \times 2 + 0{,}5 \times 0} = \frac{-2}{2} = -1 .
+$$
+
+**Étape 4. Et si la tempête garde les clients chez eux ?** Supposons que la forte mer réduise aussi l'envie d'acheter de 1. Les jours 3 et 4, le prix baisse à 6,5 et 4,5, et la quantité à 6,5 et 4,5. Alors $\bar p_1 - \bar p_0 = 1{,}5$ et $\bar q_1 - \bar q_0 = -2{,}5$. On trouve $-2{,}5/1{,}5 = -1{,}67$. La formule (2.8) l'annonçait : $-1 + \frac{-1}{1{,}5} = -1{,}67$.
+
+## La vérification dans trois langages {#sec-02-codes}
+
+Les données de @graddy1995 sont distribuées avec le package `wooldridge` de R. L'instrument est la hauteur moyenne des vagues les deux jours précédents, en pieds. On utilise aussi une version en deux valeurs : **forte mer** si la hauteur dépasse 4,5 pieds, environ 1,4 mètre. Les écarts-types suivent (2.10).
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="instrument.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="instrument.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="instrument.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-02-interpretation}
+
+### Deux écarts, un rapport
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Logarithme | mer calme (50 jours) | forte mer (47 jours) | écart | écart-type |
+|:---|--:|--:|--:|--:|
+| prix | $-0{,}380$ | $-0{,}103$ | $+0{,}277$ | 0,079 |
+| quantité | 8,306 | 7,851 | $-0{,}455$ | 0,150 |
+
+: Le marché, selon l'état de la mer {tbl-colwidths="[18,24,24,16,18]"}
+
+Quand la mer est forte, le prix est plus élevé de 32 % et la quantité plus faible de 37 %. Le rapport des écarts donne l'élasticité : $-0{,}455/0{,}277 = -1{,}64$.
+
+![À gauche : 97 jours de marché. Les deux gros points sont les moyennes des jours calmes et des jours de forte mer ; la droite qui les joint donne l'estimateur de Wald. À droite : l'élasticité selon la méthode, avec les intervalles à 95 %.](../../commun/figures/instrument){#fig-instrument fig-alt="À gauche, un nuage de points du logarithme de la quantité selon le logarithme du prix, avec une droite des moindres carrés peu inclinée et une droite plus inclinée qui passe par deux gros points. À droite, quatre intervalles : moindres carrés à moins 0,49, vagues à moins 0,85, vagues et jours à moins 0,84, forte mer à moins 1,64." width=100%}
+
+### Quatre estimations
+
+| Méthode | Élasticité | Écart-type | Intervalle à 95 % |
+|:------|--:|--:|:-:|
+| moindres carrés | $-0{,}49$ | 0,18 | $[-0{,}85\ ;\ -0{,}14]$ |
+| instrument : hauteur des vagues | $-0{,}85$ | 0,42 | $[-1{,}69\ ;\ -0{,}01]$ |
+| la même, avec les jours de la semaine | $-0{,}84$ | 0,40 | $[-1{,}63\ ;\ -0{,}06]$ |
+| instrument : forte mer, oui ou non | $-1{,}64$ | 0,65 | $[-2{,}93\ ;\ -0{,}36]$ |
+
+: Élasticité de la demande de *whiting* {tbl-colwidths="[44,16,16,24]"}
+
+- **Le sens de la correction est celui que l'on attendait.** Les moindres carrés mélangent l'offre et la demande, et tirent la pente vers le haut. Avec un instrument, la demande paraît plus sensible au prix.
+- **La taille reste incertaine.** Les deux instruments donnent $-0{,}85$ et $-1{,}64$. Leurs intervalles se recouvrent largement. Avec 97 jours, on ne peut pas choisir entre une demande peu élastique et une demande très élastique.
+- **La précision a un prix.** La corrélation entre les vagues et le prix est de 0,47. La formule (2.9) prévoit un écart-type multiplié par $1/0{,}47 = 2{,}1$. On observe 2,4 avec les écarts-types robustes.
+
+### Défendre l'instrument
+
+1. **Pertinence.** Un pied de vagues de plus augmente le prix de 11 % environ, avec un $t$ de 5,8. La condition est vérifiée.
+2. **Comme au hasard.** La mer pourrait être liée au jour de la semaine par accident. Les jours expliquent moins de 3 % de la hauteur des vagues, et les ajouter ne change presque rien.
+3. **Exclusion.** Une tempête en mer change-t-elle l'envie d'acheter ? C'est possible si elle touche aussi la ville. Pour annuler l'effet, il faudrait que chaque pied de vagues réduise directement les achats de 9 % (la forme réduite). Le lecteur peut juger.
+
+La corrélation entre les vagues et les résidus est nulle. **Cela ne prouve rien** : c'est l'équation (2.7).
+
+### Où trouver un instrument ?
+
+| Source | Exemple | Ce qu'il faut discuter |
+|:----|:------|:------|
+| la nature | la météo, la distance à la mer | un effet direct sur $y$ |
+| une règle | un âge limite, un seuil, une loi | les gens peuvent s'y adapter |
+| un tirage au sort | une bourse attribuée par loterie | tous ne l'utilisent pas |
+| la géographie | la distance à une université [@card1993] | on ne choisit pas au hasard où l'on vit |
+
+: Quelques sources d'instruments, et leur point faible {tbl-colwidths="[20,42,38]"}
+
+@angrist2001 présentent beaucoup d'exemples. Une bonne question à se poser : **si l'on montre le lien entre $z$ et $y$ à quelqu'un qui ne pense pas à $x$, sera-t-il surpris ?** S'il trouve ce lien évident pour une autre raison, l'instrument est mauvais.
+
+## Les limites {#sec-02-limites}
+
+1. **La condition la plus importante n'est pas testable.** Un instrument se défend avec de l'économie et de l'histoire, pas avec une p-valeur.
+2. **Un instrument faible est dangereux.** Il amplifie les défauts, et les intervalles usuels deviennent faux. Le chapitre 4 y est consacré.
+3. **L'estimateur est juste dans un grand échantillon.** Dans un petit, il garde un biais, et sa loi peut être très étalée.
+4. **L'effet est celui des mouvements causés par l'instrument.** Si tous les acheteurs ne réagissent pas de la même façon, deux instruments peuvent donner deux réponses différentes, et toutes deux correctes [@angrist2000]. C'est l'objet du chapitre 8.
+5. **Le modèle du marché se discute aussi.** Si la quantité est fixée par la pêche du matin, avant le prix, l'offre et la demande ne se décident plus ensemble. @graddykennedy2006 posent cette question pour ces mêmes données.
+
+## Exercices {#sec-02-exercices}
+
+::: {#exr-bourse}
+## Application : une bourse par loterie
+
+Une loterie attribue des bourses. Parmi les gagnants, la durée moyenne des études est de 13,2 ans et le salaire de 52. Parmi les perdants, 12,4 ans et 48. Calculer l'effet d'une année d'études. Pourquoi ne pas comparer simplement les gens qui ont étudié longtemps aux autres ?
+:::
+
+::: {#exr-juger}
+## Application : bon ou mauvais instrument ?
+
+On étudie l'effet du revenu des parents sur les notes des enfants. Discuter la pertinence et l'exclusion pour : (a) le niveau d'études des parents ; (b) le gain à une loterie, parmi des joueurs ; (c) le dernier chiffre du numéro de téléphone.
+:::
+
+::: {#exr-amplifier}
+## Application : le remède et le mal
+
+On sait que $\operatorname{Var}(x) = 1$ et $\operatorname{Cov}(x, u) = 0{,}2$. Un instrument a pour effet $\pi = 0{,}1$, et un petit effet direct $\delta = 0{,}05$. Comparer le biais des moindres carrés et celui de l'instrument.
+:::
+
+::: {#exr-compter}
+## Avancé : compter
+
+Un modèle contient deux variables endogènes et trois variables exogènes. On propose un seul instrument. La condition d'ordre est-elle remplie ? On ajoute le carré de l'instrument. Que devient la condition d'ordre ? Suffit-elle ?
+:::
+
+::: {#exr-offre}
+## Avancé : identifier l'offre
+
+Dans le marché du chapitre, on ajoute à la demande une variable $f$ : $q = -a\,p + g f + u_d$, où $f$ indique un jour de fête, non liée à $u_o$, à $u_d$ ni à $z$. Montrer que $\operatorname{Cov}(f, q)/\operatorname{Cov}(f, p) = c$. Que mesure-t-on ?
+:::
+
+## Corrigés {#sec-02-corriges}
+
+**@Exr-bourse.** L'écart de salaire est $52 - 48 = 4$ et l'écart d'études $13{,}2 - 12{,}4 = 0{,}8$. L'effet est $4/0{,}8 = 5$ par année. Les gens qui étudient longtemps diffèrent des autres : talent, famille, motivation. La loterie, elle, ne choisit pas selon ces critères.
+
+**@Exr-juger.** (a) Pertinent, mais exclusion impossible à défendre : des parents instruits aident aussi leurs enfants directement. (b) Pertinent si les gains sont importants, et au hasard parmi les joueurs : c'est un bon candidat. Il faut discuter un effet direct, comme un changement de vie. (c) Au hasard, mais sans aucun lien avec le revenu : la pertinence échoue.
+
+**@Exr-amplifier.** Moindres carrés : le biais est $0{,}2/1 = 0{,}2$. Instrument : $\delta/\pi = 0{,}05/0{,}1 = 0{,}5$. L'instrument est presque parfait, et son biais est pourtant deux fois et demie plus grand.
+
+**@Exr-compter.** Non : il y a un instrument pour deux variables endogènes. Avec le carré, on a deux instruments : la condition d'ordre est remplie. Elle ne suffit pas. Il faut que les deux variables endogènes réagissent différemment à l'instrument et à son carré, sinon le rang est trop petit. Si elles y réagissent toutes deux de la même façon, au facteur près, rien n'est identifié.
+
+**@Exr-offre.** À l'équilibre, $p = \frac{gf + sz + u_d - u_o}{a + c}$, donc $\operatorname{Cov}(f, p) = \frac{g\operatorname{Var}(f)}{a + c}$. D'après l'offre, $q = c\,p - s z + u_o$, donc $\operatorname{Cov}(f, q) = c\operatorname{Cov}(f, p)$. Le rapport est $c$, la pente de **l'offre** : la demande qui bouge dessine l'offre.
+
+## Synthèse {#sec-02-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| Pertinence | $\operatorname{Cov}(z, x) \neq 0$ | se vérifie |
+| Exogénéité | $\operatorname{Cov}(z, u) = 0$ | se défend |
+| Effet | $\operatorname{Cov}(z, y)/\operatorname{Cov}(z, x)$ | forme réduite divisée par première étape |
+| Deux groupes | $(\bar y_1 - \bar y_0)/(\bar x_1 - \bar x_0)$ | un rapport de deux écarts |
+| Défaut | biais de $\delta/\pi$ | un instrument faible amplifie |
+| Précision | écart-type $\times\,1/|\rho_{zx}|$ | la prudence se paie |
+
+: Ce qu'il faut retenir {tbl-colwidths="[20,42,38]"}
+
+Ici, un seul instrument suffisait. On en a parfois plusieurs : la hauteur des vagues, la force du vent, leurs valeurs des jours d'avant. Le chapitre 3 montre comment les combiner : les **doubles moindres carrés**.

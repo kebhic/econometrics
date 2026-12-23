@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.19.0, 23 décembre 2026
+
+- D-END, chapitre 2, « Identification par instruments », sur le marché aux poissons de Fulton : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Nouveau jeu de données : prix, quantités et état de la mer pendant 97 jours (Graddy, 1995).
+- Figure interactive « Un instrument fort, faible ou imparfait » et outil « Et si votre instrument n'était pas parfait ? ».
+
 ## 0.18.0, 23 décembre 2026
 
 - **Volume D-END ouvert**, « Endogénéité et variables instrumentales ». Chapitre 1, « Sources d'endogénéité » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

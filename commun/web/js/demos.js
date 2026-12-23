@@ -255,6 +255,52 @@
       trace();
     },
 
+    /* instrument : 400 échantillons simulés, y = x + d z + u, x = pi z + r u + sqrt(1 - r²) e ; limites (1.2) et (2.8) */
+    instrument(fig) {
+      const W = 560, H = 380, b = 52, R = 400, N = 200, A = -1, L = 4, K = 40, px = v => 14 + (v - A) / L * (W - 28), h1 = 158, svg = cadre(fig, W, H, "Répartition de 400 estimations : en haut les moindres carrés, en bas l'instrument ; un trait marque la vraie valeur");
+      const base = [h1, H - b], G = base.map((y, i) => { el("line", { x1: 14, x2: W - 14, y1: y, y2: y, class: "axe" }, svg); return Array.from({ length: K }, (_, k) => el("rect", { x: px(A + k * L / K) + 0.5, width: (W - 28) / K - 1, class: i ? "barres" : "barres b1" }, svg)); });
+      for (let k = A; k <= A + L; k++) txt(svg, px(k), H - b + 18, fr(k, 0), { "text-anchor": "middle" }); txt(svg, 14, 22, "moindres carrés"); txt(svg, 14, h1 + 28, "instrument"); txt(svg, W - 14, H - 9, "estimation", { "text-anchor": "end" }); el("line", { x1: px(1), x2: px(1), y1: 8, y2: H - b, class: "vrai" }, svg);
+      let h = 20261223; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; }, T = new Float64Array(3 * R * N).map(() => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u()));
+      const d = commandes(fig); let pi = 0.5, r = 0.6, dl = 0;
+      curseur(d, "Force de l'instrument", 0, 1, 0.05, 0.5, 2, v => { pi = v; trace(); });
+      curseur(d, "Lien entre x et l'erreur", -0.9, 0.9, 0.1, 0.6, 1, v => { r = v; trace(); });
+      curseur(d, "Effet direct de l'instrument", -0.4, 0.4, 0.05, 0, 2, v => { dl = v; trace(); });
+      const o = sortie(d), med = v => { v.sort((x, y) => x - y); return (v[R / 2 - 1] + v[R / 2]) / 2; };
+      function trace() {
+        const E = [[], []], s = Math.sqrt(1 - r * r);
+        for (let i = 0; i < R; i++) {
+          let mz = 0, mx = 0, my = 0, zx = 0, zy = 0, xx = 0, xy = 0;
+          for (let j = 0; j < N; j++) { const k = 3 * (i * N + j), z = T[k], e = T[k + 1], x = pi * z + r * e + s * T[k + 2], y = x + dl * z + e; mz += z; mx += x; my += y; zx += z * x; zy += z * y; xx += x * x; xy += x * y; }
+          E[0].push((xy - mx * my / N) / (xx - mx * mx / N)); E[1].push((zy - mz * my / N) / (zx - mz * mx / N));
+        }
+        const C = E.map(v => { const c = new Array(K).fill(0); v.forEach(t => { const k = Math.floor((t - A) / L * K); if (k >= 0 && k < K) c[k]++; }); return c; });
+        C.forEach((c, i) => { const M = Math.max(...c, 1), t = i ? 126 : 118; c.forEach((v, k) => { G[i][k].setAttribute("height", (v / M * t).toFixed(1)); G[i][k].setAttribute("y", (base[i] - v / M * t).toFixed(1)); }); });
+        const hors = R - C[1].reduce((x, y) => x + y, 0), m = E.map(med);
+        o.textContent = `La vraie valeur est 1. Estimation médiane : moindres carrés ${fr(m[0], 2)}, instrument ${fr(m[1], 2)}. ` + (pi === 0 ? "L'instrument ne fait pas bouger x : son résultat n'a aucun sens." : dl === 0 ? "L'instrument vise juste dans un grand échantillon." : `Dans un grand échantillon, l'instrument donnerait ${fr(1 + dl / pi, 2)}.`) + (hors ? ` ${hors} estimation${hors > 1 ? "s sont" : " est"} hors du cadre.` : "");
+      }
+      trace();
+    },
+
+    /* exclusion : que devient l'effet si l'instrument agit aussi directement sur y ? (2.8) */
+    exclusion(fig) {
+      const W = 560, H = 330, g = 62, b = 52, h0 = 34, svg = cadre(fig, W, H, "Effet corrigé selon l'effet direct supposé de l'instrument");
+      const G = el("g", {}, svg), c = el("line", { class: "droite" }, svg), pt = el("circle", { r: 6, class: "cible" }, svg), d = commandes(fig), v = {};
+      txt(svg, g + 4, 20, "effet corrigé"); txt(svg, W - 14, H - 7, "effet direct supposé, en % de l'effet de z sur y", { "text-anchor": "end" });
+      v.r = champ(d, "Effet de z sur y", "-0,091", t => { v.r = t; trace(); }); v.p = champ(d, "Effet de z sur x", "0,107", t => { v.p = t; trace(); }); let q = 20;
+      curseur(d, "Effet direct supposé (%)", -50, 150, 5, 20, 0, t => { q = t; trace(); });
+      const o = sortie(d), px = t => g + (t + 50) / 200 * (W - g - 16);
+      function trace() {
+        G.replaceChildren(); if (!isFinite(v.r) || !isFinite(v.p) || v.p === 0 || v.r === 0) { c.setAttribute("display", "none"); pt.setAttribute("display", "none"); o.textContent = "Entrez deux nombres différents de zéro : les deux pentes de l'instrument."; return; }
+        c.removeAttribute("display"); pt.removeAttribute("display");
+        const iv = v.r / v.p, f = t => iv * (1 - t / 100), a = Math.min(f(-50), f(150)), z = Math.max(f(-50), f(150)), py = y => H - b - (y - a) / (z - a) * (H - b - h0), sg = t => fr(t, Math.min(6, Math.max(0, 3 - Math.ceil(Math.log10(Math.abs(t) || 1)))));
+        for (let k = -50; k <= 150; k += 50) { el("line", { x1: px(k), x2: px(k), y1: h0, y2: H - b, class: "grille" }, G); txt(G, px(k), H - b + 18, fr(k, 0), { "text-anchor": k === 150 ? "end" : "middle" }); }
+        [0, iv].forEach(y => { el("line", { x1: g, x2: W - 16, y1: py(y), y2: py(y), class: y ? "grille" : "axe" }, G); txt(G, g - 6, py(y) + 4, y ? sg(y) : "0", { "text-anchor": "end" }); });
+        Object.entries({ x1: px(-50), y1: py(f(-50)), x2: px(150), y2: py(f(150)) }).forEach(([k, t]) => c.setAttribute(k, t)); pt.setAttribute("cx", px(q)); pt.setAttribute("cy", py(f(q)));
+        o.textContent = `Si l'exclusion tient, l'effet est ${sg(iv)}. Si ${fr(q, 0)}\u00a0% de l'effet de z sur y ne passe pas par x, soit ${sg(v.r * q / 100)}, l'effet corrigé est ${sg(f(q))}. Il faudrait 100\u00a0%, soit ${sg(v.r)}, pour l'annuler. Est-ce plausible ?`;
+      }
+      trace();
+    },
+
     /* sens de l'erreur selon la source d'endogénéité, formules (1.2) à (1.8) */
     sens(fig) {
       const d = commandes(fig), M = "La pente estimée est trop grande.", m = "La pente estimée est trop petite.", algebre = " « Petite » et « grande » tiennent compte du signe : -3 est plus petit que -1.".replaceAll("-", "\u2212");
