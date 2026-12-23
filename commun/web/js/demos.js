@@ -216,6 +216,55 @@
       trace(2);
     },
 
+    /* grappes : traitement attribué à des groupes entiers, vrai effet nul ; fausses alarmes des deux tests.
+       Les moyennes de groupe et la dispersion interne suffisent : on les tire directement, ce qui est exact pour des erreurs normales */
+    grappes(fig) {
+      const W = 560, H = 150, g = 104, M = 4000, px = v => g + v / 100 * (W - g - 58), svg = cadre(fig, W, H, "Part des fausses alarmes, test classique et test par grappes, comparée à 5 %");
+      for (let k = 0; k <= 100; k += 25) { el("line", { x1: px(k), x2: px(k), y1: 12, y2: 116, class: k ? "grille" : "axe" }, svg); txt(svg, px(k), 134, fr(k, 0) + "\u00a0%", { "text-anchor": "middle" }); }
+      const B = ["classique", "par grappes"].map((nom, i) => { txt(svg, g - 8, 42 + 48 * i, nom, { "text-anchor": "end" }); return [el("rect", { x: px(0), y: 22 + 48 * i, height: 30, class: i ? "barres" : "barres b1" }, svg), txt(svg, 0, 42 + 48 * i, "")]; });
+      el("line", { x1: px(5), x2: px(5), y1: 12, y2: 116, class: "vrai" }, svg);
+      const d = commandes(fig); let G = 40, m = 20, r = 0.1, q = 50;
+      curseur(d, "Nombre de groupes", 6, 100, 2, 40, 0, v => { G = v; trace(); });
+      curseur(d, "Personnes par groupe", 2, 100, 1, 20, 0, v => { m = v; trace(); });
+      curseur(d, "Ressemblance dans le groupe", 0, 0.5, 0.01, 0.1, 2, v => { r = v; trace(); });
+      curseur(d, "Groupes traités (en %)", 5, 50, 5, 50, 0, v => { q = v; trace(); });
+      const o = sortie(d);
+      function trace() {
+        let h = 20261223; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; };
+        const z = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
+        const khi2 = k => { const a = k / 2 - 1 / 3, c = 1 / Math.sqrt(9 * a); for (;;) { const x = z(), v = (1 + c * x) ** 3; if (v > 0 && Math.log(u()) < x * x / 2 + a - a * v + a * Math.log(v)) return 2 * a * v; } };
+        const T = Math.max(1, Math.round(G * q / 100)), n = G * m, S = m * T * (G - T) / G, sg = Math.sqrt(r + (1 - r) / m), k1 = critique(0.05, 1, n - 2), k2 = critique(0.05, 1, G - 1), c = G / (G - 1) * (n - 1) / (n - 2), U = new Float64Array(G); let f1 = 0, f2 = 0;
+        for (let i = 0; i < M; i++) {
+          let a = 0, b = 0; for (let j = 0; j < G; j++) { U[j] = sg * z(); if (j < T) a += U[j]; else b += U[j]; }
+          a /= T; b /= G - T; let A = 0, C = 0; for (let j = 0; j < G; j++) { if (j < T) A += (U[j] - a) ** 2; else C += (U[j] - b) ** 2; }
+          const s2 = ((1 - r) * khi2(G * (m - 1)) + m * (A + C)) / (n - 2), V = c * m * m * ((1 - T / G) ** 2 * A + (T / G) ** 2 * C) / (S * S), e = (a - b) ** 2;
+          if (e > k1 * s2 / S) f1++; if (e > k2 * V) f2++;
+        }
+        [f1, f2].forEach((f, i) => { const v = 100 * f / M; B[i][0].setAttribute("width", px(v) - px(0)); B[i][1].setAttribute("x", px(v) + 6); B[i][1].textContent = fr(v, 0) + "\u00a0%"; });
+        o.textContent = `Le programme n'a ici aucun effet. ${T} groupe${T > 1 ? "s" : ""} sur ${G} ${T > 1 ? "sont traités" : "est traité"}. Le test classique à 5\u00a0% annonce un effet dans ${fr(100 * f1 / M, 0)}\u00a0% des cas, le test par grappes dans ${fr(100 * f2 / M, 0)}\u00a0%. Les ${fr(n, 0)} personnes valent environ ${fr(n / (1 + (m - 1) * r), 0)} observations indépendantes.`;
+      }
+      trace();
+    },
+
+    /* effet de plan : taille équivalente d'une enquête par grappes */
+    enquete(fig) {
+      const W = 560, H = 270, g = 48, b = 40, X = 100, px = v => g + v / X * (W - g - 14), py = v => H - b - v / 100 * (H - b - 16);
+      const svg = cadre(fig, W, H, "Part de l'échantillon qui reste utile, en pourcentage, selon le nombre de personnes interrogées par groupe");
+      for (let k = 0; k <= 100; k += 25) { el("line", { x1: g, x2: W - 14, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, g - 6, py(k) + 4, fr(k, 0), { "text-anchor": "end" }); el("line", { x1: px(k), x2: px(k), y1: 16, y2: H - b, class: k ? "grille" : "axe" }, svg); txt(svg, px(k), H - b + 16, fr(k, 0), { "text-anchor": "middle" }); }
+      txt(svg, W - 14, H - 6, "personnes par groupe", { "text-anchor": "end" }); txt(svg, W - 20, 32, "part utile de l'échantillon (en %)", { "text-anchor": "end" });
+      const c = el("path", { class: "droite", fill: "none" }, svg), pt = el("circle", { r: 6, class: "cible" }, svg), d = commandes(fig), v = {};
+      [["n", "Personnes interrogées", "1000"], ["m", "Personnes par groupe", "20"], ["r", "Ressemblance dans le groupe", "0,1"]].forEach(([k, nom, val]) => { v[k] = champ(d, nom, val, x => { v[k] = x; trace(); }); });
+      const o = sortie(d);
+      function trace() {
+        if (!(v.m >= 1 && v.n >= v.m && v.r >= 0 && v.r <= 1)) { o.textContent = "Entrez au moins une personne par groupe, un total au moins égal à la taille d'un groupe, et une ressemblance entre 0 et 1."; return; }
+        const D = m => 1 + (m - 1) * v.r, e = D(v.m), G = v.n / v.m;
+        c.setAttribute("d", chemin(Array.from({ length: 100 }, (_, i) => [px(i + 1), py(100 / D(i + 1))])));
+        pt.setAttribute("cx", px(Math.min(X, v.m))); pt.setAttribute("cy", py(100 / e));
+        o.textContent = `Avec environ ${fr(G, 0)} groupes, l'effet de plan est ${fr(e, 2)}. Les ${fr(v.n, 0)} personnes valent ${fr(v.n / e, 0)} observations indépendantes. Pour en valoir vraiment ${fr(v.n, 0)}, il faudrait interroger ${fr(Math.ceil(v.n * e - 1e-9), 0)} personnes avec des groupes de cette taille.`;
+      }
+      trace();
+    },
+
     /* pondération : écart-type théorique de la pente selon la puissance supposée, rapporté aux MCO ; revenus d'Engel */
     poids(fig) {
       const X = (window.ENGEL || []).map(p => p[0] / 1000), W = 560, H = 320, g = 52, b = 40, px = v => g + v / 4 * (W - g - 12), py = v => H - b - Math.min(v, 2) / 2 * (H - b - 14);

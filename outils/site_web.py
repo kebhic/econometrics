@@ -124,6 +124,8 @@ LEG = {
     "gradient": "Descente de gradient sur f(t) = (t − 2)², depuis t = −2,5. Un pas trop petit avance lentement, un pas supérieur à 1 diverge.",
     "ar1": "Série simulée de 200 dates, y(t) = φ y(t − 1) + e(t). Les chocs e(t) sont les mêmes pour toutes les valeurs de φ ; seule la mémoire change.",
     "regles": "Simulation sur les revenus des 235 ménages d'Engel. À chaque tirage, on fabrique de nouvelles dépenses avec une vraie pente de 0,485 et des erreurs normales de même variance, puis on applique les trois règles. Toutes visent juste en moyenne ; la première se disperse le moins.",
+    "grappes": "Un programme sans aucun effet est attribué à des groupes entiers. Un bon test à 5 % (trait rouge) ne devrait se tromper que dans 5 % des cas. Augmentez la ressemblance, puis la taille des groupes. Essayez enfin très peu de groupes traités : même le test par grappes se trompe. 4 000 expériences simulées à chaque réglage.",
+    "enquete": "Combien valent vos observations ? Entrez la taille de votre enquête, avec une virgule ou un point. La courbe montre la part de l'échantillon qui reste utile, selon la taille des groupes. Le calcul suit la formule (5.3), pour une moyenne et des groupes de même taille.",
     "poids": "Revenus réels des 235 ménages d'Engel. On suppose que la variance de l'erreur est proportionnelle à une puissance du revenu : 0 pour une variance constante, 2 pour un écart-type proportionnel au revenu. La courbe donne, par la formule exacte, la précision obtenue selon la puissance que vous supposez. Au-delà de 200 %, le point reste en haut de la figure.",
     "memoire": "Une variable explicative et une erreur, toutes deux avec la même mémoire, mais sans aucun lien entre elles. La vraie pente est nulle : un bon test à 5 % ne devrait se tromper que dans 5 % des cas. Augmentez la mémoire, puis le nombre de retards corrigés.",
     "dispersion": "Revenus réels des ménages d'Engel, dépenses simulées avec une vraie pente de 0,5. À 0, la dispersion est constante. Au-dessus de 0, elle augmente avec le revenu ; en dessous, elle diminue. La zone colorée contient environ 95 % des ménages. Comparez les deux derniers nombres à 95 %.",
@@ -134,7 +136,7 @@ LEG = {
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline

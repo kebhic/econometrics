@@ -1,0 +1,64 @@
+---
+title: "Inférence par grappes"
+subtitle: "[Diagnostics, moindres carrés généralisés et inférence robuste](index.qmd), chapitre 5 sur 8. Première version, en attente de relecture."
+description: "5 786 élèves dans 79 écoles : combien d'informations avons-nous ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-DIA-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-DIA-BEA-05-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-DIA-BEA-05-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/05-inference-par-grappes-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/05-inference-par-grappes-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/05-inference-par-grappes-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-05">fiche de révision</a></li></ul></div>
+```
+
+{{< include ../../manuels/d-dia/chapitres/_05-inference-par-grappes.qmd >}}
+
+## Vérifiez vos acquis {#sec-05-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Une enquête interroge 20 ménages dans chacun de 50 villages, avec <span class="math inline">\(\rho = 0{,}1\)</span>. Combien d'observations indépendantes vaut-elle ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Environ 1 000</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Environ 345</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Exactement 50</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Pour quelle variable l'écart-type classique est-il le plus trompeur ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Une variable commune à toute l'école</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Une variable répartie de la même façon dans chaque école</span></label><label><input type="radio" name="quiz-2" value="3"> <span>L'erreur est la même pour toutes les variables</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. On a 10 000 salariés dans 6 entreprises, et la variable étudiée est propre à l'entreprise. L'échantillon est-il grand ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Oui, 10 000 lignes suffisent</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Oui, si l'on utilise un écart-type par grappes</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Non, il n'y a que 6 groupes</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Comment choisir le niveau de regroupement ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>On prend le niveau qui donne le plus petit écart-type</span></label><label><input type="radio" name="quiz-4" value="2"> <span>On regarde comment on a tiré les données et à quel niveau la décision est prise</span></label><label><input type="radio" name="quiz-4" value="3"> <span>On prend toujours le niveau le plus fin</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Environ 345.</strong> <span class="pourquoi">On divise 1 000 par <span class="math inline">\(1 + 19 \times 0{,}1 = 2{,}9\)</span>.</span></li><li><strong>Une variable commune à toute l'école.</strong> <span class="pourquoi">Le facteur est <span class="math inline">\(1 + (m-1)\rho_x\rho_u\)</span>. Il est maximal quand <span class="math inline">\(\rho_x = 1\)</span>, c'est-à-dire quand <span class="math inline">\(x\)</span> ne change pas dans l'école.</span></li><li><strong>Non, il n'y a que 6 groupes.</strong> <span class="pourquoi">La formule par grappes est justifiée quand le nombre de groupes est grand. Avec 6 groupes, elle est trop optimiste.</span></li><li><strong>On regarde comment on a tiré les données et à quel niveau la décision est prise.</strong> <span class="pourquoi">C'est la façon dont les données sont nées qui décide, pas le résultat obtenu.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-05-figure}
+
+### Quand les voisins se ressemblent
+
+```{=html}
+<figure class="demo" id="demo-grappes" data-demo="grappes"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Un programme sans aucun effet est attribué à des groupes entiers. Un bon test à 5 % (trait rouge) ne devrait se tromper que dans 5 % des cas. Augmentez la ressemblance, puis la taille des groupes. Essayez enfin très peu de groupes traités : même le test par grappes se trompe. 4 000 expériences simulées à chaque réglage.</figcaption></figure>
+```
+
+### Combien valent vos observations ?
+
+```{=html}
+<figure class="demo" id="demo-enquete" data-demo="enquete"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Combien valent vos observations ? Entrez la taille de votre enquête, avec une virgule ou un point. La courbe montre la part de l'échantillon qui reste utile, selon la taille des groupes. Le calcul suit la formule (5.3), pour une moyenne et des groupes de même taille.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Inférence par grappes. Dans <cite>Diagnostics, moindres carrés généralisés et inférence robuste</cite> (D-DIA, chapitre 5, version 0.5.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-dia/05-inference-par-grappes.html">https://kebhic.github.io/econometrics/lecture/d-dia/05-inference-par-grappes.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_ddia_05,
+  author    = {Kebieche, Hicham},
+  title     = {Inférence par grappes},
+  booktitle = {Diagnostics, moindres carrés généralisés et inférence robuste},
+  chapter   = {5},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.5.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-dia/05-inference-par-grappes.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="04-moindres-generalises.html"><span>Chapitre précédent</span>Moindres carrés généralisés</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+```

@@ -1,0 +1,285 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- reconnaître des observations qui se ressemblent à l'intérieur d'un groupe ;
+- calculer ce que vaut vraiment un échantillon de ce type ;
+- construire un écart-type par grappes, à la main puis sur ordinateur ;
+- choisir le bon niveau de regroupement, et voir quand il y a trop peu de groupes.
+:::
+
+## Le problème économique {#sec-05-probleme}
+
+Une enquête interroge 20 ménages dans chacun de 50 villages. A-t-elle 1 000 informations ? Les ménages d'un même village partagent le marché, la route, l'école et la pluie. Quand on en connaît quelques-uns, les suivants apprennent moins. À l'extrême, si tous les ménages d'un village étaient identiques, l'enquête ne contiendrait que 50 informations.
+
+La situation est très courante. Les grandes enquêtes tirent souvent des zones, puis des ménages dans ces zones. Les politiques publiques s'appliquent à une commune ou à une école entière. Les salariés sont réunis en entreprises.
+
+Nous étudierons l'expérience STAR, menée dans le Tennessee à partir de 1985. Des élèves de maternelle ont été répartis au hasard entre de petites classes et des classes normales [@krueger1999]. Nous avons les notes de **5 786 élèves**, mais dans **79 écoles** seulement. **Combien d'informations avons-nous : 5 786 ou 79 ?** La réponse dépend de la question posée.
+
+## Le modèle {#sec-05-modele}
+
+On note $i$ l'élève et $g$ son groupe, ou **grappe** (*cluster*) :
+
+$$
+y_{ig} = x_{ig}'\beta + u_{ig} , \qquad \mathbb E(u_{ig} \mid X) = 0 , \qquad \operatorname{Cov}(u_{ig}, u_{jh} \mid X) = 0 \ \text{ si } g \neq h .
+\tag{5.1}
+$$
+
+Deux élèves d'écoles différentes ont des erreurs non corrélées. Dans une même école, **tout est permis**. La matrice des variances est donc faite de blocs :
+
+$$
+\mathbb V(u \mid X) = \begin{pmatrix} \Omega_1 & & 0 \\ & \ddots & \\ 0 & & \Omega_G \end{pmatrix} ,
+\qquad\text{par exemple}\qquad
+\Omega_g = \sigma^2\begin{pmatrix} 1 & \rho & \cdots & \rho \\ \rho & 1 & \cdots & \rho \\ \vdots & \vdots & \ddots & \vdots \\ \rho & \rho & \cdots & 1 \end{pmatrix} .
+\tag{5.2}
+$$
+
+L'exemple de droite est le plus simple : deux erreurs du même groupe ont toujours la même corrélation $\rho$. C'est la **corrélation intra-groupe**.
+
+| Symbole | Sens |
+|:--|:------|
+| $G$ | nombre de groupes |
+| $m$ ou $m_g$ | taille d'un groupe |
+| $\rho,\ \rho_u$ | corrélation intra-groupe des erreurs |
+| $\rho_x$ | ressemblance de $x$ à l'intérieur des groupes |
+| $X_g,\ \hat e_g$ | lignes de $X$ et résidus du groupe $g$ |
+
+: Symboles du chapitre {tbl-colwidths="[24,76]"}
+
+## Les hypothèses {#sec-05-hypotheses}
+
+| Hypothèse | Rôle |
+|:----|:------|
+| **H1** et **H2** | comme avant ; elles donnent une pente sans biais |
+| groupes non corrélés entre eux | remplace H3 ; à l'intérieur, rien n'est imposé |
+| **beaucoup de groupes** | la formule est justifiée quand $G$ est grand ; $n$ grand ne suffit pas |
+
+: Ce que demande la méthode {tbl-colwidths="[34,66]"}
+
+La dernière ligne est la plus importante. Dix mille élèves dans six écoles forment un **petit** échantillon.
+
+## La méthode : additionner par groupe {#sec-05-methode}
+
+### Ce que vaut une moyenne
+
+::: {#prp-moyenne}
+## Effet de grappe sur une moyenne
+
+Si $n = Gm$ observations forment $G$ groupes de taille $m$ avec une corrélation intra-groupe $\rho$, alors
+
+$$
+\mathbb V(\bar y) = \frac{\sigma^2}{n}\,\big[1 + (m - 1)\rho\big] .
+\tag{5.3}
+$$
+:::
+
+::: {.proof}
+La variance d'une somme est la somme de toutes les variances et covariances. Il y a $n$ variances, égales à $\sigma^2$. Dans chaque groupe, il y a $m(m-1)$ couples ordonnés, de covariance $\rho\sigma^2$. Le total est $n\sigma^2 + Gm(m-1)\rho\sigma^2 = n\sigma^2[1 + (m-1)\rho]$. On divise par $n^2$.
+:::
+
+Le crochet est l'**effet de plan** (*design effect*). On peut dire la même chose autrement : l'échantillon vaut $\frac{n}{1 + (m-1)\rho}$ observations indépendantes. Avec 50 villages de 20 ménages et $\rho = 0{,}1$, le crochet vaut 2,9. Les 1 000 ménages en valent 345.
+
+**Une petite corrélation suffit**, car elle est multipliée par $m - 1$.
+
+### Ce que vaut une pente
+
+Pour la pente d'une régression simple, une seconde quantité intervient : $x$ se ressemble-t-il dans les groupes ? On note $z_{ig} = x_{ig} - \bar x$ et $S = \sum z_{ig}^2$.
+
+::: {#prp-moulton}
+## Facteur de Moulton
+
+Sous (5.2), la variance de la pente des moindres carrés ordinaires (MCO) est
+
+$$
+\mathbb V(\hat\beta_1 \mid X) = \frac{\sigma^2}{S}\Big[1 + \rho_u\,\frac{\sum_g\sum_{i \neq j}z_{ig}z_{jg}}{S}\Big] ,
+\tag{5.4}
+$$
+
+et, si les groupes ont tous la taille $m$, le crochet s'écrit $1 + (m-1)\rho_x\rho_u$.
+:::
+
+::: {.proof}
+$\hat\beta_1 - \beta_1 = \frac1S\sum z_{ig}u_{ig}$. Sa variance est $\frac{1}{S^2}$ fois la somme des $z_{ig}z_{jg}\operatorname{Cov}(u_{ig}, u_{jg})$. Les termes $i = j$ donnent $\sigma^2S$. Les termes $i \neq j$ d'un même groupe donnent $\rho_u\sigma^2\sum_g\sum_{i\neq j}z_{ig}z_{jg}$. Les autres sont nuls. La seconde écriture utilise la définition $\rho_x = \frac{1}{(m-1)S}\sum_g\sum_{i\neq j}z_{ig}z_{jg}$.
+:::
+
+Le terme $\sigma^2/S$ est la variance que l'on aurait sans corrélation. Deux cas limites guident l'intuition :
+
+- $x$ est **le même pour tout le groupe** (école rurale ou non) : $\rho_x = 1$, et le facteur est maximal ;
+- $x$ **se répartit de la même façon dans chaque groupe** (filles et garçons) : $\rho_x$ est proche de 0, et la correction est faible.
+
+@moulton1990 a montré sur des salaires américains à quel point oublier ce facteur est trompeur.
+
+### Estimer la corrélation intra-groupe
+
+On compare la dispersion **entre** les groupes ($B$) et **dans** les groupes ($W$). Pour des groupes de même taille :
+
+$$
+W = \frac{\sum_g\sum_i(\hat e_{ig} - \bar e_g)^2}{n - G} , \qquad B = \frac{m\sum_g\bar e_g^2}{G - 1} , \qquad \hat\rho = \frac{B - W}{B + (m-1)W} .
+\tag{5.5}
+$$
+
+Pour des tailles inégales, on remplace $m$ par $n_0 = \frac{1}{G-1}\big(n - \frac{\sum m_g^2}{n}\big)$.
+
+### L'écart-type par grappes
+
+Le facteur de Moulton suppose que la corrélation est la même partout. On peut s'en passer. L'idée est celle du sandwich du chapitre 2, mais on additionne **d'abord** dans chaque groupe, et l'on élève au carré **ensuite** :
+
+$$
+\hat V = c\,(X'X)^{-1}\Big(\sum_{g=1}^G s_gs_g'\Big)(X'X)^{-1} , \qquad s_g = X_g'\hat e_g = \sum_{i \in g}x_{ig}\hat e_{ig} , \qquad c = \frac{G}{G-1}\cdot\frac{n-1}{n-k} .
+\tag{5.6}
+$$
+
+Pourquoi cela suffit-il ? Le carré d'une somme contient tous les produits croisés $\hat e_{ig}\hat e_{jg}$ du groupe. Les covariances sont donc prises en compte, sans jamais être modélisées. L'idée vient de @liang1986.
+
+**Pour les tests**, on compare la statistique $t$ à une loi de Student à $G - 1$ degrés de liberté, et non $n - k$. C'est un usage prudent, pas un résultat exact.
+
+### À quel niveau regrouper ?
+
+Élève, classe, école, ville : quel groupe choisir ? @abadie2023 proposent de partir de la façon dont les données sont nées :
+
+1. **Le tirage.** A-t-on tiré des écoles, puis des élèves ? Alors on regroupe par école.
+2. **La décision étudiée.** La politique s'applique-t-elle à toute une commune ? Alors on regroupe au moins par commune.
+
+Si l'on a tiré des individus au hasard et décidé pour chacun séparément, il n'y a pas lieu de regrouper, même si leurs résultats se ressemblent. À l'inverse, il ne faut pas monter trop haut : regrouper par région ne laisse parfois que cinq ou six groupes.
+
+## Le calcul à la main {#sec-05-main}
+
+Huit élèves, dans quatre écoles, **construits pour l'exercice**. Les écoles 3 et 4 suivent un programme ($x = 1$), les écoles 1 et 2 non ($x = 0$).
+
+| École | Programme $x$ | Notes des élèves | Moyenne |
+|:--|--:|--:|--:|
+| 1 | 0 | 8 et 10 | 9 |
+| 2 | 0 | 12 et 14 | 13 |
+| 3 | 1 | 13 et 15 | 14 |
+| 4 | 1 | 17 et 19 | 18 |
+
+: Quatre écoles de deux élèves {tbl-colwidths="[20,25,33,22]"}
+
+**Étape 1. La pente.** Sans programme, la moyenne est 11 ; avec, elle est 16. Donc $\hat\beta_1 = 5$.
+
+**Étape 2. Les résidus.** $(-3, -1)$, $(1, 3)$, $(-3, -1)$, $(1, 3)$. Dans une école, ils ont toujours le même signe.
+
+**Étape 3. L'écart-type classique.** La somme des carrés est 40, donc $s^2 = \frac{40}{6} = 6{,}67$. Comme $S = 8 \times \frac14 = 2$, l'écart-type est $\sqrt{6{,}67/2} = 1{,}83$, et $t = 2{,}74$. Le seuil à 6 degrés de liberté est 2,45 : **on conclut à un effet**.
+
+**Étape 4. Une somme par école.** Avec $z = \mp\frac12$, les sommes $\sum_i z_{ig}\hat e_{ig}$ valent $2$, $-2$, $-2$ et $2$. La somme de leurs carrés est 16.
+
+**Étape 5. L'écart-type par grappes.**
+
+$$
+\hat V = \underbrace{\frac43 \times \frac76}_{c \,=\, 1{,}56} \times \frac{16}{2^2} = 6{,}22 , \qquad \text{écart-type} = 2{,}49 , \qquad t = \frac{5}{2{,}49} = 2{,}00 .
+$$
+
+Le seuil à $G - 1 = 3$ degrés de liberté est 3,18 : **on ne conclut plus**. Le programme n'a peut-être aucun effet : il n'y a que deux écoles de chaque côté.
+
+**Étape 6. La corrélation.** $W = \frac84 = 2$ et $B = \frac{2 \times 16}{3} = 10{,}67$. Donc $\hat\rho = \frac{10{,}67 - 2}{10{,}67 + 2} = 0{,}68$. Le facteur de Moulton est $1 + 0{,}68 = 1{,}68$ : l'écart-type classique serait à multiplier par $\sqrt{1{,}68} = 1{,}30$, soit 2,37.
+
+## La vérification dans trois langages {#sec-05-codes}
+
+On explique la note totale (lecture et mathématiques) par trois variables, l'une après l'autre : être une fille, être dans une petite classe, être dans une école rurale.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="grappes.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="grappes.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="grappes.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-05-interpretation}
+
+### Trois variables, trois réponses
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Variable | Pente | Classique | Par école | Rapport | Prévu par (5.4) |
+|:---|--:|--:|--:|--:|--:|
+| fille | 13,7 | 1,93 | 1,94 | 1,01 | 0,99 |
+| petite classe | 13,7 | 2,11 | 3,82 | 1,81 | 1,11 |
+| école rurale | 7,6 | 1,94 | 8,02 | 4,13 | 4,22 |
+
+: Écarts-types de la pente, 5 786 élèves dans 79 écoles {tbl-colwidths="[21,12,16,16,14,21]"}
+
+La corrélation intra-école des notes est $\hat\rho = 0{,}21$. Elle est à peu près la même pour les trois lignes. Pourtant les conséquences sont opposées.
+
+- **Fille.** Chaque école accueille des filles et des garçons. On compare des élèves de la même école, et la correction est presque nulle.
+- **École rurale.** La variable ne change que d'une école à l'autre. L'écart-type est multiplié par **4,1**, comme le prévoit la formule de Moulton. La statistique $t$ passe de 3,91 à 0,94. **Un effet « très significatif » ne se distingue plus du hasard.** Cela ne prouve pas qu'il est nul. Pour cette question, nous avons 79 informations, et non 5 786.
+- **Petite classe.** L'effet reste net, avec $t = 3{,}60$. Mais l'écart-type augmente de 81 %, bien plus que les 11 % prévus par (5.4). Cette formule suppose la même corrélation partout. Or les élèves d'une même classe partagent en plus leur enseignant, et l'effet peut changer d'une école à l'autre. L'écart-type par grappes n'a pas besoin de cette hypothèse.
+
+![À gauche : la moyenne de chacune des 79 écoles. Les écoles rurales et les autres se recouvrent largement ; les traits marquent la note moyenne de leurs élèves. À droite : l'écart-type classique et l'écart-type par école, pour les trois variables.](../../commun/figures/grappes){#fig-grappes fig-alt="À gauche, deux colonnes de points très dispersés, de moyennes voisines. À droite, des barres : les deux écarts-types sont égaux pour la variable fille, presque du simple au double pour petite classe, et du simple au quadruple pour école rurale." width=100%}
+
+### Un regroupement trop fin trompe aussi
+
+Que se passe-t-il si l'on regroupe par école **et** par type de classe, petite ou non ? On obtient 158 grappes au lieu de 79, et l'écart-type de « petite classe » passe de 3,82 à **6,34**. Il augmente !
+
+La raison est instructive. L'expérience compare des classes **de la même école**. Une bonne école élève à la fois la moyenne de sa petite classe et celle des autres : dans la différence, cet effet disparaît. En séparant les deux, on oublie qu'elles varient ensemble, et l'on surestime l'incertitude. On regroupe donc par école, le niveau où le hasard a joué.
+
+## Les limites {#sec-05-limites}
+
+1. **Peu de groupes, écart-type trop petit.** Avec 5, 10 ou même 30 groupes, le test rejette encore trop souvent, surtout si les groupes ont des tailles très différentes ou si peu d'entre eux sont traités. @cameron2008 proposent un rééchantillonnage adapté (*wild cluster bootstrap*), et @mackinnon2023 font le point sur la pratique.
+2. **Aucun seuil magique.** On lit souvent « 40 ou 50 groupes ». C'est un ordre de grandeur, pas un théorème.
+3. **Un écart-type ne corrige pas un biais.** Si les écoles rurales accueillent d'autres familles, la pente mélange deux effets, quel que soit l'écart-type.
+4. **La mémoire compte aussi.** Quand on suit les mêmes régions pendant plusieurs années, les erreurs d'une région sont liées dans le temps. @bertrand2004 ont simulé des lois qui n'existent pas, et des tests naïfs leur trouvaient un effet jusque dans 45 % des cas. On regroupe alors par région, toutes années réunies.
+5. **Deux regroupements à la fois** (par exemple par pays et par année) demandent une autre formule [@cameron2011]. Pour un panorama complet, voir @cameron2015.
+
+## Exercices {#sec-05-exercices}
+
+::: {#exr-enquete}
+## Application : préparer une enquête
+
+On peut interroger 1 000 ménages. Avec $\rho = 0{,}1$, combien d'observations indépendantes obtient-on avec 50 villages de 20 ménages ? avec 100 villages de 10 ? avec 20 villages de 50 ? Quel plan choisir, et pourquoi ne le choisit-on pas toujours ?
+:::
+
+::: {#exr-equilibre}
+## Application : une variable répartie de la même façon partout
+
+Chaque groupe de taille $m$ (paire) contient une moitié de filles. Montrer que $\sum_iz_{ig} = 0$ dans chaque groupe, puis que $\rho_x = -\frac{1}{m-1}$. Que vaut le facteur de Moulton ? L'écart-type classique est-il trop petit ou trop grand ?
+:::
+
+::: {#exr-un-seul}
+## Application : les cas extrêmes
+
+Que devient la formule (5.6) si chaque observation forme son propre groupe ? Et si toutes les observations forment un seul groupe ?
+:::
+
+::: {#exr-moyennes}
+## Application : régresser les moyennes
+
+Dans l'exemple à la main, faire la régression sur les quatre **moyennes** d'école. Calculer la pente, son écart-type classique et $t$. Comparer au seuil à 2 degrés de liberté, 4,30.
+:::
+
+::: {#exr-niveau}
+## Avancé : pourquoi un regroupement trop fin surestime ici
+
+Dans l'école $g$, la moyenne de la petite classe est $\mu + \delta + a_g + c_{g1}$ et celle d'une classe normale est $\mu + a_g + c_{g0}$. Les effets $a_g$ et $c$ sont indépendants, de variances $\tau^2$ et $\kappa^2$. Calculer la vraie variance de la différence dans une école, puis celle que l'on obtient en traitant les deux classes comme indépendantes.
+:::
+
+## Corrigés {#sec-05-corriges}
+
+**@Exr-enquete.** On divise 1 000 par $1 + (m-1)\rho$. Avec $m = 20$ : 2,9, soit 345. Avec $m = 10$ : 1,9, soit 526. Avec $m = 50$ : 5,9, soit 169. Il vaut mieux visiter beaucoup de villages et peu de ménages dans chacun. Mais se rendre dans un nouveau village coûte bien plus cher qu'interroger un ménage de plus : on cherche un compromis.
+
+**@Exr-equilibre.** La moyenne générale de $x$ est $\frac12$, donc $z = \pm\frac12$, avec autant de $+$ que de $-$ dans chaque groupe : la somme est nulle. En l'élevant au carré, $0 = \sum_iz_{ig}^2 + \sum_{i\neq j}z_{ig}z_{jg}$. En additionnant les groupes, $\sum_g\sum_{i\neq j}z_{ig}z_{jg} = -S$, donc $\rho_x = -\frac{1}{m-1}$. Le facteur est $1 - \rho_u$. Il est plus petit que 1 : l'écart-type classique est trop **grand**, car il compte l'effet d'école, qui disparaît dans la comparaison.
+
+**@Exr-un-seul.** Avec un groupe par observation, $s_gs_g' = \hat e_i^2x_ix_i'$ et $G = n$ : on retrouve le sandwich du chapitre 2, multiplié par $\frac{n}{n-k}$ (la version HC1). Avec un seul groupe, $s_1 = X'\hat e = 0$ : la variance estimée est nulle, ce qui est absurde. Il faut au moins deux groupes, et en pratique beaucoup plus.
+
+**@Exr-moyennes.** Les moyennes sont 9 et 13, puis 14 et 18. La pente est encore 5. Les résidus sont $\pm2$, de somme des carrés 16, donc $s^2 = \frac{16}{2} = 8$. Comme $S = 1$, l'écart-type est $\sqrt8 = 2{,}83$ et $t = 1{,}77$, loin de 4,30. Quand $x$ est constant dans des groupes de même taille, les moyennes contiennent toute l'information sur la pente.
+
+**@Exr-niveau.** La différence est $\delta + c_{g1} - c_{g0}$, de variance $2\kappa^2$ : l'effet $a_g$ a disparu. Si l'on traite les deux classes comme indépendantes, on additionne leurs variances et l'on trouve $2(\kappa^2 + \tau^2)$. On surestime de $2\tau^2$, et d'autant plus que les écoles sont différentes.
+
+## Synthèse {#sec-05-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| Un groupe répète l'information | $1 + (m-1)\rho$ | un petit $\rho$ suffit |
+| Tout dépend de la variable | $1 + (m-1)\rho_x\rho_u$ | maximal si $x$ est commun au groupe |
+| Additionner, puis élever au carré | $s_g = X_g'\hat e_g$ | aucune forme supposée |
+| Compter les groupes, pas les lignes | loi de Student, $G - 1$ | il en faut beaucoup |
+| Choisir le niveau | tirage et décision | ni trop fin, ni trop large |
+
+: Ce qu'il faut retenir {tbl-colwidths="[36,32,32]"}

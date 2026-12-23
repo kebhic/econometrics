@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.14.0, 23 décembre 2026
+
+- D-DIA, chapitre 5, « Inférence par grappes », sur l'expérience STAR : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Nouveau jeu de données : notes de 5 786 élèves de maternelle dans 79 écoles.
+- Figure interactive « Quand les voisins se ressemblent » et calculateur « Combien valent vos observations ? », pour préparer une enquête.
+- L'outil « Quel écart-type choisir ? » renvoie désormais au chapitre 5 pour les données en groupes.
+
 ## 0.13.0, 23 décembre 2026
 
 - D-DIA, chapitre 4, « Moindres carrés généralisés » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
