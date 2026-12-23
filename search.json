@@ -1,0 +1,1418 @@
+[
+  {
+    "objectID": "lecture/d-reg/02-projection.html",
+    "href": "lecture/d-reg/02-projection.html",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "",
+    "text": "À la fin de ce chapitre, vous saurez\n\nécrire le problème des moindres carrés avec des matrices ;\ndémontrer que sa solution est une projection orthogonale ;\ncalculer cette solution à la main sur cinq ménages ;\nla vérifier en R, en Python et en Julia, puis l’appliquer à 235 ménages réels ;\ndire ce que le résultat ne prouve pas."
+  },
+  {
+    "objectID": "lecture/d-reg/02-projection.html#sec-probleme",
+    "href": "lecture/d-reg/02-projection.html#sec-probleme",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "Le problème économique",
+    "text": "Le problème économique\nQuand le revenu d’un ménage augmente, sa dépense alimentaire augmente aussi, mais moins vite. La part du budget consacrée à l’alimentation diminue donc. C’est la loi d’Engel, l’une des plus anciennes régularités quantitatives de l’économie.\nPour l’examiner, on observe \\(n\\) ménages. Le ménage \\(i\\) a un revenu \\(x_i\\) et une dépense alimentaire \\(y_i\\). On cherche la droite qui résume le mieux le nuage des points \\((x_i, y_i)\\). Deux questions se posent alors : que veut dire « le mieux », et comment trouver cette droite ?"
+  },
+  {
+    "objectID": "lecture/d-reg/02-projection.html#sec-modele",
+    "href": "lecture/d-reg/02-projection.html#sec-modele",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "Le modèle",
+    "text": "Le modèle\nOn écrit, pour chaque ménage,\n\\[\ny_i = \\beta_0 + \\beta_1 x_i + u_i, \\qquad i = 1, \\dots, n .\n\\tag{2.1}\n\\]\n\nLes éléments du modèle\n\n\n\n\n\n\n\nSymbole\nNom\nSens économique\n\n\n\n\n\\(y_i\\)\nvariable expliquée (dependent variable)\ndépense alimentaire du ménage \\(i\\)\n\n\n\\(x_i\\)\nvariable explicative (regressor)\nrevenu du ménage \\(i\\)\n\n\n\\(\\beta_0\\)\nconstante (intercept)\nordonnée à l’origine de la droite\n\n\n\\(\\beta_1\\)\npente (slope)\npart d’un franc supplémentaire consacrée à l’alimentation\n\n\n\\(u_i\\)\nterme d’erreur (error term)\ntout ce qui agit sur \\(y_i\\) sans passer par la droite\n\n\n\nSi la constante \\(\\beta_0\\) est positive, la part \\(y/x = \\beta_1 + \\beta_0/x\\) diminue quand \\(x\\) augmente. Dans ce modèle, la loi d’Engel s’écrit donc \\(\\beta_0 &gt; 0\\). L’hypothèse économique est devenue une restriction sur un paramètre.\nLes \\(n\\) équations (2.1) s’écrivent ensemble :\n\\[\n\\underbrace{\\begin{pmatrix} y_1 \\\\ y_2 \\\\ \\vdots \\\\ y_n \\end{pmatrix}}_{y \\; (n \\times 1)}\n=\n\\underbrace{\\begin{pmatrix} 1 & x_1 \\\\ 1 & x_2 \\\\ \\vdots & \\vdots \\\\ 1 & x_n \\end{pmatrix}}_{X \\; (n \\times k)}\n\\underbrace{\\begin{pmatrix} \\beta_0 \\\\ \\beta_1 \\end{pmatrix}}_{\\beta \\; (k \\times 1)}\n+\n\\underbrace{\\begin{pmatrix} u_1 \\\\ u_2 \\\\ \\vdots \\\\ u_n \\end{pmatrix}}_{u \\; (n \\times 1)}\n\\qquad\\text{soit}\\qquad y = X\\beta + u .\n\\tag{2.2}\n\\]\nIci \\(k = 2\\). Tout ce qui suit reste vrai pour un nombre \\(k\\) quelconque de colonnes."
+  },
+  {
+    "objectID": "lecture/d-reg/02-projection.html#sec-hypotheses",
+    "href": "lecture/d-reg/02-projection.html#sec-hypotheses",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "Les hypothèses",
+    "text": "Les hypothèses\nOn sépare ce qui sert à calculer de ce qui sert à interpréter.\n\nLe rôle de chaque hypothèse\n\n\n\n\n\n\n\n\nHypothèse\nSert à\n\n\n\n\nH1\nles colonnes de \\(X\\) sont linéairement indépendantes : \\(\\operatorname{rang}(X) = k\\)\nobtenir une solution unique\n\n\nH2\n\\(\\mathbb E(u \\mid X) = 0\\)\nun estimateur sans biais de \\(\\beta\\)\n\n\nH3\n\\(\\mathbb V(u \\mid X) = \\sigma^2 I_n\\)\nla formule classique de la variance\n\n\n\nLa géométrie de ce chapitre ne demande que H1. C’est un point essentiel : on peut toujours calculer une droite des moindres carrés, même quand elle n’a aucun sens causal."
+  },
+  {
+    "objectID": "lecture/d-reg/02-projection.html#sec-methode",
+    "href": "lecture/d-reg/02-projection.html#sec-methode",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "La méthode : minimiser une distance",
+    "text": "La méthode : minimiser une distance\nPour un vecteur \\(b\\) quelconque, les écarts entre les observations et la droite forment le vecteur \\(y - Xb\\). Le critère des moindres carrés est le carré de sa longueur :\n\\[\nS(b) = \\lVert y - Xb \\rVert^2 = \\sum_{i=1}^{n} (y_i - b_0 - b_1 x_i)^2 .\n\\tag{2.3}\n\\]\nQuand \\(b\\) varie, \\(Xb\\) décrit un sous-espace de \\(\\mathbb R^n\\) : l’espace engendré par les colonnes de \\(X\\), noté \\(\\mathcal C(X)\\). Minimiser \\(S(b)\\), c’est donc chercher le point de \\(\\mathcal C(X)\\) le plus proche de \\(y\\). La géométrie donne la réponse : c’est le pied de la perpendiculaire.\n\n\n\n\n\n\nFigure 1: Le vecteur \\(y\\), sa projection \\(\\hat y\\) sur l’espace des colonnes de \\(X\\), et le résidu \\(\\hat e\\), perpendiculaire à cet espace.\n\n\n\n\nDéfinition 1 (Projecteur orthogonal) Une matrice carrée \\(P\\) est un projecteur orthogonal si elle est idempotente, \\(P^2 = P\\), et symétrique, \\(P' = P\\).\n\n\nThéorème 1 (Les moindres carrés sont une projection) Sous H1, le critère \\(S(b)\\) admet un minimum unique \\(\\hat\\beta\\). Il est caractérisé par l’orthogonalité des résidus aux colonnes de \\(X\\) :\n\\[\nX'(y - X\\hat\\beta) = 0 ,\n\\tag{2.4}\n\\]\nc’est-à-dire par les équations normales\n\\[\nX'X \\hat\\beta = X'y ,\n\\tag{2.5}\n\\]\ndont la solution est\n\\[\n\\hat\\beta = (X'X)^{-1} X'y .\n\\tag{2.6}\n\\]\n\n\nPreuve. La matrice \\(X'X\\) est inversible. Soit \\(c\\) tel que \\(X'Xc = 0\\). Alors \\(c'X'Xc = \\lVert Xc \\rVert^2 = 0\\), donc \\(Xc = 0\\). Les colonnes de \\(X\\) étant indépendantes (H1), \\(c = 0\\). La matrice carrée \\(X'X\\) est donc inversible, et (2.6) définit un vecteur \\(\\hat\\beta\\) et un seul, qui vérifie (2.5) et (2.4).\nCe vecteur minimise \\(S\\). Posons \\(\\hat e = y - X\\hat\\beta\\). Pour tout \\(b\\),\n\\[\ny - Xb = \\hat e + X(\\hat\\beta - b).\n\\]\nOn prend le carré de la norme. Le double produit \\(2\\,\\hat e' X (\\hat\\beta - b)\\) est nul d’après (2.4). Il reste\n\\[\nS(b) = \\lVert \\hat e \\rVert^2 + \\lVert X(\\hat\\beta - b) \\rVert^2 \\;\\geq\\; \\lVert \\hat e \\rVert^2 = S(\\hat\\beta).\n\\]\nIl est le seul. L’égalité demande \\(X(\\hat\\beta - b) = 0\\), donc \\(b = \\hat\\beta\\) d’après H1.\n\nAucune dérivée n’a été nécessaire, et la démonstration établit directement un minimum global.\n\nProposition 1 (Les deux projecteurs) Sous H1, posons\n\\[\nH = X(X'X)^{-1}X' , \\qquad M = I_n - H .\n\\tag{2.7}\n\\]\nAlors : (a) \\(H\\) et \\(M\\) sont des projecteurs orthogonaux ; (b) \\(\\hat y = Hy\\) et \\(\\hat e = My\\) ; (c) \\(HX = X\\), \\(MX = 0\\) et \\(HM = 0\\) ; (d) \\(\\operatorname{tr}(H) = k\\) et \\(\\operatorname{tr}(M) = n - k\\).\n\n\nPreuve. (a) \\(H\\) est symétrique, car \\((X'X)^{-1}\\) l’est. De plus \\(H^2 = X(X'X)^{-1}X'X(X'X)^{-1}X' = H\\). Ensuite \\(M' = M\\) et \\(M^2 = I_n - 2H + H^2 = I_n - H = M\\). (b) \\(\\hat y = X\\hat\\beta = Hy\\) d’après (2.6), puis \\(\\hat e = y - \\hat y = My\\). (c) \\(HX = X(X'X)^{-1}X'X = X\\), donc \\(MX = 0\\) ; et \\(HM = H - H^2 = 0\\). (d) La trace est invariante par permutation circulaire : \\(\\operatorname{tr}(H) = \\operatorname{tr}\\big((X'X)^{-1}X'X\\big) = \\operatorname{tr}(I_k) = k\\), et \\(\\operatorname{tr}(M) = n - k\\).\n\nLa matrice \\(H\\) « met un chapeau » sur \\(y\\), d’où son nom anglais de hat matrix. Le point (d) explique le nombre de degrés de liberté : les résidus vivent dans un espace de dimension \\(n - k\\). Sous H2 et H3, on en déduit que\n\\[\ns^2 = \\frac{\\hat e'\\hat e}{n - k}, \\qquad \\widehat{\\mathbb V}(\\hat\\beta \\mid X) = s^2 (X'X)^{-1}\n\\tag{2.8}\n\\]\nsont des estimateurs sans biais de \\(\\sigma^2\\) et de la variance de \\(\\hat\\beta\\). Si H3 est fausse, la seconde formule ne convient plus. White (1980) en propose une qui reste convergente ; avec la correction de taille finie \\(n/(n-k)\\), étudiée par MacKinnon & White (1985), elle s’écrit\n\\[\n\\widehat{\\mathbb V}_{\\mathrm{HC1}}(\\hat\\beta) = \\frac{n}{n-k}\\,(X'X)^{-1}\\Big(\\sum_{i=1}^n \\hat e_i^{\\,2}\\, x_i^{\\vphantom{\\prime}} x_i'\\Big)(X'X)^{-1},\n\\tag{2.9}\n\\]\noù \\(x_i'\\) désigne ici la \\(i\\)-ième ligne de \\(X\\). Enfin, si \\(X\\) contient une colonne de 1, le théorème de Pythagore appliqué aux écarts à la moyenne donne\n\\[\n\\underbrace{\\sum (y_i - \\bar y)^2}_{\\text{SCT}} = \\underbrace{\\sum (\\hat y_i - \\bar y)^2}_{\\text{SCE}} + \\underbrace{\\sum \\hat e_i^{\\,2}}_{\\text{SCR}} , \\qquad R^2 = 1 - \\frac{\\text{SCR}}{\\text{SCT}} .\n\\tag{2.10}\n\\]"
+  },
+  {
+    "objectID": "lecture/d-reg/02-projection.html#sec-main",
+    "href": "lecture/d-reg/02-projection.html#sec-main",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "Le calcul à la main",
+    "text": "Le calcul à la main\nPrenons cinq ménages. Ces nombres sont construits pour l’exercice ; les données réelles viennent ensuite. Revenus et dépenses sont en centaines de francs :\n\\[\nx = (2,\\ 4,\\ 6,\\ 8,\\ 10)', \\qquad y = (2,\\ 3,\\ 3,\\ 5,\\ 7)' .\n\\]\nÉtape 1. Les matrices.\n\\[\nX = \\begin{pmatrix} 1 & 2 \\\\ 1 & 4 \\\\ 1 & 6 \\\\ 1 & 8 \\\\ 1 & 10 \\end{pmatrix}, \\qquad\nX'X = \\begin{pmatrix} 5 & 30 \\\\ 30 & 220 \\end{pmatrix}, \\qquad\nX'y = \\begin{pmatrix} 20 \\\\ 144 \\end{pmatrix} .\n\\]\nLe terme 220 est \\(2^2 + 4^2 + 6^2 + 8^2 + 10^2\\). Le terme 144 est \\(2 \\cdot 2 + 4 \\cdot 3 + 6 \\cdot 3 + 8 \\cdot 5 + 10 \\cdot 7\\).\nÉtape 2. L’inverse. Le déterminant vaut \\(5 \\times 220 - 30^2 = 200\\), donc\n\\[\n(X'X)^{-1} = \\frac{1}{200}\\begin{pmatrix} 220 & -30 \\\\ -30 & 5 \\end{pmatrix} .\n\\]\nÉtape 3. Les coefficients, par l’équation (2.6) :\n\\[\n\\hat\\beta = \\frac{1}{200}\\begin{pmatrix} 220 \\times 20 - 30 \\times 144 \\\\ -30 \\times 20 + 5 \\times 144 \\end{pmatrix}\n= \\frac{1}{200}\\begin{pmatrix} 80 \\\\ 120 \\end{pmatrix} = \\begin{pmatrix} 0{,}4 \\\\ 0{,}6 \\end{pmatrix} .\n\\]\nÉtape 4. La projection et le résidu.\n\\[\n\\hat y = \\begin{pmatrix} 1{,}6 \\\\ 2{,}8 \\\\ 4{,}0 \\\\ 5{,}2 \\\\ 6{,}4 \\end{pmatrix}, \\qquad\n\\hat e = y - \\hat y = \\begin{pmatrix} 0{,}4 \\\\ 0{,}2 \\\\ -1{,}0 \\\\ -0{,}2 \\\\ 0{,}6 \\end{pmatrix} .\n\\]\nÉtape 5. Le contrôle de l’orthogonalité (2.4). La somme des résidus est \\(0{,}4 + 0{,}2 - 1 - 0{,}2 + 0{,}6 = 0\\). Leur produit scalaire avec \\(x\\) est \\(0{,}8 + 0{,}8 - 6 - 1{,}6 + 6 = 0\\). Le résidu est bien perpendiculaire aux deux colonnes de \\(X\\).\nÉtape 6. La matrice \\(H\\). Avec \\(\\bar x = 6\\) et \\(\\sum (x_i - \\bar x)^2 = 40\\), son terme général est \\(h_{ij} = \\tfrac15 + \\tfrac{(x_i - 6)(x_j - 6)}{40}\\) :\n\\[\nH = \\begin{pmatrix}\n0{,}6 & 0{,}4 & 0{,}2 & 0 & -0{,}2 \\\\\n0{,}4 & 0{,}3 & 0{,}2 & 0{,}1 & 0 \\\\\n0{,}2 & 0{,}2 & 0{,}2 & 0{,}2 & 0{,}2 \\\\\n0 & 0{,}1 & 0{,}2 & 0{,}3 & 0{,}4 \\\\\n-0{,}2 & 0 & 0{,}2 & 0{,}4 & 0{,}6\n\\end{pmatrix}, \\qquad \\operatorname{tr}(H) = 0{,}6 + 0{,}3 + 0{,}2 + 0{,}3 + 0{,}6 = 2 = k .\n\\]\nÉtape 7. L’ajustement. \\(\\text{SCR} = 0{,}16 + 0{,}04 + 1 + 0{,}04 + 0{,}36 = 1{,}6\\) ; \\(\\text{SCT} = 4 + 1 + 1 + 1 + 9 = 16\\). Donc \\(R^2 = 1 - 1{,}6/16 = 0{,}9\\) et \\(s^2 = 1{,}6/3 \\approx 0{,}533\\).\nLecture. Sur 100 francs de revenu supplémentaire, 60 vont à l’alimentation. La constante est positive : la part alimentaire prédite passe de \\(0{,}4/2 + 0{,}6 = 80\\ \\%\\) pour le ménage le plus pauvre à \\(0{,}4/10 + 0{,}6 = 64\\ \\%\\) pour le plus riche."
+  },
+  {
+    "objectID": "lecture/d-reg/02-projection.html#sec-codes",
+    "href": "lecture/d-reg/02-projection.html#sec-codes",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "La vérification dans trois langages",
+    "text": "La vérification dans trois langages\nLe même calcul est maintenant appliqué à 235 ménages ouvriers européens du XIXe siècle. Ces données ont été utilisées par Koenker & Bassett (1982), puis par Koenker & Hallock (2001). Chaque script suit les équations (2.6) à (2.10) sans aucun package d’économétrie.\n\nRPythonJulia\n\n\n\n\nR : mco.R\n\n# Moindres carrés en R de base, équations (2.6) à (2.10)\nd &lt;- read.csv(\"../donnees/engel.csv\")\ny &lt;- d$alimentation\nX &lt;- cbind(1, d$revenu)\nn &lt;- nrow(X); k &lt;- ncol(X)\n\ndecomposition &lt;- qr(X)                    # X = QR\nb  &lt;- qr.coef(decomposition, y)           # coefficients\ne  &lt;- y - X %*% b                         # résidus\ns2 &lt;- sum(e^2) / (n - k)                  # variance estimée\nA  &lt;- chol2inv(qr.R(decomposition))       # (X'X)^{-1}\nV  &lt;- s2 * A                              # variance classique\nW  &lt;- n / (n - k) * A %*% crossprod(X * as.vector(e)) %*% A   # variance HC1\nR2 &lt;- 1 - sum(e^2) / sum((y - mean(y))^2)\n\nres &lt;- c(constante = b[1], pente = b[2],\n         et_constante = sqrt(V[1, 1]), et_pente = sqrt(V[2, 2]),\n         hc1_pente = sqrt(W[2, 2]), R2 = R2,\n         orthogonalite = max(abs(crossprod(X, e))) / sum(abs(X * as.vector(y))))\ncat(sprintf(\"%-14s %.10g\\n\", names(res), res), sep = \"\")\n\nSortie R\n\nconstante      147.4753887\npente          0.4851784236\net_constante   15.95707809\net_pente       0.01436638166\nhc1_pente      0.05199413686\nR2             0.8303645671\northogonalite  1.369811955e-16\n\n\n\n\n\nPython : mco.py\n\n# Moindres carrés avec NumPy, équations (2.6) à (2.10)\nimport numpy as np\n\nd = np.genfromtxt(\"../donnees/engel.csv\", delimiter=\",\", names=True)\ny = d[\"alimentation\"]\nX = np.column_stack([np.ones(len(y)), d[\"revenu\"]])\nn, k = X.shape\n\nQ, R = np.linalg.qr(X)                    # X = QR\nb = np.linalg.solve(R, Q.T @ y)           # coefficients\ne = y - X @ b                             # résidus\ns2 = e @ e / (n - k)                      # variance estimée\nRi = np.linalg.inv(R)\nA = Ri @ Ri.T                             # (X'X)^{-1}\nV = s2 * A                                # variance classique\nXe = X * e[:, None]\nW = n / (n - k) * A @ (Xe.T @ Xe) @ A     # variance HC1\nR2 = 1 - e @ e / np.sum((y - y.mean())**2)\n\nres = {\"constante\": b[0], \"pente\": b[1],\n       \"et_constante\": np.sqrt(V[0, 0]), \"et_pente\": np.sqrt(V[1, 1]),\n       \"hc1_pente\": np.sqrt(W[1, 1]), \"R2\": R2,\n       \"orthogonalite\": np.abs(X.T @ e).max() / np.abs(X * y[:, None]).sum()}\nfor nom, v in res.items():\n    print(f\"{nom:&lt;14} {v:.10g}\")\n\nSortie Python\n\nconstante      147.4753887\npente          0.4851784236\net_constante   15.95707809\net_pente       0.01436638166\nhc1_pente      0.05199413686\nR2             0.8303645671\northogonalite  3.229793559e-16\n\n\n\n\n\nJulia : mco.jl\n\n# Moindres carrés en Julia, bibliothèque standard, équations (2.6) à (2.10)\nusing LinearAlgebra, Statistics, DelimitedFiles, Printf\n\nd, _ = readdlm(\"../donnees/engel.csv\", ',', Float64, header = true)\ny = d[:, 2]\nX = [ones(length(y)) d[:, 1]]\nn, k = size(X)\n\nF  = qr(X)                                # X = QR\nb  = F \\ y                                # coefficients\ne  = y - X * b                            # résidus\ns2 = dot(e, e) / (n - k)                  # variance estimée\nRi = inv(UpperTriangular(F.R))\nA  = Ri * Ri'                             # (X'X)^{-1}\nV  = s2 * A                               # variance classique\nW  = n / (n - k) * A * ((X .* e)' * (X .* e)) * A    # variance HC1\nR2 = 1 - dot(e, e) / sum(abs2, y .- mean(y))\n\nres = [\"constante\" =&gt; b[1], \"pente\" =&gt; b[2],\n       \"et_constante\" =&gt; sqrt(V[1, 1]), \"et_pente\" =&gt; sqrt(V[2, 2]),\n       \"hc1_pente\" =&gt; sqrt(W[2, 2]), \"R2\" =&gt; R2,\n       \"orthogonalite\" =&gt; maximum(abs, X' * e) / sum(abs, X .* y)]\nfor (nom, v) in res\n    @printf(\"%-14s %.10g\\n\", nom, v)\nend\n\nSortie Julia\n\nconstante      147.4753887\npente          0.4851784236\net_constante   15.95707809\net_pente       0.01436638166\nhc1_pente      0.05199413686\nR2             0.8303645671\northogonalite  2.088838401e-16\n\n\n\n\nLes trois langages donnent les mêmes dix chiffres significatifs. Seule la dernière ligne diffère : elle mesure l’orthogonalité (2.4), nulle en théorie, et ne contient que des erreurs d’arrondi de l’ordre de \\(10^{-16}\\).\nPourquoi la décomposition QR ? Les scripts n’inversent pas \\(X'X\\) directement pour obtenir \\(\\hat\\beta\\). Former \\(X'X\\) élève au carré le conditionnement de \\(X\\) (en norme 2), donc amplifie les erreurs d’arrondi quand les colonnes sont presque colinéaires. En écrivant \\(X = QR\\), avec \\(Q'Q = I_k\\) et \\(R\\) triangulaire inversible, l’équation (2.5) devient \\(R\\hat\\beta = Q'y\\). C’est la voie suivie par la fonction lm de R et par l’opérateur \\ de Julia pour une matrice rectangulaire ; numpy.linalg.lstsq utilise une décomposition en valeurs singulières."
+  },
+  {
+    "objectID": "lecture/d-reg/02-projection.html#sec-interpretation",
+    "href": "lecture/d-reg/02-projection.html#sec-interpretation",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "L’interprétation économique",
+    "text": "L’interprétation économique\n\n\n\n\n\n\nFigure 2: Dépense alimentaire et revenu de 235 ménages, avec la droite des moindres carrés.\n\n\n\nLa droite estimée est\n\\[\n\\widehat{\\text{alimentation}} = 147{,}48 + 0{,}485 \\times \\text{revenu}, \\qquad R^2 = 0{,}830, \\qquad n = 235 .\n\\]\n\nLa pente. Un franc de revenu en plus s’accompagne de 48,5 centimes de dépense alimentaire en plus, en moyenne dans cet échantillon.\nLa constante. Elle est positive et vaut plus de neuf fois son écart-type classique (15,96). La part alimentaire prédite diminue donc avec le revenu, conformément à la loi d’Engel. La valeur 147,48 n’est pas la dépense d’un ménage sans revenu : aucun ménage observé n’a un revenu inférieur à 377 francs.\nLa précision. L’écart-type classique de la pente est 0,0144. L’écart-type robuste HC1 est 0,0520, soit 3,6 fois plus. La figure montre pourquoi : la dispersion augmente avec le revenu, et H3 n’est pas crédible. C’est l’écart-type robuste qu’il faut publier."
+  },
+  {
+    "objectID": "lecture/d-reg/02-projection.html#sec-limites",
+    "href": "lecture/d-reg/02-projection.html#sec-limites",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "Les limites",
+    "text": "Les limites\n\nUne projection n’est pas une cause. L’équation (2.4) vaut pour n’importe quelles données. Lire \\(\\hat\\beta_1\\) comme un effet du revenu demande H2, qu’aucun calcul fait à partir de \\(\\hat e\\) ne peut vérifier : les résidus sont orthogonaux à \\(X\\) par construction.\nLa taille du ménage est absente. Si elle est liée au revenu et à la dépense alimentaire, la pente mélange les deux influences. Ce biais est étudié dans le volume D-DIA.\nLa moyenne ne dit pas tout. Quand la dispersion augmente avec le revenu, la relation peut différer entre petits et gros consommateurs. C’est l’objet de la régression quantile, que Koenker & Hallock (2001) illustrent précisément avec ces données.\nQuelques points pèsent lourd. Le ménage le plus riche (4 958 francs) est très éloigné des autres ; son poids \\(h_{ii}\\) dans la projection est élevé."
+  },
+  {
+    "objectID": "lecture/d-reg/02-projection.html#sec-exercices",
+    "href": "lecture/d-reg/02-projection.html#sec-exercices",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "Exercices",
+    "text": "Exercices\n\nExercice 1 (Application) Avec les cinq ménages de la section « Le calcul à la main », on ajoute 1 à chaque \\(y_i\\). Sans refaire l’étape 2, donner le nouveau \\(\\hat\\beta\\), puis les nouveaux résidus.\n\n\nExercice 2 (Application) On exprime le revenu en francs et non plus en centaines de francs, sans changer l’unité de \\(y\\). Que deviennent \\(\\hat\\beta_0\\), \\(\\hat\\beta_1\\), \\(\\hat y\\) et \\(R^2\\) ? Répondre d’abord par un argument géométrique.\n\n\nExercice 3 (Application) Montrer que \\(0 \\leq h_{ii} \\leq 1\\) pour tout \\(i\\). Quel est le ménage au plus fort levier dans l’exemple à cinq ménages ?\n\n\nExercice 4 (Avancé : théorème de Frisch-Waugh-Lovell) On partage \\(X = (X_1 \\; X_2)\\) et \\(\\hat\\beta = (\\hat\\beta_1', \\hat\\beta_2')'\\). Soit \\(M_1 = I_n - X_1(X_1'X_1)^{-1}X_1'\\). Montrer que \\(\\hat\\beta_2 = (X_2'M_1X_2)^{-1}X_2'M_1y\\), et que les résidus de la régression complète sont ceux de la régression de \\(M_1y\\) sur \\(M_1X_2\\).\n\n\nExercice 5 (Avancé) Soit \\(A\\) une matrice \\(k \\times k\\) inversible. Montrer que remplacer \\(X\\) par \\(XA\\) ne change ni \\(\\hat y\\) ni \\(\\hat e\\). En déduire l’exercice sur les unités."
+  },
+  {
+    "objectID": "lecture/d-reg/02-projection.html#sec-corriges",
+    "href": "lecture/d-reg/02-projection.html#sec-corriges",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "Corrigés",
+    "text": "Corrigés\nExercice 1. Le vecteur \\(y\\) devient \\(y + \\mathbf 1\\), et \\(\\mathbf 1\\) est la première colonne de \\(X\\). D’après (2.6), \\(\\hat\\beta\\) augmente de \\((X'X)^{-1}X'\\mathbf 1 = (1, 0)'\\). Le nouveau vecteur est donc \\((1{,}4\\,;\\ 0{,}6)'\\). Les résidus sont inchangés, car \\(M\\mathbf 1 = 0\\).\nExercice 2. Multiplier la colonne \\(x\\) par 100 ne change pas l’espace \\(\\mathcal C(X)\\). La projection \\(\\hat y\\), les résidus et \\(R^2\\) sont donc inchangés. Comme \\(\\hat\\beta_1 x\\) doit rester le même, \\(\\hat\\beta_1\\) est divisé par 100, soit 0,006 ; \\(\\hat\\beta_0 = 0{,}4\\) ne change pas.\nExercice 3. Comme \\(H = H'H\\), on a \\(h_{ii} = \\sum_j h_{ij}^2 = h_{ii}^2 + \\sum_{j \\neq i} h_{ij}^2 \\geq h_{ii}^2 \\geq 0\\). Donc \\(h_{ii} \\geq 0\\) et \\(h_{ii}(1 - h_{ii}) \\geq 0\\), d’où \\(h_{ii} \\leq 1\\). Dans l’exemple, les ménages 1 et 5, aux revenus extrêmes, ont le plus fort levier : 0,6.\nExercice 4. Partons de \\(y = X_1\\hat\\beta_1 + X_2\\hat\\beta_2 + \\hat e\\). On multiplie à gauche par \\(M_1\\). On a \\(M_1X_1 = 0\\), et \\(M_1\\hat e = \\hat e\\) puisque \\(X_1'\\hat e = 0\\). Donc \\[\nM_1y = M_1X_2\\hat\\beta_2 + \\hat e .\n\\] On multiplie par \\(X_2'\\). Comme \\(X_2'\\hat e = 0\\), il vient \\(X_2'M_1y = X_2'M_1X_2\\,\\hat\\beta_2\\). La matrice \\(X_2'M_1X_2 = (M_1X_2)'(M_1X_2)\\) est inversible : si \\(M_1X_2c = 0\\), alors \\(X_2c\\) appartient à \\(\\mathcal C(X_1)\\), donc \\(c = 0\\) d’après H1. On obtient la formule annoncée. Comme \\((M_1X_2)'\\hat e = X_2'M_1\\hat e = X_2'\\hat e = 0\\), l’égalité ci-dessus est la décomposition des moindres carrés de \\(M_1y\\) sur \\(M_1X_2\\) : les résidus sont les mêmes. Le résultat remonte à Frisch & Waugh (1933) pour une tendance linéaire ; Lovell (1963) l’a étendu.\nExercice 5. Tout vecteur \\(XAc\\) s’écrit \\(X(Ac)\\), et tout \\(Xc\\) s’écrit \\(XA(A^{-1}c)\\) : \\(\\mathcal C(XA) = \\mathcal C(X)\\). La projection sur un même espace est la même, donc \\(\\hat y\\) et \\(\\hat e\\) ne changent pas. Le changement d’unité est le cas \\(A = \\operatorname{diag}(1, 100)\\)."
+  },
+  {
+    "objectID": "lecture/d-reg/02-projection.html#sec-synthese",
+    "href": "lecture/d-reg/02-projection.html#sec-synthese",
+    "title": "Les moindres carrés comme projection orthogonale",
+    "section": "Synthèse",
+    "text": "Synthèse\n\nCe qu’il faut retenir, et sous quelle condition\n\n\n\n\n\n\n\nIdée\nÉcriture\nCondition\n\n\n\n\nLe résidu est perpendiculaire aux régresseurs\n\\(X'\\hat e = 0\\)\naucune\n\n\nLa solution est unique\n\\(\\hat\\beta = (X'X)^{-1}X'y\\)\nH1\n\n\nL’ajustement est une projection\n\\(\\hat y = Hy\\), \\(H^2 = H = H'\\)\nH1\n\n\nL’estimateur est sans biais\n\\(\\mathbb E(\\hat\\beta \\mid X) = \\beta\\)\nH1, H2\n\n\nLa variance classique est valable\n\\(s^2(X'X)^{-1}\\)\nH1, H2, H3"
+  },
+  {
+    "objectID": "gouvernance/suivi.html",
+    "href": "gouvernance/suivi.html",
+    "title": "Suivi du projet",
+    "section": "",
+    "text": "Ressources produites et contrôles réellement effectués\n\n\n\n\n\n\n\n\n\n\n\nRessource\nVersion\nStatut\nCompilation\nCalculs\nRéférences\nRelecture humaine\n\n\n\n\nD-REG-MAN\n0.1.0\nPremière version\nfait\nfait\nfait\nà faire\n\n\nD-REG-BEA-02\n0.1.0\nPremière version\nfait\nfait\nfait\nà faire\n\n\nD-REG-COD-02\n0.1.0\nPremière version\nfait\nfait\nfait\nà faire\n\n\nGOUV-DOSSIER\n0.1.0\nPremière version\nfait\nfait\nfait\nà faire",
+    "crumbs": [
+      "Suivi"
+    ]
+  },
+  {
+    "objectID": "gouvernance/suivi.html#ce-qui-existe",
+    "href": "gouvernance/suivi.html#ce-qui-existe",
+    "title": "Suivi du projet",
+    "section": "",
+    "text": "Ressources produites et contrôles réellement effectués\n\n\n\n\n\n\n\n\n\n\n\nRessource\nVersion\nStatut\nCompilation\nCalculs\nRéférences\nRelecture humaine\n\n\n\n\nD-REG-MAN\n0.1.0\nPremière version\nfait\nfait\nfait\nà faire\n\n\nD-REG-BEA-02\n0.1.0\nPremière version\nfait\nfait\nfait\nà faire\n\n\nD-REG-COD-02\n0.1.0\nPremière version\nfait\nfait\nfait\nà faire\n\n\nGOUV-DOSSIER\n0.1.0\nPremière version\nfait\nfait\nfait\nà faire",
+    "crumbs": [
+      "Suivi"
+    ]
+  },
+  {
+    "objectID": "gouvernance/suivi.html#ce-qui-est-en-cours-et-ce-qui-reste",
+    "href": "gouvernance/suivi.html#ce-qui-est-en-cours-et-ce-qui-reste",
+    "title": "Suivi du projet",
+    "section": "Ce qui est en cours et ce qui reste",
+    "text": "Ce qui est en cours et ce qui reste\n\nVolumes par statut\n\n\n\n\n\n\nStatut\nVolumes\n\n\n\n\nPlanifié\n50\n\n\nEn préparation\n1\n\n\n\nChapitres rédigés dans ce dépôt : 1 sur 395. Chapitres validés par un relecteur : 0.",
+    "crumbs": [
+      "Suivi"
+    ]
+  },
+  {
+    "objectID": "gouvernance/suivi.html#ce-qui-nécessite-une-vérification",
+    "href": "gouvernance/suivi.html#ce-qui-nécessite-une-vérification",
+    "title": "Suivi du projet",
+    "section": "Ce qui nécessite une vérification",
+    "text": "Ce qui nécessite une vérification\nLes ressources en « Première version » attendent une relecture ligne à ligne par un spécialiste.",
+    "crumbs": [
+      "Suivi"
+    ]
+  },
+  {
+    "objectID": "gouvernance/suivi.html#prochaines-étapes",
+    "href": "gouvernance/suivi.html#prochaines-étapes",
+    "title": "Suivi du projet",
+    "section": "Prochaines étapes",
+    "text": "Prochaines étapes\n\nAccepter ou amender les décisions DEC-001 à DEC-010.\nChoisir la licence.\nSauvegarder les sources des manuels existants dans un dépôt.\nOuvrir le volume pilote D-REG.",
+    "crumbs": [
+      "Suivi"
+    ]
+  },
+  {
+    "objectID": "gouvernance/prototype.html",
+    "href": "gouvernance/prototype.html",
+    "title": "Livrable 8 : prototype",
+    "section": "",
+    "text": "Les huit éléments demandés\n\n\n\n\n\n\n\nDemande de la vision\nRéponse\nOù\n\n\n\n\npage d’accueil professionnelle\nl’étagère des 51 volumes, avec leur état réel\naccueil\n\n\nprésentation du projet\ncharte et dossier fondateur\ncharte\n\n\nnavigation générale\nbarre, recherche, fil d’Ariane\ntoutes les pages\n\n\nune page par bibliothèque\n13 pages générées depuis le registre\nbibliothèques\n\n\nsystème de référencement\nregistre TOML, contrôles, catalogue filtrable\ncatalogue\n\n\nexemple de manuel\nD-REG, chapitre 2, en ligne et en PDF\nlecture\n\n\nexemple de présentation\nun Beamer, versions claire et sombre\ncatalogue\n\n\ncode R, Python et Julia\ntrois scripts, test de concordance\nsection du manuel\n\n\n\nLe chapitre spécimen n’ouvre pas la rédaction des manuels. Il éprouve la chaîne complète sur un cas réel : énoncés, démonstrations, calcul à la main, trois langages, données réelles, exercices et corrigés.",
+    "crumbs": [
+      "8. Prototype"
+    ]
+  },
+  {
+    "objectID": "gouvernance/prototype.html#ce-que-contient-le-prototype",
+    "href": "gouvernance/prototype.html#ce-que-contient-le-prototype",
+    "title": "Livrable 8 : prototype",
+    "section": "",
+    "text": "Les huit éléments demandés\n\n\n\n\n\n\n\nDemande de la vision\nRéponse\nOù\n\n\n\n\npage d’accueil professionnelle\nl’étagère des 51 volumes, avec leur état réel\naccueil\n\n\nprésentation du projet\ncharte et dossier fondateur\ncharte\n\n\nnavigation générale\nbarre, recherche, fil d’Ariane\ntoutes les pages\n\n\nune page par bibliothèque\n13 pages générées depuis le registre\nbibliothèques\n\n\nsystème de référencement\nregistre TOML, contrôles, catalogue filtrable\ncatalogue\n\n\nexemple de manuel\nD-REG, chapitre 2, en ligne et en PDF\nlecture\n\n\nexemple de présentation\nun Beamer, versions claire et sombre\ncatalogue\n\n\ncode R, Python et Julia\ntrois scripts, test de concordance\nsection du manuel\n\n\n\nLe chapitre spécimen n’ouvre pas la rédaction des manuels. Il éprouve la chaîne complète sur un cas réel : énoncés, démonstrations, calcul à la main, trois langages, données réelles, exercices et corrigés.",
+    "crumbs": [
+      "8. Prototype"
+    ]
+  },
+  {
+    "objectID": "gouvernance/prototype.html#ce-quil-ne-contient-pas",
+    "href": "gouvernance/prototype.html#ce-quil-ne-contient-pas",
+    "title": "Livrable 8 : prototype",
+    "section": "Ce qu’il ne contient pas",
+    "text": "Ce qu’il ne contient pas\n\nAucune relecture humaine : le spécimen est en « Première version ».\nAucune animation ni vidéo : leur place est prévue au registre.\nAucun carnet Colab : la règle est fixée, le premier carnet viendra avec le volume pilote.\nCinquante volumes sur cinquante et un n’ont encore aucune page rédigée ici.",
+    "crumbs": [
+      "8. Prototype"
+    ]
+  },
+  {
+    "objectID": "gouvernance/matrice.html",
+    "href": "gouvernance/matrice.html",
+    "title": "Livrable 6 : matrice de production",
+    "section": "",
+    "text": "La matrice est générée depuis registre/volumes.toml. La modifier, c’est modifier le registre. Elle contient deux niveaux : une vue d’ensemble, puis le détail des chapitres.\nFormats. Tout volume des bibliothèques A à K comprend, à terme : manuel (MAN), diaporamas clair et sombre (BEA), séries corrigées (SER), fiches de synthèse (FIC), code (COD). Les volumes L sont des études (ETU) avec données et carnets (CAR). Les volumes M sont des guides et des fiches de projet. La colonne « Animations » indique les notions qui justifient une animation.\nRessources complémentaires. Elles suivent le niveau : questionnaires en licence ; carnets Colab et réplications en master ; lectures commentées d’articles en doctorat.\nVague. C’est la priorité de production, de 1 à 5. Un volume n’est jamais placé dans une vague antérieure à celle de ses prérequis ; ce point est vérifié automatiquement.",
+    "crumbs": [
+      "6. Matrice"
+    ]
+  },
+  {
+    "objectID": "gouvernance/matrice.html#lire-la-matrice",
+    "href": "gouvernance/matrice.html#lire-la-matrice",
+    "title": "Livrable 6 : matrice de production",
+    "section": "",
+    "text": "La matrice est générée depuis registre/volumes.toml. La modifier, c’est modifier le registre. Elle contient deux niveaux : une vue d’ensemble, puis le détail des chapitres.\nFormats. Tout volume des bibliothèques A à K comprend, à terme : manuel (MAN), diaporamas clair et sombre (BEA), séries corrigées (SER), fiches de synthèse (FIC), code (COD). Les volumes L sont des études (ETU) avec données et carnets (CAR). Les volumes M sont des guides et des fiches de projet. La colonne « Animations » indique les notions qui justifient une animation.\nRessources complémentaires. Elles suivent le niveau : questionnaires en licence ; carnets Colab et réplications en master ; lectures commentées d’articles en doctorat.\nVague. C’est la priorité de production, de 1 à 5. Un volume n’est jamais placé dans une vague antérieure à celle de ses prérequis ; ce point est vérifié automatiquement.",
+    "crumbs": [
+      "6. Matrice"
+    ]
+  },
+  {
+    "objectID": "gouvernance/matrice.html#vue-densemble",
+    "href": "gouvernance/matrice.html#vue-densemble",
+    "title": "Livrable 6 : matrice de production",
+    "section": "Vue d’ensemble",
+    "text": "Vue d’ensemble\n\nMatrice de production. D-REG est « En préparation » ; tous les autres volumes sont « Planifiés »\n\n\n\n\n\n\n\n\n\n\n\n\nVolume\nTitre\nNiv.\nVague\nCh.\nLang.\nPrérequis\nAnimations\n\n\n\n\nA-LOG\nLangage mathématique et raisonnement\nL1\n5\n6\nR\naucun\naucune\n\n\nA-ALG\nAlgèbre linéaire pour l’économétrie\nL1 à L3\n1\n9\nR Py Jl\naucun\nProjection orthogonale ; Décompositions matricielles\n\n\nA-ANA\nAnalyse et calcul différentiel\nL1 à L2\n1\n7\nR\naucun\naucune\n\n\nA-OPT\nOptimisation statique et dynamique\nL2 à M1\n2\n7\nR Py Jl\nA-ALG, A-ANA\nDescente de gradient\n\n\nA-NUM\nAnalyse numérique et calcul scientifique\nL3 à M1\n4\n7\nR Py Jl\nA-ALG, A-ANA\naucune\n\n\nA-FON\nMesure, espaces de Hilbert et analyse fonctionnelle\nM2 à D\n4\n7\nJl\nA-ANA, A-ALG\naucune\n\n\nB-DES\nStatistique descriptive et exploration des données\nL1\n5\n6\nR Py\naucun\naucune\n\n\nB-PRO\nProbabilités\nL1 à L2\n1\n7\nR Py\nA-ANA\naucune\n\n\nB-INF\nStatistique inférentielle\nL2 à L3\n1\n8\nR Py Jl\nB-PRO\nDistribution d’échantillonnage\n\n\nB-ASY\nThéorie asymptotique\nM1 à D\n2\n8\nR Jl\nB-INF, A-ALG\nConvergence et théorème central limite\n\n\nB-MUL\nStatistique multivariée et analyse des données\nL3 à M1\n2\n6\nR Py\nA-ALG, B-INF\naucune\n\n\nB-SIM\nSimulation, Monte-Carlo et rééchantillonnage\nL3 à M2\n2\n7\nR Py Jl\nB-INF\naucune\n\n\nC-MIC\nDe la théorie microéconomique à l’équation estimable\nL3 à M1\n3\n9\nR Py\nA-OPT, D-REG\naucune\n\n\nC-MAC\nDe la théorie macroéconomique à l’équation estimable\nL3 à M2\n3\n8\nR Jl\nA-OPT, F-UNI\naucune\n\n\nC-MES\nMesure économique : comptes, indices, entrées-sorties\nL3 à M1\n2\n8\nR Py\nA-ALG\naucune\n\n\nD-REG\nLe modèle linéaire\nL3\n1\n8\nR Py Jl\nA-ALG, B-INF\nGéométrie des moindres carrés\n\n\nD-DIA\nDiagnostics, moindres carrés généralisés et inférence robuste\nL3 à M1\n1\n8\nR Py Jl\nD-REG\naucune\n\n\nD-END\nEndogénéité et variables instrumentales\nL3 à M1\n1\n8\nR Py Jl\nD-DIA\naucune\n\n\nD-EST\nTrois principes d’estimation : vraisemblance, moments, quantiles\nM1 à M2\n2\n8\nR Py Jl\nD-END, B-ASY, A-OPT\nMaximum de vraisemblance\n\n\nE-STA\nPanels statiques\nM1\n1\n7\nR Py\nD-DIA\nEffets fixes : la transformation intra\n\n\nE-DYN\nPanels dynamiques, hétérogènes et non stationnaires\nM2 à D\n3\n9\nR Py\nE-STA, D-EST, F-MUL\naucune\n\n\nF-UNI\nSéries temporelles univariées\nL3 à M1\n1\n8\nR Py Jl\nD-DIA\nSéries stationnaires et non stationnaires\n\n\nF-MUL\nSéries multivariées et cointégration\nM1 à M2\n2\n9\nR Py Jl\nF-UNI, D-EST\nCointégration\n\n\nF-VOL\nVolatilité et économétrie financière\nM2\n3\n8\nR Py Jl\nF-UNI, D-EST\naucune\n\n\nF-ESP\nEspace d’états, facteurs, régimes et nowcasting\nM2 à D\n3\n9\nR Py Jl\nF-MUL\naucune\n\n\nF-PRE\nPrévision et évaluation\nM1 à M2\n3\n7\nR Py\nF-MUL\naucune\n\n\nG-BIN\nChoix discrets et comptages\nM1\n1\n8\nR Py Jl\nD-REG\nRégression logistique\n\n\nG-LIM\nCensure, sélection et durées\nM2\n3\n7\nR Py\nG-BIN, D-EST\naucune\n\n\nH-CAU\nInférence causale et évaluation des politiques\nM1 à D\n2\n10\nR Py\nD-END, E-STA\naucune\n\n\nH-NPR\nÉconométrie non paramétrique et semi-paramétrique\nD\n4\n9\nR Jl\nB-ASY, D-EST\naucune\n\n\nH-STR\nIdentification et modèles structurels\nD à R\n4\n8\nPy Jl\nD-EST, C-MIC\naucune\n\n\nH-HDM\nHaute dimension et régularisation\nM2 à D\n4\n8\nR Py Jl\nB-ASY, I-APP\nRégularisation : ridge et lasso\n\n\nH-BAY\nÉconométrie bayésienne\nM2 à D\n3\n8\nR Py Jl\nD-EST, B-SIM\naucune\n\n\nH-SPA\nÉconométrie spatiale et des réseaux\nM2 à D\n3\n8\nR Py\nD-EST, E-STA\nDiffusion spatiale\n\n\nI-APP\nApprentissage statistique pour économistes\nM1 à M2\n2\n9\nR Py\nD-DIA, B-SIM\naucune\n\n\nI-DEE\nApprentissage profond\nM2\n3\n7\nR Py Jl\nI-APP, A-OPT\nRétropropagation\n\n\nI-CAU\nApprentissage automatique causal\nM2 à D\n4\n7\nR Py\nH-CAU, H-HDM\naucune\n\n\nI-TXT\nDonnées massives, texte et intelligence artificielle\nM2 à R\n4\n8\nPy\nI-DEE\naucune\n\n\nJ-OUT\nAtelier reproductible : fichiers, Git, Quarto\nL1 à M1\n1\n7\nR Py Jl\naucun\naucune\n\n\nJ-RRR\nLangage R\nL1 à M1\n1\n10\nR\naucun\naucune\n\n\nJ-PYT\nLangage Python\nL3 à M2\n2\n10\nPy\naucun\naucune\n\n\nJ-JUL\nLangage Julia\nM1 à M2\n3\n9\nJl\nJ-RRR\naucune\n\n\nJ-HPC\nCalcul économétrique haute performance\nM2 à D\n4\n6\nR Py Jl\nA-NUM, J-JUL, B-SIM\naucune\n\n\nK-HIS\nHistoire et épistémologie de l’économétrie\nL3 à D\n4\n10\naucun\nD-REG\naucune\n\n\nL-MIC\nÉtudes : travail, éducation, santé, développement\nM1 à M2\n4\n7\nR Py\nH-CAU, G-BIN\naucune\n\n\nL-MAC\nÉtudes : macroéconomie, monnaie, énergie\nM1 à M2\n3\n7\nR Py\nF-MUL, C-MAC\naucune\n\n\nL-INT\nÉtudes : commerce international et finance\nM2\n4\n7\nR Py\nG-BIN, F-VOL, E-STA\naucune\n\n\nL-TER\nÉtudes : territoires, environnement, eau\nM2\n5\n6\nR Py\nH-SPA, C-MES\naucune\n\n\nL-NUM\nÉtudes : économie numérique et blockchain\nM2\n5\n6\nPy\nF-VOL, I-APP\naucune\n\n\nM-MET\nMéthodologie de la recherche économétrique\nM1 à D\n2\n8\nR Py\nD-END\naucune\n\n\nM-PRO\nProgramme de recherche et problèmes ouverts\nD à R\n4\n6\nR Py Jl\nM-MET, B-ASY, B-SIM\naucune",
+    "crumbs": [
+      "6. Matrice"
+    ]
+  },
+  {
+    "objectID": "gouvernance/matrice.html#le-détail-des-chapitres",
+    "href": "gouvernance/matrice.html#le-détail-des-chapitres",
+    "title": "Livrable 6 : matrice de production",
+    "section": "Le détail des chapitres",
+    "text": "Le détail des chapitres\nLes titres de chapitres sont des propositions. Ils seront arrêtés à l’ouverture de chaque volume.\n\nA. Mathématiques\nA-LOG. Langage mathématique et raisonnement (L1, vague 5). 1. Propositions, quantificateurs, démonstration. 2. Ensembles, relations, applications. 3. Récurrence et dénombrement. 4. Calcul algébrique, équations, inégalités. 5. Sommes, indices et notation économétrique. 6. Nombres complexes.\nA-ALG. Algèbre linéaire pour l’économétrie (L1 à L3, vague 1). 1. Vecteurs, espaces vectoriels, bases. 2. Matrices et opérations. 3. Rang, déterminant, inversion, systèmes. 4. Produit scalaire, normes, orthogonalité. 5. Projection orthogonale. 6. Valeurs propres et décomposition spectrale. 7. Formes quadratiques et matrices définies positives. 8. Décompositions QR, Cholesky et valeurs singulières. 9. Vec, Kronecker et calcul différentiel matriciel.\nA-ANA. Analyse et calcul différentiel (L1 à L2, vague 1). 1. Suites et séries. 2. Limites, continuité, dérivation. 3. Formules de Taylor. 4. Fonctions de plusieurs variables. 5. Jacobienne, hessienne, fonctions implicites. 6. Intégrales simples et multiples. 7. Équations aux différences et différentielles.\nA-OPT. Optimisation statique et dynamique (L2 à M1, vague 2). 1. Convexité. 2. Optimisation sans contrainte. 3. Contraintes d’égalité et multiplicateurs de Lagrange. 4. Contraintes d’inégalité et conditions de Kuhn-Tucker. 5. Dualité et statique comparative. 6. Programmation dynamique et équation de Bellman. 7. Gradient, Newton et quasi-Newton.\nA-NUM. Analyse numérique et calcul scientifique (L3 à M1, vague 4). 1. Arithmétique flottante et erreurs d’arrondi. 2. Conditionnement et stabilité. 3. Systèmes linéaires et moindres carrés numériques. 4. Racines et points fixes. 5. Interpolation et approximation. 6. Intégration numérique. 7. Différentiation automatique.\nA-FON. Mesure, espaces de Hilbert et analyse fonctionnelle (M2 à D, vague 4). 1. Tribus et mesures. 2. Intégrale de Lebesgue et théorèmes de convergence. 3. Espaces L^p. 4. Espaces de Hilbert et théorème de projection. 5. Opérateurs linéaires bornés et compacts. 6. Problèmes inverses mal posés. 7. Espaces métriques, compacité, entropie.\n\n\nB. Probabilités et statistique\nB-DES. Statistique descriptive et exploration des données (L1, vague 5). 1. Types de données et tableaux. 2. Position, dispersion, forme. 3. Concentration et inégalités. 4. Liaison entre deux variables. 5. Représentations graphiques. 6. Ajustement d’une droite comme description.\nB-PRO. Probabilités (L1 à L2, vague 1). 1. Espaces probabilisés et conditionnement. 2. Variables aléatoires discrètes et continues. 3. Lois usuelles. 4. Moments, covariance, corrélation. 5. Lois jointes, marginales, conditionnelles. 6. Espérance conditionnelle. 7. Vecteur gaussien et lois dérivées.\nB-INF. Statistique inférentielle (L2 à L3, vague 1). 1. Échantillonnage et sondages. 2. Estimation ponctuelle. 3. Biais, variance, efficacité, exhaustivité. 4. Vraisemblance : première rencontre. 5. Intervalles de confiance. 6. Tests d’hypothèses et puissance. 7. Tests non paramétriques. 8. Tests multiples et usage critique de la valeur p.\nB-ASY. Théorie asymptotique (M1 à D, vague 2). 1. Modes de convergence. 2. Lois des grands nombres. 3. Théorèmes centraux limites. 4. Slutsky, application continue, méthode delta. 5. Convergence et normalité des M-estimateurs. 6. Dépendance, mélange et martingales. 7. Estimation de la variance de long terme. 8. Convergence uniforme et processus empiriques : introduction.\nB-MUL. Statistique multivariée et analyse des données (L3 à M1, vague 2). 1. Nuages de points, inertie, distances. 2. Analyse en composantes principales. 3. Analyse des correspondances simple et multiple. 4. Analyse discriminante. 5. Classification hiérarchique et k-moyennes. 6. Analyse factorielle et variables latentes.\nB-SIM. Simulation, Monte-Carlo et rééchantillonnage (L3 à M2, vague 2). 1. Nombres pseudo-aléatoires. 2. Méthode de Monte-Carlo et réduction de variance. 3. Conception d’une étude de simulation. 4. Bootstrap non paramétrique. 5. Bootstrap de la régression et bootstrap sauvage. 6. Bootstrap par blocs et par grappes. 7. Sous-échantillonnage, permutation, limites du bootstrap.\n\n\nC. Théorie économique et mesure\nC-MIC. De la théorie microéconomique à l’équation estimable (L3 à M1, vague 3). 1. Consommateur : élasticités et systèmes de demande. 2. Producteur : fonctions de production et de coût. 3. Équilibre de marché et identification. 4. Équilibre général. 5. Commerce international : de Ricardo à la gravité. 6. Jeux et modèles d’entrée. 7. Asymétries d’information et incitations. 8. Risque et comportements. 9. Capital humain et salaires.\nC-MAC. De la théorie macroéconomique à l’équation estimable (L3 à M2, vague 3). 1. Consommation et investissement. 2. IS-LM, AD-AS et économie ouverte. 3. Inflation, chômage et courbe de Phillips. 4. Règles de politique monétaire et budgétaire. 5. Solow et la convergence. 6. Ramsey et croissance endogène. 7. Anticipations rationnelles. 8. Modèles DSGE : résolution et estimation.\nC-MES. Mesure économique : comptes, indices, entrées-sorties (L3 à M1, vague 2). 1. Comptes nationaux. 2. Indices de prix, volumes et parités. 3. Désaisonnalisation, révisions et données en temps réel. 4. Tableaux entrées-sorties et modèle de Leontief. 5. Matrices de comptabilité sociale. 6. Balance des paiements et commerce. 7. Enquêtes, pondérations et données manquantes. 8. Mesurer dans une économie en développement.\n\n\nD. Économétrie fondamentale\nD-REG. Le modèle linéaire (L3, vague 1). 1. Qu’est-ce qu’un modèle économétrique. 2. Les moindres carrés comme projection orthogonale. 3. Régression simple. 4. Régression multiple et théorème de Frisch-Waugh-Lovell. 5. Hypothèses et théorème de Gauss-Markov. 6. Inférence : Student, Fisher, intervalles. 7. Variables indicatrices et interactions. 8. Forme fonctionnelle et prévision.\nD-DIA. Diagnostics, moindres carrés généralisés et inférence robuste (L3 à M1, vague 1). 1. Multicolinéarité. 2. Hétéroscédasticité et variances robustes. 3. Autocorrélation et variances HAC. 4. Moindres carrés généralisés. 5. Inférence par grappes. 6. Variables omises et erreurs de mesure. 7. Observations influentes et estimation robuste. 8. Sélection de modèles et inférence après sélection.\nD-END. Endogénéité et variables instrumentales (L3 à M1, vague 1). 1. Sources d’endogénéité. 2. Identification par instruments. 3. Doubles moindres carrés. 4. Instruments faibles et inférence robuste. 5. Tests d’exogénéité et de suridentification. 6. Équations simultanées. 7. Systèmes : SUR et triples moindres carrés. 8. Effet local moyen du traitement.\nD-EST. Trois principes d’estimation : vraisemblance, moments, quantiles (M1 à M2, vague 2). 1. M-estimation : cadre commun. 2. Maximum de vraisemblance. 3. Tests de Wald, du score et du rapport de vraisemblance. 4. Quasi-vraisemblance et mauvaise spécification. 5. Méthode des moments généralisés. 6. Moindres carrés non linéaires. 7. Régression quantile. 8. Comparaison des principes.\n\n\nE. Données de panel\nE-STA. Panels statiques (M1, vague 1). 1. Structure et décomposition de la variance. 2. Moindres carrés empilés. 3. Effets fixes. 4. Effets aléatoires. 5. Tests de spécification et approche de Mundlak. 6. Inférence en panel. 7. Modèles multiniveaux.\nE-DYN. Panels dynamiques, hétérogènes et non stationnaires (M2 à D, vague 3). 1. Biais de Nickell. 2. Arellano-Bond et GMM système. 3. Prolifération des instruments. 4. Dépendance transversale et effets communs. 5. Pentes hétérogènes et estimateurs de groupe. 6. Racines unitaires en panel. 7. Cointégration en panel. 8. Panels quantiles. 9. Effets fixes interactifs et grands panels.\n\n\nF. Séries temporelles\nF-UNI. Séries temporelles univariées (L3 à M1, vague 1). 1. Processus stochastiques et stationnarité. 2. Autocorrélations. 3. Modèles ARMA. 4. ARIMA et SARIMA : démarche de Box et Jenkins. 5. Racines unitaires et tests ADF, PP, KPSS. 6. Ruptures structurelles et racines unitaires. 7. Analyse spectrale. 8. Mémoire longue.\nF-MUL. Séries multivariées et cointégration (M1 à M2, vague 2). 1. Modèles VAR. 2. Causalité au sens de Granger. 3. VAR structurels et identification. 4. Projections locales. 5. Cointégration : Engle-Granger. 6. Johansen et modèles VECM. 7. ARDL et test des bornes. 8. NARDL et asymétries. 9. VAR bayésiens et de grande taille.\nF-VOL. Volatilité et économétrie financière (M2, vague 3). 1. Faits stylisés des rendements. 2. ARCH et GARCH. 3. EGARCH, TGARCH et asymétries. 4. GARCH multivariés. 5. Volatilité stochastique. 6. Volatilité réalisée. 7. Valeur en risque et perte attendue. 8. Tests des modèles de valorisation.\nF-ESP. Espace d’états, facteurs, régimes et nowcasting (M2 à D, vague 3). 1. Représentation espace d’états et filtre de Kalman. 2. Modèles à facteurs dynamiques. 3. Fréquences mixtes et MIDAS. 4. Nowcasting. 5. Modèles à seuil et à transition lisse. 6. Changements de régime markoviens. 7. Ruptures multiples. 8. Paramètres variables dans le temps. 9. Séries de grande dimension.\nF-PRE. Prévision et évaluation (M1 à M2, vague 3). 1. Prévision ponctuelle, par intervalle, en densité. 2. Fonctions de perte et règles de score. 3. Schémas hors échantillon. 4. Comparer des prévisions. 5. Combiner des prévisions. 6. Prévision multivariée et conditionnelle. 7. Prévision conforme.\n\n\nG. Variables dépendantes qualitatives et limitées\nG-BIN. Choix discrets et comptages (M1, vague 1). 1. Probabilité linéaire. 2. Logit et probit. 3. Effets marginaux et qualité de l’ajustement. 4. Modèles ordonnés. 5. Logit multinomial, conditionnel, emboîté. 6. Probit multinomial et logit mixte. 7. Poisson, binomial négatif, PPML, excès de zéros. 8. Endogénéité et réponses multivariées.\nG-LIM. Censure, sélection et durées (M2, vague 3). 1. Troncature et censure. 2. Tobit et ses hypothèses. 3. Sélection : modèle de Heckman. 4. Durées et fonction de hasard. 5. Cox et modèles paramétriques. 6. Hétérogénéité inobservée et risques concurrents. 7. Modèles non linéaires en panel.\n\n\nH. Économétrie avancée\nH-CAU. Inférence causale et évaluation des politiques (M1 à D, vague 2). 1. Résultats potentiels et graphes causaux. 2. Expériences randomisées. 3. Sélection sur observables : appariement et pondération. 4. Différences de différences. 5. Adoption échelonnée et effets hétérogènes. 6. Triple différence et études d’événement. 7. Régression sur discontinuité. 8. Contrôle synthétique. 9. Instruments de type shift-share. 10. Analyse de sensibilité.\nH-NPR. Économétrie non paramétrique et semi-paramétrique (D, vague 4). 1. Estimation de densité. 2. Régression à noyau. 3. Régression polynomiale locale. 4. Séries et sieves. 5. Choix du lissage. 6. Modèle partiellement linéaire et indices. 7. Bornes d’efficacité semi-paramétrique. 8. Processus empiriques. 9. Données fonctionnelles.\nH-STR. Identification et modèles structurels (D à R, vague 4). 1. Identification : concepts et pièges. 2. Identification partielle et bornes. 3. Inférence sur des ensembles. 4. Demande de produits différenciés. 5. Choix dynamiques discrets. 6. Fonctions de production et productivité. 7. Estimation par simulation. 8. Forme réduite et forme structurelle.\nH-HDM. Haute dimension et régularisation (M2 à D, vague 4). 1. Quand p dépasse n. 2. Ridge et biais-variance. 3. Lasso : théorie. 4. Elastic net, lasso adaptatif, pénalités non convexes. 5. Inférence après sélection. 6. Lasso débiaisé. 7. Grands modèles à facteurs. 8. Tests multiples en grande dimension.\nH-BAY. Économétrie bayésienne (M2 à D, vague 3). 1. Théorème de Bayes et lois a priori. 2. Régression bayésienne. 3. Gibbs et Metropolis-Hastings. 4. Monte-Carlo hamiltonien et diagnostics. 5. Modèles hiérarchiques. 6. Comparaison et moyenne de modèles. 7. Macroéconométrie bayésienne. 8. Sensibilité aux lois a priori.\nH-SPA. Économétrie spatiale et des réseaux (M2 à D, vague 3). 1. Données spatiales et matrices de poids. 2. Autocorrélation spatiale : Moran, Geary. 3. Modèles SAR, SEM, SDM, SAC. 4. Interprétation : effets directs et indirects. 5. Estimation et tests de spécification. 6. Panels spatiaux statiques et dynamiques. 7. Causalité et espace. 8. Réseaux et effets de pairs.\n\n\nI. Apprentissage automatique et profond\nI-APP. Apprentissage statistique pour économistes (M1 à M2, vague 2). 1. Risque, généralisation, validation croisée. 2. Régression pénalisée en pratique. 3. Arbres de décision. 4. Forêts aléatoires. 5. Boosting : du principe à XGBoost, LightGBM et CatBoost. 6. Machines à vecteurs de support. 7. Apprentissage non supervisé. 8. Explicabilité, biais, équité. 9. Prédire n’est pas identifier.\nI-DEE. Apprentissage profond (M2, vague 3). 1. Du logit au neurone. 2. Perceptron multicouche et rétropropagation. 3. Optimisation et régularisation des réseaux. 4. Réseaux convolutifs. 5. Réseaux récurrents, LSTM et GRU. 6. Attention et transformers. 7. Prévision économique : comparaison loyale aux références.\nI-CAU. Apprentissage automatique causal (M2 à D, vague 4). 1. Paramètres de nuisance et orthogonalité. 2. Double apprentissage. 3. Estimateurs doublement robustes. 4. Forêts causales. 5. Effets conditionnels et ciblage des politiques. 6. Panels et séries. 7. Validation et limites.\nI-TXT. Données massives, texte et intelligence artificielle (M2 à R, vague 4). 1. SQL, DuckDB et calcul hors mémoire. 2. Le texte comme donnée. 3. Plongements et grands modèles de langage. 4. Images satellites et données alternatives. 5. IA générative dans le travail de recherche. 6. Agents : capacités et contrôle. 7. Erreurs de mesure induites par les modèles. 8. Reproductibilité et divulgation.\n\n\nJ. Programmation scientifique\nJ-OUT. Atelier reproductible : fichiers, Git, Quarto (L1 à M1, vague 1). 1. Organiser un projet. 2. Formats de données et métadonnées. 3. Git et GitHub. 4. Écrire avec Quarto et LaTeX. 5. Environnements et versions. 6. Google Colab. 7. Assistance par l’IA : usages et vérification.\nJ-RRR. Langage R (L1 à M1, vague 1). 1. Premières instructions et objets. 2. Vecteurs, matrices, listes, tableaux. 3. Fonctions, conditions, boucles. 4. Importer, nettoyer, transformer. 5. Graphiques scientifiques. 6. Simulation et algèbre linéaire. 7. Optimisation. 8. Programmation avancée. 9. Tests et packages. 10. R Markdown et Quarto.\nJ-PYT. Langage Python (L3 à M2, vague 2). 1. Syntaxe et structures. 2. Fonctions, modules, objets. 3. NumPy et SciPy. 4. pandas. 5. Visualisation. 6. statsmodels et scikit-learn. 7. PyTorch et Keras : prise en main. 8. Données spatiales et massives. 9. Automatisation. 10. Créer un package.\nJ-JUL. Langage Julia (M1 à M2, vague 3). 1. Syntaxe et types. 2. Dispatch multiple. 3. Tableaux et algèbre linéaire. 4. DataFrames et graphiques. 5. Distributions et simulation. 6. Optimisation : Optim et JuMP. 7. Modèles : GLM, Turing, Flux. 8. Performance. 9. Modules et packages.\nJ-HPC. Calcul économétrique haute performance (M2 à D, vague 4). 1. Mesurer avant d’optimiser. 2. Vectorisation et mémoire. 3. Parallélisme. 4. Appeler C++ et Julia. 5. Processeurs graphiques. 6. Grandes études Monte-Carlo.\n\n\nK. Histoire et épistémologie\nK-HIS. Histoire et épistémologie de l’économétrie (L3 à D, vague 4). 1. Avant l’économétrie : arithmétique politique, Engel, Galton. 2. Naissance d’une discipline : 1926-1943. 3. Haavelmo et la Commission Cowles. 4. L’âge des grands modèles et la critique de Lucas. 5. Sims, Hendry, Leamer : controverses de méthode. 6. Histoire des séries temporelles. 7. Microéconométrie et panels. 8. La révolution de la crédibilité. 9. Bayésiens et spatialistes. 10. Apprentissage automatique et avenir de la discipline.\n\n\nL. Études appliquées\nL-MIC. Études : travail, éducation, santé, développement (M1 à M2, vague 4). 1. Rendement de l’éducation. 2. Participation au marché du travail. 3. Dépenses de santé et comptages. 4. Pauvreté et consommation des ménages. 5. Évaluation d’un programme public. 6. Concurrence et prix. 7. Finances publiques locales.\nL-MAC. Études : macroéconomie, monnaie, énergie (M1 à M2, vague 3). 1. Fonction de consommation. 2. Demande de monnaie. 3. Transmission de la politique monétaire. 4. Prix du pétrole et économie exportatrice. 5. Inflation et taux de change. 6. Croissance et convergence. 7. Prévision de l’inflation.\nL-INT. Études : commerce international et finance (M2, vague 4). 1. Équation de gravité. 2. Taux de change et exportations. 3. Intégration régionale. 4. Rendements et volatilité boursière. 5. Contagion et connexions. 6. Risque de crédit. 7. Chaînes de valeur et entrées-sorties.\nL-TER. Études : territoires, environnement, eau (M2, vague 5). 1. Disparités régionales. 2. Croissance et émissions. 3. Demande d’eau. 4. Prix hédoniques. 5. Empreintes entrées-sorties. 6. Localisation des activités.\nL-NUM. Études : économie numérique et blockchain (M2, vague 5). 1. Plateformes et effets de réseau. 2. Prix des cryptoactifs. 3. Bitcoin, or et valeur refuge. 4. Frais de transaction et congestion. 5. Finance décentralisée : données de chaîne. 6. Adoption des technologies.\n\n\nM. Recherche et innovation\nM-MET. Méthodologie de la recherche économétrique (M1 à D, vague 2). 1. De la question à la stratégie empirique. 2. Recherche bibliographique et état de l’art. 3. Lecture critique d’un article. 4. Sources de données et protocoles. 5. Plan d’analyse et pré-enregistrement. 6. Écriture scientifique. 7. Réplication et archivage. 8. Éthique, plagiat, usage de l’IA.\nM-PRO. Programme de recherche et problèmes ouverts (D à R, vague 4). 1. Construire un nouvel estimateur. 2. Prouver ses propriétés. 3. Concevoir la preuve par simulation. 4. Registre des problèmes ouverts. 5. Fiches de projet en dix points. 6. Formalisation et vérification des preuves.",
+    "crumbs": [
+      "6. Matrice"
+    ]
+  },
+  {
+    "objectID": "gouvernance/feuille-de-route.html",
+    "href": "gouvernance/feuille-de-route.html",
+    "title": "Livrable 7 : feuille de route",
+    "section": "",
+    "text": "Le calcul part de la relecture humaine, seul travail qui ne s’accélère pas. L’hypothèse est de huit heures par chapitre : cinq de relecture scientifique ligne à ligne, une de contrôle des codes, deux de corrections. L’année compte quarante semaines utiles.\n\nCharge de relecture et durée selon trois scénarios\n\n\n\n\n\n\n\n\n\n\n\nVague\nVolumes\nChapitres\nHeures de relecture\nUne personne, 10 h par semaine\nUne personne, 15 h par semaine\nQuatre relecteurs, 10 h chacun\n\n\n\n\n1\n12\n95\n760\n1,9 ans\n1,3 ans\n0,5 ans\n\n\n2\n11\n90\n720\n1,8 ans\n1,2 ans\n0,5 ans\n\n\n3\n12\n96\n768\n1,9 ans\n1,3 ans\n0,5 ans\n\n\n4\n12\n90\n720\n1,8 ans\n1,2 ans\n0,5 ans\n\n\n5\n4\n24\n192\n0,5 ans\n0,3 ans\n0,1 ans\n\n\nTotal\n51\n395\n3 160\n7,9 ans\n5,3 ans\n2,0 ans\n\n\n\nCes durées sont des ordres de grandeur, pas des engagements. Elles seront recalculées après les dix premiers chapitres, avec les temps réellement mesurés. Elles disent pourtant trois choses.\n\nLa vision complète est l’affaire d’une décennie pour une personne seule. Ce n’est pas un défaut du projet ; c’est sa nature.\nLa première vague suffit à le rendre utile. Elle couvre l’économétrie de la L3 et du M1, avec ses prérequis.\nLe levier est le nombre de relecteurs. Associer trois collègues change davantage le calendrier que n’importe quel outil.\n\nLe chiffrage ne compte ni les animations, ni les vidéos, ni le gain attendu des manuels déjà publiés. Neuf d’entre eux couvrent en partie quatorze volumes ; ce qui a été relu ligne à ligne n’aura pas à l’être à nouveau.",
+    "crumbs": [
+      "7. Feuille de route"
+    ]
+  },
+  {
+    "objectID": "gouvernance/feuille-de-route.html#combien-de-temps-réellement",
+    "href": "gouvernance/feuille-de-route.html#combien-de-temps-réellement",
+    "title": "Livrable 7 : feuille de route",
+    "section": "",
+    "text": "Le calcul part de la relecture humaine, seul travail qui ne s’accélère pas. L’hypothèse est de huit heures par chapitre : cinq de relecture scientifique ligne à ligne, une de contrôle des codes, deux de corrections. L’année compte quarante semaines utiles.\n\nCharge de relecture et durée selon trois scénarios\n\n\n\n\n\n\n\n\n\n\n\nVague\nVolumes\nChapitres\nHeures de relecture\nUne personne, 10 h par semaine\nUne personne, 15 h par semaine\nQuatre relecteurs, 10 h chacun\n\n\n\n\n1\n12\n95\n760\n1,9 ans\n1,3 ans\n0,5 ans\n\n\n2\n11\n90\n720\n1,8 ans\n1,2 ans\n0,5 ans\n\n\n3\n12\n96\n768\n1,9 ans\n1,3 ans\n0,5 ans\n\n\n4\n12\n90\n720\n1,8 ans\n1,2 ans\n0,5 ans\n\n\n5\n4\n24\n192\n0,5 ans\n0,3 ans\n0,1 ans\n\n\nTotal\n51\n395\n3 160\n7,9 ans\n5,3 ans\n2,0 ans\n\n\n\nCes durées sont des ordres de grandeur, pas des engagements. Elles seront recalculées après les dix premiers chapitres, avec les temps réellement mesurés. Elles disent pourtant trois choses.\n\nLa vision complète est l’affaire d’une décennie pour une personne seule. Ce n’est pas un défaut du projet ; c’est sa nature.\nLa première vague suffit à le rendre utile. Elle couvre l’économétrie de la L3 et du M1, avec ses prérequis.\nLe levier est le nombre de relecteurs. Associer trois collègues change davantage le calendrier que n’importe quel outil.\n\nLe chiffrage ne compte ni les animations, ni les vidéos, ni le gain attendu des manuels déjà publiés. Neuf d’entre eux couvrent en partie quatorze volumes ; ce qui a été relu ligne à ligne n’aura pas à l’être à nouveau.",
+    "crumbs": [
+      "7. Feuille de route"
+    ]
+  },
+  {
+    "objectID": "gouvernance/feuille-de-route.html#calendrier",
+    "href": "gouvernance/feuille-de-route.html#calendrier",
+    "title": "Livrable 7 : feuille de route",
+    "section": "Calendrier",
+    "text": "Calendrier\n\n\n\n\n\n\nFigure 1: Calendrier pour une personne qui relit dix heures par semaine. Au-delà de mars 2029, les dates sont indicatives.",
+    "crumbs": [
+      "7. Feuille de route"
+    ]
+  },
+  {
+    "objectID": "gouvernance/feuille-de-route.html#étapes-livrables-et-critères-de-passage",
+    "href": "gouvernance/feuille-de-route.html#étapes-livrables-et-critères-de-passage",
+    "title": "Livrable 7 : feuille de route",
+    "section": "Étapes, livrables et critères de passage",
+    "text": "Étapes, livrables et critères de passage\n\nÉtapes et critères\n\n\n\n\n\n\n\n\nPériode\nÉtape\nLivrables\nOn passe à la suite si\n\n\n\n\ndéc. 2026 à janv. 2027\n0. Conception\ndossier fondateur, registre, prototype\nles décisions DEC-001 à DEC-010 sont acceptées ou amendées\n\n\nfévr. à mars 2027\n1. Infrastructure\nmodèle de volume, charte graphique, publication, sauvegarde des sources existantes\nune personne extérieure compile le dépôt en suivant le README\n\n\navr. à juin 2027\n2. Volume pilote\nD-REG complet : huit chapitres, tous formats\nrelecture par un collègue ; temps réel par chapitre mesuré\n\n\njuil. 2027 à mars 2029\n3. Vague 1\nles onze autres volumes du socle L1 à M1\nchaque volume a été utilisé dans un cours pendant un semestre\n\n\navr. 2029 à fin 2030\n4. Vague 2\nasymptotique, causalité, multivarié, apprentissage, Python\ndossier de réplication exécuté par un tiers\n\n\nà partir de 2031\n5. Vagues 3 à 5\nspécialisation, doctorat, études, recherche\nrévision annuelle du plan\n\n\n\nLes animations et les vidéos ne forment pas une phase finale. Elles suivent chaque volume dès qu’il est validé, jamais avant : une vidéo ne se corrige pas.",
+    "crumbs": [
+      "7. Feuille de route"
+    ]
+  },
+  {
+    "objectID": "gouvernance/feuille-de-route.html#correspondance-avec-les-phases-de-la-vision",
+    "href": "gouvernance/feuille-de-route.html#correspondance-avec-les-phases-de-la-vision",
+    "title": "Livrable 7 : feuille de route",
+    "section": "Correspondance avec les phases de la vision",
+    "text": "Correspondance avec les phases de la vision\n\nLes onze phases d’origine\n\n\n\n\n\n\nPhase de la vision\nOù elle se trouve ici\n\n\n\n\n0 et 1, conception et architecture\nétapes 0 et 1\n\n\n2 à 5, fondements puis économétrie\nréparties en vagues verticales, étapes 2 à 5\n\n\n6, programmation\nJ-OUT et J-RRR en vague 1, J-PYT en vague 2, J-JUL en vague 3\n\n\n7, apprentissage automatique\nI-APP en vague 2, I-DEE en vague 3, I-CAU et I-TXT en vague 4\n\n\n8, animations et vidéos\nen continu, après validation de chaque volume\n\n\n9, recherche\nM-MET en vague 2, M-PRO en vague 4\n\n\n10, maintenance\nen continu : une revue par an",
+    "crumbs": [
+      "7. Feuille de route"
+    ]
+  },
+  {
+    "objectID": "gouvernance/feuille-de-route.html#les-risques",
+    "href": "gouvernance/feuille-de-route.html#les-risques",
+    "title": "Livrable 7 : feuille de route",
+    "section": "Les risques",
+    "text": "Les risques\n\nRisques et réponses\n\n\n\n\n\n\n\nRisque\nSigne d’alerte\nRéponse\n\n\n\n\nProduire plus vite qu’on ne relit\nplus de dix chapitres en « Première version »\narrêt de la production jusqu’à la relecture\n\n\nTrois versions du même cours\nun chapitre corrigé sur un site et pas ici\nDEC-002 : source unique\n\n\nÉpuisement d’un auteur seul\nun trimestre sans validation\nréduire la vague, chercher des relecteurs\n\n\nDépassement de la taille du site\nplus de 300 Mo\nreleases et Zenodo\n\n\nObsolescence des logiciels\nune sortie change après mise à jour\nsorties enregistrées, versions notées\n\n\nProblème de droits\nune figure ou une donnée sans licence\nrefus à l’entrée du registre",
+    "crumbs": [
+      "7. Feuille de route"
+    ]
+  },
+  {
+    "objectID": "gouvernance/feuille-de-route.html#maintenance-scientifique",
+    "href": "gouvernance/feuille-de-route.html#maintenance-scientifique",
+    "title": "Livrable 7 : feuille de route",
+    "section": "Maintenance scientifique",
+    "text": "Maintenance scientifique\nUne fois par an, chaque volume validé est revu en une demi-journée : nouvelles publications, liens cassés, versions des logiciels, erreurs signalées. Un volume dont une méthode a été dépassée ou contestée passe au statut « À actualiser », et la page l’affiche.",
+    "crumbs": [
+      "7. Feuille de route"
+    ]
+  },
+  {
+    "objectID": "gouvernance/decisions.html",
+    "href": "gouvernance/decisions.html",
+    "title": "Registre des décisions",
+    "section": "",
+    "text": "Une décision n’est pas effacée quand elle change : une nouvelle décision la remplace et la cite. Toutes celles qui suivent sont proposées ; elles deviennent « acceptées » après accord de l’auteur du projet.",
+    "crumbs": [
+      "Décisions"
+    ]
+  },
+  {
+    "objectID": "gouvernance/decisions.html#questions-ouvertes",
+    "href": "gouvernance/decisions.html#questions-ouvertes",
+    "title": "Registre des décisions",
+    "section": "Questions ouvertes",
+    "text": "Questions ouvertes\n\nLicence. Proposition : CC BY-NC-SA 4.0 pour les textes et MIT pour les codes. Tant qu’elle n’est pas choisie, aucun droit de réutilisation n’est accordé. Ce choix ne peut guère être repris une fois des copies diffusées.\nRelecteurs. Qui, parmi les collègues, accepterait de relire un chapitre par trimestre ?\nAdresse. Rester sous kebhic.github.io/econometrics, ou passer sous un domaine personnel ?",
+    "crumbs": [
+      "Décisions"
+    ]
+  },
+  {
+    "objectID": "gouvernance/cartographie.html",
+    "href": "gouvernance/cartographie.html",
+    "title": "Livrable 2 : cartographie scientifique",
+    "section": "",
+    "text": "Les lettres A à J de la vision sont conservées. Trois bibliothèques, présentes dans la vision sans lettre, sont ajoutées : K (histoire, section 4), L (applications, section 5) et M (recherche, section 12).\n\nLes treize bibliothèques et leurs frontières\n\n\n\n\n\n\n\n\n\nBibliothèque\nVolumes\nFrontière\n\n\n\n\nA\nMathématiques\n6\nUn théorème entre ici s’il sert dans au moins un volume B à M. L’algèbre générale et l’analyse pour elles-mêmes restent hors périmètre.\n\n\nB\nProbabilités et statistique\n6\nToute la théorie asymptotique est ici (B-ASY) ; les volumes D à I la citent et ne la redémontrent pas.\n\n\nC\nThéorie économique et mesure\n3\nCe n’est pas un traité d’économie : un modèle entre ici s’il débouche sur une spécification, une restriction testable ou une donnée.\n\n\nD\nÉconométrie fondamentale\n4\nCoupe transversale. Dès qu’une dimension temporelle ou individuelle répétée intervient, on passe en E ou F.\n\n\nE\nDonnées de panel\n2\nLes panels à variable dépendante discrète sont en G ; les panels spatiaux en H-SPA.\n\n\nF\nSéries temporelles\n5\nLes méthodes d’apprentissage appliquées aux séries sont en I ; l’évaluation des prévisions est ici, pour toutes les méthodes.\n\n\nG\nVariables dépendantes qualitatives et limitées\n2\nSeule la variable dépendante est concernée ; les régresseurs qualitatifs relèvent de D-REG.\n\n\nH\nÉconométrie avancée\n6\nUn sujet entre en H s’il suppose acquis au moins un volume de D et ne relève ni des panels ni des séries.\n\n\nI\nApprentissage automatique et profond\n4\nChaque volume distingue explicitement prédiction, estimation, identification causale et inférence.\n\n\nJ\nProgrammation scientifique\n5\nOn y apprend le langage, pas l’économétrie : les implémentations économétriques vivent dans les volumes D à I.\n\n\nK\nHistoire et épistémologie\n1\nLes encadrés historiques des autres volumes renvoient ici.\n\n\nL\nÉtudes appliquées\n5\nAucune méthode nouvelle n’y est enseignée : chaque étude cite le volume qui l’enseigne.\n\n\nM\nRecherche et innovation\n2\nCe qui est ici est daté et révisable ; un résultat établi migre vers le volume de sa discipline.\n\n\n\nLa colonne la plus utile est la dernière. Une frontière écrite évite de rediscuter la place d’un sujet à chaque chapitre.",
+    "crumbs": [
+      "2. Cartographie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/cartographie.html#treize-bibliothèques",
+    "href": "gouvernance/cartographie.html#treize-bibliothèques",
+    "title": "Livrable 2 : cartographie scientifique",
+    "section": "",
+    "text": "Les lettres A à J de la vision sont conservées. Trois bibliothèques, présentes dans la vision sans lettre, sont ajoutées : K (histoire, section 4), L (applications, section 5) et M (recherche, section 12).\n\nLes treize bibliothèques et leurs frontières\n\n\n\n\n\n\n\n\n\nBibliothèque\nVolumes\nFrontière\n\n\n\n\nA\nMathématiques\n6\nUn théorème entre ici s’il sert dans au moins un volume B à M. L’algèbre générale et l’analyse pour elles-mêmes restent hors périmètre.\n\n\nB\nProbabilités et statistique\n6\nToute la théorie asymptotique est ici (B-ASY) ; les volumes D à I la citent et ne la redémontrent pas.\n\n\nC\nThéorie économique et mesure\n3\nCe n’est pas un traité d’économie : un modèle entre ici s’il débouche sur une spécification, une restriction testable ou une donnée.\n\n\nD\nÉconométrie fondamentale\n4\nCoupe transversale. Dès qu’une dimension temporelle ou individuelle répétée intervient, on passe en E ou F.\n\n\nE\nDonnées de panel\n2\nLes panels à variable dépendante discrète sont en G ; les panels spatiaux en H-SPA.\n\n\nF\nSéries temporelles\n5\nLes méthodes d’apprentissage appliquées aux séries sont en I ; l’évaluation des prévisions est ici, pour toutes les méthodes.\n\n\nG\nVariables dépendantes qualitatives et limitées\n2\nSeule la variable dépendante est concernée ; les régresseurs qualitatifs relèvent de D-REG.\n\n\nH\nÉconométrie avancée\n6\nUn sujet entre en H s’il suppose acquis au moins un volume de D et ne relève ni des panels ni des séries.\n\n\nI\nApprentissage automatique et profond\n4\nChaque volume distingue explicitement prédiction, estimation, identification causale et inférence.\n\n\nJ\nProgrammation scientifique\n5\nOn y apprend le langage, pas l’économétrie : les implémentations économétriques vivent dans les volumes D à I.\n\n\nK\nHistoire et épistémologie\n1\nLes encadrés historiques des autres volumes renvoient ici.\n\n\nL\nÉtudes appliquées\n5\nAucune méthode nouvelle n’y est enseignée : chaque étude cite le volume qui l’enseigne.\n\n\nM\nRecherche et innovation\n2\nCe qui est ici est daté et révisable ; un résultat établi migre vers le volume de sa discipline.\n\n\n\nLa colonne la plus utile est la dernière. Une frontière écrite évite de rediscuter la place d’un sujet à chaque chapitre.",
+    "crumbs": [
+      "2. Cartographie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/cartographie.html#un-classement-à-trois-axes",
+    "href": "gouvernance/cartographie.html#un-classement-à-trois-axes",
+    "title": "Livrable 2 : cartographie scientifique",
+    "section": "Un classement à trois axes",
+    "text": "Un classement à trois axes\nLa vision classe parfois par discipline, parfois par niveau, parfois par support. Ces trois axes sont indépendants. Une ressource est donc décrite par trois informations, et rangée selon la première seulement.\n\nLes trois axes\n\n\n\n\n\n\n\n\nAxe\nQuestion\nValeurs\nRôle\n\n\n\n\nDiscipline\nde quoi parle-t-on ?\n13 bibliothèques, 51 volumes\nrange la ressource\n\n\nNiveau\nà qui parle-t-on ?\nL1, L2, L3, M1, M2, D, R\nla filtre\n\n\nFormat\nsous quelle forme ?\nmanuel, diaporama, série, code, animation, vidéo, étude\nla filtre",
+    "crumbs": [
+      "2. Cartographie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/cartographie.html#les-relations-entre-bibliothèques",
+    "href": "gouvernance/cartographie.html#les-relations-entre-bibliothèques",
+    "title": "Livrable 2 : cartographie scientifique",
+    "section": "Les relations entre bibliothèques",
+    "text": "Les relations entre bibliothèques\nLa figure se lit par ligne : chaque bibliothèque s’appuie sur celles dont la colonne porte un disque. Le nombre compte les liens directs entre volumes. La figure est tracée à partir du registre, qui est vérifié : le graphe ne contient aucun cycle, et aucun volume n’exige un prérequis de niveau supérieur au sien.\n\n\n\n\n\n\nFigure 1: Dépendances directes entre bibliothèques. Les disques clairs, sur la diagonale, sont des liens internes.\n\n\n\nTrois volumes portent une grande part de l’édifice.\n\nA-ANA, Analyse et calcul différentiel : 42 volumes sur 50 en dépendent, directement ou non.\nA-ALG, Algèbre linéaire pour l’économétrie : 40 volumes sur 50 en dépendent, directement ou non.\nB-PRO, Probabilités : 38 volumes sur 50 en dépendent, directement ou non.\n\nUne erreur ou un retard sur ces volumes se propage. Ils sont relus en premier.",
+    "crumbs": [
+      "2. Cartographie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/cartographie.html#des-frontières-où-plusieurs-branches-se-rencontrent",
+    "href": "gouvernance/cartographie.html#des-frontières-où-plusieurs-branches-se-rencontrent",
+    "title": "Livrable 2 : cartographie scientifique",
+    "section": "Des frontières où plusieurs branches se rencontrent",
+    "text": "Des frontières où plusieurs branches se rencontrent\n\nCausalité. Quatre traditions traitent du même problème : les instruments (D-END), les panels (E-STA), l’évaluation (H-CAU), l’apprentissage (I-CAU). H-CAU en donne le langage commun : les résultats potentiels.\nRégularisation. Une pénalité ridge équivaut à une loi a priori normale (H-BAY) ; elle stabilise un problème mal conditionné (A-NUM) et réduit la variance de prévision (I-APP). La théorie est exposée une fois, en H-HDM.\nProjection. Moindres carrés, théorème de Frisch-Waugh-Lovell, effets fixes, espérance conditionnelle : c’est la même opération, dans \\(\\mathbb R^n\\) puis dans un espace de Hilbert. Le fil part de A-ALG et arrive en A-FON.\nRacines unitaires. La théorie asymptotique change de nature : B-ASY fournit les outils, F-UNI et E-DYN les appliquent.",
+    "crumbs": [
+      "2. Cartographie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/cartographie.html#correspondance-complète",
+    "href": "gouvernance/cartographie.html#correspondance-complète",
+    "title": "Livrable 2 : cartographie scientifique",
+    "section": "Correspondance complète",
+    "text": "Correspondance complète\nVoici les 232 modules : 197 viennent de la vision, 35 sont ajoutés (marqués +). Chacun a un volume propriétaire et un seul. Cette table est contrôlée automatiquement.\nMathématiques. A-LOG : A1, A2, A3, A9 (+) ; A-ALG : A4, A11 (+) ; A-ANA : A5, A10 (+) ; A-OPT : A6, A12 (+) ; A-NUM : A7 ; A-FON : A8, A13 (+).\nProbabilités et statistique. B-DES : B10 ; B-PRO : B1, B2, B3, B4, B5, B6 ; B-INF : B11, B12, B13, B14, B15, B16, B21 (+) ; B-ASY : B7, B8, B9, B18, H1, B22 (+), B23 (+) ; B-MUL : B19, I12, I13, I14 ; B-SIM : B17, B20, H32, H33.\nThéorie économique et mesure. C-MIC : C2, C5, C9 ; C-MAC : C3, C4 ; C-MES : C13 (+), C14 (+), C15 (+).\nÉconométrie fondamentale. D-REG : D1, D3, D4, D5, D6, D7, D8, D9, D14, D15, D28 (+) ; D-DIA : D10, D11, D12, D13, D16, D23, D25 (+), D26 (+), D27 (+) ; D-END : D17, D18, D19, H8, H19, D29 (+), D30 (+) ; D-EST : D20, D21, D22, D24, D31 (+).\nDonnées de panel. E-STA : E1, E2, E3, E4, E5, E6, E7, E19 ; E-DYN : E8, E9, E10, E11, E12, E13, E14, E15, E17, E18, E20.\nSéries temporelles. F-UNI : F1, F2, F3, F4, F5, F6, F7, F8, F9, F32 (+) ; F-MUL : F10, F11, F12, F13, F14, F31 (+) ; F-VOL : C6, F15, F16, F17, F33 (+), F34 (+) ; F-ESP : F18, F19, F22, F23, F24, F25, F26, F27, H31, F30 (+), F36 (+) ; F-PRE : F20, F21, F28, F29, F35 (+).\nVariables dépendantes qualitatives et limitées. G-BIN : G1, G2, G3, G4, G5, G6, G7, G8, G14, G16 (+) ; G-LIM : G9, G10, G11, G12, G13, G15.\nÉconométrie avancée. H-CAU : H10, H11, H12, H13, H14, H15, H16, H17, H37 (+), H38 (+), H39 (+), H40 (+) ; H-NPR : H2, H3, H4, H5, H6, H7, H28 ; H-STR : H9, H18 ; H-HDM : H25, H26, H34, H35, I3, I4, I5 ; H-BAY : H20, H21, H22, H23 ; H-SPA : E16, H24, H27, I27.\nApprentissage automatique et profond. I-APP : I1, I2, I6, I7, I8, I9, I10, I11, I30, I31 (+) ; I-DEE : I15, I16, I17, I18, I19, I20, I26 ; I-CAU : I21, I22, I23, I24, I25 ; I-TXT : H29, H30, I28, I29, I32 (+).\nProgrammation scientifique. J-OUT : J4 (+) ; J-RRR : J1 ; J-PYT : J2 ; J-JUL : J3 ; J-HPC : H36.\nHistoire et épistémologie. K-HIS : C1, D2.\nÉtudes appliquées. L-MIC : C7, C8 ; L-TER : C10, C11 ; L-NUM : C12.\nRecherche et innovation. M-MET : M1 (+) ; M-PRO : M2 (+).\n\nLes 35 modules ajoutés en phase 0\n\n\n\n\n\n\n\nModule ajouté\nIntitulé\nVolume\n\n\n\n\nA9\nNombres complexes\nA-LOG\n\n\nA10\nÉquations aux différences et différentielles\nA-ANA\n\n\nA11\nVec, Kronecker et calcul différentiel matriciel\nA-ALG\n\n\nA12\nProgrammation dynamique\nA-OPT\n\n\nA13\nThéorie de la mesure\nA-FON\n\n\nB21\nTests multiples et critique de la valeur p\nB-INF\n\n\nB22\nMartingales et processus mélangeants\nB-ASY\n\n\nB23\nMéthode delta\nB-ASY\n\n\nC13\nAnalyse entrées-sorties et matrices de comptabilité sociale\nC-MES\n\n\nC14\nComptes nationaux, indices et désaisonnalisation\nC-MES\n\n\nC15\nEnquêtes, pondérations et données manquantes\nC-MES\n\n\nD25\nMoindres carrés généralisés\nD-DIA\n\n\nD26\nInférence par grappes\nD-DIA\n\n\nD27\nErreurs de mesure\nD-DIA\n\n\nD28\nThéorème de Frisch-Waugh-Lovell\nD-REG\n\n\nD29\nSystèmes d’équations SUR et 3SLS\nD-END\n\n\nD30\nInstruments faibles\nD-END\n\n\nD31\nTests de Wald, du score et du rapport de vraisemblance\nD-EST\n\n\nF30\nEspace d’états et filtre de Kalman\nF-ESP\n\n\nF31\nVAR structurels et projections locales\nF-MUL\n\n\nF32\nAnalyse spectrale et mémoire longue\nF-UNI\n\n\nF33\nGARCH multivariés et volatilité réalisée\nF-VOL\n\n\nF34\nValeur en risque et perte attendue\nF-VOL\n\n\nF35\nPrévision conforme\nF-PRE\n\n\nF36\nParamètres variables dans le temps\nF-ESP\n\n\nH37\nRésultats potentiels et graphes causaux\nH-CAU\n\n\nH38\nExpériences randomisées\nH-CAU\n\n\nH39\nAdoption échelonnée du traitement\nH-CAU\n\n\nH40\nInstruments shift-share et analyse de sensibilité\nH-CAU\n\n\nG16\nPseudo-maximum de vraisemblance de Poisson (PPML)\nG-BIN\n\n\nI31\nPrédiction, estimation, identification, inférence\nI-APP\n\n\nI32\nBases de données : SQL et DuckDB\nI-TXT\n\n\nJ4\nGit, environnements et reproductibilité\nJ-OUT\n\n\nM1\nMéthodologie, éthique et réplication\nM-MET\n\n\nM2\nProblèmes ouverts et preuves formalisées\nM-PRO",
+    "crumbs": [
+      "2. Cartographie"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/m.html",
+    "href": "bibliotheques/m.html",
+    "title": "M. Recherche et innovation",
+    "section": "",
+    "text": "Frontière. Ce qui est ici est daté et révisable ; un résultat établi migre vers le volume de sa discipline.",
+    "crumbs": [
+      "M. Recherche et innovation"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/m.html#m-met",
+    "href": "bibliotheques/m.html#m-met",
+    "title": "M. Recherche et innovation",
+    "section": "M-MET : Méthodologie de la recherche économétrique",
+    "text": "M-MET : Méthodologie de la recherche économétrique\n\nPlanifié M1 à D, vague 2, R, Python\n\nPrérequis : D-END.\nOuvre sur : M-PRO.\n\nDe la question à la stratégie empirique\nRecherche bibliographique et état de l’art\nLecture critique d’un article\nSources de données et protocoles\nPlan d’analyse et pré-enregistrement\nÉcriture scientifique\nRéplication et archivage\nÉthique, plagiat, usage de l’IA\n\n\nModules : M1 (+) méthodologie, éthique et réplication.",
+    "crumbs": [
+      "M. Recherche et innovation"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/m.html#m-pro",
+    "href": "bibliotheques/m.html#m-pro",
+    "title": "M. Recherche et innovation",
+    "section": "M-PRO : Programme de recherche et problèmes ouverts",
+    "text": "M-PRO : Programme de recherche et problèmes ouverts\n\nPlanifié D à R, vague 4, R, Python, Julia\n\nPrérequis : M-MET, B-ASY, B-SIM.\n\nConstruire un nouvel estimateur\nProuver ses propriétés\nConcevoir la preuve par simulation\nRegistre des problèmes ouverts\nFiches de projet en dix points\nFormalisation et vérification des preuves\n\n\nModules : M2 (+) problèmes ouverts et preuves formalisées.",
+    "crumbs": [
+      "M. Recherche et innovation"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/k.html",
+    "href": "bibliotheques/k.html",
+    "title": "K. Histoire et épistémologie",
+    "section": "",
+    "text": "Frontière. Les encadrés historiques des autres volumes renvoient ici.",
+    "crumbs": [
+      "K. Histoire et épistémologie"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/k.html#k-his",
+    "href": "bibliotheques/k.html#k-his",
+    "title": "K. Histoire et épistémologie",
+    "section": "K-HIS : Histoire et épistémologie de l’économétrie",
+    "text": "K-HIS : Histoire et épistémologie de l’économétrie\n\nPlanifié L3 à D, vague 4\n\nPrérequis : D-REG.\n\nAvant l’économétrie : arithmétique politique, Engel, Galton\nNaissance d’une discipline : 1926-1943\nHaavelmo et la Commission Cowles\nL’âge des grands modèles et la critique de Lucas\nSims, Hendry, Leamer : controverses de méthode\nHistoire des séries temporelles\nMicroéconométrie et panels\nLa révolution de la crédibilité\nBayésiens et spatialistes\nApprentissage automatique et avenir de la discipline\n\n\nModules : C1 pensée économique et histoire de l’analyse, D2 histoire et épistémologie.",
+    "crumbs": [
+      "K. Histoire et épistémologie"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/index.html",
+    "href": "bibliotheques/index.html",
+    "title": "Les treize bibliothèques",
+    "section": "",
+    "text": "A. Mathématiques (6 volumes)\nLes outils mathématiques que l’économétrie utilise réellement, enseignés avec leur usage économétrique.\nB. Probabilités et statistique (6 volumes)\nDu dénombrement à la théorie asymptotique : ce qui permet de dire qu’un estimateur est bon, et à quelle vitesse il converge.\nC. Théorie économique et mesure (3 volumes)\nLe passage de la théorie économique à l’équation estimable, et la construction des grandeurs mesurées.\nD. Économétrie fondamentale (4 volumes)\nLe modèle linéaire, ses défaillances, l’endogénéité et les trois grands principes d’estimation.\nE. Données de panel (2 volumes)\nExploiter la double dimension pour contrôler l’hétérogénéité inobservée et étudier la dynamique.\nF. Séries temporelles (5 volumes)\nDépendance temporelle, non-stationnarité, volatilité, régimes, prévision.\nG. Variables dépendantes qualitatives et limitées (2 volumes)\nChoix, comptages, durées, censure et sélection.\nH. Économétrie avancée (6 volumes)\nSix domaines : causalité, non-paramétrique, identification et structure, haute dimension, bayésien, spatial.\nI. Apprentissage automatique et profond (4 volumes)\nPrédire, régulariser, représenter, et ce que cela change pour l’estimation et l’identification.\nJ. Programmation scientifique (5 volumes)\nLes langages R, Python et Julia, et les pratiques qui rendent un calcul reproductible.\nK. Histoire et épistémologie (1 volume)\nComment les méthodes sont nées, contre quoi, et ce qui reste discuté.\nL. Études appliquées (5 volumes)\nDes problèmes économiques réels, traités de la question à l’interprétation, sur données publiques documentées.\nM. Recherche et innovation (2 volumes)\nLire, concevoir, simuler, écrire ; tenir l’inventaire des problèmes ouverts."
+  },
+  {
+    "objectID": "bibliotheques/h.html",
+    "href": "bibliotheques/h.html",
+    "title": "H. Économétrie avancée",
+    "section": "",
+    "text": "Frontière. Un sujet entre en H s’il suppose acquis au moins un volume de D et ne relève ni des panels ni des séries.",
+    "crumbs": [
+      "H. Économétrie avancée"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/h.html#h-cau",
+    "href": "bibliotheques/h.html#h-cau",
+    "title": "H. Économétrie avancée",
+    "section": "H-CAU : Inférence causale et évaluation des politiques",
+    "text": "H-CAU : Inférence causale et évaluation des politiques\n\nPlanifié M1 à D, vague 2, R, Python\n\nPrérequis : D-END, E-STA.\nOuvre sur : I-CAU, L-MIC.\n\nRésultats potentiels et graphes causaux\nExpériences randomisées\nSélection sur observables : appariement et pondération\nDifférences de différences\nAdoption échelonnée et effets hétérogènes\nTriple différence et études d’événement\nRégression sur discontinuité\nContrôle synthétique\nInstruments de type shift-share\nAnalyse de sensibilité\n\n\nModules : H10 inférence causale, H11 différences-en-différences, H12 triple différence, H13 régression sur discontinuité, H14 appariement sur score de propension, H15 contrôle synthétique, H16 effets hétérogènes du traitement, H17 expériences naturelles, H37 (+) résultats potentiels et graphes causaux, H38 (+) expériences randomisées, H39 (+) adoption échelonnée du traitement, H40 (+) instruments shift-share et analyse de sensibilité.",
+    "crumbs": [
+      "H. Économétrie avancée"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/h.html#h-npr",
+    "href": "bibliotheques/h.html#h-npr",
+    "title": "H. Économétrie avancée",
+    "section": "H-NPR : Économétrie non paramétrique et semi-paramétrique",
+    "text": "H-NPR : Économétrie non paramétrique et semi-paramétrique\n\nPlanifié D, vague 4, R, Julia\n\nPrérequis : B-ASY, D-EST.\n\nEstimation de densité\nRégression à noyau\nRégression polynomiale locale\nSéries et sieves\nChoix du lissage\nModèle partiellement linéaire et indices\nBornes d’efficacité semi-paramétrique\nProcessus empiriques\nDonnées fonctionnelles\n\n\nModules : H2 estimation semi-paramétrique, H3 estimation non paramétrique, H4 méthodes par noyaux, H5 régression locale, H6 processus empiriques, H7 séries orthogonales, H28 économétrie fonctionnelle.",
+    "crumbs": [
+      "H. Économétrie avancée"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/h.html#h-str",
+    "href": "bibliotheques/h.html#h-str",
+    "title": "H. Économétrie avancée",
+    "section": "H-STR : Identification et modèles structurels",
+    "text": "H-STR : Identification et modèles structurels\n\nPlanifié D à R, vague 4, Python, Julia\n\nPrérequis : D-EST, C-MIC.\n\nIdentification : concepts et pièges\nIdentification partielle et bornes\nInférence sur des ensembles\nDemande de produits différenciés\nChoix dynamiques discrets\nFonctions de production et productivité\nEstimation par simulation\nForme réduite et forme structurelle\n\n\nModules : H9 identification partielle, H18 modèles structurels.",
+    "crumbs": [
+      "H. Économétrie avancée"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/h.html#h-hdm",
+    "href": "bibliotheques/h.html#h-hdm",
+    "title": "H. Économétrie avancée",
+    "section": "H-HDM : Haute dimension et régularisation",
+    "text": "H-HDM : Haute dimension et régularisation\n\nPlanifié M2 à D, vague 4, R, Python, Julia\n\nPrérequis : B-ASY, I-APP.\nOuvre sur : I-CAU.\n\nQuand p dépasse n\nRidge et biais-variance\nLasso : théorie\nElastic net, lasso adaptatif, pénalités non convexes\nInférence après sélection\nLasso débiaisé\nGrands modèles à facteurs\nTests multiples en grande dimension\n\nAnimations prévues : Régularisation : ridge et lasso.\n\nModules : H25 données à haute dimension, H26 modèles à facteurs, H34 régularisation, H35 estimation par pénalisation, I3 ridge, I4 lasso, I5 elastic Net.",
+    "crumbs": [
+      "H. Économétrie avancée"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/h.html#h-bay",
+    "href": "bibliotheques/h.html#h-bay",
+    "title": "H. Économétrie avancée",
+    "section": "H-BAY : Économétrie bayésienne",
+    "text": "H-BAY : Économétrie bayésienne\n\nPlanifié M2 à D, vague 3, R, Python, Julia\n\nPrérequis : D-EST, B-SIM.\n\nThéorème de Bayes et lois a priori\nRégression bayésienne\nGibbs et Metropolis-Hastings\nMonte-Carlo hamiltonien et diagnostics\nModèles hiérarchiques\nComparaison et moyenne de modèles\nMacroéconométrie bayésienne\nSensibilité aux lois a priori\n\n\nModules : H20 économétrie bayésienne, H21 inférence bayésienne, H22 MCMC, Gibbs, Metropolis-Hastings, H23 modèles hiérarchiques bayésiens.",
+    "crumbs": [
+      "H. Économétrie avancée"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/h.html#h-spa",
+    "href": "bibliotheques/h.html#h-spa",
+    "title": "H. Économétrie avancée",
+    "section": "H-SPA : Économétrie spatiale et des réseaux",
+    "text": "H-SPA : Économétrie spatiale et des réseaux\n\nPlanifié M2 à D, vague 3, R, Python\n\nPrérequis : D-EST, E-STA.\nOuvre sur : L-TER.\n\nDonnées spatiales et matrices de poids\nAutocorrélation spatiale : Moran, Geary\nModèles SAR, SEM, SDM, SAC\nInterprétation : effets directs et indirects\nEstimation et tests de spécification\nPanels spatiaux statiques et dynamiques\nCausalité et espace\nRéseaux et effets de pairs\n\nAnimations prévues : Diffusion spatiale.\n\nModules : E16 panels spatiaux, H24 économétrie spatiale, H27 économétrie des réseaux, I27 ML spatial.",
+    "crumbs": [
+      "H. Économétrie avancée"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/f.html",
+    "href": "bibliotheques/f.html",
+    "title": "F. Séries temporelles",
+    "section": "",
+    "text": "Frontière. Les méthodes d’apprentissage appliquées aux séries sont en I ; l’évaluation des prévisions est ici, pour toutes les méthodes.",
+    "crumbs": [
+      "F. Séries temporelles"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/f.html#f-uni",
+    "href": "bibliotheques/f.html#f-uni",
+    "title": "F. Séries temporelles",
+    "section": "F-UNI : Séries temporelles univariées",
+    "text": "F-UNI : Séries temporelles univariées\n\nPlanifié L3 à M1, vague 1, R, Python, Julia\n\nPrérequis : D-DIA.\nOuvre sur : C-MAC, F-MUL, F-VOL.\n\nProcessus stochastiques et stationnarité\nAutocorrélations\nModèles ARMA\nARIMA et SARIMA : démarche de Box et Jenkins\nRacines unitaires et tests ADF, PP, KPSS\nRuptures structurelles et racines unitaires\nAnalyse spectrale\nMémoire longue\n\nAnimations prévues : Séries stationnaires et non stationnaires.\nDocuments de cours déjà en ligne sur ce thème : Économétrie I ; Économétrie avec R, 2. Les séries temporelles.\n\nModules : F1 introduction aux séries temporelles, F2 processus stochastiques, F3 stationnarité stricte et faible, F4 autocorrélations simple et partielle, F5 AR, MA, ARMA et ARIMA, F6 SARIMA et saisonnalité, F7 tests de racine unitaire, F8 tests ADF, PP et KPSS, F9 ruptures structurelles, F32 (+) analyse spectrale et mémoire longue.",
+    "crumbs": [
+      "F. Séries temporelles"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/f.html#f-mul",
+    "href": "bibliotheques/f.html#f-mul",
+    "title": "F. Séries temporelles",
+    "section": "F-MUL : Séries multivariées et cointégration",
+    "text": "F-MUL : Séries multivariées et cointégration\n\nPlanifié M1 à M2, vague 2, R, Python, Julia\n\nPrérequis : F-UNI, D-EST.\nOuvre sur : E-DYN, F-ESP, F-PRE, L-MAC.\n\nModèles VAR\nCausalité au sens de Granger\nVAR structurels et identification\nProjections locales\nCointégration : Engle-Granger\nJohansen et modèles VECM\nARDL et test des bornes\nNARDL et asymétries\nVAR bayésiens et de grande taille\n\nAnimations prévues : Cointégration.\nDocuments de cours déjà en ligne sur ce thème : Économétrie avec R, 2. Les séries temporelles.\n\nModules : F10 VAR et VECM, F11 cointégration d’Engle-Granger et de Johansen, F12 ARDL et ECM, F13 NARDL, F14 modèles à correction d’erreur, F31 (+) VAR structurels et projections locales.",
+    "crumbs": [
+      "F. Séries temporelles"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/f.html#f-vol",
+    "href": "bibliotheques/f.html#f-vol",
+    "title": "F. Séries temporelles",
+    "section": "F-VOL : Volatilité et économétrie financière",
+    "text": "F-VOL : Volatilité et économétrie financière\n\nPlanifié M2, vague 3, R, Python, Julia\n\nPrérequis : F-UNI, D-EST.\nOuvre sur : L-INT, L-NUM.\n\nFaits stylisés des rendements\nARCH et GARCH\nEGARCH, TGARCH et asymétries\nGARCH multivariés\nVolatilité stochastique\nVolatilité réalisée\nValeur en risque et perte attendue\nTests des modèles de valorisation\n\n\nModules : C6 économie financière, F15 ARCH et GARCH, F16 EGARCH et TGARCH, F17 volatilité stochastique, F33 (+) GARCH multivariés et volatilité réalisée, F34 (+) valeur en risque et perte attendue.",
+    "crumbs": [
+      "F. Séries temporelles"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/f.html#f-esp",
+    "href": "bibliotheques/f.html#f-esp",
+    "title": "F. Séries temporelles",
+    "section": "F-ESP : Espace d’états, facteurs, régimes et nowcasting",
+    "text": "F-ESP : Espace d’états, facteurs, régimes et nowcasting\n\nPlanifié M2 à D, vague 3, R, Python, Julia\n\nPrérequis : F-MUL.\n\nReprésentation espace d’états et filtre de Kalman\nModèles à facteurs dynamiques\nFréquences mixtes et MIDAS\nNowcasting\nModèles à seuil et à transition lisse\nChangements de régime markoviens\nRuptures multiples\nParamètres variables dans le temps\nSéries de grande dimension\n\n\nModules : F18 changements de régimes, F19 markov-switching, F22 fréquence mixte, F23 MIDAS, F24 facteurs dynamiques, F25 séries à haute dimension, F26 nowcasting, F27 modèles non linéaires, H31 changements structurels multiples, F30 (+) espace d’états et filtre de Kalman, F36 (+) paramètres variables dans le temps.",
+    "crumbs": [
+      "F. Séries temporelles"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/f.html#f-pre",
+    "href": "bibliotheques/f.html#f-pre",
+    "title": "F. Séries temporelles",
+    "section": "F-PRE : Prévision et évaluation",
+    "text": "F-PRE : Prévision et évaluation\n\nPlanifié M1 à M2, vague 3, R, Python\n\nPrérequis : F-MUL.\n\nPrévision ponctuelle, par intervalle, en densité\nFonctions de perte et règles de score\nSchémas hors échantillon\nComparer des prévisions\nCombiner des prévisions\nPrévision multivariée et conditionnelle\nPrévision conforme\n\nDocuments de cours déjà en ligne sur ce thème : Économétrie avec R, 2. Les séries temporelles.\n\nModules : F20 prévision économétrique, F21 prévision multivariée, F28 prévision probabiliste, F29 évaluation et comparaison des prévisions, F35 (+) prévision conforme.",
+    "crumbs": [
+      "F. Séries temporelles"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/d.html",
+    "href": "bibliotheques/d.html",
+    "title": "D. Économétrie fondamentale",
+    "section": "",
+    "text": "Frontière. Coupe transversale. Dès qu’une dimension temporelle ou individuelle répétée intervient, on passe en E ou F.",
+    "crumbs": [
+      "D. Économétrie fondamentale"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/d.html#d-reg",
+    "href": "bibliotheques/d.html#d-reg",
+    "title": "D. Économétrie fondamentale",
+    "section": "D-REG : Le modèle linéaire",
+    "text": "D-REG : Le modèle linéaire\n\nEn préparation L3, vague 1, R, Python, Julia\n\nPrérequis : A-ALG, B-INF.\nOuvre sur : C-MIC, D-DIA, G-BIN, K-HIS.\n\nQu’est-ce qu’un modèle économétrique\nLes moindres carrés comme projection orthogonale\nRégression simple\nRégression multiple et théorème de Frisch-Waugh-Lovell\nHypothèses et théorème de Gauss-Markov\nInférence : Student, Fisher, intervalles\nVariables indicatrices et interactions\nForme fonctionnelle et prévision\n\nAnimations prévues : Géométrie des moindres carrés.\nDisponible :\n\nLe modèle linéaire : manuel spécimen (chapitre 2 seul) : Lire en ligne, PDF\nLes moindres carrés comme projection : diaporama clair et sombre : Clair, Sombre\nMoindres carrés en R, Python et Julia, avec test de concordance : Sources\n\nDocuments de cours déjà en ligne sur ce thème : Économétrie I ; Économétrie avec R, 1. La coupe transversale.\n\nModules : D1 introduction générale à l’économétrie, D3 régression linéaire simple, D4 régression linéaire multiple, D5 moindres carrés ordinaires, D6 hypothèses du modèle classique, D7 théorème de Gauss-Markov, D8 inférence dans les modèles linéaires, D9 tests de Student et de Fisher, D14 variables indicatrices, D15 variables explicatives qualitatives, D28 (+) théorème de Frisch-Waugh-Lovell.",
+    "crumbs": [
+      "D. Économétrie fondamentale"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/d.html#d-dia",
+    "href": "bibliotheques/d.html#d-dia",
+    "title": "D. Économétrie fondamentale",
+    "section": "D-DIA : Diagnostics, moindres carrés généralisés et inférence robuste",
+    "text": "D-DIA : Diagnostics, moindres carrés généralisés et inférence robuste\n\nPlanifié L3 à M1, vague 1, R, Python, Julia\n\nPrérequis : D-REG.\nOuvre sur : D-END, E-STA, F-UNI, I-APP.\n\nMulticolinéarité\nHétéroscédasticité et variances robustes\nAutocorrélation et variances HAC\nMoindres carrés généralisés\nInférence par grappes\nVariables omises et erreurs de mesure\nObservations influentes et estimation robuste\nSélection de modèles et inférence après sélection\n\nDocuments de cours déjà en ligne sur ce thème : Économétrie I ; Économétrie avec R, 1. La coupe transversale.\n\nModules : D10 multicolinéarité, D11 hétéroscédasticité, D12 autocorrélation, D13 spécification et sélection des modèles, D16 variables omises et biais de spécification, D23 régression robuste, D25 (+) moindres carrés généralisés, D26 (+) inférence par grappes, D27 (+) erreurs de mesure.",
+    "crumbs": [
+      "D. Économétrie fondamentale"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/d.html#d-end",
+    "href": "bibliotheques/d.html#d-end",
+    "title": "D. Économétrie fondamentale",
+    "section": "D-END : Endogénéité et variables instrumentales",
+    "text": "D-END : Endogénéité et variables instrumentales\n\nPlanifié L3 à M1, vague 1, R, Python, Julia\n\nPrérequis : D-DIA.\nOuvre sur : D-EST, H-CAU, M-MET.\n\nSources d’endogénéité\nIdentification par instruments\nDoubles moindres carrés\nInstruments faibles et inférence robuste\nTests d’exogénéité et de suridentification\nÉquations simultanées\nSystèmes : SUR et triples moindres carrés\nEffet local moyen du traitement\n\nDocuments de cours déjà en ligne sur ce thème : Économétrie I ; Économétrie avec R, 1. La coupe transversale.\n\nModules : D17 endogénéité et simultanéité, D18 variables instrumentales, D19 doubles moindres carrés, H8 variables instrumentales avancées, H19 équations simultanées, D29 (+) systèmes d’équations SUR et 3SLS, D30 (+) instruments faibles.",
+    "crumbs": [
+      "D. Économétrie fondamentale"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/d.html#d-est",
+    "href": "bibliotheques/d.html#d-est",
+    "title": "D. Économétrie fondamentale",
+    "section": "D-EST : Trois principes d’estimation : vraisemblance, moments, quantiles",
+    "text": "D-EST : Trois principes d’estimation : vraisemblance, moments, quantiles\n\nPlanifié M1 à M2, vague 2, R, Python, Julia\n\nPrérequis : D-END, B-ASY, A-OPT.\nOuvre sur : E-DYN, F-MUL, F-VOL, G-LIM, H-NPR, H-STR, H-BAY, H-SPA.\n\nM-estimation : cadre commun\nMaximum de vraisemblance\nTests de Wald, du score et du rapport de vraisemblance\nQuasi-vraisemblance et mauvaise spécification\nMéthode des moments généralisés\nMoindres carrés non linéaires\nRégression quantile\nComparaison des principes\n\nAnimations prévues : Maximum de vraisemblance.\n\nModules : D20 méthode des moments généralisés, D21 maximum de vraisemblance, D22 régression quantile, D24 modèles non linéaires, D31 (+) tests de Wald, du score et du rapport de vraisemblance.",
+    "crumbs": [
+      "D. Économétrie fondamentale"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/b.html",
+    "href": "bibliotheques/b.html",
+    "title": "B. Probabilités et statistique",
+    "section": "",
+    "text": "Frontière. Toute la théorie asymptotique est ici (B-ASY) ; les volumes D à I la citent et ne la redémontrent pas.",
+    "crumbs": [
+      "B. Probabilités et statistique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/b.html#b-des",
+    "href": "bibliotheques/b.html#b-des",
+    "title": "B. Probabilités et statistique",
+    "section": "B-DES : Statistique descriptive et exploration des données",
+    "text": "B-DES : Statistique descriptive et exploration des données\n\nPlanifié L1, vague 5, R, Python\n\n\nTypes de données et tableaux\nPosition, dispersion, forme\nConcentration et inégalités\nLiaison entre deux variables\nReprésentations graphiques\nAjustement d’une droite comme description\n\n\nModules : B10 statistique descriptive.",
+    "crumbs": [
+      "B. Probabilités et statistique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/b.html#b-pro",
+    "href": "bibliotheques/b.html#b-pro",
+    "title": "B. Probabilités et statistique",
+    "section": "B-PRO : Probabilités",
+    "text": "B-PRO : Probabilités\n\nPlanifié L1 à L2, vague 1, R, Python\n\nPrérequis : A-ANA.\nOuvre sur : B-INF.\n\nEspaces probabilisés et conditionnement\nVariables aléatoires discrètes et continues\nLois usuelles\nMoments, covariance, corrélation\nLois jointes, marginales, conditionnelles\nEspérance conditionnelle\nVecteur gaussien et lois dérivées\n\n\nModules : B1 théorie des probabilités, B2 variables aléatoires discrètes et continues, B3 lois usuelles, B4 lois conjointes, marginales, conditionnelles, B5 espérance, variance, covariance, corrélation, B6 espérance conditionnelle.",
+    "crumbs": [
+      "B. Probabilités et statistique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/b.html#b-inf",
+    "href": "bibliotheques/b.html#b-inf",
+    "title": "B. Probabilités et statistique",
+    "section": "B-INF : Statistique inférentielle",
+    "text": "B-INF : Statistique inférentielle\n\nPlanifié L2 à L3, vague 1, R, Python, Julia\n\nPrérequis : B-PRO.\nOuvre sur : B-ASY, B-MUL, B-SIM, D-REG.\n\nÉchantillonnage et sondages\nEstimation ponctuelle\nBiais, variance, efficacité, exhaustivité\nVraisemblance : première rencontre\nIntervalles de confiance\nTests d’hypothèses et puissance\nTests non paramétriques\nTests multiples et usage critique de la valeur p\n\nAnimations prévues : Distribution d’échantillonnage.\n\nModules : B11 échantillonnage, B12 estimation ponctuelle, B13 propriétés des estimateurs, B14 intervalles de confiance, B15 tests d’hypothèses, B16 tests paramétriques et non paramétriques, B21 (+) tests multiples et critique de la valeur p.",
+    "crumbs": [
+      "B. Probabilités et statistique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/b.html#b-asy",
+    "href": "bibliotheques/b.html#b-asy",
+    "title": "B. Probabilités et statistique",
+    "section": "B-ASY : Théorie asymptotique",
+    "text": "B-ASY : Théorie asymptotique\n\nPlanifié M1 à D, vague 2, R, Julia\n\nPrérequis : B-INF, A-ALG.\nOuvre sur : D-EST, H-NPR, H-HDM, M-PRO.\n\nModes de convergence\nLois des grands nombres\nThéorèmes centraux limites\nSlutsky, application continue, méthode delta\nConvergence et normalité des M-estimateurs\nDépendance, mélange et martingales\nEstimation de la variance de long terme\nConvergence uniforme et processus empiriques : introduction\n\nAnimations prévues : Convergence et théorème central limite.\n\nModules : B7 convergences, B8 loi des grands nombres, B9 théorème central limite, B18 théorie asymptotique avancée, H1 théorie asymptotique avancée, B22 (+) martingales et processus mélangeants, B23 (+) méthode delta.",
+    "crumbs": [
+      "B. Probabilités et statistique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/b.html#b-mul",
+    "href": "bibliotheques/b.html#b-mul",
+    "title": "B. Probabilités et statistique",
+    "section": "B-MUL : Statistique multivariée et analyse des données",
+    "text": "B-MUL : Statistique multivariée et analyse des données\n\nPlanifié L3 à M1, vague 2, R, Python\n\nPrérequis : A-ALG, B-INF.\n\nNuages de points, inertie, distances\nAnalyse en composantes principales\nAnalyse des correspondances simple et multiple\nAnalyse discriminante\nClassification hiérarchique et k-moyennes\nAnalyse factorielle et variables latentes\n\nDocuments de cours déjà en ligne sur ce thème : Analyse des données.\n\nModules : B19 statistique multivariée, I12 réduction de dimension, I13 ACP et méthodes factorielles, I14 clustering.",
+    "crumbs": [
+      "B. Probabilités et statistique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/b.html#b-sim",
+    "href": "bibliotheques/b.html#b-sim",
+    "title": "B. Probabilités et statistique",
+    "section": "B-SIM : Simulation, Monte-Carlo et rééchantillonnage",
+    "text": "B-SIM : Simulation, Monte-Carlo et rééchantillonnage\n\nPlanifié L3 à M2, vague 2, R, Python, Julia\n\nPrérequis : B-INF.\nOuvre sur : H-BAY, I-APP, J-HPC, M-PRO.\n\nNombres pseudo-aléatoires\nMéthode de Monte-Carlo et réduction de variance\nConception d’une étude de simulation\nBootstrap non paramétrique\nBootstrap de la régression et bootstrap sauvage\nBootstrap par blocs et par grappes\nSous-échantillonnage, permutation, limites du bootstrap\n\n\nModules : B17 bootstrap et rééchantillonnage, B20 statistique computationnelle, H32 simulation et Monte-Carlo, H33 bootstrap avancé.",
+    "crumbs": [
+      "B. Probabilités et statistique"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "L'économétrie, de l'algèbre de première année aux problèmes ouverts",
+    "section": "",
+    "text": "Une bibliothèque en français où chaque résultat est démontré, calculé à la main, vérifié en R, Python et Julia, puis appliqué à des données réelles.\nLire le chapitre spécimenParcourir le catalogueComprendre le projet"
+  },
+  {
+    "objectID": "index.html#les-treize-rayons",
+    "href": "index.html#les-treize-rayons",
+    "title": "L'économétrie, de l'algèbre de première année aux problèmes ouverts",
+    "section": "Les treize rayons",
+    "text": "Les treize rayons\nChaque dos est un volume ; son épaisseur suit le nombre de chapitres prévus. Un dos plein contient déjà quelque chose ici. Les autres se rempliront dans les années qui viennent.\n\nA MathématiquesA-LOGLangage mathématique et raisonnementA-ALGAlgèbre linéaire pour l'économétrieA-ANAAnalyse et calcul différentielA-OPTOptimisation statique et dynamiqueA-NUMAnalyse numérique et calcul scientifiqueA-FONMesure, espaces de Hilbert et analyse fonctionnelleB Probabilités et statistiqueB-DESStatistique descriptive et exploration des donnéesB-PROProbabilitésB-INFStatistique inférentielleB-ASYThéorie asymptotiqueB-MULStatistique multivariée et analyse des donnéesB-SIMSimulation, Monte-Carlo et rééchantillonnageC Théorie économique et mesureC-MICDe la théorie microéconomique à l'équation estimableC-MACDe la théorie macroéconomique à l'équation estimableC-MESMesure économique : comptes, indices, entrées-sortiesD Économétrie fondamentaleD-REGLe modèle linéaireD-DIADiagnostics, moindres carrés généralisés et inférence robusteD-ENDEndogénéité et variables instrumentalesD-ESTTrois principes d'estimation : vraisemblance, moments, quantilesE Données de panelE-STAPanels statiquesE-DYNPanels dynamiques, hétérogènes et non stationnairesF Séries temporellesF-UNISéries temporelles univariéesF-MULSéries multivariées et cointégrationF-VOLVolatilité et économétrie financièreF-ESPEspace d'états, facteurs, régimes et nowcastingF-PREPrévision et évaluationG Variables dépendantes qualitatives et limitéesG-BINChoix discrets et comptagesG-LIMCensure, sélection et duréesH Économétrie avancéeH-CAUInférence causale et évaluation des politiquesH-NPRÉconométrie non paramétrique et semi-paramétriqueH-STRIdentification et modèles structurelsH-HDMHaute dimension et régularisationH-BAYÉconométrie bayésienneH-SPAÉconométrie spatiale et des réseauxI Apprentissage automatique et profondI-APPApprentissage statistique pour économistesI-DEEApprentissage profondI-CAUApprentissage automatique causalI-TXTDonnées massives, texte et intelligence artificielleJ Programmation scientifiqueJ-OUTAtelier reproductible : fichiers, Git, QuartoJ-RRRLangage RJ-PYTLangage PythonJ-JULLangage JuliaJ-HPCCalcul économétrique haute performanceK Histoire et épistémologieK-HISHistoire et épistémologie de l'économétrieL Études appliquéesL-MICÉtudes : travail, éducation, santé, développementL-MACÉtudes : macroéconomie, monnaie, énergieL-INTÉtudes : commerce international et financeL-TERÉtudes : territoires, environnement, eauL-NUMÉtudes : économie numérique et blockchainM Recherche et innovationM-METMéthodologie de la recherche économétriqueM-PROProgramme de recherche et problèmes ouverts\ncommencé ici : 1planifié, avec des documents de cours à reprendre : 13planifié : 37"
+  },
+  {
+    "objectID": "index.html#par-où-entrer",
+    "href": "index.html#par-où-entrer",
+    "title": "L'économétrie, de l'algèbre de première année aux problèmes ouverts",
+    "section": "Par où entrer",
+    "text": "Par où entrer\n\nVous étudiez. Le parcours de la L1 à la recherche indique les prérequis et ce que chaque niveau permet de faire.\nVous enseignez. Les bibliothèques donnent, pour chaque volume, les chapitres, les langages et les documents de cours déjà en ligne.\nVous cherchez. La cartographie situe 232 modules ; la bibliothèque Recherche et innovation accueillera les problèmes ouverts."
+  },
+  {
+    "objectID": "index.html#où-en-est-le-projet",
+    "href": "index.html#où-en-est-le-projet",
+    "title": "L'économétrie, de l'algèbre de première année aux problèmes ouverts",
+    "section": "Où en est le projet",
+    "text": "Où en est le projet\nLe projet a commencé en décembre 2026. Il contient aujourd’hui son dossier fondateur et un chapitre complet, qui attend sa relecture scientifique. La page de suivi dit à tout moment ce qui existe, ce qui est vérifié et ce qui ne l’est pas."
+  },
+  {
+    "objectID": "catalogue.html",
+    "href": "catalogue.html",
+    "title": "Catalogue",
+    "section": "",
+    "text": "Rechercher \nBibliothèque toutesA. MathématiquesB. Probabilités et statistiqueC. Théorie économique et mesureD. Économétrie fondamentaleE. Données de panelF. Séries temporellesG. Variables dépendantes qualitatives et limitéesH. Économétrie avancéeI. Apprentissage automatique et profondJ. Programmation scientifiqueK. Histoire et épistémologieL. Études appliquéesM. Recherche et innovation\nNiveau tousLicence 1Licence 2Licence 3Master 1Master 2DoctoratRecherche\nÉtat tousPlanifiéPremière versionÀ reprendre\n\n\n\n\n\nIdentifiant\nTitre\nType\nNiveaux\nÉtat\nAccès\n\n\n\n\nD-REG-MAN\nLe modèle linéaire : manuel spécimen (chapitre 2 seul)v0.1.0, 23/12/2026\nManuel\nL3\nPremière version\nLire en ligne PDF\n\n\nD-REG-BEA-02\nLes moindres carrés comme projection : diaporama clair et sombrev0.1.0, 23/12/2026\nDiaporama\nL3\nPremière version\nClair Sombre\n\n\nD-REG-COD-02\nMoindres carrés en R, Python et Julia, avec test de concordancev0.1.0, 23/12/2026\nCode\nL3 M1\nPremière version\nSources\n\n\nGOUV-DOSSIER\nDossier fondateur : livrables 1 à 8 de la phase 0v0.1.0, 23/12/2026\nGouvernance\n\nPremière version\nEn ligne PDF\n\n\n–\nÉconométrie I482 pages, site l3-ea_econometrie\nDocument de cours\nL3 M1\nÀ reprendre\nPDF\n\n\n–\nÉconométrie avec R, 1. La coupe transversale312 pages, site m1-eqs_r\nDocument de cours\nL3 M1\nÀ reprendre\nPDF\n\n\n–\nÉconométrie avec R, 2. Les séries temporelles269 pages, site m1-eqs_r\nDocument de cours\nL3 M1 M2\nÀ reprendre\nPDF\n\n\n–\nManuel de langage R1 383 pages, site m1-eqs_r\nDocument de cours\nL1 L2 L3 M1\nÀ reprendre\nPDF\n\n\n–\nAnalyse des données491 pages, site l3-ea_add\nDocument de cours\nL3 M1\nÀ reprendre\nPDF\n\n\n–\nProgrammation scientifique Python402 pages, site m2-eqs_py\nDocument de cours\nL3 M1 M2\nÀ reprendre\nPDF\n\n\n–\nIntelligence artificielle et Big Data255 pages, site m2-eqs_bigdata\nDocument de cours\nM1 M2 D R\nÀ reprendre\nPDF\n\n\n–\nDeep Learning pour la finance et le commerce international420 pages, site m2-fci\nDocument de cours\nM2\nÀ reprendre\nPDF\n\n\n–\nÉconomie de la blockchain284 pages, site m2-ea_blockchain\nDocument de cours\nM2\nÀ reprendre\nPDF\n\n\nA-LOG\nLangage mathématique et raisonnement6 chapitres, vague 5\nVolume\nL1\nPlanifié\nFiche\n\n\nA-ALG\nAlgèbre linéaire pour l'économétrie9 chapitres, vague 1\nVolume\nL1 L2 L3\nPlanifié\nFiche\n\n\nA-ANA\nAnalyse et calcul différentiel7 chapitres, vague 1\nVolume\nL1 L2\nPlanifié\nFiche\n\n\nA-OPT\nOptimisation statique et dynamique7 chapitres, vague 2\nVolume\nL2 L3 M1\nPlanifié\nFiche\n\n\nA-NUM\nAnalyse numérique et calcul scientifique7 chapitres, vague 4\nVolume\nL3 M1\nPlanifié\nFiche\n\n\nA-FON\nMesure, espaces de Hilbert et analyse fonctionnelle7 chapitres, vague 4\nVolume\nM2 D\nPlanifié\nFiche\n\n\nB-DES\nStatistique descriptive et exploration des données6 chapitres, vague 5\nVolume\nL1\nPlanifié\nFiche\n\n\nB-PRO\nProbabilités7 chapitres, vague 1\nVolume\nL1 L2\nPlanifié\nFiche\n\n\nB-INF\nStatistique inférentielle8 chapitres, vague 1\nVolume\nL2 L3\nPlanifié\nFiche\n\n\nB-ASY\nThéorie asymptotique8 chapitres, vague 2\nVolume\nM1 M2 D\nPlanifié\nFiche\n\n\nB-MUL\nStatistique multivariée et analyse des données6 chapitres, vague 2\nVolume\nL3 M1\nPlanifié\nFiche\n\n\nB-SIM\nSimulation, Monte-Carlo et rééchantillonnage7 chapitres, vague 2\nVolume\nL3 M1 M2\nPlanifié\nFiche\n\n\nC-MIC\nDe la théorie microéconomique à l'équation estimable9 chapitres, vague 3\nVolume\nL3 M1\nPlanifié\nFiche\n\n\nC-MAC\nDe la théorie macroéconomique à l'équation estimable8 chapitres, vague 3\nVolume\nL3 M1 M2\nPlanifié\nFiche\n\n\nC-MES\nMesure économique : comptes, indices, entrées-sorties8 chapitres, vague 2\nVolume\nL3 M1\nPlanifié\nFiche\n\n\nD-DIA\nDiagnostics, moindres carrés généralisés et inférence robuste8 chapitres, vague 1\nVolume\nL3 M1\nPlanifié\nFiche\n\n\nD-END\nEndogénéité et variables instrumentales8 chapitres, vague 1\nVolume\nL3 M1\nPlanifié\nFiche\n\n\nD-EST\nTrois principes d'estimation : vraisemblance, moments, quantiles8 chapitres, vague 2\nVolume\nM1 M2\nPlanifié\nFiche\n\n\nE-STA\nPanels statiques7 chapitres, vague 1\nVolume\nM1\nPlanifié\nFiche\n\n\nE-DYN\nPanels dynamiques, hétérogènes et non stationnaires9 chapitres, vague 3\nVolume\nM2 D\nPlanifié\nFiche\n\n\nF-UNI\nSéries temporelles univariées8 chapitres, vague 1\nVolume\nL3 M1\nPlanifié\nFiche\n\n\nF-MUL\nSéries multivariées et cointégration9 chapitres, vague 2\nVolume\nM1 M2\nPlanifié\nFiche\n\n\nF-VOL\nVolatilité et économétrie financière8 chapitres, vague 3\nVolume\nM2\nPlanifié\nFiche\n\n\nF-ESP\nEspace d'états, facteurs, régimes et nowcasting9 chapitres, vague 3\nVolume\nM2 D\nPlanifié\nFiche\n\n\nF-PRE\nPrévision et évaluation7 chapitres, vague 3\nVolume\nM1 M2\nPlanifié\nFiche\n\n\nG-BIN\nChoix discrets et comptages8 chapitres, vague 1\nVolume\nM1\nPlanifié\nFiche\n\n\nG-LIM\nCensure, sélection et durées7 chapitres, vague 3\nVolume\nM2\nPlanifié\nFiche\n\n\nH-CAU\nInférence causale et évaluation des politiques10 chapitres, vague 2\nVolume\nM1 M2 D\nPlanifié\nFiche\n\n\nH-NPR\nÉconométrie non paramétrique et semi-paramétrique9 chapitres, vague 4\nVolume\nD\nPlanifié\nFiche\n\n\nH-STR\nIdentification et modèles structurels8 chapitres, vague 4\nVolume\nD R\nPlanifié\nFiche\n\n\nH-HDM\nHaute dimension et régularisation8 chapitres, vague 4\nVolume\nM2 D\nPlanifié\nFiche\n\n\nH-BAY\nÉconométrie bayésienne8 chapitres, vague 3\nVolume\nM2 D\nPlanifié\nFiche\n\n\nH-SPA\nÉconométrie spatiale et des réseaux8 chapitres, vague 3\nVolume\nM2 D\nPlanifié\nFiche\n\n\nI-APP\nApprentissage statistique pour économistes9 chapitres, vague 2\nVolume\nM1 M2\nPlanifié\nFiche\n\n\nI-DEE\nApprentissage profond7 chapitres, vague 3\nVolume\nM2\nPlanifié\nFiche\n\n\nI-CAU\nApprentissage automatique causal7 chapitres, vague 4\nVolume\nM2 D\nPlanifié\nFiche\n\n\nI-TXT\nDonnées massives, texte et intelligence artificielle8 chapitres, vague 4\nVolume\nM2 D R\nPlanifié\nFiche\n\n\nJ-OUT\nAtelier reproductible : fichiers, Git, Quarto7 chapitres, vague 1\nVolume\nL1 L2 L3 M1\nPlanifié\nFiche\n\n\nJ-RRR\nLangage R10 chapitres, vague 1\nVolume\nL1 L2 L3 M1\nPlanifié\nFiche\n\n\nJ-PYT\nLangage Python10 chapitres, vague 2\nVolume\nL3 M1 M2\nPlanifié\nFiche\n\n\nJ-JUL\nLangage Julia9 chapitres, vague 3\nVolume\nM1 M2\nPlanifié\nFiche\n\n\nJ-HPC\nCalcul économétrique haute performance6 chapitres, vague 4\nVolume\nM2 D\nPlanifié\nFiche\n\n\nK-HIS\nHistoire et épistémologie de l'économétrie10 chapitres, vague 4\nVolume\nL3 M1 M2 D\nPlanifié\nFiche\n\n\nL-MIC\nÉtudes : travail, éducation, santé, développement7 chapitres, vague 4\nVolume\nM1 M2\nPlanifié\nFiche\n\n\nL-MAC\nÉtudes : macroéconomie, monnaie, énergie7 chapitres, vague 3\nVolume\nM1 M2\nPlanifié\nFiche\n\n\nL-INT\nÉtudes : commerce international et finance7 chapitres, vague 4\nVolume\nM2\nPlanifié\nFiche\n\n\nL-TER\nÉtudes : territoires, environnement, eau6 chapitres, vague 5\nVolume\nM2\nPlanifié\nFiche\n\n\nL-NUM\nÉtudes : économie numérique et blockchain6 chapitres, vague 5\nVolume\nM2\nPlanifié\nFiche\n\n\nM-MET\nMéthodologie de la recherche économétrique8 chapitres, vague 2\nVolume\nM1 M2 D\nPlanifié\nFiche\n\n\nM-PRO\nProgramme de recherche et problèmes ouverts6 chapitres, vague 4\nVolume\nD R\nPlanifié\nFiche\n\n\n\n\nAucune ressource ne correspond. Élargissez un filtre."
+  },
+  {
+    "objectID": "bibliotheques/a.html",
+    "href": "bibliotheques/a.html",
+    "title": "A. Mathématiques",
+    "section": "",
+    "text": "Frontière. Un théorème entre ici s’il sert dans au moins un volume B à M. L’algèbre générale et l’analyse pour elles-mêmes restent hors périmètre.",
+    "crumbs": [
+      "A. Mathématiques"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/a.html#a-log",
+    "href": "bibliotheques/a.html#a-log",
+    "title": "A. Mathématiques",
+    "section": "A-LOG : Langage mathématique et raisonnement",
+    "text": "A-LOG : Langage mathématique et raisonnement\n\nPlanifié L1, vague 5, R\n\n\nPropositions, quantificateurs, démonstration\nEnsembles, relations, applications\nRécurrence et dénombrement\nCalcul algébrique, équations, inégalités\nSommes, indices et notation économétrique\nNombres complexes\n\n\nModules : A1 logique mathématique et raisonnement, A2 ensembles, relations, applications et fonctions, A3 algèbre élémentaire, A9 (+) nombres complexes.",
+    "crumbs": [
+      "A. Mathématiques"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/a.html#a-alg",
+    "href": "bibliotheques/a.html#a-alg",
+    "title": "A. Mathématiques",
+    "section": "A-ALG : Algèbre linéaire pour l’économétrie",
+    "text": "A-ALG : Algèbre linéaire pour l’économétrie\n\nPlanifié L1 à L3, vague 1, R, Python, Julia\n\nOuvre sur : A-OPT, A-NUM, A-FON, B-ASY, B-MUL, C-MES, D-REG.\n\nVecteurs, espaces vectoriels, bases\nMatrices et opérations\nRang, déterminant, inversion, systèmes\nProduit scalaire, normes, orthogonalité\nProjection orthogonale\nValeurs propres et décomposition spectrale\nFormes quadratiques et matrices définies positives\nDécompositions QR, Cholesky et valeurs singulières\nVec, Kronecker et calcul différentiel matriciel\n\nAnimations prévues : Projection orthogonale ; Décompositions matricielles.\n\nModules : A4 algèbre linéaire, A11 (+) vec, Kronecker et calcul différentiel matriciel.",
+    "crumbs": [
+      "A. Mathématiques"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/a.html#a-ana",
+    "href": "bibliotheques/a.html#a-ana",
+    "title": "A. Mathématiques",
+    "section": "A-ANA : Analyse et calcul différentiel",
+    "text": "A-ANA : Analyse et calcul différentiel\n\nPlanifié L1 à L2, vague 1, R\n\nOuvre sur : A-OPT, A-NUM, A-FON, B-PRO.\n\nSuites et séries\nLimites, continuité, dérivation\nFormules de Taylor\nFonctions de plusieurs variables\nJacobienne, hessienne, fonctions implicites\nIntégrales simples et multiples\nÉquations aux différences et différentielles\n\n\nModules : A5 analyse mathématique, A10 (+) équations aux différences et différentielles.",
+    "crumbs": [
+      "A. Mathématiques"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/a.html#a-opt",
+    "href": "bibliotheques/a.html#a-opt",
+    "title": "A. Mathématiques",
+    "section": "A-OPT : Optimisation statique et dynamique",
+    "text": "A-OPT : Optimisation statique et dynamique\n\nPlanifié L2 à M1, vague 2, R, Python, Julia\n\nPrérequis : A-ALG, A-ANA.\nOuvre sur : C-MIC, C-MAC, D-EST, I-DEE.\n\nConvexité\nOptimisation sans contrainte\nContraintes d’égalité et multiplicateurs de Lagrange\nContraintes d’inégalité et conditions de Kuhn-Tucker\nDualité et statique comparative\nProgrammation dynamique et équation de Bellman\nGradient, Newton et quasi-Newton\n\nAnimations prévues : Descente de gradient.\n\nModules : A6 optimisation, A12 (+) programmation dynamique.",
+    "crumbs": [
+      "A. Mathématiques"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/a.html#a-num",
+    "href": "bibliotheques/a.html#a-num",
+    "title": "A. Mathématiques",
+    "section": "A-NUM : Analyse numérique et calcul scientifique",
+    "text": "A-NUM : Analyse numérique et calcul scientifique\n\nPlanifié L3 à M1, vague 4, R, Python, Julia\n\nPrérequis : A-ALG, A-ANA.\nOuvre sur : J-HPC.\n\nArithmétique flottante et erreurs d’arrondi\nConditionnement et stabilité\nSystèmes linéaires et moindres carrés numériques\nRacines et points fixes\nInterpolation et approximation\nIntégration numérique\nDifférentiation automatique\n\n\nModules : A7 analyse numérique et calcul scientifique.",
+    "crumbs": [
+      "A. Mathématiques"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/a.html#a-fon",
+    "href": "bibliotheques/a.html#a-fon",
+    "title": "A. Mathématiques",
+    "section": "A-FON : Mesure, espaces de Hilbert et analyse fonctionnelle",
+    "text": "A-FON : Mesure, espaces de Hilbert et analyse fonctionnelle\n\nPlanifié M2 à D, vague 4, Julia\n\nPrérequis : A-ANA, A-ALG.\n\nTribus et mesures\nIntégrale de Lebesgue et théorèmes de convergence\nEspaces L^p\nEspaces de Hilbert et théorème de projection\nOpérateurs linéaires bornés et compacts\nProblèmes inverses mal posés\nEspaces métriques, compacité, entropie\n\n\nModules : A8 analyse fonctionnelle et espaces de Hilbert, A13 (+) théorie de la mesure.",
+    "crumbs": [
+      "A. Mathématiques"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/c.html",
+    "href": "bibliotheques/c.html",
+    "title": "C. Théorie économique et mesure",
+    "section": "",
+    "text": "Frontière. Ce n’est pas un traité d’économie : un modèle entre ici s’il débouche sur une spécification, une restriction testable ou une donnée.",
+    "crumbs": [
+      "C. Théorie économique et mesure"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/c.html#c-mic",
+    "href": "bibliotheques/c.html#c-mic",
+    "title": "C. Théorie économique et mesure",
+    "section": "C-MIC : De la théorie microéconomique à l’équation estimable",
+    "text": "C-MIC : De la théorie microéconomique à l’équation estimable\n\nPlanifié L3 à M1, vague 3, R, Python\n\nPrérequis : A-OPT, D-REG.\nOuvre sur : H-STR.\n\nConsommateur : élasticités et systèmes de demande\nProducteur : fonctions de production et de coût\nÉquilibre de marché et identification\nÉquilibre général\nCommerce international : de Ricardo à la gravité\nJeux et modèles d’entrée\nAsymétries d’information et incitations\nRisque et comportements\nCapital humain et salaires\n\n\nModules : C2 microéconomie, C5 économie internationale et commerce, C9 économie industrielle.",
+    "crumbs": [
+      "C. Théorie économique et mesure"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/c.html#c-mac",
+    "href": "bibliotheques/c.html#c-mac",
+    "title": "C. Théorie économique et mesure",
+    "section": "C-MAC : De la théorie macroéconomique à l’équation estimable",
+    "text": "C-MAC : De la théorie macroéconomique à l’équation estimable\n\nPlanifié L3 à M2, vague 3, R, Julia\n\nPrérequis : A-OPT, F-UNI.\nOuvre sur : L-MAC.\n\nConsommation et investissement\nIS-LM, AD-AS et économie ouverte\nInflation, chômage et courbe de Phillips\nRègles de politique monétaire et budgétaire\nSolow et la convergence\nRamsey et croissance endogène\nAnticipations rationnelles\nModèles DSGE : résolution et estimation\n\n\nModules : C3 macroéconomie, C4 théories de la croissance.",
+    "crumbs": [
+      "C. Théorie économique et mesure"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/c.html#c-mes",
+    "href": "bibliotheques/c.html#c-mes",
+    "title": "C. Théorie économique et mesure",
+    "section": "C-MES : Mesure économique : comptes, indices, entrées-sorties",
+    "text": "C-MES : Mesure économique : comptes, indices, entrées-sorties\n\nPlanifié L3 à M1, vague 2, R, Python\n\nPrérequis : A-ALG.\nOuvre sur : L-TER.\n\nComptes nationaux\nIndices de prix, volumes et parités\nDésaisonnalisation, révisions et données en temps réel\nTableaux entrées-sorties et modèle de Leontief\nMatrices de comptabilité sociale\nBalance des paiements et commerce\nEnquêtes, pondérations et données manquantes\nMesurer dans une économie en développement\n\n\nModules : C13 (+) analyse entrées-sorties et matrices de comptabilité sociale, C14 (+) comptes nationaux, indices et désaisonnalisation, C15 (+) enquêtes, pondérations et données manquantes.",
+    "crumbs": [
+      "C. Théorie économique et mesure"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/e.html",
+    "href": "bibliotheques/e.html",
+    "title": "E. Données de panel",
+    "section": "",
+    "text": "Frontière. Les panels à variable dépendante discrète sont en G ; les panels spatiaux en H-SPA.",
+    "crumbs": [
+      "E. Données de panel"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/e.html#e-sta",
+    "href": "bibliotheques/e.html#e-sta",
+    "title": "E. Données de panel",
+    "section": "E-STA : Panels statiques",
+    "text": "E-STA : Panels statiques\n\nPlanifié M1, vague 1, R, Python\n\nPrérequis : D-DIA.\nOuvre sur : E-DYN, H-CAU, H-SPA, L-INT.\n\nStructure et décomposition de la variance\nMoindres carrés empilés\nEffets fixes\nEffets aléatoires\nTests de spécification et approche de Mundlak\nInférence en panel\nModèles multiniveaux\n\nAnimations prévues : Effets fixes : la transformation intra.\n\nModules : E1 fondements des données de panel, E2 modèles empilés (pooled OLS), E3 effets fixes, E4 effets aléatoires, E5 comparaison des estimateurs, E6 tests de spécification et de Hausman, E7 hétéroscédasticité et autocorrélation, E19 modèles multiniveaux.",
+    "crumbs": [
+      "E. Données de panel"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/e.html#e-dyn",
+    "href": "bibliotheques/e.html#e-dyn",
+    "title": "E. Données de panel",
+    "section": "E-DYN : Panels dynamiques, hétérogènes et non stationnaires",
+    "text": "E-DYN : Panels dynamiques, hétérogènes et non stationnaires\n\nPlanifié M2 à D, vague 3, R, Python\n\nPrérequis : E-STA, D-EST, F-MUL.\n\nBiais de Nickell\nArellano-Bond et GMM système\nProlifération des instruments\nDépendance transversale et effets communs\nPentes hétérogènes et estimateurs de groupe\nRacines unitaires en panel\nCointégration en panel\nPanels quantiles\nEffets fixes interactifs et grands panels\n\n\nModules : E8 dépendance transversale, E9 panels dynamiques, E10 estimateurs d’Arellano-Bond, E11 GMM système, E12 panels non stationnaires, E13 cointégration en panel, E14 panels à dépendance transversale, E15 panels hétérogènes, E17 panels quantiles, E18 panels à grandes dimensions N et T, E20 traitement moderne de l’hétérogénéité.",
+    "crumbs": [
+      "E. Données de panel"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/g.html",
+    "href": "bibliotheques/g.html",
+    "title": "G. Variables dépendantes qualitatives et limitées",
+    "section": "",
+    "text": "Frontière. Seule la variable dépendante est concernée ; les régresseurs qualitatifs relèvent de D-REG.",
+    "crumbs": [
+      "G. Variables dépendantes qualitatives et limitées"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/g.html#g-bin",
+    "href": "bibliotheques/g.html#g-bin",
+    "title": "G. Variables dépendantes qualitatives et limitées",
+    "section": "G-BIN : Choix discrets et comptages",
+    "text": "G-BIN : Choix discrets et comptages\n\nPlanifié M1, vague 1, R, Python, Julia\n\nPrérequis : D-REG.\nOuvre sur : G-LIM, L-MIC, L-INT.\n\nProbabilité linéaire\nLogit et probit\nEffets marginaux et qualité de l’ajustement\nModèles ordonnés\nLogit multinomial, conditionnel, emboîté\nProbit multinomial et logit mixte\nPoisson, binomial négatif, PPML, excès de zéros\nEndogénéité et réponses multivariées\n\nAnimations prévues : Régression logistique.\n\nModules : G1 probabilité linéaire, G2 logit, G3 probit, G4 logit multinomial, G5 probit multinomial, G6 logit et probit ordonnés, G7 choix discrets, G8 comptage : Poisson et binomial négatif, G14 réponse qualitative multivariée, G16 (+) pseudo-maximum de vraisemblance de Poisson (PPML).",
+    "crumbs": [
+      "G. Variables dépendantes qualitatives et limitées"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/g.html#g-lim",
+    "href": "bibliotheques/g.html#g-lim",
+    "title": "G. Variables dépendantes qualitatives et limitées",
+    "section": "G-LIM : Censure, sélection et durées",
+    "text": "G-LIM : Censure, sélection et durées\n\nPlanifié M2, vague 3, R, Python\n\nPrérequis : G-BIN, D-EST.\n\nTroncature et censure\nTobit et ses hypothèses\nSélection : modèle de Heckman\nDurées et fonction de hasard\nCox et modèles paramétriques\nHétérogénéité inobservée et risques concurrents\nModèles non linéaires en panel\n\n\nModules : G9 tobit, G10 sélection de Heckman, G11 durée et survie, G12 modèles de risque, G13 variables censurées et tronquées, G15 variables binaires en panel.",
+    "crumbs": [
+      "G. Variables dépendantes qualitatives et limitées"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/i.html",
+    "href": "bibliotheques/i.html",
+    "title": "I. Apprentissage automatique et profond",
+    "section": "",
+    "text": "Frontière. Chaque volume distingue explicitement prédiction, estimation, identification causale et inférence.",
+    "crumbs": [
+      "I. Apprentissage automatique et profond"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/i.html#i-app",
+    "href": "bibliotheques/i.html#i-app",
+    "title": "I. Apprentissage automatique et profond",
+    "section": "I-APP : Apprentissage statistique pour économistes",
+    "text": "I-APP : Apprentissage statistique pour économistes\n\nPlanifié M1 à M2, vague 2, R, Python\n\nPrérequis : D-DIA, B-SIM.\nOuvre sur : H-HDM, I-DEE, L-NUM.\n\nRisque, généralisation, validation croisée\nRégression pénalisée en pratique\nArbres de décision\nForêts aléatoires\nBoosting : du principe à XGBoost, LightGBM et CatBoost\nMachines à vecteurs de support\nApprentissage non supervisé\nExplicabilité, biais, équité\nPrédire n’est pas identifier\n\nDocuments de cours déjà en ligne sur ce thème : Intelligence artificielle et Big Data.\n\nModules : I1 fondements mathématiques du ML, I2 apprentissage supervisé et non supervisé, I6 arbres de régression, I7 random Forest, I8 gradient Boosting, I9 XGBoost, I10 lightGBM et CatBoost, I11 support Vector Machines, I30 limites, biais, explicabilité, reproductibilité, I31 (+) prédiction, estimation, identification, inférence.",
+    "crumbs": [
+      "I. Apprentissage automatique et profond"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/i.html#i-dee",
+    "href": "bibliotheques/i.html#i-dee",
+    "title": "I. Apprentissage automatique et profond",
+    "section": "I-DEE : Apprentissage profond",
+    "text": "I-DEE : Apprentissage profond\n\nPlanifié M2, vague 3, R, Python, Julia\n\nPrérequis : I-APP, A-OPT.\nOuvre sur : I-TXT.\n\nDu logit au neurone\nPerceptron multicouche et rétropropagation\nOptimisation et régularisation des réseaux\nRéseaux convolutifs\nRéseaux récurrents, LSTM et GRU\nAttention et transformers\nPrévision économique : comparaison loyale aux références\n\nAnimations prévues : Rétropropagation.\nDocuments de cours déjà en ligne sur ce thème : Deep Learning pour la finance et le commerce international.\n\nModules : I15 réseaux de neurones, I16 deep Learning, I17 réseaux convolutifs et récurrents, I18 LSTM et GRU, I19 transformers, I20 prévision économique par Deep Learning, I26 ML pour séries temporelles.",
+    "crumbs": [
+      "I. Apprentissage automatique et profond"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/i.html#i-cau",
+    "href": "bibliotheques/i.html#i-cau",
+    "title": "I. Apprentissage automatique et profond",
+    "section": "I-CAU : Apprentissage automatique causal",
+    "text": "I-CAU : Apprentissage automatique causal\n\nPlanifié M2 à D, vague 4, R, Python\n\nPrérequis : H-CAU, H-HDM.\n\nParamètres de nuisance et orthogonalité\nDouble apprentissage\nEstimateurs doublement robustes\nForêts causales\nEffets conditionnels et ciblage des politiques\nPanels et séries\nValidation et limites\n\n\nModules : I21 machine Learning causal, I22 double Machine Learning, I23 causal Forests, I24 effets de traitement par ML, I25 ML pour données de panel.",
+    "crumbs": [
+      "I. Apprentissage automatique et profond"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/i.html#i-txt",
+    "href": "bibliotheques/i.html#i-txt",
+    "title": "I. Apprentissage automatique et profond",
+    "section": "I-TXT : Données massives, texte et intelligence artificielle",
+    "text": "I-TXT : Données massives, texte et intelligence artificielle\n\nPlanifié M2 à R, vague 4, Python\n\nPrérequis : I-DEE.\n\nSQL, DuckDB et calcul hors mémoire\nLe texte comme donnée\nPlongements et grands modèles de langage\nImages satellites et données alternatives\nIA générative dans le travail de recherche\nAgents : capacités et contrôle\nErreurs de mesure induites par les modèles\nReproductibilité et divulgation\n\nDocuments de cours déjà en ligne sur ce thème : Intelligence artificielle et Big Data.\n\nModules : H29 données massives, H30 données non structurées, I28 IA générative pour la recherche, I29 agents pour l’analyse économique, I32 (+) bases de données : SQL et DuckDB.",
+    "crumbs": [
+      "I. Apprentissage automatique et profond"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/j.html",
+    "href": "bibliotheques/j.html",
+    "title": "J. Programmation scientifique",
+    "section": "",
+    "text": "Frontière. On y apprend le langage, pas l’économétrie : les implémentations économétriques vivent dans les volumes D à I.",
+    "crumbs": [
+      "J. Programmation scientifique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/j.html#j-out",
+    "href": "bibliotheques/j.html#j-out",
+    "title": "J. Programmation scientifique",
+    "section": "J-OUT : Atelier reproductible : fichiers, Git, Quarto",
+    "text": "J-OUT : Atelier reproductible : fichiers, Git, Quarto\n\nPlanifié L1 à M1, vague 1, R, Python, Julia\n\n\nOrganiser un projet\nFormats de données et métadonnées\nGit et GitHub\nÉcrire avec Quarto et LaTeX\nEnvironnements et versions\nGoogle Colab\nAssistance par l’IA : usages et vérification\n\nDocuments de cours déjà en ligne sur ce thème : Manuel de langage R.\n\nModules : J4 (+) git, environnements et reproductibilité.",
+    "crumbs": [
+      "J. Programmation scientifique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/j.html#j-rrr",
+    "href": "bibliotheques/j.html#j-rrr",
+    "title": "J. Programmation scientifique",
+    "section": "J-RRR : Langage R",
+    "text": "J-RRR : Langage R\n\nPlanifié L1 à M1, vague 1, R\n\nOuvre sur : J-JUL.\n\nPremières instructions et objets\nVecteurs, matrices, listes, tableaux\nFonctions, conditions, boucles\nImporter, nettoyer, transformer\nGraphiques scientifiques\nSimulation et algèbre linéaire\nOptimisation\nProgrammation avancée\nTests et packages\nR Markdown et Quarto\n\nDocuments de cours déjà en ligne sur ce thème : Manuel de langage R.\n\nModules : J1 langage R.",
+    "crumbs": [
+      "J. Programmation scientifique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/j.html#j-pyt",
+    "href": "bibliotheques/j.html#j-pyt",
+    "title": "J. Programmation scientifique",
+    "section": "J-PYT : Langage Python",
+    "text": "J-PYT : Langage Python\n\nPlanifié L3 à M2, vague 2, Python\n\n\nSyntaxe et structures\nFonctions, modules, objets\nNumPy et SciPy\npandas\nVisualisation\nstatsmodels et scikit-learn\nPyTorch et Keras : prise en main\nDonnées spatiales et massives\nAutomatisation\nCréer un package\n\nDocuments de cours déjà en ligne sur ce thème : Programmation scientifique Python.\n\nModules : J2 langage Python.",
+    "crumbs": [
+      "J. Programmation scientifique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/j.html#j-jul",
+    "href": "bibliotheques/j.html#j-jul",
+    "title": "J. Programmation scientifique",
+    "section": "J-JUL : Langage Julia",
+    "text": "J-JUL : Langage Julia\n\nPlanifié M1 à M2, vague 3, Julia\n\nPrérequis : J-RRR.\nOuvre sur : J-HPC.\n\nSyntaxe et types\nDispatch multiple\nTableaux et algèbre linéaire\nDataFrames et graphiques\nDistributions et simulation\nOptimisation : Optim et JuMP\nModèles : GLM, Turing, Flux\nPerformance\nModules et packages\n\n\nModules : J3 langage Julia.",
+    "crumbs": [
+      "J. Programmation scientifique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/j.html#j-hpc",
+    "href": "bibliotheques/j.html#j-hpc",
+    "title": "J. Programmation scientifique",
+    "section": "J-HPC : Calcul économétrique haute performance",
+    "text": "J-HPC : Calcul économétrique haute performance\n\nPlanifié M2 à D, vague 4, R, Python, Julia\n\nPrérequis : A-NUM, J-JUL, B-SIM.\n\nMesurer avant d’optimiser\nVectorisation et mémoire\nParallélisme\nAppeler C++ et Julia\nProcesseurs graphiques\nGrandes études Monte-Carlo\n\n\nModules : H36 économétrie computationnelle avancée.",
+    "crumbs": [
+      "J. Programmation scientifique"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/l.html",
+    "href": "bibliotheques/l.html",
+    "title": "L. Études appliquées",
+    "section": "",
+    "text": "Frontière. Aucune méthode nouvelle n’y est enseignée : chaque étude cite le volume qui l’enseigne.",
+    "crumbs": [
+      "L. Études appliquées"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/l.html#l-mic",
+    "href": "bibliotheques/l.html#l-mic",
+    "title": "L. Études appliquées",
+    "section": "L-MIC : Études : travail, éducation, santé, développement",
+    "text": "L-MIC : Études : travail, éducation, santé, développement\n\nPlanifié M1 à M2, vague 4, R, Python\n\nPrérequis : H-CAU, G-BIN.\n\nRendement de l’éducation\nParticipation au marché du travail\nDépenses de santé et comptages\nPauvreté et consommation des ménages\nÉvaluation d’un programme public\nConcurrence et prix\nFinances publiques locales\n\n\nModules : C7 économie du développement, C8 économie publique et politiques économiques.",
+    "crumbs": [
+      "L. Études appliquées"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/l.html#l-mac",
+    "href": "bibliotheques/l.html#l-mac",
+    "title": "L. Études appliquées",
+    "section": "L-MAC : Études : macroéconomie, monnaie, énergie",
+    "text": "L-MAC : Études : macroéconomie, monnaie, énergie\n\nPlanifié M1 à M2, vague 3, R, Python\n\nPrérequis : F-MUL, C-MAC.\n\nFonction de consommation\nDemande de monnaie\nTransmission de la politique monétaire\nPrix du pétrole et économie exportatrice\nInflation et taux de change\nCroissance et convergence\nPrévision de l’inflation",
+    "crumbs": [
+      "L. Études appliquées"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/l.html#l-int",
+    "href": "bibliotheques/l.html#l-int",
+    "title": "L. Études appliquées",
+    "section": "L-INT : Études : commerce international et finance",
+    "text": "L-INT : Études : commerce international et finance\n\nPlanifié M2, vague 4, R, Python\n\nPrérequis : G-BIN, F-VOL, E-STA.\n\nÉquation de gravité\nTaux de change et exportations\nIntégration régionale\nRendements et volatilité boursière\nContagion et connexions\nRisque de crédit\nChaînes de valeur et entrées-sorties",
+    "crumbs": [
+      "L. Études appliquées"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/l.html#l-ter",
+    "href": "bibliotheques/l.html#l-ter",
+    "title": "L. Études appliquées",
+    "section": "L-TER : Études : territoires, environnement, eau",
+    "text": "L-TER : Études : territoires, environnement, eau\n\nPlanifié M2, vague 5, R, Python\n\nPrérequis : H-SPA, C-MES.\n\nDisparités régionales\nCroissance et émissions\nDemande d’eau\nPrix hédoniques\nEmpreintes entrées-sorties\nLocalisation des activités\n\n\nModules : C10 économie de l’environnement, C11 économie régionale et urbaine.",
+    "crumbs": [
+      "L. Études appliquées"
+    ]
+  },
+  {
+    "objectID": "bibliotheques/l.html#l-num",
+    "href": "bibliotheques/l.html#l-num",
+    "title": "L. Études appliquées",
+    "section": "L-NUM : Études : économie numérique et blockchain",
+    "text": "L-NUM : Études : économie numérique et blockchain\n\nPlanifié M2, vague 5, Python\n\nPrérequis : F-VOL, I-APP.\n\nPlateformes et effets de réseau\nPrix des cryptoactifs\nBitcoin, or et valeur refuge\nFrais de transaction et congestion\nFinance décentralisée : données de chaîne\nAdoption des technologies\n\nDocuments de cours déjà en ligne sur ce thème : Économie de la blockchain.\n\nModules : C12 économie numérique et blockchain.",
+    "crumbs": [
+      "L. Études appliquées"
+    ]
+  },
+  {
+    "objectID": "gouvernance/analyse.html",
+    "href": "gouvernance/analyse.html",
+    "title": "Analyse critique de la vision",
+    "section": "",
+    "text": "Cette analyse porte sur le document fondateur du projet. Elle examine d’abord ce qui existe déjà, puis ce qui se répète, ce qui manque et ce qui se contredit. Chaque constat débouche sur une décision, reprise dans le registre des décisions.",
+    "crumbs": [
+      "Analyse critique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/analyse.html#le-constat-de-départ-le-projet-ne-part-pas-de-zéro",
+    "href": "gouvernance/analyse.html#le-constat-de-départ-le-projet-ne-part-pas-de-zéro",
+    "title": "Analyse critique de la vision",
+    "section": "Le constat de départ : le projet ne part pas de zéro",
+    "text": "Le constat de départ : le projet ne part pas de zéro\nLa vision décrit une bibliothèque à créer. Or huit sites de cours sont déjà en ligne. L’inventaire de leurs dépôts publics, fait le 23 décembre 2026, donne ceci.\n\nContenu des dépôts publics existants\n\n\n\n\n\n\n\n\n\nDépôt\nFichiers\nPDF\nVidéos MP4\nSources .qmd\n\n\n\n\nm1-eqs_r\n1 333\n364\n0\n0\n\n\nl3-ea_econometrie\n355\n102\n0\n0\n\n\nl3-ea_add\n2 337\n88\n2 113\n0\n\n\nm2-eqs_py\n6 242\n116\n5 822\n0\n\n\nm2-eqs_bigdata\n3 426\n115\n3 074\n0\n\n\nm2-ea_blockchain\n3 967\n141\n3 375\n0\n\n\nm2-fci\n11 802\n136\n11 213\n0\n\n\nm2-fci_animations\n6 804\n0\n6 637\n0\n\n\nTotal\n36 266\n1 062\n32 234\n0\n\n\n\nTrois conséquences.\n1. Le risque principal est le doublon, pas le vide. Neuf manuels publiés totalisent 4 298 pages. Trois d’entre eux traitent d’économétrie : Économétrie I (482 pages), La coupe transversale (312) et Les séries temporelles (269). Leurs matières se recouvrent, puisque la régression simple y est traitée deux fois. Un troisième exposé dans econometrics créerait trois versions à corriger à chaque erreur trouvée. Décision DEC-002 : econometrics devient la source unique ; les sites de cours y puisent.\n2. Les sources ne sont pas versionnées. Aucun des huit dépôts ne contient de fichier .qmd : seuls les produits compilés sont publiés. Une perte du poste de travail serait une perte des sources. Décision DEC-003 : dans ce dépôt, la source est publiée, et le produit s’en déduit.\n3. Les vidéos dominent tout. Sur 36 266 fichiers, 32 234 sont des vidéos, soit 89 %. C’est ce qui a déjà obligé à scinder le site M2 FCI. Décision DEC-007 : aucune vidéo dans le dépôt.",
+    "crumbs": [
+      "Analyse critique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/analyse.html#les-chevauchements",
+    "href": "gouvernance/analyse.html#les-chevauchements",
+    "title": "Analyse critique de la vision",
+    "section": "Les chevauchements",
+    "text": "Les chevauchements\nLa vision énumère 197 modules, de A1 à J3. Plusieurs décrivent la même matière sous deux noms. La règle retenue est simple : un module a un seul volume propriétaire ; les autres volumes le citent.\n\nPrincipaux chevauchements et leur résolution\n\n\n\n\n\n\n\nModules\nNature du recouvrement\nRésolution\n\n\n\n\nB18, H1\nle même intitulé, « théorie asymptotique avancée »\nB-ASY\n\n\nD14, D15\nindicatrices et explicatives qualitatives : même objet\nD-REG\n\n\nD2, section 4\nl’histoire apparaît deux fois\nK-HIS\n\n\nD17, H19\nsimultanéité et équations simultanées\nD-END\n\n\nD18, D19, H8\ninstruments, élémentaires puis avancés\nD-END\n\n\nE8, E14\ndépendance transversale, deux fois\nE-DYN\n\n\nE16, H24 (partie panel), I27\npanels spatiaux, trois fois\nH-SPA\n\n\nF7, F8\nracine unitaire, puis trois de ses tests\nF-UNI\n\n\nF9, H31\nruptures simples et ruptures multiples\nF-UNI, puis F-ESP\n\n\nF10, F12, F14\nla correction d’erreur, trois fois\nF-MUL\n\n\nF18, F19\nchangements de régime et Markov-switching\nF-ESP\n\n\nF24, H26\nfacteurs dynamiques et modèles à facteurs\nF-ESP, H-HDM\n\n\nG9, G13\nTobit et variables censurées\nG-LIM\n\n\nG11, G12\ndurée, survie, risque\nG-LIM\n\n\nB17, B20, H32, H33\nsimulation et bootstrap, quatre fois\nB-SIM\n\n\nH20 à H23\nbayésien, inférence bayésienne, MCMC, hiérarchique\nH-BAY\n\n\nH25, H34, H35, I3 à I5\nla pénalisation, six fois\nH-HDM (théorie), I-APP (pratique)\n\n\nB19, I12, I13, I14\nanalyse des données et apprentissage non supervisé\nB-MUL\n\n\nH16, E20, I23, I24\neffets hétérogènes\nH-CAU, E-DYN, I-CAU selon l’outil\n\n\nJ1 à J3, D à I\nchaque langage réenseigne la régression, les panels, etc.\nJ enseigne le langage ; l’économétrie reste en D à I\n\n\n\nLe dernier est le plus coûteux. Tel quel, il demanderait d’écrire l’économétrie quatre fois : une dans les manuels, trois dans les langages.",
+    "crumbs": [
+      "Analyse critique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/analyse.html#les-lacunes",
+    "href": "gouvernance/analyse.html#les-lacunes",
+    "title": "Analyse critique de la vision",
+    "section": "Les lacunes",
+    "text": "Les lacunes\nTrente-cinq modules ont été ajoutés. Les plus importants sont ceux dont l’absence bloquerait d’autres chapitres.\n\nMoindres carrés généralisés. Ils manquent dans la bibliothèque D, alors qu’ils fondent le traitement de l’hétéroscédasticité, les effets aléatoires et les systèmes SUR.\nEspace d’états et filtre de Kalman. Les facteurs dynamiques, la volatilité stochastique et le nowcasting en dépendent.\nInférence par grappes et instruments faibles. Aucun travail appliqué actuel ne s’en passe.\nRésultats potentiels, graphes causaux, expériences randomisées. Les méthodes causales de la vision sont listées sans leur cadre commun. L’adoption échelonnée du traitement, qui a renouvelé les différences de différences (Callaway & Sant’Anna, 2021), manque aussi.\nErreurs de mesure et données manquantes. Elles sont omniprésentes dans les données des économies en développement.\nVAR structurels et projections locales. Un VAR sans identification ne répond pas à une question de politique économique (Sims, 1980).\nAnalyse entrées-sorties, comptes nationaux, indices. La vision demande d’interpréter des données sans enseigner comment elles sont construites. C’est aussi un domaine où une contribution originale sur l’Algérie est possible.\nMathématiques de service. Nombres complexes (racines des processus AR), équations aux différences, produit de Kronecker, programmation dynamique, théorie de la mesure.\nPratique de la recherche. Pré-enregistrement, réplication, éthique, usage déclaré de l’IA.\n\nLa liste complète figure dans la cartographie.",
+    "crumbs": [
+      "Analyse critique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/analyse.html#les-incohérences",
+    "href": "gouvernance/analyse.html#les-incohérences",
+    "title": "Analyse critique de la vision",
+    "section": "Les incohérences",
+    "text": "Les incohérences\n\nDix incohérences et leur résolution\n\n\n\n\n\n\n\n\n\nLa vision demande\nMais aussi\nRésolution\n\n\n\n\n1\nproduire tous les fondements (phase 2), puis l’économétrie (phase 3)\nêtre utile rapidement\ndes tranches verticales : chaque vague va des prérequis à l’application\n\n\n2\ntrois langages dans chaque chapitre\nn’enseigner la programmation qu’en phase 6\nJ-OUT et J-RRR passent dans la première vague\n\n\n3\ntrois langages partout\npeu de dépendances, un poste modeste\nle noyau du calcul en trois langages sans package ; les packages dans un ou deux seulement\n\n\n4\nune arborescence « définitive »\nune « proposition de départ », extensible\nce qui est définitif est l’identifiant, pas le dossier\n\n\n5\nun contenu « exhaustif »\nun système toujours inachevé\nl’exhaustivité est une cible mesurée : un taux de couverture calculé\n\n\n6\nl’inférence causale en doctorat (bibliothèque H)\nla causalité en M2 (section 7)\nun volume peut couvrir plusieurs niveaux ; H-CAU commence en M1\n\n\n7\nune théorie économique complète (C1 à C12)\nun projet d’économétrie\nC est limité au passage de la théorie à l’équation estimable\n\n\n8\ndes dossiers par discipline (01 à 13)\ndes dossiers par support (14, 15)\nun volume = un dossier contenant tous ses formats\n\n\n9\nun niveau « postdoctorat »\ndes niveaux d’enseignement\nce n’est pas un cours mais une pratique : le volume M-PRO\n\n\n10\ndeux Beamer par cours\ndes sources maintenables\nune seule source, deux profils de couleurs",
+    "crumbs": [
+      "Analyse critique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/analyse.html#la-contrainte-que-la-vision-ne-nomme-pas",
+    "href": "gouvernance/analyse.html#la-contrainte-que-la-vision-ne-nomme-pas",
+    "title": "Analyse critique de la vision",
+    "section": "La contrainte que la vision ne nomme pas",
+    "text": "La contrainte que la vision ne nomme pas\nLa vision impose une vérification mathématique, statistique et pédagogique de chaque contenu. C’est juste. Mais elle ne dit pas qui vérifie, ni en combien de temps. Or produire un chapitre va désormais vite, avec l’aide de l’IA ; le relire vraiment prend plusieurs heures à un spécialiste. La relecture humaine est donc le goulot d’étranglement du projet, et la feuille de route est calculée à partir d’elle.\nIl en découle une règle : le statut « Validé » n’est jamais attribué par une machine, ni par un simple accord sur la forme. Il porte le nom du relecteur et la date.",
+    "crumbs": [
+      "Analyse critique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/charte.html",
+    "href": "gouvernance/charte.html",
+    "title": "Livrable 1 : charte fondatrice",
+    "section": "",
+    "text": "Construire, en français et en accès ouvert, une bibliothèque d’économétrie qui conduise de l’algèbre de première année aux problèmes ouverts de la recherche, dans laquelle chaque résultat est démontré, calculé, programmé et interprété.\nLe projet s’adresse à quatre lecteurs : l’étudiant qui apprend, l’enseignant qui prépare un cours, le doctorant qui choisit une méthode, le chercheur qui en construit une. Son ancrage est double : la rigueur de la littérature internationale, et les questions des économies en développement, en premier lieu l’Algérie.",
+    "crumbs": [
+      "1. Charte"
+    ]
+  },
+  {
+    "objectID": "gouvernance/charte.html#vision",
+    "href": "gouvernance/charte.html#vision",
+    "title": "Livrable 1 : charte fondatrice",
+    "section": "",
+    "text": "Construire, en français et en accès ouvert, une bibliothèque d’économétrie qui conduise de l’algèbre de première année aux problèmes ouverts de la recherche, dans laquelle chaque résultat est démontré, calculé, programmé et interprété.\nLe projet s’adresse à quatre lecteurs : l’étudiant qui apprend, l’enseignant qui prépare un cours, le doctorant qui choisit une méthode, le chercheur qui en construit une. Son ancrage est double : la rigueur de la littérature internationale, et les questions des économies en développement, en premier lieu l’Algérie.",
+    "crumbs": [
+      "1. Charte"
+    ]
+  },
+  {
+    "objectID": "gouvernance/charte.html#objectifs",
+    "href": "gouvernance/charte.html#objectifs",
+    "title": "Livrable 1 : charte fondatrice",
+    "section": "Objectifs",
+    "text": "Objectifs\n\nEnseigner. Offrir un parcours cumulatif de la L1 au doctorat, utilisable en cours et en autonomie.\nRendre vérifiable. Permettre à tout lecteur de refaire chaque calcul, à la main puis dans un logiciel libre (Peng, 2011).\nRelier. Montrer comment une question économique devient un modèle, un estimateur, un programme, puis une réponse.\nActualiser. Intégrer les méthodes nouvelles en les situant par rapport aux anciennes.\nContribuer. Tenir un inventaire de problèmes ouverts et produire des travaux originaux reproductibles.",
+    "crumbs": [
+      "1. Charte"
+    ]
+  },
+  {
+    "objectID": "gouvernance/charte.html#principes-scientifiques",
+    "href": "gouvernance/charte.html#principes-scientifiques",
+    "title": "Livrable 1 : charte fondatrice",
+    "section": "Principes scientifiques",
+    "text": "Principes scientifiques\nP1. L’ordre du raisonnement. Problème, théorie, formulation mathématique, calcul à la main, programme, données réelles, interprétation, limites. Le code n’arrive jamais en premier : il vérifie, il n’explique pas.\nP2. Quatre questions distinctes. Tout chapitre dit laquelle il traite : prédire une valeur, estimer un paramètre, identifier un effet causal, inférer une incertitude. L’économétrie moderne est née d’un cadre probabiliste commun à ces questions (Haavelmo, 1944) ; l’apprentissage automatique excelle surtout à la première (Mullainathan & Spiess, 2017), et des travaux récents le mettent au service des autres (Athey & Imbens, 2017; Chernozhukov et al., 2018).\nP3. Les hypothèses au premier plan. Chaque résultat indique ce qu’il suppose, ce qu’il devient si l’hypothèse est fausse, et comment s’en apercevoir.\nP4. Le statut de chaque affirmation. Le texte distingue quatre statuts : démontré, établi empiriquement, discuté, ouvert.\nP5. Aucune référence non vérifiée. Une entrée de bibliographie est contrôlée dans une base indépendante avant d’être citée. Aucun DOI n’est écrit de mémoire.\nP6. Aucun résultat fictif. Des données construites pour un exercice sont annoncées comme telles. Des données réelles ont une source, une date d’extraction et une licence. Le registre des données suit l’esprit des principes FAIR (Wilkinson et al., 2016).\nP7. Une seule version de chaque vérité. Une définition, une démonstration ou un jeu de données a un seul emplacement. Ailleurs, on y renvoie.\nP8. Dire ce qui n’est pas fait. Un contenu planifié est affiché comme planifié. Une vérification non faite est affichée comme non faite.",
+    "crumbs": [
+      "1. Charte"
+    ]
+  },
+  {
+    "objectID": "gouvernance/charte.html#périmètre",
+    "href": "gouvernance/charte.html#périmètre",
+    "title": "Livrable 1 : charte fondatrice",
+    "section": "Périmètre",
+    "text": "Périmètre\n\nCe qui entre, ce qui n’entre pas\n\n\n\n\n\n\nDans le projet\nHors du projet\n\n\n\n\nles mathématiques et la statistique utilisées en économétrie\nun cours général de mathématiques\n\n\nles modèles économiques qui débouchent sur une équation estimable\nun traité de microéconomie ou de macroéconomie\n\n\nR, Python et Julia, logiciels libres\ndes tutoriels de logiciels propriétaires\n\n\ndes données publiques ou librement diffusables\ndes données confidentielles ou sans licence claire\n\n\ndes idées de recherche, des protocoles, des simulations\nla publication anticipée de travaux soumis à une revue",
+    "crumbs": [
+      "1. Charte"
+    ]
+  },
+  {
+    "objectID": "gouvernance/charte.html#langue",
+    "href": "gouvernance/charte.html#langue",
+    "title": "Livrable 1 : charte fondatrice",
+    "section": "Langue",
+    "text": "Langue\nLe français est la langue principale. Le terme anglais est donné à la première occurrence, en italique et entre parenthèses, puis dans le glossaire. Une version anglaise n’est pas exclue, mais elle ne commencera pas avant que la première vague soit validée en français.",
+    "crumbs": [
+      "1. Charte"
+    ]
+  },
+  {
+    "objectID": "gouvernance/charte.html#lusage-de-lintelligence-artificielle",
+    "href": "gouvernance/charte.html#lusage-de-lintelligence-artificielle",
+    "title": "Livrable 1 : charte fondatrice",
+    "section": "L’usage de l’intelligence artificielle",
+    "text": "L’usage de l’intelligence artificielle\nL’IA aide à rédiger, à programmer et à contrôler. Elle ne valide rien. L’auteur répond de chaque énoncé, et le rôle de l’IA dans la production est décrit dans la documentation du projet.",
+    "crumbs": [
+      "1. Charte"
+    ]
+  },
+  {
+    "objectID": "gouvernance/documentaire.html",
+    "href": "gouvernance/documentaire.html",
+    "title": "Livrable 4 : architecture documentaire",
+    "section": "",
+    "text": "L’arborescence proposée est lisible, mais elle poserait cinq problèmes en grandissant.\n\nElle mélange deux classements : par discipline (01 à 13) et par support (14-videos-and-animations, 15-datasets-and-notebooks). Le diaporama d’un chapitre serait loin de son manuel et de son code.\nElle numérote les dossiers. Insérer une discipline obligerait à renuméroter, donc à casser les liens.\nElle n’a pas de registre. L’état du projet ne serait lisible que dans la mémoire de l’auteur.\nElle n’isole pas ce qui est commun : styles, filtres, notations seraient recopiés d’un manuel à l’autre.\nElle ne sépare pas la source du produit, alors que la vision le demande.",
+    "crumbs": [
+      "4. Documents"
+    ]
+  },
+  {
+    "objectID": "gouvernance/documentaire.html#ce-qui-est-insuffisant-dans-la-proposition-initiale",
+    "href": "gouvernance/documentaire.html#ce-qui-est-insuffisant-dans-la-proposition-initiale",
+    "title": "Livrable 4 : architecture documentaire",
+    "section": "",
+    "text": "L’arborescence proposée est lisible, mais elle poserait cinq problèmes en grandissant.\n\nElle mélange deux classements : par discipline (01 à 13) et par support (14-videos-and-animations, 15-datasets-and-notebooks). Le diaporama d’un chapitre serait loin de son manuel et de son code.\nElle numérote les dossiers. Insérer une discipline obligerait à renuméroter, donc à casser les liens.\nElle n’a pas de registre. L’état du projet ne serait lisible que dans la mémoire de l’auteur.\nElle n’isole pas ce qui est commun : styles, filtres, notations seraient recopiés d’un manuel à l’autre.\nElle ne sépare pas la source du produit, alors que la vision le demande.",
+    "crumbs": [
+      "4. Documents"
+    ]
+  },
+  {
+    "objectID": "gouvernance/documentaire.html#larborescence-retenue",
+    "href": "gouvernance/documentaire.html#larborescence-retenue",
+    "title": "Livrable 4 : architecture documentaire",
+    "section": "L’arborescence retenue",
+    "text": "L’arborescence retenue\neconometrics/\n├── README.md, LICENSE.md, CONTRIBUTING.md, CHANGELOG.md, CITATION.cff\n├── _quarto.yml            configuration du site\n├── index.qmd              page d'accueil\n│\n├── registre/              SOURCE DE VÉRITÉ : ce qui existe, ce qui est prévu\n│   ├── bibliotheques.toml     13 bibliothèques et leurs frontières\n│   ├── volumes.toml           51 volumes, chapitres, prérequis, statuts\n│   ├── modules.toml           232 modules et leur volume propriétaire\n│   ├── ressources.toml        ressources produites et leurs contrôles\n│   ├── heritage.toml          documents des sites de cours à reprendre\n│   └── donnees.toml           jeux de données : source, licence, nature\n│\n├── manuels/               UN VOLUME = UN DOSSIER, avec tous ses formats\n│   └── d-reg/\n│       ├── _quarto.yml        projet Quarto autonome (le livre)\n│       ├── chapitres/         le texte, écrit une seule fois\n│       ├── code/              scripts R, Python, Julia et sorties/\n│       ├── donnees/           petits fichiers CSV documentés\n│       └── beamer/            une source, deux profils : clair, sombre\n│\n├── lecture/               pages du site qui incluent les chapitres\n├── bibliotheques/         pages générées depuis le registre\n├── gouvernance/           charte, cartographie, décisions, suivi\n├── dossier/               le dossier fondateur en PDF\n├── commun/                styles, filtres, polices, figures partagées\n├── bibliographie/         references.bib\n├── outils/                vérifier, générer, exécuter, construire\n└── telechargements/       petits PDF publiés avec le site\nUn dossier n’est créé que lorsqu’il a un contenu. Aujourd’hui, manuels/ contient un seul volume. Les cinquante autres existent dans le registre, pas sous forme de dossiers vides.",
+    "crumbs": [
+      "4. Documents"
+    ]
+  },
+  {
+    "objectID": "gouvernance/documentaire.html#la-nomenclature",
+    "href": "gouvernance/documentaire.html#la-nomenclature",
+    "title": "Livrable 4 : architecture documentaire",
+    "section": "La nomenclature",
+    "text": "La nomenclature\nL’identifiant est permanent. Les titres, les dossiers et l’ordre des chapitres peuvent changer ; lui, non.\n\nRègles de nommage\n\n\n\n\n\n\n\nObjet\nForme\nExemple\n\n\n\n\nBibliothèque\nune lettre\nD\n\n\nVolume\nlettre, tiret, sigle de trois lettres\nD-REG\n\n\nRessource\nvolume, type, chapitre s’il y a lieu\nD-REG-BEA-02\n\n\nDécision\nDEC- et trois chiffres\nDEC-002\n\n\nClé bibliographique\npremier auteur et année\nwhite1980\n\n\n\nLes types de ressources sont : MAN manuel, BEA diaporama, SER série d’exercices, FIC fiche de synthèse, COD code, CAR carnet Colab, ANI animation, VID vidéo, QCM questionnaire, ETU étude de cas.\nLes fichiers et dossiers s’écrivent en minuscules, sans accent ni espace, avec des tirets. Ces règles évitent des erreurs entre Windows, qui ignore la casse, et GitHub, qui la respecte.",
+    "crumbs": [
+      "4. Documents"
+    ]
+  },
+  {
+    "objectID": "gouvernance/documentaire.html#une-source-plusieurs-produits",
+    "href": "gouvernance/documentaire.html#une-source-plusieurs-produits",
+    "title": "Livrable 4 : architecture documentaire",
+    "section": "Une source, plusieurs produits",
+    "text": "Une source, plusieurs produits\nLe texte d’un chapitre est écrit une seule fois, dans manuels/&lt;volume&gt;/chapitres/. La page du site et le manuel PDF l’incluent. Corriger une démonstration la corrige partout.\nLe même principe vaut pour les sites de cours. Ils garderont leur identité, leur progression et leurs évaluations, mais renverront vers les volumes de cette bibliothèque pour la matière commune.",
+    "crumbs": [
+      "4. Documents"
+    ]
+  },
+  {
+    "objectID": "gouvernance/index.html",
+    "href": "gouvernance/index.html",
+    "title": "Gouvernance",
+    "section": "",
+    "text": "Analyse critique de la vision\nCe que le document fondateur répète, oublie ou contredit, et comment le projet y répond.\nLivrable 1 : charte fondatrice\nVision, objectifs, principes et périmètre.\nLivrable 2 : cartographie scientifique\nBibliothèques, volumes, modules et relations.\nLivrable 3 : architecture pédagogique\nDe la L1 à la recherche : prérequis, compétences, preuves.\nLivrable 4 : architecture documentaire\nArborescence, nomenclature et source unique.\nLivrable 5 : architecture technique\nQuarto, codes, PDF, Beamer, hébergement.\nLivrable 6 : matrice de production\nVolumes, chapitres, niveaux, langages, dépendances, priorités.\nLivrable 7 : feuille de route\nCharge réelle, calendrier, critères et risques.\nLivrable 8 : prototype\nCe qui fonctionne, ce qui manque.\nQualité et versionnement\nStatuts, contrôles et versions.\nRegistre des décisions\nDix décisions proposées, trois questions ouvertes.\nSuivi du projet\nCe qui existe, ce qui est en cours, ce qui reste à faire.",
+    "crumbs": [
+      "Gouvernance"
+    ]
+  },
+  {
+    "objectID": "gouvernance/pedagogie.html",
+    "href": "gouvernance/pedagogie.html",
+    "title": "Livrable 3 : architecture pédagogique",
+    "section": "",
+    "text": "Une notion importante est rencontrée plusieurs fois, à chaque fois avec plus de précision et moins d’hypothèses. L’exemple de la projection :\n\nUne même idée, six rencontres\n\n\n\n\n\n\n\nNiveau\nCe que l’étudiant rencontre\nVolume\n\n\n\n\nL1\nla droite qui passe « au plus près » de points\nB-DES\n\n\nL2\nla projection orthogonale dans \\(\\mathbb R^n\\)\nA-ALG\n\n\nL3\nles moindres carrés sont une projection ; Gauss-Markov\nD-REG\n\n\nM1\nl’effet fixe comme projection ; l’instrument comme projection oblique\nE-STA, D-END\n\n\nM2\nl’espérance conditionnelle comme projection dans \\(L^2\\)\nA-FON\n\n\nD\nl’orthogonalité de Neyman en présence de paramètres de nuisance\nI-CAU",
+    "crumbs": [
+      "3. Pédagogie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/pedagogie.html#une-progression-en-spirale",
+    "href": "gouvernance/pedagogie.html#une-progression-en-spirale",
+    "title": "Livrable 3 : architecture pédagogique",
+    "section": "",
+    "text": "Une notion importante est rencontrée plusieurs fois, à chaque fois avec plus de précision et moins d’hypothèses. L’exemple de la projection :\n\nUne même idée, six rencontres\n\n\n\n\n\n\n\nNiveau\nCe que l’étudiant rencontre\nVolume\n\n\n\n\nL1\nla droite qui passe « au plus près » de points\nB-DES\n\n\nL2\nla projection orthogonale dans \\(\\mathbb R^n\\)\nA-ALG\n\n\nL3\nles moindres carrés sont une projection ; Gauss-Markov\nD-REG\n\n\nM1\nl’effet fixe comme projection ; l’instrument comme projection oblique\nE-STA, D-END\n\n\nM2\nl’espérance conditionnelle comme projection dans \\(L^2\\)\nA-FON\n\n\nD\nl’orthogonalité de Neyman en présence de paramètres de nuisance\nI-CAU",
+    "crumbs": [
+      "3. Pédagogie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/pedagogie.html#le-parcours-niveau-par-niveau",
+    "href": "gouvernance/pedagogie.html#le-parcours-niveau-par-niveau",
+    "title": "Livrable 3 : architecture pédagogique",
+    "section": "Le parcours, niveau par niveau",
+    "text": "Le parcours, niveau par niveau\n\nVolumes par niveau d’entrée\n\n\n\n\n\n\n\nNiveau\nVolumes ouverts à ce niveau\nVolumes poursuivis\n\n\n\n\nLicence 1\nA-LOG, A-ALG, A-ANA, B-DES, B-PRO, J-OUT, J-RRR\naucun\n\n\nLicence 2\nA-OPT, B-INF\nA-ALG, A-ANA, B-PRO, J-OUT, J-RRR\n\n\nLicence 3\nA-NUM, B-MUL, B-SIM, C-MIC, C-MAC, C-MES, D-REG, D-DIA, D-END, F-UNI, J-PYT, K-HIS\nA-ALG, A-OPT, B-INF, J-OUT, J-RRR\n\n\nMaster 1\nB-ASY, D-EST, E-STA, F-MUL, F-PRE, G-BIN, H-CAU, I-APP, J-JUL, L-MIC, L-MAC, M-MET\nA-OPT, A-NUM, B-MUL, B-SIM, C-MIC, C-MAC, C-MES, D-DIA, D-END, F-UNI, J-OUT, J-RRR, J-PYT, K-HIS\n\n\nMaster 2\nA-FON, E-DYN, F-VOL, F-ESP, G-LIM, H-HDM, H-BAY, H-SPA, I-DEE, I-CAU, I-TXT, J-HPC, L-INT, L-TER, L-NUM\nB-ASY, B-SIM, C-MAC, D-EST, F-MUL, F-PRE, H-CAU, I-APP, J-PYT, J-JUL, K-HIS, L-MIC, L-MAC, M-MET\n\n\nDoctorat\nH-NPR, H-STR, M-PRO\nA-FON, B-ASY, E-DYN, F-ESP, H-CAU, H-HDM, H-BAY, H-SPA, I-CAU, I-TXT, J-HPC, K-HIS, M-MET\n\n\nRecherche\naucun\nH-STR, I-TXT, M-PRO",
+    "crumbs": [
+      "3. Pédagogie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/pedagogie.html#compétences-attendues",
+    "href": "gouvernance/pedagogie.html#compétences-attendues",
+    "title": "Livrable 3 : architecture pédagogique",
+    "section": "Compétences attendues",
+    "text": "Compétences attendues\n\nCompétences et preuves par niveau\n\n\n\n\n\n\n\nÀ la fin de\nL’étudiant sait\nPreuve demandée\n\n\n\n\nL1\nlire un énoncé mathématique, décrire des données, écrire un court programme\nun rapport descriptif d’une page, reproductible\n\n\nL2\nmanipuler une matrice, calculer une loi, conduire un test simple\nun test complet fait à la main, puis vérifié\n\n\nL3\nposer, estimer et critiquer un modèle linéaire en coupe transversale\nune étude sur données réelles, hypothèses discutées\n\n\nM1\nchoisir un estimateur selon la source de variation des données\nune réplication partielle d’un article publié\n\n\nM2\ndéfendre une stratégie d’identification ou de prévision\nun mémoire avec code et données archivés\n\n\nDoctorat\ndémontrer les propriétés d’un estimateur et les étudier par simulation\nun article et son dossier de réplication\n\n\nRecherche\nidentifier une lacune et proposer une méthode\nune fiche de projet en dix points, puis une contribution\n\n\n\nLa colonne de droite compte autant que celle du milieu : un niveau se valide par une production, pas par une lecture.",
+    "crumbs": [
+      "3. Pédagogie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/pedagogie.html#du-temps-denseignement-réel",
+    "href": "gouvernance/pedagogie.html#du-temps-denseignement-réel",
+    "title": "Livrable 3 : architecture pédagogique",
+    "section": "Du temps d’enseignement réel",
+    "text": "Du temps d’enseignement réel\nUn semestre universitaire annonce souvent quinze semaines et en offre dix à douze. Un volume contient donc plus que ce qu’un cours peut traiter. Chaque chapitre signale un noyau (une séance de 1 h 30 et sa séance de travaux dirigés) et des compléments. Un volume de huit chapitres correspond ainsi à un semestre réel.",
+    "crumbs": [
+      "3. Pédagogie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/pedagogie.html#quatre-parcours-transversaux",
+    "href": "gouvernance/pedagogie.html#quatre-parcours-transversaux",
+    "title": "Livrable 3 : architecture pédagogique",
+    "section": "Quatre parcours transversaux",
+    "text": "Quatre parcours transversaux\n\nÉconomiste appliqué. A-ALG, B-INF, D-REG, D-DIA, D-END, E-STA, H-CAU, L-MIC.\nMacroéconomiste et prévisionniste. A-ALG, B-INF, D-REG, D-DIA, F-UNI, F-MUL, F-PRE, L-MAC.\nÉconomètre et science des données. A-ALG, A-OPT, B-SIM, D-DIA, I-APP, I-DEE, I-CAU.\nThéoricien. A-ANA, A-FON, B-ASY, D-EST, H-NPR, H-STR, M-PRO.\n\nUn parcours est un ordre de lecture, pas une dispense : chaque volume garde ses prérequis.",
+    "crumbs": [
+      "3. Pédagogie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/pedagogie.html#la-structure-dun-chapitre",
+    "href": "gouvernance/pedagogie.html#la-structure-dun-chapitre",
+    "title": "Livrable 3 : architecture pédagogique",
+    "section": "La structure d’un chapitre",
+    "text": "La structure d’un chapitre\nTout chapitre suit le même ordre : objectifs, problème économique, modèle et sens des symboles, hypothèses et leur rôle, méthode et démonstration, calcul à la main, vérification dans les langages, données réelles et interprétation, limites, exercices d’application et avancés, corrigés, synthèse. Le chapitre spécimen montre cette structure en vraie grandeur.",
+    "crumbs": [
+      "3. Pédagogie"
+    ]
+  },
+  {
+    "objectID": "gouvernance/qualite.html",
+    "href": "gouvernance/qualite.html",
+    "title": "Qualité et versionnement",
+    "section": "",
+    "text": "Cycle de vie d’une ressource\n\n\n\n\n\n\n\nStatut\nSignification\nQui décide\n\n\n\n\nPlanifié\ninscrit au registre, rien n’est écrit\nauteur\n\n\nEn préparation\nrédaction en cours\nauteur\n\n\nPremière version\ncomplet, compilé, calculs contrôlés\ncontrôles automatiques\n\n\nEn révision scientifique\nconfié à un relecteur nommé\nauteur\n\n\nValidé\nrelu ligne à ligne, corrections faites\nrelecteur humain, nommé et daté\n\n\nPublié\nvalidé et archivé, avec numéro de version\nauteur\n\n\nÀ actualiser\nune partie n’est plus à jour\ntout lecteur peut le signaler",
+    "crumbs": [
+      "Qualité"
+    ]
+  },
+  {
+    "objectID": "gouvernance/qualite.html#les-statuts",
+    "href": "gouvernance/qualite.html#les-statuts",
+    "title": "Qualité et versionnement",
+    "section": "",
+    "text": "Cycle de vie d’une ressource\n\n\n\n\n\n\n\nStatut\nSignification\nQui décide\n\n\n\n\nPlanifié\ninscrit au registre, rien n’est écrit\nauteur\n\n\nEn préparation\nrédaction en cours\nauteur\n\n\nPremière version\ncomplet, compilé, calculs contrôlés\ncontrôles automatiques\n\n\nEn révision scientifique\nconfié à un relecteur nommé\nauteur\n\n\nValidé\nrelu ligne à ligne, corrections faites\nrelecteur humain, nommé et daté\n\n\nPublié\nvalidé et archivé, avec numéro de version\nauteur\n\n\nÀ actualiser\nune partie n’est plus à jour\ntout lecteur peut le signaler",
+    "crumbs": [
+      "Qualité"
+    ]
+  },
+  {
+    "objectID": "gouvernance/qualite.html#les-sept-contrôles",
+    "href": "gouvernance/qualite.html#les-sept-contrôles",
+    "title": "Qualité et versionnement",
+    "section": "Les sept contrôles",
+    "text": "Les sept contrôles\n\nCe que la machine peut contrôler, et ce qu’elle ne peut pas\n\n\n\n\n\n\n\nContrôle\nAutomatique\nHumain\n\n\n\n\nMathématique\n\nchaque démonstration refaite\n\n\nÉconométrique\n\nhypothèses, interprétation, limites\n\n\nStatistique\n\ntests, degrés de liberté, formulation des conclusions\n\n\nCodes\nexécution, concordance des langages\nlisibilité\n\n\nRéférences\nla clé citée existe ; un DOI ou une adresse est présent\nla source dit bien ce qu’on lui fait dire\n\n\nCompilation\nsite et PDF sans erreur\nlecture du rendu\n\n\nPédagogique\n\nessai avec des étudiants",
+    "crumbs": [
+      "Qualité"
+    ]
+  },
+  {
+    "objectID": "gouvernance/qualite.html#numéros-de-version",
+    "href": "gouvernance/qualite.html#numéros-de-version",
+    "title": "Qualité et versionnement",
+    "section": "Numéros de version",
+    "text": "Numéros de version\nLa version a trois nombres. Le premier change quand la structure ou un résultat change ; le deuxième, quand un contenu est ajouté ; le troisième, pour une correction. Une version publiée n’est jamais modifiée : une correction produit une nouvelle version, et le journal des modifications dit pourquoi.",
+    "crumbs": [
+      "Qualité"
+    ]
+  },
+  {
+    "objectID": "gouvernance/technique.html",
+    "href": "gouvernance/technique.html",
+    "title": "Livrable 5 : architecture technique",
+    "section": "",
+    "text": "Figure 1: Du code écrit à l’archive citable.\n\n\n\nD’ordinaire, un document Quarto exécute son code pendant la compilation. Avec trois langages, il faudrait R, Python, Julia et leurs passerelles, installés et compatibles, pour corriger une virgule. Ici, les deux étapes sont séparées.\n\noutils/executer_codes.py lance les scripts, enregistre leurs sorties, et compare les résultats des langages à \\(10^{-8}\\) près.\nQuarto compose le texte en lisant les scripts et les sorties enregistrées. Il ne calcule rien.\n\nTrois avantages en découlent. Un poste modeste suffit pour compiler. Le site se construit en ligne sans installer R ni Julia. Enfin, une divergence entre langages arrête la production au lieu de passer inaperçue.\nLe prix à payer est une discipline : après toute modification d’un script, il faut relancer l’étape 1.",
+    "crumbs": [
+      "5. Technique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/technique.html#le-principe-séparer-le-calcul-de-la-composition",
+    "href": "gouvernance/technique.html#le-principe-séparer-le-calcul-de-la-composition",
+    "title": "Livrable 5 : architecture technique",
+    "section": "",
+    "text": "Figure 1: Du code écrit à l’archive citable.\n\n\n\nD’ordinaire, un document Quarto exécute son code pendant la compilation. Avec trois langages, il faudrait R, Python, Julia et leurs passerelles, installés et compatibles, pour corriger une virgule. Ici, les deux étapes sont séparées.\n\noutils/executer_codes.py lance les scripts, enregistre leurs sorties, et compare les résultats des langages à \\(10^{-8}\\) près.\nQuarto compose le texte en lisant les scripts et les sorties enregistrées. Il ne calcule rien.\n\nTrois avantages en découlent. Un poste modeste suffit pour compiler. Le site se construit en ligne sans installer R ni Julia. Enfin, une divergence entre langages arrête la production au lieu de passer inaperçue.\nLe prix à payer est une discipline : après toute modification d’un script, il faut relancer l’étape 1.",
+    "crumbs": [
+      "5. Technique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/technique.html#le-partage-des-langages",
+    "href": "gouvernance/technique.html#le-partage-des-langages",
+    "title": "Livrable 5 : architecture technique",
+    "section": "Le partage des langages",
+    "text": "Le partage des langages\nChaque langage a un rôle, choisi pour ce qu’il fait le mieux et pour ce que les étudiants utiliseront.\n\nQui fait quoi\n\n\n\n\n\n\n\n\nRôle\nR\nPython\nJulia\n\n\n\n\nNoyau du calcul, sans package\noui\noui\noui\n\n\nPackages d’économétrie\npar défaut\npar défaut\nsi un package maintenu existe\n\n\nApprentissage profond\nen complément\npar défaut\nen complément\n\n\nSimulation intensive\noui\noui\npar défaut\n\n\nBibliothèque J, le langage lui-même\nJ-RRR\nJ-PYT\nJ-JUL\n\n\n\nLe registre fixe les langages de chaque volume. Les trois ne sont exigés que là où la comparaison apprend quelque chose. Google Colab propose des environnements d’exécution pour Python, R et Julia (Google, 2026) : c’est la solution de repli pour les calculs lourds.",
+    "crumbs": [
+      "5. Technique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/technique.html#les-produits",
+    "href": "gouvernance/technique.html#les-produits",
+    "title": "Livrable 5 : architecture technique",
+    "section": "Les produits",
+    "text": "Les produits\n\nChaîne de production\n\n\n\n\n\n\n\nProduit\nOutil\nRègle\n\n\n\n\nSite\nQuarto, HTML\nrecompilé en entier ; aucun calcul\n\n\nManuel PDF\nQuarto, LuaLaTeX, classe scrbook\nun projet autonome par volume\n\n\nBeamer\nQuarto, Beamer\nprofils clair et sombre d’une même source\n\n\nFigures\nTikZ et PGFPlots\nune source .tex, exportée en PDF et en SVG\n\n\nAnimations\nManim\nscript dans manuels/&lt;volume&gt;/animations/, vidéo hors dépôt\n\n\nVidéos\nYouTube\npage de la ressource : objectif, scénario, durée, lien",
+    "crumbs": [
+      "5. Technique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/technique.html#où-vivent-les-fichiers",
+    "href": "gouvernance/technique.html#où-vivent-les-fichiers",
+    "title": "Livrable 5 : architecture technique",
+    "section": "Où vivent les fichiers",
+    "text": "Où vivent les fichiers\nLes limites à respecter sont celles-ci. Un site GitHub Pages publié ne peut pas dépasser 1 Go, avec une limite souple de 100 Go de trafic par mois (GitHub, 2026c). Un fichier joint à une release doit rester sous 2 Gio, sans plafond de taille totale ni de trafic (GitHub, 2026b). Git LFS ne fonctionne pas avec GitHub Pages (GitHub, 2026a). Zenodo accepte 50 Go et 100 fichiers par dépôt (Zenodo, 2026).\n\nEmplacement de chaque type de fichier\n\n\n\n\n\n\n\nContenu\nEmplacement\nSeuil\n\n\n\n\nSources, registres, scripts\ndépôt Git\nfichiers texte\n\n\nPetits jeux de données\ndépôt, dossier du volume\nmoins de 1 Mo\n\n\nPDF légers\nsite, telechargements/\nmoins de 5 Mo\n\n\nManuels complets\nGitHub Releases\nplus de 5 Mo\n\n\nDonnées volumineuses\nZenodo, avec DOI\nplus de 1 Mo\n\n\nVidéos et animations\nYouTube ; copie dans une release\ntoutes\n\n\n\nLe budget interne du site est fixé à 300 Mo, soit moins d’un tiers de la limite.",
+    "crumbs": [
+      "5. Technique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/technique.html#compiler",
+    "href": "gouvernance/technique.html#compiler",
+    "title": "Livrable 5 : architecture technique",
+    "section": "Compiler",
+    "text": "Compiler\npython outils/verifier.py          contrôle les registres\npython outils/generer.py           produit pages, tables et catalogue\npython outils/executer_codes.py d-reg\npython outils/construire.py        PDF, puis site complet\nLes trois premiers scripts n’utilisent que la bibliothèque standard de Python, version 3.11 ou plus. Les fichiers générés sont versionnés : quarto render suffit donc à recompiler le site sur une machine sans Python.",
+    "crumbs": [
+      "5. Technique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/technique.html#publier",
+    "href": "gouvernance/technique.html#publier",
+    "title": "Livrable 5 : architecture technique",
+    "section": "Publier",
+    "text": "Publier\nLa branche main contient les sources. La branche gh-pages contient le site compilé, et elle seule est servie par GitHub Pages. Publier revient à remplacer le contenu de gh-pages ; revenir en arrière, à reprendre une version antérieure.\nL’adresse de départ est https://kebhic.github.io/econometrics/. Tous les liens internes sont relatifs : le site pourra être déplacé sous un domaine personnel sans être réécrit.",
+    "crumbs": [
+      "5. Technique"
+    ]
+  },
+  {
+    "objectID": "gouvernance/technique.html#pérennité",
+    "href": "gouvernance/technique.html#pérennité",
+    "title": "Livrable 5 : architecture technique",
+    "section": "Pérennité",
+    "text": "Pérennité\nChaque version majeure est archivée sur Zenodo, qui attribue un DOI. Les sources sont du texte ; les formats de sortie sont ouverts. Si GitHub, Quarto ou YouTube disparaissait, le contenu resterait lisible et recompilable par d’autres moyens.",
+    "crumbs": [
+      "5. Technique"
+    ]
+  }
+]
