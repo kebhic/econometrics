@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Qu’est-ce qu’un modèle économétrique ? – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-01-probleme" id="toc-sec-01-probleme" class="nav-link active" data-scroll-target="#sec-01-probleme">Le problème économique</a></li>
+  <li><a href="#sec-01-modele" id="toc-sec-01-modele" class="nav-link" data-scroll-target="#sec-01-modele">Le modèle</a>
+  <ul class="collapse">
+  <li><a href="#de-la-relation-économique-au-modèle" id="toc-de-la-relation-économique-au-modèle" class="nav-link" data-scroll-target="#de-la-relation-économique-au-modèle">De la relation économique au modèle</a></li>
+  <li><a href="#que-choisir-pour-mx" id="toc-que-choisir-pour-mx" class="nav-link" data-scroll-target="#que-choisir-pour-mx">Que choisir pour <span class="math inline">\(m(x)\)</span> ?</a></li>
+  <li><a href="#les-données" id="toc-les-données" class="nav-link" data-scroll-target="#les-données">Les données</a></li>
+  </ul></li>
+  <li><a href="#sec-01-hypotheses" id="toc-sec-01-hypotheses" class="nav-link" data-scroll-target="#sec-01-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-01-methode" id="toc-sec-01-methode" class="nav-link" data-scroll-target="#sec-01-methode">La méthode&nbsp;: l’espérance conditionnelle</a>
+  <ul class="collapse">
+  <li><a href="#toute-variable-se-décompose" id="toc-toute-variable-se-décompose" class="nav-link" data-scroll-target="#toute-variable-se-décompose">Toute variable se décompose</a></li>
+  <li><a href="#cest-la-meilleure-prévision" id="toc-cest-la-meilleure-prévision" class="nav-link" data-scroll-target="#cest-la-meilleure-prévision">C’est la meilleure prévision</a></li>
+  <li><a href="#la-variance-se-partage" id="toc-la-variance-se-partage" class="nav-link" data-scroll-target="#la-variance-se-partage">La variance se partage</a></li>
+  <li><a href="#et-la-droite" id="toc-et-la-droite" class="nav-link" data-scroll-target="#et-la-droite">Et la droite ?</a></li>
+  <li><a href="#dune-différence-à-un-effet" id="toc-dune-différence-à-un-effet" class="nav-link" data-scroll-target="#dune-différence-à-un-effet">D’une différence à un effet</a></li>
+  <li><a href="#estimer-des-moyennes-conditionnelles" id="toc-estimer-des-moyennes-conditionnelles" class="nav-link" data-scroll-target="#estimer-des-moyennes-conditionnelles">Estimer des moyennes conditionnelles</a></li>
+  </ul></li>
+  <li><a href="#sec-01-main" id="toc-sec-01-main" class="nav-link" data-scroll-target="#sec-01-main">Le calcul à la main</a>
+  <ul class="collapse">
+  <li><a href="#huit-communes-trois-zones" id="toc-huit-communes-trois-zones" class="nav-link" data-scroll-target="#huit-communes-trois-zones">Huit communes, trois zones</a></li>
+  <li><a href="#un-effet-négatif-qui-paraît-positif" id="toc-un-effet-négatif-qui-paraît-positif" class="nav-link" data-scroll-target="#un-effet-négatif-qui-paraît-positif">Un effet négatif qui paraît positif</a></li>
+  </ul></li>
+  <li><a href="#sec-01-codes" id="toc-sec-01-codes" class="nav-link" data-scroll-target="#sec-01-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-01-interpretation" id="toc-sec-01-interpretation" class="nav-link" data-scroll-target="#sec-01-interpretation">L’interprétation économique</a></li>
+  <li><a href="#sec-01-limites" id="toc-sec-01-limites" class="nav-link" data-scroll-target="#sec-01-limites">Les limites</a></li>
+  <li><a href="#sec-01-exercices" id="toc-sec-01-exercices" class="nav-link" data-scroll-target="#sec-01-exercices">Exercices</a></li>
+  <li><a href="#sec-01-corriges" id="toc-sec-01-corriges" class="nav-link" data-scroll-target="#sec-01-corriges">Corrigés</a></li>
+  <li><a href="#sec-01-synthese" id="toc-sec-01-synthese" class="nav-link" data-scroll-target="#sec-01-synthese">Synthèse</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Qu’est-ce qu’un modèle économétrique ?</h1>
+<p class="subtitle lead">D-REG, <em>Le modèle linéaire</em>, chapitre 1. Première version, en attente de relecture. <a href="../../telechargements/D-REG-MAN.pdf">Manuel PDF</a>, Beamer <a href="../../telechargements/D-REG-BEA-01-clair.pdf">clair</a> et <a href="../../telechargements/D-REG-BEA-01-sombre.pdf">sombre</a>.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>distinguer quatre questions&nbsp;: prédire, estimer, identifier, inférer ;</li>
+<li>passer d’une relation économique à un modèle économétrique ;</li>
+<li>démontrer que l’espérance conditionnelle est la meilleure prévision possible ;</li>
+<li>calculer à la main des moyennes conditionnelles et décomposer une variance ;</li>
+<li>dire pourquoi une différence de moyennes n’est pas toujours un effet.</li>
+</ul>
+</div>
+<section id="sec-01-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-probleme">Le problème économique</h2>
+<p>En 2008, le recensement algérien relève un taux d’analphabétisme de 11,6&nbsp;% à Alger et de 35,5&nbsp;% à Djelfa <span class="citation" data-cites="ons2008">(<a href="#ref-ons2008" role="doc-biblioref">Office national des statistiques, 2008</a>)</span>. Un ministère veut agir. Il peut poser au moins quatre questions, et elles n’appellent pas la même réponse.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Quatre questions, quatre exigences</caption>
+<colgroup>
+<col style="width: 13%">
+<col style="width: 34%">
+<col style="width: 28%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Verbe</th>
+<th style="text-align: left;">Question du ministère</th>
+<th style="text-align: left;">Ce que l’on cherche</th>
+<th style="text-align: left;">Ce qui peut tromper</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Prédire</strong></td>
+<td style="text-align: left;">Quel taux attendre dans une wilaya dont on connaît la zone ?</td>
+<td style="text-align: left;">une valeur proche de <span class="math inline">\(y\)</span></td>
+<td style="text-align: left;">un modèle trop fidèle à l’échantillon</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Estimer</strong></td>
+<td style="text-align: left;">De combien le taux diffère-t-il entre deux zones ?</td>
+<td style="text-align: left;">la valeur d’un paramètre</td>
+<td style="text-align: left;">une mauvaise mesure, un mauvais échantillon</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Identifier</strong></td>
+<td style="text-align: left;">De combien un programme ferait-il baisser le taux ?</td>
+<td style="text-align: left;">un effet, toutes choses égales par ailleurs</td>
+<td style="text-align: left;">une cause cachée</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Inférer</strong></td>
+<td style="text-align: left;">Cet écart peut-il venir du hasard ?</td>
+<td style="text-align: left;">une incertitude</td>
+<td style="text-align: left;">une dépendance ignorée</td>
+</tr>
+</tbody>
+</table></div>
+<p>Une même équation peut servir à ces quatre fins, mais elle n’offre pas les mêmes garanties dans chaque cas. Un modèle qui prédit bien peut donner une idée fausse de l’effet d’une politique <span class="citation" data-cites="mullainathan2017">(<a href="#ref-mullainathan2017" role="doc-biblioref">Mullainathan &amp; Spiess, 2017</a>)</span>.</p>
+<div id="def-econometrie" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 1 (Économétrie)</strong></span> L’<em>économétrie</em> (<em>econometrics</em>) est l’ensemble des méthodes qui, à partir de données et d’hypothèses explicites, permettent de prédire une grandeur économique, d’estimer une relation entre des grandeurs, d’identifier un effet et de mesurer l’incertitude de ces résultats.</p>
+</div>
+<p>Les mots importants sont «&nbsp;hypothèses explicites&nbsp;». Les données seules ne disent jamais ce qu’elles mesurent. En 1927, Working montre que des points observés de prix et de quantités peuvent dessiner la courbe de demande, la courbe d’offre, ou ni l’une ni l’autre <span class="citation" data-cites="working1927">(<a href="#ref-working1927" role="doc-biblioref">Working, 1927</a>)</span>. Le calcul est pourtant le même dans les trois cas. Vingt ans plus tard, Koopmans résume ce danger dans le titre d’un article&nbsp;: «&nbsp;Measurement without theory&nbsp;» <span class="citation" data-cites="koopmans1947">(<a href="#ref-koopmans1947" role="doc-biblioref">Koopmans, 1947</a>)</span>.</p>
+<div id="fig-boucle" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Boucle de six étapes : question, modèle, données, estimation, critique, réponse ; la critique peut renvoyer au modèle.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-boucle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/boucle.svg" class="img-fluid figure-img" style="width:92.0%" alt="Boucle de six étapes : question, modèle, données, estimation, critique, réponse ; la critique peut renvoyer au modèle.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boucle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: De la question à la réponse. La critique peut ramener au modèle&nbsp;: une étude n’est presque jamais linéaire.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-01-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-modele">Le modèle</h2>
+<section id="de-la-relation-économique-au-modèle" class="level3">
+<h3 class="anchored" data-anchor-id="de-la-relation-économique-au-modèle">De la relation économique au modèle</h3>
+<p>La théorie économique propose souvent une relation exacte. Une grandeur <span class="math inline">\(y\)</span> dépend d’une grandeur <span class="math inline">\(x\)</span>&nbsp;:</p>
+<p><span class="math display">\[
+y = f(x) .
+\tag{1.1}
+\]</span></p>
+<p>Aucune donnée ne vérifie une telle égalité. Deux wilayas de même urbanisation n’ont pas le même taux d’analphabétisme. Il manque l’histoire scolaire, l’âge de la population, le relief, les migrations, et une part d’accident. On ajoute donc un terme qui recueille tout ce que <span class="math inline">\(x\)</span> ne dit pas&nbsp;:</p>
+<p><span class="math display">\[
+y = m(x) + u .
+\tag{1.2}
+\]</span></p>
+<p>L’ajout de <span class="math inline">\(u\)</span> paraît modeste. Il change tout&nbsp;: <span class="math inline">\(y\)</span> devient une <em>variable aléatoire</em>, et l’on peut parler de sa loi, de sa moyenne et de sa variance. C’est la proposition centrale de <span class="citation" data-cites="haavelmo1944">Haavelmo (<a href="#ref-haavelmo1944" role="doc-biblioref">1944</a>)</span>, qui a donné à la discipline son cadre probabiliste.</p>
+<div id="def-modele" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 2 (Modèle économétrique)</strong></span> Un <em>modèle économétrique</em> est la donnée de trois éléments&nbsp;: une variable à expliquer <span class="math inline">\(y\)</span> et des variables explicatives <span class="math inline">\(x\)</span> ; une relation entre elles, connue à un paramètre ou à une fonction près ; des hypothèses sur la loi de ce qui n’est pas observé.</p>
+</div>
+<p>Retirez le troisième élément&nbsp;: il reste une équation, avec laquelle on peut calculer mais non conclure.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Les éléments du modèle (1.2)</caption>
+<colgroup>
+<col style="width: 17%">
+<col style="width: 38%">
+<col style="width: 45%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Nom</th>
+<th style="text-align: left;">Dans l’exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(y\)</span></td>
+<td style="text-align: left;">variable expliquée (<em>dependent variable</em>)</td>
+<td style="text-align: left;">taux d’analphabétisme d’une wilaya, en&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(x\)</span></td>
+<td style="text-align: left;">variable explicative (<em>regressor</em>)</td>
+<td style="text-align: left;">sa zone, ou son taux d’urbanisation</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(m(x)\)</span></td>
+<td style="text-align: left;">partie expliquée</td>
+<td style="text-align: left;">taux moyen des wilayas de même <span class="math inline">\(x\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(u\)</span></td>
+<td style="text-align: left;">terme d’erreur (<em>error term</em>)</td>
+<td style="text-align: left;">écart de la wilaya à cette moyenne</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(i = 1, \dots, n\)</span></td>
+<td style="text-align: left;">indice de l’observation</td>
+<td style="text-align: left;">une wilaya ; <span class="math inline">\(n = 48\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="que-choisir-pour-mx" class="level3">
+<h3 class="anchored" data-anchor-id="que-choisir-pour-mx">Que choisir pour <span class="math inline">\(m(x)\)</span> ?</h3>
+<p>L’équation (1.2) ne dit encore rien, car toute fonction <span class="math inline">\(m\)</span> convient si l’on prend <span class="math inline">\(u = y - m(x)\)</span>. Il faut une définition. Celle de l’économétrie est la suivante.</p>
+<div id="def-esperance" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 3 (Espérance conditionnelle)</strong></span> Soit <span class="math inline">\(y\)</span> une variable d’espérance finie. L’<em>espérance conditionnelle</em> (<em>conditional expectation</em>) de <span class="math inline">\(y\)</span> sachant <span class="math inline">\(x\)</span> est la fonction de <span class="math inline">\(x\)</span> qui donne la moyenne de <span class="math inline">\(y\)</span> parmi les observations de même <span class="math inline">\(x\)</span>&nbsp;:</p>
+<p><span class="math display">\[
+m(x) = \mathbb E(y \mid x) .
+\tag{1.3}
+\]</span></p>
+<p>Si <span class="math inline">\(y\)</span> est discrète, <span class="math inline">\(m(x) = \sum_y y \; \mathbb P(y \mid x)\)</span>. Si <span class="math inline">\(y\)</span> a une densité conditionnelle, <span class="math inline">\(m(x) = \int y\, f(y \mid x)\, dy\)</span>.</p>
+</div>
+<p>Ici, <span class="math inline">\(m(\text{Nord})\)</span> est la moyenne des taux des wilayas du Nord. On parle aussi de <em>fonction de régression</em>&nbsp;: dans son sens premier, une régression n’est pas une droite, c’est une moyenne qui varie avec <span class="math inline">\(x\)</span>.</p>
+</section>
+<section id="les-données" class="level3">
+<h3 class="anchored" data-anchor-id="les-données">Les données</h3>
+<p>Le modèle décrit une loi ; les données en sont des réalisations. Leur structure décide des méthodes possibles.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Trois structures de données</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 26%">
+<col style="width: 33%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Structure</th>
+<th style="text-align: left;">Une observation est</th>
+<th style="text-align: left;">Exemple</th>
+<th style="text-align: left;">Volume</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Coupe transversale (<em>cross-section</em>)</td>
+<td style="text-align: left;">un individu <span class="math inline">\(i\)</span>, à une date</td>
+<td style="text-align: left;">48 wilayas en 2008</td>
+<td style="text-align: left;">D</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Série temporelle (<em>time series</em>)</td>
+<td style="text-align: left;">une date <span class="math inline">\(t\)</span>, pour un individu</td>
+<td style="text-align: left;">l’inflation en Algérie, mois par mois</td>
+<td style="text-align: left;">F</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Panel (<em>panel data</em>)</td>
+<td style="text-align: left;">un individu <span class="math inline">\(i\)</span> à une date <span class="math inline">\(t\)</span></td>
+<td style="text-align: left;">48 wilayas à trois recensements</td>
+<td style="text-align: left;">E</td>
+</tr>
+</tbody>
+</table></div>
+<p>On distingue aussi les données <em>expérimentales</em>, où le chercheur fixe <span class="math inline">\(x\)</span> au hasard, et les données <em>d’observation</em>, où <span class="math inline">\(x\)</span> résulte des choix des agents et de l’histoire. Les secondes dominent en économie. C’est la principale raison d’être de l’économétrie.</p>
+</section>
+</section>
+<section id="sec-01-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-hypotheses">Les hypothèses</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Trois hypothèses, trois usages</caption>
+<colgroup>
+<col style="width: 8%">
+<col style="width: 55%">
+<col style="width: 37%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">N°</th>
+<th style="text-align: left;">Hypothèse</th>
+<th style="text-align: left;">Sert à</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>H1</strong></td>
+<td style="text-align: left;"><span class="math inline">\(\mathbb E(y^2) &lt; \infty\)</span></td>
+<td style="text-align: left;">donner un sens aux moyennes et aux variances</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>H2</strong></td>
+<td style="text-align: left;">les couples <span class="math inline">\((x_i, y_i)\)</span> sont tirés de façon indépendante dans une même loi</td>
+<td style="text-align: left;">apprendre cette loi à partir de l’échantillon</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>H3</strong></td>
+<td style="text-align: left;">le traitement <span class="math inline">\(d\)</span> est indépendant des résultats potentiels</td>
+<td style="text-align: left;">lire une différence de moyennes comme un effet</td>
+</tr>
+</tbody>
+</table></div>
+<p>H1 suffit pour <em>décrire</em>&nbsp;: les théorèmes de la section suivante ne demandent rien d’autre. H2 permet d’<em>estimer</em> et d’<em>inférer</em>. H3 permet de conclure sur une <em>cause</em> ; ses termes sont définis plus loin.</p>
+<p>Remarquez ce qui n’est pas une hypothèse. Que <span class="math inline">\(u\)</span> soit de moyenne nulle quel que soit <span class="math inline">\(x\)</span> ne se suppose pas&nbsp;: cela résulte du choix (1.3), comme le montre le théorème qui suit.</p>
+</section>
+<section id="sec-01-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-methode">La méthode&nbsp;: l’espérance conditionnelle</h2>
+<section id="toute-variable-se-décompose" class="level3">
+<h3 class="anchored" data-anchor-id="toute-variable-se-décompose">Toute variable se décompose</h3>
+<div id="thm-decomposition" class="theorem">
+<p><span class="theorem-title"><strong>Théorème 1 (Décomposition)</strong></span> Sous H1, posons <span class="math inline">\(m(x) = \mathbb E(y \mid x)\)</span> et <span class="math inline">\(u = y - m(x)\)</span>. Alors</p>
+<p><span class="math display">\[
+y = m(x) + u , \qquad \mathbb E(u \mid x) = 0 ,
+\tag{1.4}
+\]</span></p>
+<p>et, pour toute fonction <span class="math inline">\(h\)</span> telle que <span class="math inline">\(\mathbb E\big(h(x)^2\big) &lt; \infty\)</span>,</p>
+<p><span class="math display">\[
+\mathbb E\big(h(x)\,u\big) = 0 .
+\tag{1.5}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>La première égalité est la définition de <span class="math inline">\(u\)</span>. Pour la deuxième, <span class="math inline">\(m(x)\)</span> est connu dès que <span class="math inline">\(x\)</span> l’est, donc <span class="math display">\[
+\mathbb E(u \mid x) = \mathbb E(y \mid x) - m(x) = 0 .
+\]</span> Pour la troisième, on conditionne d’abord par <span class="math inline">\(x\)</span>, puis on prend la moyenne sur <span class="math inline">\(x\)</span> (loi des espérances itérées)&nbsp;: <span class="math display">\[
+\mathbb E\big(h(x)u\big) = \mathbb E\big(\mathbb E(h(x)u \mid x)\big) = \mathbb E\big(h(x)\,\mathbb E(u \mid x)\big) = 0 .
+\]</span> L’espérance de <span class="math inline">\(h(x)u\)</span> existe d’après l’inégalité de Cauchy-Schwarz, car <span class="math inline">\(h(x)\)</span> et <span class="math inline">\(u\)</span> ont un moment d’ordre deux fini.</p>
+</div>
+<p>Avec <span class="math inline">\(h(x) = 1\)</span>, on trouve <span class="math inline">\(\mathbb E(u) = 0\)</span>. Avec <span class="math inline">\(h(x) = x\)</span>, on trouve <span class="math inline">\(\operatorname{Cov}(x, u) = 0\)</span>. <strong>L’erreur ainsi définie n’est corrélée à aucune fonction de <span class="math inline">\(x\)</span>.</strong> C’est une propriété de construction ; elle ne prouve pas que <span class="math inline">\(x\)</span> agit sur <span class="math inline">\(y\)</span>.</p>
+</section>
+<section id="cest-la-meilleure-prévision" class="level3">
+<h3 class="anchored" data-anchor-id="cest-la-meilleure-prévision">C’est la meilleure prévision</h3>
+<div id="thm-prevision" class="theorem">
+<p><span class="theorem-title"><strong>Théorème 2 (Meilleure prévision)</strong></span> Sous H1, parmi toutes les fonctions <span class="math inline">\(g\)</span> telles que <span class="math inline">\(\mathbb E\big(g(x)^2\big) &lt; \infty\)</span>, l’espérance conditionnelle minimise l’erreur quadratique moyenne. Plus précisément,</p>
+<p><span class="math display">\[
+\mathbb E\big[(y - g(x))^2\big] = \mathbb E(u^2) + \mathbb E\big[(m(x) - g(x))^2\big] .
+\tag{1.6}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>On écrit <span class="math inline">\(y - g(x) = u + \big(m(x) - g(x)\big)\)</span> et l’on élève au carré&nbsp;: <span class="math display">\[
+(y - g(x))^2 = u^2 + 2\,u\,\big(m(x) - g(x)\big) + \big(m(x) - g(x)\big)^2 .
+\]</span> Le terme du milieu est <span class="math inline">\(2\,h(x)\,u\)</span> avec <span class="math inline">\(h = m - g\)</span>, une fonction de <span class="math inline">\(x\)</span>&nbsp;: son espérance est nulle d’après (1.5). Il reste (1.6). Le premier terme ne dépend pas de <span class="math inline">\(g\)</span> ; le second est positif, et nul si et seulement si <span class="math inline">\(g(x) = m(x)\)</span> avec probabilité 1.</p>
+</div>
+<p>L’équation (1.6) sépare deux sources d’erreur. <span class="math inline">\(\mathbb E(u^2)\)</span> est <em>irréductible</em>&nbsp;: aucune méthode, même la plus moderne, ne la supprime sans information nouvelle. <span class="math inline">\(\mathbb E[(m-g)^2]\)</span> est <em>réductible</em>&nbsp;: c’est elle que l’on combat en choisissant un meilleur modèle.</p>
+<p>On reconnaît la géométrie du <a href="../../lecture/d-reg/02-projection.html">chapitre 2</a>. Le résidu est orthogonal à l’espace où l’on cherche ; ici l’espace contient toutes les fonctions de <span class="math inline">\(x\)</span>, et non les seules combinaisons de deux vecteurs.</p>
+</section>
+<section id="la-variance-se-partage" class="level3">
+<h3 class="anchored" data-anchor-id="la-variance-se-partage">La variance se partage</h3>
+<div id="prp-variance" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Décomposition de la variance)</strong></span> Sous H1,</p>
+<p><span class="math display">\[
+\mathbb V(y) = \underbrace{\mathbb V\big(m(x)\big)}_{\text{entre les groupes}} + \underbrace{\mathbb E\big(\mathbb V(y \mid x)\big)}_{\text{dans les groupes}} .
+\tag{1.7}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>D’après (1.4), <span class="math inline">\(y = m(x) + u\)</span>. D’après (1.5) avec <span class="math inline">\(h = m\)</span>, <span class="math inline">\(\operatorname{Cov}(m(x), u) = 0\)</span>. Donc <span class="math inline">\(\mathbb V(y) = \mathbb V(m(x)) + \mathbb V(u)\)</span>. Enfin <span class="math inline">\(\mathbb E(u) = 0\)</span>, donc <span class="math display">\[
+\mathbb V(u) = \mathbb E(u^2) = \mathbb E\big(\mathbb E(u^2 \mid x)\big) = \mathbb E\big(\mathbb V(y \mid x)\big) .
+\]</span></p>
+</div>
+<p>Le rapport <span class="math inline">\(\mathbb V(m(x)) / \mathbb V(y)\)</span>, compris entre 0 et 1, est la part de la variance de <span class="math inline">\(y\)</span> que <span class="math inline">\(x\)</span> explique, au sens statistique du mot.</p>
+</section>
+<section id="et-la-droite" class="level3">
+<h3 class="anchored" data-anchor-id="et-la-droite">Et la droite ?</h3>
+<p>Estimer une fonction <span class="math inline">\(m\)</span> quelconque demande beaucoup de données. On se contente souvent d’une droite. Le résultat suivant dit exactement ce que l’on obtient alors.</p>
+<div id="prp-lineaire" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Meilleure approximation linéaire)</strong></span> Supposons H1, <span class="math inline">\(\mathbb E(x^2) &lt; \infty\)</span> et <span class="math inline">\(\mathbb V(x) &gt; 0\)</span>. Les nombres qui minimisent <span class="math inline">\(\mathbb E\big[(y - b_0 - b_1 x)^2\big]\)</span> sont</p>
+<p><span class="math display">\[
+\beta_1 = \frac{\operatorname{Cov}(x, y)}{\mathbb V(x)} , \qquad \beta_0 = \mathbb E(y) - \beta_1 \mathbb E(x) .
+\tag{1.8}
+\]</span></p>
+<p>Ce sont aussi ceux qui minimisent</p>
+<p><span class="math display">\[
+\mathbb E\big[(m(x) - b_0 - b_1 x)^2\big] .
+\tag{1.9}
+\]</span></p>
+<p>Si <span class="math inline">\(m\)</span> est affine, alors <span class="math inline">\(m(x) = \beta_0 + \beta_1 x\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Notons <span class="math inline">\(\tilde x = x - \mathbb E(x)\)</span>, <span class="math inline">\(\tilde y = y - \mathbb E(y)\)</span> et <span class="math inline">\(c = \mathbb E(y) - b_0 - b_1\mathbb E(x)\)</span>. Alors <span class="math inline">\(y - b_0 - b_1 x = \tilde y - b_1 \tilde x + c\)</span>, et comme <span class="math inline">\(\tilde x\)</span> et <span class="math inline">\(\tilde y\)</span> sont centrées, <span class="math display">\[
+\mathbb E\big[(y - b_0 - b_1 x)^2\big] = \mathbb V(y) - 2 b_1 \operatorname{Cov}(x,y) + b_1^2\, \mathbb V(x) + c^2 .
+\]</span> Le terme <span class="math inline">\(c^2\)</span> est minimal pour <span class="math inline">\(c = 0\)</span>, ce qui donne <span class="math inline">\(b_0\)</span> en fonction de <span class="math inline">\(b_1\)</span>. Le reste est un trinôme en <span class="math inline">\(b_1\)</span>, de coefficient dominant <span class="math inline">\(\mathbb V(x) &gt; 0\)</span>, minimal en <span class="math inline">\(b_1 = \operatorname{Cov}(x,y)/\mathbb V(x)\)</span>. C’est (1.8).</p>
+<p>Pour (1.9), on applique (1.6) avec <span class="math inline">\(g(x) = b_0 + b_1 x\)</span>&nbsp;: les deux critères ne diffèrent que de la constante <span class="math inline">\(\mathbb E(u^2)\)</span>, donc ils ont le même minimum. Enfin, si <span class="math inline">\(m\)</span> est affine, le critère (1.9) peut atteindre zéro, et la solution est <span class="math inline">\(m\)</span> elle-même.</p>
+</div>
+<p>Une régression linéaire garde donc un sens même quand la vraie relation est courbe&nbsp;: elle estime la droite la plus proche de l’espérance conditionnelle. Elle peut en revanche en être une mauvaise image.</p>
+</section>
+<section id="dune-différence-à-un-effet" class="level3">
+<h3 class="anchored" data-anchor-id="dune-différence-à-un-effet">D’une différence à un effet</h3>
+<p>Venons à la question «&nbsp;identifier&nbsp;». Une commune suit un programme d’alphabétisation (<span class="math inline">\(d_i = 1\)</span>) ou non (<span class="math inline">\(d_i = 0\)</span>).</p>
+<div id="def-potentiels" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 4 (Résultats potentiels)</strong></span> Pour chaque unité <span class="math inline">\(i\)</span>, <span class="math inline">\(y_i(1)\)</span> est le résultat qu’elle aurait avec le traitement, <span class="math inline">\(y_i(0)\)</span> celui qu’elle aurait sans. L’<em>effet</em> du traitement sur <span class="math inline">\(i\)</span> est <span class="math inline">\(y_i(1) - y_i(0)\)</span>. On n’observe que</p>
+<p><span class="math display">\[
+y_i = d_i\, y_i(1) + (1 - d_i)\, y_i(0) .
+\tag{1.10}
+\]</span></p>
+</div>
+<p>Ce langage a été développé par <span class="citation" data-cites="rubin1974">Rubin (<a href="#ref-rubin1974" role="doc-biblioref">1974</a>)</span>. <span class="citation" data-cites="holland1986">Holland (<a href="#ref-holland1986" role="doc-biblioref">1986</a>)</span> appelle «&nbsp;problème fondamental de l’inférence causale&nbsp;» le fait qu’on ne voie jamais les deux résultats d’une même unité. On compare donc des unités différentes, et voici ce que cette comparaison mesure.</p>
+<div id="prp-selection" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Effet et biais de sélection)</strong></span> Si les espérances existent, la différence des moyennes observées vaut</p>
+<p><span class="math display">\[
+\underbrace{\mathbb E(y \mid d{=}1) - \mathbb E(y \mid d{=}0)}_{\text{différence observée}}
+= \underbrace{\mathbb E\big(y(1) - y(0) \mid d{=}1\big)}_{\text{effet moyen sur les traités}}
++ \underbrace{\mathbb E\big(y(0) \mid d{=}1\big) - \mathbb E\big(y(0) \mid d{=}0\big)}_{\text{biais de sélection}} .
+\tag{1.11}
+\]</span></p>
+<p>Sous H3, le biais de sélection est nul.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>D’après (1.10), la différence observée est <span class="math inline">\(\mathbb E(y(1) \mid d{=}1) - \mathbb E(y(0) \mid d{=}0)\)</span>. On ajoute et on retranche <span class="math inline">\(\mathbb E(y(0) \mid d{=}1)\)</span>, puis on regroupe. Sous H3, <span class="math inline">\(y(0)\)</span> est indépendant de <span class="math inline">\(d\)</span>, donc <span class="math inline">\(\mathbb E(y(0) \mid d{=}1) = \mathbb E(y(0) \mid d{=}0)\)</span>.</p>
+</div>
+<p>Le biais de sélection compare les deux groupes <em>en l’absence</em> de traitement. Un tirage au sort du traitement assure H3. Avec des données d’observation, H3 doit être défendue par des arguments, et non par un calcul&nbsp;: c’est tout l’enjeu du choix d’une stratégie empirique <span class="citation" data-cites="angrist2010">(<a href="#ref-angrist2010" role="doc-biblioref">Angrist &amp; Pischke, 2010</a>)</span>.</p>
+</section>
+<section id="estimer-des-moyennes-conditionnelles" class="level3">
+<h3 class="anchored" data-anchor-id="estimer-des-moyennes-conditionnelles">Estimer des moyennes conditionnelles</h3>
+<p>Supposons que <span class="math inline">\(x\)</span> prenne <span class="math inline">\(G\)</span> valeurs, les <em>groupes</em>. L’estimateur naturel de <span class="math inline">\(m(g)\)</span> est la moyenne <span class="math inline">\(\bar y_g\)</span> du groupe <span class="math inline">\(g\)</span>. L’écriture matricielle montre qu’il s’agit déjà d’une régression. Soit <span class="math inline">\(D\)</span> la matrice <span class="math inline">\(n \times G\)</span> des <em>indicatrices</em>&nbsp;: <span class="math inline">\(D_{ig} = 1\)</span> si <span class="math inline">\(i\)</span> est dans le groupe <span class="math inline">\(g\)</span>, et 0 sinon. Le modèle s’écrit</p>
+<p><span class="math display">\[
+\begin{pmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{pmatrix}
+= \begin{pmatrix} D_{11} &amp; \cdots &amp; D_{1G} \\ D_{21} &amp; \cdots &amp; D_{2G} \\ \vdots &amp; &amp; \vdots \\ D_{n1} &amp; \cdots &amp; D_{nG} \end{pmatrix}
+\begin{pmatrix} \mu_1 \\ \vdots \\ \mu_G \end{pmatrix}
++ \begin{pmatrix} u_1 \\ u_2 \\ \vdots \\ u_n \end{pmatrix}
+\qquad\text{soit}\qquad y = D\mu + u .
+\tag{1.12}
+\]</span></p>
+<p>Chaque ligne de <span class="math inline">\(D\)</span> contient un seul 1. Donc <span class="math inline">\(D'D\)</span> est diagonale, avec les effectifs <span class="math inline">\(n_g\)</span> sur la diagonale, et <span class="math inline">\(D'y\)</span> contient les sommes par groupe&nbsp;:</p>
+<p><span class="math display">\[
+\hat\mu = (D'D)^{-1}D'y
+= \begin{pmatrix} 1/n_1 &amp; &amp; \\ &amp; \ddots &amp; \\ &amp; &amp; 1/n_G \end{pmatrix}
+\begin{pmatrix} \sum_{i \in 1} y_i \\ \vdots \\ \sum_{i \in G} y_i \end{pmatrix}
+= \begin{pmatrix} \bar y_1 \\ \vdots \\ \bar y_G \end{pmatrix} .
+\tag{1.13}
+\]</span></p>
+<p>Les écarts <span class="math inline">\(\hat e = y - D\hat\mu\)</span> vérifient alors</p>
+<p><span class="math display">\[
+D'\hat e = 0 ,
+\tag{1.14}
+\]</span></p>
+<p>ce qui est la version empirique de (1.5)&nbsp;: dans chaque groupe, les écarts se compensent. La version empirique de (1.7) est</p>
+<p><span class="math display">\[
+\underbrace{\sum_{i} (y_i - \bar y)^2}_{\text{SCT}} = \underbrace{\sum_{g} n_g (\bar y_g - \bar y)^2}_{\text{SCE, entre}} + \underbrace{\sum_{i} \hat e_i^{\,2}}_{\text{SCI, dans}} .
+\tag{1.15}
+\]</span></p>
+<p>Quant à la droite, on remplace dans (1.8) les moments par leurs équivalents dans l’échantillon&nbsp;:</p>
+<p><span class="math display">\[
+\hat\beta_1 = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sum (x_i - \bar x)^2} , \qquad \hat\beta_0 = \bar y - \hat\beta_1 \bar x .
+\tag{1.16}
+\]</span></p>
+</section>
+</section>
+<section id="sec-01-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-main">Le calcul à la main</h2>
+<section id="huit-communes-trois-zones" class="level3">
+<h3 class="anchored" data-anchor-id="huit-communes-trois-zones">Huit communes, trois zones</h3>
+<p>Voici huit communes. Leurs taux d’analphabétisme sont <strong>construits pour l’exercice</strong>.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Huit communes, données construites</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Commune</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">8</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Zone</td>
+<td style="text-align: right;">A</td>
+<td style="text-align: right;">A</td>
+<td style="text-align: right;">A</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">B</td>
+<td style="text-align: right;">C</td>
+<td style="text-align: right;">C</td>
+<td style="text-align: right;">C</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Taux <span class="math inline">\(y_i\)</span> (%)</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">14</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Étape 1. Les matrices.</strong></p>
+<p><span class="math display">\[
+D = \begin{pmatrix} 1&amp;0&amp;0 \\ 1&amp;0&amp;0 \\ 1&amp;0&amp;0 \\ 0&amp;1&amp;0 \\ 0&amp;1&amp;0 \\ 0&amp;0&amp;1 \\ 0&amp;0&amp;1 \\ 0&amp;0&amp;1 \end{pmatrix}, \qquad
+y = \begin{pmatrix} 20 \\ 24 \\ 28 \\ 14 \\ 18 \\ 10 \\ 12 \\ 14 \end{pmatrix}, \qquad
+D'D = \begin{pmatrix} 3&amp;0&amp;0 \\ 0&amp;2&amp;0 \\ 0&amp;0&amp;3 \end{pmatrix}, \qquad
+D'y = \begin{pmatrix} 72 \\ 32 \\ 36 \end{pmatrix} .
+\]</span></p>
+<p><strong>Étape 2. Les moyennes conditionnelles</strong>, par (1.13)&nbsp;:</p>
+<p><span class="math display">\[
+\hat\mu = \begin{pmatrix} 72/3 \\ 32/2 \\ 36/3 \end{pmatrix} = \begin{pmatrix} 24 \\ 16 \\ 12 \end{pmatrix} .
+\]</span></p>
+<p>La moyenne générale est <span class="math inline">\(\bar y = 140/8 = 17{,}5\)</span>. C’est aussi la moyenne des <span class="math inline">\(\bar y_g\)</span> pondérée par les effectifs&nbsp;: <span class="math display">\[
+\frac{3 \times 24 + 2 \times 16 + 3 \times 12}{8} = 17{,}5 .
+\]</span></p>
+<p><strong>Étape 3. Les écarts et leur contrôle.</strong></p>
+<p><span class="math display">\[
+\hat e = (-4,\ 0,\ 4,\ -2,\ 2,\ -2,\ 0,\ 2)' .
+\]</span></p>
+<p>Les sommes par zone sont <span class="math inline">\(-4+0+4 = 0\)</span>, <span class="math inline">\(-2+2 = 0\)</span> et <span class="math inline">\(-2+0+2 = 0\)</span>&nbsp;: l’équation (1.14) est vérifiée.</p>
+<p><strong>Étape 4. La décomposition (1.15).</strong></p>
+<p><span class="math display">\[
+\text{SCI} = 16+0+16+4+4+4+0+4 = 48 ,
+\]</span> <span class="math display">\[
+\text{SCE} = 3\,(24-17{,}5)^2 + 2\,(16-17{,}5)^2 + 3\,(12-17{,}5)^2 = 126{,}75 + 4{,}5 + 90{,}75 = 222 .
+\]</span></p>
+<p>Le calcul direct donne <span class="math inline">\(\text{SCT} = \sum (y_i - 17{,}5)^2 = 270\)</span>, et l’on a bien <span class="math inline">\(270 = 222 + 48\)</span>. La zone explique <span class="math inline">\(222/270 \approx 82\ \%\)</span> de la dispersion.</p>
+<p><strong>Étape 5. La meilleure prévision.</strong> Prévoir 17,5 partout coûte une erreur quadratique moyenne de <span class="math inline">\(270/8 = 33{,}75\)</span>. Prévoir la moyenne de la zone coûte <span class="math inline">\(48/8 = 6\)</span>. L’équation (1.6) explique l’écart&nbsp;: <span class="math inline">\(33{,}75 - 6 = 27{,}75 = 222/8\)</span>.</p>
+</section>
+<section id="un-effet-négatif-qui-paraît-positif" class="level3">
+<h3 class="anchored" data-anchor-id="un-effet-négatif-qui-paraît-positif">Un effet négatif qui paraît positif</h3>
+<p>Un programme d’alphabétisation est offert à deux communes sur quatre, celles qui en ont le plus besoin. Le tableau, <strong>construit</strong>, montre les deux résultats potentiels, ce qu’aucune donnée réelle ne permet.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Résultats potentiels de quatre communes, données construites</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 12%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 14%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Commune</th>
+<th style="text-align: right;">Traité <span class="math inline">\(d_i\)</span></th>
+<th style="text-align: right;">Sans <span class="math inline">\(y_i(0)\)</span></th>
+<th style="text-align: right;">Avec <span class="math inline">\(y_i(1)\)</span></th>
+<th style="text-align: right;">Effet</th>
+<th style="text-align: right;">Observé <span class="math inline">\(y_i\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;"><span class="math inline">\(-4\)</span></td>
+<td style="text-align: right;">26</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;"><span class="math inline">\(-4\)</span></td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;"><span class="math inline">\(-4\)</span></td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;"><span class="math inline">\(-4\)</span></td>
+<td style="text-align: right;">14</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le programme fait baisser le taux de 4 points partout. Pourtant la différence observée est</p>
+<p><span class="math display">\[
+\frac{26+24}{2} - \frac{16+14}{2} = 25 - 15 = +10 .
+\]</span></p>
+<p>L’équation (1.11) donne la clé. L’effet sur les traités est <span class="math inline">\(-4\)</span>. Le biais de sélection est <span class="math inline">\(\frac{30+28}{2} - \frac{16+14}{2} = 29 - 15 = 14\)</span>. Et <span class="math inline">\(-4 + 14 = 10\)</span>. Une lecture naïve conclurait que le programme aggrave l’analphabétisme.</p>
+</section>
+</section>
+<section id="sec-01-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-codes">La vérification dans trois langages</h2>
+<p>On passe aux <strong>données réelles</strong>&nbsp;: les 48 wilayas au recensement de 2008 <span class="citation" data-cites="ons2008">(<a href="#ref-ons2008" role="doc-biblioref">Office national des statistiques, 2008</a>)</span>. Elles sont regroupées en trois zones. Ce regroupement est celui du cours ; il n’est pas officiel. Chaque script calcule les moyennes par (1.13), contrôle (1.14), décompose la dispersion par (1.15) et trace la droite par (1.16).</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<div class="etiquette">
+R : conditionnelle.R
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Moyennes conditionnelles et droite, équations (1.13) à (1.16), R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/wilayas_2008.csv"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> w<span class="sc">$</span>analphabetisme</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> w<span class="sc">$</span>urbanisation</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>zones <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Nord"</span>, <span class="st">"Hauts-Plateaux"</span>, <span class="st">"Sud"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>D <span class="ot">&lt;-</span> <span class="fu">sapply</span>(zones, <span class="cf">function</span>(z) <span class="fu">as.numeric</span>(w<span class="sc">$</span>zone <span class="sc">==</span> z))   <span class="co"># indicatrices, 48 x 3</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(D), <span class="fu">crossprod</span>(D, y))                 <span class="co"># (D'D)^{-1} D'y</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>ajuste <span class="ot">&lt;-</span> D <span class="sc">%*%</span> m                                         <span class="co"># moyenne de sa zone</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>u <span class="ot">&lt;-</span> y <span class="sc">-</span> ajuste                                           <span class="co"># écart à cette moyenne</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>SCT <span class="ot">&lt;-</span> <span class="fu">sum</span>((y <span class="sc">-</span> <span class="fu">mean</span>(y))<span class="sc">^</span><span class="dv">2</span>)                               <span class="co"># dispersion totale</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>SCI <span class="ot">&lt;-</span> <span class="fu">sum</span>(u<span class="sc">^</span><span class="dv">2</span>)                                           <span class="co"># dispersion dans les zones</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>pente <span class="ot">&lt;-</span> <span class="fu">sum</span>((x <span class="sc">-</span> <span class="fu">mean</span>(x)) <span class="sc">*</span> (y <span class="sc">-</span> <span class="fu">mean</span>(y))) <span class="sc">/</span> <span class="fu">sum</span>((x <span class="sc">-</span> <span class="fu">mean</span>(x))<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>pente_zone <span class="ot">&lt;-</span> <span class="cf">function</span>(z) {</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> x[w<span class="sc">$</span>zone <span class="sc">==</span> z]; b <span class="ot">&lt;-</span> y[w<span class="sc">$</span>zone <span class="sc">==</span> z]</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>((a <span class="sc">-</span> <span class="fu">mean</span>(a)) <span class="sc">*</span> (b <span class="sc">-</span> <span class="fu">mean</span>(b))) <span class="sc">/</span> <span class="fu">sum</span>((a <span class="sc">-</span> <span class="fu">mean</span>(a))<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">moyenne =</span> <span class="fu">mean</span>(y), <span class="at">moyenne_pop =</span> <span class="fu">sum</span>(w<span class="sc">$</span>population <span class="sc">*</span> y) <span class="sc">/</span> <span class="fu">sum</span>(w<span class="sc">$</span>population),</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>         <span class="at">m_nord =</span> m[<span class="dv">1</span>], <span class="at">m_plateaux =</span> m[<span class="dv">2</span>], <span class="at">m_sud =</span> m[<span class="dv">3</span>],</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>         <span class="at">SCT =</span> SCT, <span class="at">SCI =</span> SCI, <span class="at">part_zones =</span> <span class="dv">1</span> <span class="sc">-</span> SCI <span class="sc">/</span> SCT,</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">orthogonalite =</span> <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">crossprod</span>(D, u))) <span class="sc">/</span> <span class="fu">sum</span>(<span class="fu">abs</span>(y)),</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>         <span class="at">pente =</span> pente, <span class="at">constante =</span> <span class="fu">mean</span>(y) <span class="sc">-</span> pente <span class="sc">*</span> <span class="fu">mean</span>(x),</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>         <span class="at">pente_nord =</span> <span class="fu">pente_zone</span>(<span class="st">"Nord"</span>),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">pente_plateaux =</span> <span class="fu">pente_zone</span>(<span class="st">"Hauts-Plateaux"</span>),</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>         <span class="at">pente_sud =</span> <span class="fu">pente_zone</span>(<span class="st">"Sud"</span>))</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-15s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">names</span>(res), res), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie R
+</div>
+<pre class="sortie"><code>moyenne         23.21666667
+moyenne_pop     22.3175996
+m_nord          22.004
+m_plateaux      27.81428571
+m_sud           19.43333333
+SCT             1464.946667
+SCI             1003.426743
+part_zones      0.3150421338
+orthogonalite   3.985007267e-17
+pente           -0.1955866511
+constante       35.89312649
+pente_nord      -0.2808901694
+pente_plateaux  0.1377577601
+pente_sud       -0.1081856462</code></pre>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Python : conditionnelle.py
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Moyennes conditionnelles et droite, équations (1.13) à (1.16), NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/wilayas_2008.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>                  dtype<span class="op">=</span><span class="va">None</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>y, x, zone, pop <span class="op">=</span> w[<span class="st">"analphabetisme"</span>], w[<span class="st">"urbanisation"</span>], w[<span class="st">"zone"</span>], w[<span class="st">"population"</span>]</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>zones <span class="op">=</span> [<span class="st">"Nord"</span>, <span class="st">"Hauts-Plateaux"</span>, <span class="st">"Sud"</span>]</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> np.column_stack([(zone <span class="op">==</span> z).astype(<span class="bu">float</span>) <span class="cf">for</span> z <span class="kw">in</span> zones])   <span class="co"># indicatrices, 48 x 3</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> np.linalg.solve(D.T <span class="op">@</span> D, D.T <span class="op">@</span> y)                             <span class="co"># (D'D)^{-1} D'y</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>u <span class="op">=</span> y <span class="op">-</span> D <span class="op">@</span> m                                                     <span class="co"># écart à la moyenne de sa zone</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>SCT <span class="op">=</span> np.<span class="bu">sum</span>((y <span class="op">-</span> y.mean())<span class="op">**</span><span class="dv">2</span>)                                   <span class="co"># dispersion totale</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>SCI <span class="op">=</span> np.<span class="bu">sum</span>(u<span class="op">**</span><span class="dv">2</span>)                                                <span class="co"># dispersion dans les zones</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pente(a, b):</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.<span class="bu">sum</span>((a <span class="op">-</span> a.mean()) <span class="op">*</span> (b <span class="op">-</span> b.mean())) <span class="op">/</span> np.<span class="bu">sum</span>((a <span class="op">-</span> a.mean())<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> {<span class="st">"moyenne"</span>: y.mean(), <span class="st">"moyenne_pop"</span>: np.<span class="bu">sum</span>(pop <span class="op">*</span> y) <span class="op">/</span> np.<span class="bu">sum</span>(pop),</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>       <span class="st">"m_nord"</span>: m[<span class="dv">0</span>], <span class="st">"m_plateaux"</span>: m[<span class="dv">1</span>], <span class="st">"m_sud"</span>: m[<span class="dv">2</span>],</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>       <span class="st">"SCT"</span>: SCT, <span class="st">"SCI"</span>: SCI, <span class="st">"part_zones"</span>: <span class="dv">1</span> <span class="op">-</span> SCI <span class="op">/</span> SCT,</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>       <span class="st">"orthogonalite"</span>: np.<span class="bu">abs</span>(D.T <span class="op">@</span> u).<span class="bu">max</span>() <span class="op">/</span> np.<span class="bu">abs</span>(y).<span class="bu">sum</span>(),</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>       <span class="st">"pente"</span>: pente(x, y), <span class="st">"constante"</span>: y.mean() <span class="op">-</span> pente(x, y) <span class="op">*</span> x.mean(),</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>       <span class="st">"pente_nord"</span>: pente(x[zone <span class="op">==</span> <span class="st">"Nord"</span>], y[zone <span class="op">==</span> <span class="st">"Nord"</span>]),</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>       <span class="st">"pente_plateaux"</span>: pente(x[zone <span class="op">==</span> <span class="st">"Hauts-Plateaux"</span>], y[zone <span class="op">==</span> <span class="st">"Hauts-Plateaux"</span>]),</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>       <span class="st">"pente_sud"</span>: pente(x[zone <span class="op">==</span> <span class="st">"Sud"</span>], y[zone <span class="op">==</span> <span class="st">"Sud"</span>])}</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, v <span class="kw">in</span> res.items():</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:&lt;15}</span><span class="ss"> </span><span class="sc">{</span>v<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Python
+</div>
+<pre class="sortie"><code>moyenne         23.21666667
+moyenne_pop     22.3175996
+m_nord          22.004
+m_plateaux      27.81428571
+m_sud           19.43333333
+SCT             1464.946667
+SCI             1003.426743
+part_zones      0.3150421338
+orthogonalite   4.144407558e-17
+pente           -0.1955866511
+constante       35.89312649
+pente_nord      -0.2808901694
+pente_plateaux  0.1377577601
+pente_sud       -0.1081856462</code></pre>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Julia : conditionnelle.jl
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Moyennes conditionnelles et droite, équations (1.13) à (1.16), bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">Statistics</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>w, _ <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/wilayas_2008.csv"</span>, <span class="ch">','</span>, header <span class="op">=</span> <span class="cn">true</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>zone, pop <span class="op">=</span> <span class="fu">String</span>.(w[<span class="op">:</span>, <span class="fl">3</span>]), <span class="fu">Float64</span>.(w[<span class="op">:</span>, <span class="fl">4</span>])</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>x, y <span class="op">=</span> <span class="fu">Float64</span>.(w[<span class="op">:</span>, <span class="fl">5</span>]), <span class="fu">Float64</span>.(w[<span class="op">:</span>, <span class="fl">6</span>])</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>zones <span class="op">=</span> [<span class="st">"Nord"</span>, <span class="st">"Hauts-Plateaux"</span>, <span class="st">"Sud"</span>]</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> <span class="fu">Float64</span>.(zone <span class="op">.==</span> <span class="fu">permutedims</span>(zones))        <span class="co"># indicatrices, 48 x 3</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> (D<span class="op">'</span> <span class="op">*</span> D) <span class="op">\</span> (D<span class="op">'</span> <span class="op">*</span> y)                          <span class="co"># (D'D)^{-1} D'y</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>u <span class="op">=</span> y <span class="op">-</span> D <span class="op">*</span> m                                    <span class="co"># écart à la moyenne de sa zone</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>SCT <span class="op">=</span> <span class="fu">sum</span>(abs2, y <span class="op">.-</span> <span class="fu">mean</span>(y))                    <span class="co"># dispersion totale</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>SCI <span class="op">=</span> <span class="fu">sum</span>(abs2, u)                               <span class="co"># dispersion dans les zones</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="fu">pente</span>(a, b) <span class="op">=</span> <span class="fu">sum</span>((a <span class="op">.-</span> <span class="fu">mean</span>(a)) <span class="op">.*</span> (b <span class="op">.-</span> <span class="fu">mean</span>(b))) <span class="op">/</span> <span class="fu">sum</span>(abs2, a <span class="op">.-</span> <span class="fu">mean</span>(a))</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="fu">dans</span>(z) <span class="op">=</span> <span class="fu">pente</span>(x[zone <span class="op">.==</span> z], y[zone <span class="op">.==</span> z])</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> [<span class="st">"moyenne"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(y), <span class="st">"moyenne_pop"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(pop <span class="op">.*</span> y) <span class="op">/</span> <span class="fu">sum</span>(pop),</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>       <span class="st">"m_nord"</span> <span class="op">=&gt;</span> m[<span class="fl">1</span>], <span class="st">"m_plateaux"</span> <span class="op">=&gt;</span> m[<span class="fl">2</span>], <span class="st">"m_sud"</span> <span class="op">=&gt;</span> m[<span class="fl">3</span>],</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>       <span class="st">"SCT"</span> <span class="op">=&gt;</span> SCT, <span class="st">"SCI"</span> <span class="op">=&gt;</span> SCI, <span class="st">"part_zones"</span> <span class="op">=&gt;</span> <span class="fl">1</span> <span class="op">-</span> SCI <span class="op">/</span> SCT,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>       <span class="st">"orthogonalite"</span> <span class="op">=&gt;</span> <span class="fu">maximum</span>(abs, D<span class="op">'</span> <span class="op">*</span> u) <span class="op">/</span> <span class="fu">sum</span>(abs, y),</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>       <span class="st">"pente"</span> <span class="op">=&gt;</span> <span class="fu">pente</span>(x, y), <span class="st">"constante"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(y) <span class="op">-</span> <span class="fu">pente</span>(x, y) <span class="op">*</span> <span class="fu">mean</span>(x),</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>       <span class="st">"pente_nord"</span> <span class="op">=&gt;</span> <span class="fu">dans</span>(<span class="st">"Nord"</span>), <span class="st">"pente_plateaux"</span> <span class="op">=&gt;</span> <span class="fu">dans</span>(<span class="st">"Hauts-Plateaux"</span>),</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>       <span class="st">"pente_sud"</span> <span class="op">=&gt;</span> <span class="fu">dans</span>(<span class="st">"Sud"</span>)]</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, v) <span class="kw">in</span> res</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@printf</span>(<span class="st">"%-15s %.10g</span><span class="sc">\n</span><span class="st">"</span>, nom, v)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Julia
+</div>
+<pre class="sortie"><code>moyenne         23.21666667
+moyenne_pop     22.3175996
+m_nord          22.004
+m_plateaux      27.81428571
+m_sud           19.43333333
+SCT             1464.946667
+SCI             1003.426743
+part_zones      0.3150421338
+orthogonalite   3.985007267e-17
+pente           -0.1955866511
+constante       35.89312649
+pente_nord      -0.2808901694
+pente_plateaux  0.1377577601
+pente_sud       -0.1081856462</code></pre>
+</div>
+</div>
+</div>
+</div>
+<p>Les trois langages s’accordent sur les dix chiffres affichés, sauf pour <code>orthogonalite</code>. Cette ligne mesure (1.14), qui vaut zéro en théorie ; elle ne contient que des erreurs d’arrondi.</p>
+</section>
+<section id="sec-01-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-interpretation">L’interprétation économique</h2>
+<div id="fig-zones" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Points des 48 wilayas par zone. Moyennes : Nord 22,0, Hauts-Plateaux 27,8, Sud 19,4 ; moyenne générale 23,2.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-zones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/zones.svg" class="img-fluid figure-img" style="width:88.0%" alt="Points des 48 wilayas par zone. Moyennes : Nord 22,0, Hauts-Plateaux 27,8, Sud 19,4 ; moyenne générale 23,2.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-zones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Taux d’analphabétisme des 48 wilayas en 2008, par zone. Le trait épais est la moyenne de la zone. Source&nbsp;: ONS, RGPH 2008.
+</figcaption>
+</figure>
+</div>
+<p><strong>Prédire.</strong> Sans rien savoir d’une wilaya, la meilleure prévision est la moyenne, 23,2&nbsp;%. Si l’on connaît sa zone, elle devient 22,0&nbsp;% dans le Nord, 27,8&nbsp;% dans les Hauts-Plateaux et 19,4&nbsp;% dans le Sud.</p>
+<p><strong>Décrire l’écart.</strong> Les Hauts-Plateaux dépassent le Nord de <span class="math inline">\(27{,}8 - 22{,}0 = 5{,}8\)</span> points. La zone rend compte de 31,5&nbsp;% de la dispersion entre wilayas. Les deux tiers restants séparent des wilayas <em>de la même zone</em>&nbsp;: dans le Nord, le taux va de 11,6&nbsp;% à Alger à 31,4&nbsp;% à Relizane.</p>
+<p><strong>Choisir l’unité.</strong> La moyenne des 48 taux est 23,2&nbsp;%, mais la moyenne pondérée par la population est 22,3&nbsp;%. La première décrit la wilaya moyenne, la seconde l’habitant moyen. Aucune n’est fausse ; il faut dire laquelle on donne.</p>
+<p><strong>Mesurer une pente.</strong> La droite sur les 48 wilayas a pour pente <span class="math inline">\(-0{,}196\)</span>&nbsp;: 10 points d’urbanisation en plus s’accompagnent de 2 points d’analphabétisme en moins, en moyenne.</p>
+<div id="fig-urbanisation" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Nuage des 48 wilayas. La droite générale descend ; elle descend aussi dans le Nord et le Sud, mais monte dans les Hauts-Plateaux.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-urbanisation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/urbanisation.svg" class="img-fluid figure-img" style="width:100.0%" alt="Nuage des 48 wilayas. La droite générale descend ; elle descend aussi dans le Nord et le Sud, mais monte dans les Hauts-Plateaux.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-urbanisation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Urbanisation et analphabétisme en 2008. Trait plein&nbsp;: droite sur les 48 wilayas. Tirets&nbsp;: droites calculées dans chaque zone.
+</figcaption>
+</figure>
+</div>
+<p><strong>Changer de question, changer de réponse.</strong> À l’intérieur des zones, la pente est de <span class="math inline">\(-0{,}281\)</span> dans le Nord et de <span class="math inline">\(-0{,}108\)</span> dans le Sud. Dans les Hauts-Plateaux elle est <em>positive</em>, <span class="math inline">\(+0{,}138\)</span>, mais elle ne repose que sur 14 wilayas. Ces nombres ne se contredisent pas&nbsp;: <span class="math inline">\(\mathbb E(y \mid \text{urbanisation})\)</span> et <span class="math inline">\(\mathbb E(y \mid \text{urbanisation}, \text{zone})\)</span> sont deux fonctions différentes, qui répondent à deux questions différentes. Choisir les variables par lesquelles on conditionne est la première décision de l’économètre.</p>
+</section>
+<section id="sec-01-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-limites">Les limites</h2>
+<ol type="1">
+<li><strong>Ces écarts ne sont pas des effets.</strong> Rien n’indique que déplacer une wilaya, ou l’urbaniser, changerait son taux. Les zones diffèrent par l’âge de la population, l’histoire de la scolarisation, le revenu. Le biais de sélection de (1.11) n’a aucune raison d’être nul.</li>
+<li><strong>Une wilaya n’est pas une personne.</strong> Une relation entre taux de wilayas peut différer, jusque dans son signe, de la relation entre individus. C’est l’<em>erreur écologique</em> (<em>ecological fallacy</em>), mise en évidence par <span class="citation" data-cites="robinson1950">Robinson (<a href="#ref-robinson1950" role="doc-biblioref">1950</a>)</span>. On ne peut donc pas conclure que les citadins sont moins souvent analphabètes à partir de ces seules données.</li>
+<li><strong>Les 48 wilayas ne sont pas un échantillon.</strong> Elles forment tout le pays de 2008. H2 n’est pas vérifiée au sens du tirage au sort. Parler d’incertitude demande alors un autre raisonnement&nbsp;: voir ces taux comme une réalisation parmi d’autres possibles. Il faut l’écrire, et non le laisser entendre.</li>
+<li><strong>Le regroupement est un choix.</strong> Une autre frontière entre Nord et Hauts-Plateaux donnerait d’autres moyennes.</li>
+<li><strong>La moyenne n’est qu’un résumé.</strong> Deux zones de même moyenne peuvent avoir des dispersions très différentes. La régression quantile, dans le volume D-EST, étudie le reste de la distribution.</li>
+</ol>
+</section>
+<section id="sec-01-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-exercices">Exercices</h2>
+<div id="exr-verbes" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application)</strong></span> Dire s’il s’agit de prédire, d’estimer, d’identifier ou d’inférer. (a) Une banque veut repérer les emprunteurs qui ne rembourseront pas. (b) Un ministère veut savoir si une hausse des bourses réduit l’abandon scolaire. (c) Un institut veut savoir si l’écart de salaire observé entre deux régions dépasse ce que le hasard du sondage peut produire. (d) Une entreprise veut connaître l’élasticité-prix de sa demande.</p>
+</div>
+<div id="exr-structure" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application)</strong></span> Donner la structure des données&nbsp;: (a) le PIB de l’Algérie de 1960 à 2019 ; (b) les dépenses de 1 000 ménages en 2023 ; (c) les exportations de 40 pays, chaque année de 2000 à 2020. Combien d’observations y a-t-il dans (c) si rien ne manque ?</p>
+</div>
+<div id="exr-droite" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application)</strong></span> Dans l’exemple des huit communes, on code la zone par <span class="math inline">\(x = 0\)</span> pour A, <span class="math inline">\(x = 1\)</span> pour B et <span class="math inline">\(x = 2\)</span> pour C. Calculer <span class="math inline">\(\hat\beta_1\)</span> et <span class="math inline">\(\hat\beta_0\)</span> par (1.16). Comparer les valeurs de la droite aux trois moyennes de zone. Quelle est la somme des carrés des résidus de la droite ? Commenter.</p>
+</div>
+<div id="exr-tirage" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Application)</strong></span> Dans l’exemple du programme, le traitement est donné aux communes 1 et 4. Calculer la différence observée et le biais de sélection. Un tirage au sort garantit-il un biais nul dans un échantillon de quatre communes ?</p>
+</div>
+<div id="exr-mediane" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé)</strong></span> On mesure l’erreur par <span class="math inline">\(\mathbb E\,|y - c|\)</span> au lieu de <span class="math inline">\(\mathbb E(y-c)^2\)</span>, et <span class="math inline">\(y\)</span> a une densité continue et strictement positive. Montrer que la meilleure constante <span class="math inline">\(c\)</span> est la médiane. Que devient alors la «&nbsp;meilleure prévision&nbsp;» sachant <span class="math inline">\(x\)</span> ?</p>
+</div>
+<div id="exr-independance" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 6 (Avancé)</strong></span> Montrer que l’indépendance de <span class="math inline">\(u\)</span> et <span class="math inline">\(x\)</span>, jointe à <span class="math inline">\(\mathbb E(u) = 0\)</span>, entraîne <span class="math inline">\(\mathbb E(u \mid x) = 0\)</span>, qui entraîne à son tour <span class="math inline">\(\operatorname{Cov}(x,u) = 0\)</span>. Montrer par deux exemples qu’aucune des réciproques n’est vraie.</p>
+</div>
+</section>
+<section id="sec-01-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-corriges">Corrigés</h2>
+<p><strong><a href="#exr-verbes" class="quarto-xref">Exercice&nbsp;1</a>.</strong> (a) Prédire&nbsp;: seule compte la qualité du classement. (b) Identifier&nbsp;: on demande l’effet d’une décision. (c) Inférer&nbsp;: on compare un écart à son incertitude. (d) Estimer un paramètre ; mais si l’entreprise veut s’en servir pour fixer ses prix, il faut aussi l’identifier, car les prix passés ont pu répondre à la demande.</p>
+<p><strong><a href="#exr-structure" class="quarto-xref">Exercice&nbsp;2</a>.</strong> (a) Série temporelle, 60 observations annuelles. (b) Coupe transversale. (c) Panel&nbsp;: <span class="math inline">\(40 \times 21 = 840\)</span> observations, car de 2000 à 2020 il y a 21 années.</p>
+<p><strong><a href="#exr-droite" class="quarto-xref">Exercice&nbsp;3</a>.</strong> Les effectifs sont 3, 2 et 3, donc <span class="math inline">\(\bar x = (0 \times 3 + 1 \times 2 + 2 \times 3)/8 = 1\)</span> et <span class="math inline">\(\sum (x_i - \bar x)^2 = 3 + 0 + 3 = 6\)</span>. Au numérateur, seules les zones A et C comptent&nbsp;: <span class="math display">\[
+\sum (x_i - 1)(y_i - \bar y) = -(72 - 3 \times 17{,}5) + (36 - 3 \times 17{,}5) = -19{,}5 - 16{,}5 = -36 .
+\]</span> Donc <span class="math inline">\(\hat\beta_1 = -6\)</span> et <span class="math inline">\(\hat\beta_0 = 17{,}5 + 6 = 23{,}5\)</span>. La droite donne 23,5, 17,5 et 11,5, au lieu de 24, 16 et 12. Sa somme des carrés des résidus est <span class="math display">\[
+48 + 3\,(24 - 23{,}5)^2 + 2\,(16 - 17{,}5)^2 + 3\,(12 - 11{,}5)^2 = 48 + 0{,}75 + 4{,}5 + 0{,}75 = 54 .
+\]</span> C’est la version empirique de (1.6)&nbsp;: 48 est irréductible quand on ne connaît que la zone, et 6 est le prix de la forme linéaire.</p>
+<p><strong><a href="#exr-tirage" class="quarto-xref">Exercice&nbsp;4</a>.</strong> Observé&nbsp;: <span class="math inline">\(\frac{26 + 10}{2} - \frac{28 + 16}{2} = 18 - 22 = -4\)</span>. Biais&nbsp;: <span class="math inline">\(\frac{30+14}{2} - \frac{28+16}{2} = 22 - 22 = 0\)</span>. La différence observée est ici l’effet exact. Mais c’est une chance&nbsp;: si le sort désigne les communes 1 et 2, le biais est 14. Le tirage au sort annule le biais <em>en espérance</em>, sur l’ensemble des tirages possibles, et non dans chaque petit échantillon.</p>
+<p><strong><a href="#exr-mediane" class="quarto-xref">Exercice&nbsp;5</a>.</strong> Soit <span class="math inline">\(F\)</span> la fonction de répartition de <span class="math inline">\(y\)</span> et <span class="math inline">\(f\)</span> sa densité. On écrit <span class="math display">\[
+S(c) = \int_{-\infty}^{c} (c - y) f(y)\,dy + \int_{c}^{\infty} (y - c) f(y)\,dy .
+\]</span> En dérivant, les termes aux bornes sont nuls, et <span class="math inline">\(S'(c) = F(c) - (1 - F(c)) = 2F(c) - 1\)</span>. Cette dérivée est strictement croissante et s’annule quand <span class="math inline">\(F(c) = 1/2\)</span>&nbsp;: le minimum est la médiane. Le même calcul, fait pour chaque <span class="math inline">\(x\)</span>, donne la <em>médiane conditionnelle</em>. La meilleure prévision dépend donc de la façon dont on compte les erreurs.</p>
+<p><strong><a href="#exr-independance" class="quarto-xref">Exercice&nbsp;6</a>.</strong> Si <span class="math inline">\(u\)</span> est indépendant de <span class="math inline">\(x\)</span>, sa moyenne ne dépend pas de <span class="math inline">\(x\)</span>&nbsp;: <span class="math inline">\(\mathbb E(u \mid x) = \mathbb E(u) = 0\)</span>. Si <span class="math inline">\(\mathbb E(u \mid x) = 0\)</span>, le théorème de décomposition donne <span class="math inline">\(\mathbb E(u) = 0\)</span> et <span class="math inline">\(\mathbb E(xu) = 0\)</span>, donc <span class="math inline">\(\operatorname{Cov}(x,u) = 0\)</span>.</p>
+<p><em>Première réciproque fausse.</em> Soit <span class="math inline">\(x\)</span> égal à 1 ou 2 avec probabilité 1/2, et <span class="math inline">\(u = x\varepsilon\)</span>, où <span class="math inline">\(\varepsilon\)</span> vaut <span class="math inline">\(\pm 1\)</span> avec probabilité 1/2, indépendamment de <span class="math inline">\(x\)</span>. Alors <span class="math inline">\(\mathbb E(u \mid x) = x\,\mathbb E(\varepsilon) = 0\)</span>, mais <span class="math inline">\(\mathbb V(u \mid x) = x^2\)</span> dépend de <span class="math inline">\(x\)</span>&nbsp;: pas d’indépendance. C’est l’hétéroscédasticité.</p>
+<p><em>Seconde réciproque fausse.</em> Soit <span class="math inline">\(x\)</span> égal à <span class="math inline">\(-1\)</span>, 0 ou 1 avec probabilité 1/3, et <span class="math inline">\(u = x^2 - 2/3\)</span>. Alors <span class="math inline">\(\mathbb E(u) = 0\)</span> et <span class="math inline">\(\mathbb E(xu) = \mathbb E(x^3) - \frac23 \mathbb E(x) = 0\)</span>, donc la covariance est nulle. Pourtant <span class="math inline">\(\mathbb E(u \mid x = 0) = -2/3 \neq 0\)</span>.</p>
+</section>
+<section id="sec-01-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir, et sous quelle condition</caption>
+<colgroup>
+<col style="width: 44%">
+<col style="width: 36%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Toute variable est une moyenne conditionnelle plus une erreur</td>
+<td style="text-align: left;"><span class="math inline">\(y = m(x) + u\)</span>, <span class="math inline">\(\mathbb E(u \mid x) = 0\)</span></td>
+<td style="text-align: left;">H1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">L’espérance conditionnelle est la meilleure prévision</td>
+<td style="text-align: left;"><span class="math inline">\(\mathbb E(y-g)^2 = \mathbb E(u^2) + \mathbb E(m-g)^2\)</span></td>
+<td style="text-align: left;">H1, erreur au carré</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">La variance se partage entre et dans les groupes</td>
+<td style="text-align: left;"><span class="math inline">\(\mathbb V(y) = \mathbb V(m) + \mathbb E(\mathbb V(y \mid x))\)</span></td>
+<td style="text-align: left;">H1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">La droite approche au mieux l’espérance conditionnelle</td>
+<td style="text-align: left;"><span class="math inline">\(\beta_1 = \operatorname{Cov}(x,y)/\mathbb V(x)\)</span></td>
+<td style="text-align: left;">H1, <span class="math inline">\(0 &lt; \mathbb V(x) &lt; \infty\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Une différence de moyennes est un effet plus un biais</td>
+<td style="text-align: left;">équation (1.11)</td>
+<td style="text-align: left;">aucune</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Le biais de sélection disparaît</td>
+<td style="text-align: left;"><span class="math inline">\(y(0)\)</span> indépendant de <span class="math inline">\(d\)</span></td>
+<td style="text-align: left;">H3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le chapitre suivant résout en toute généralité le problème posé par (1.16)&nbsp;: trouver la droite, ou le plan, la plus proche des données.</p>
+</section>
+<section id="références" class="level2 unnumbered">
+
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">Références</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-angrist2010" class="csl-entry" role="listitem">
+Angrist, J. D., &amp; Pischke, J.-S. (2010). The credibility revolution in empirical economics: How better research design is taking the con out of econometrics. <em>Journal of Economic Perspectives</em>, <em>24</em>(2), 3‑30. <a href="https://doi.org/10.1257/jep.24.2.3">https://doi.org/10.1257/jep.24.2.3</a>
+</div>
+<div id="ref-haavelmo1944" class="csl-entry" role="listitem">
+Haavelmo, T. (1944). The probability approach in econometrics. <em>Econometrica</em>, <em>12</em>, iii‑115. <a href="https://doi.org/10.2307/1906935">https://doi.org/10.2307/1906935</a>
+</div>
+<div id="ref-holland1986" class="csl-entry" role="listitem">
+Holland, P. W. (1986). Statistics and causal inference. <em>Journal of the American Statistical Association</em>, <em>81</em>(396), 945‑960. <a href="https://doi.org/10.1080/01621459.1986.10478354">https://doi.org/10.1080/01621459.1986.10478354</a>
+</div>
+<div id="ref-koopmans1947" class="csl-entry" role="listitem">
+Koopmans, T. C. (1947). Measurement without theory. <em>The Review of Economics and Statistics</em>, <em>29</em>(3), 161‑172. <a href="https://doi.org/10.2307/1928627">https://doi.org/10.2307/1928627</a>
+</div>
+<div id="ref-mullainathan2017" class="csl-entry" role="listitem">
+Mullainathan, S., &amp; Spiess, J. (2017). Machine learning: An applied econometric approach. <em>Journal of Economic Perspectives</em>, <em>31</em>(2), 87‑106. <a href="https://doi.org/10.1257/jep.31.2.87">https://doi.org/10.1257/jep.31.2.87</a>
+</div>
+<div id="ref-ons2008" class="csl-entry" role="listitem">
+Office national des statistiques. (2008). <em>Recensement général de la population et de l’habitat 2008</em>. <a href="https://www.ons.dz">https://www.ons.dz</a>
+</div>
+<div id="ref-robinson1950" class="csl-entry" role="listitem">
+Robinson, W. S. (1950). Ecological correlations and the behavior of individuals. <em>American Sociological Review</em>, <em>15</em>(3), 351‑357. <a href="https://doi.org/10.2307/2087176">https://doi.org/10.2307/2087176</a>
+</div>
+<div id="ref-rubin1974" class="csl-entry" role="listitem">
+Rubin, D. B. (1974). Estimating causal effects of treatments in randomized and nonrandomized studies. <em>Journal of Educational Psychology</em>, <em>66</em>(5), 688‑701. <a href="https://doi.org/10.1037/h0037350">https://doi.org/10.1037/h0037350</a>
+</div>
+<div id="ref-working1927" class="csl-entry" role="listitem">
+Working, E. J. (1927). What do statistical <span>«&nbsp;demand curves&nbsp;»</span> show? <em>The Quarterly Journal of Economics</em>, <em>41</em>(2), 212‑235. <a href="https://doi.org/10.2307/1883501">https://doi.org/10.2307/1883501</a>
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Licence en cours de choix&nbsp;: d’ici là, tous droits réservés. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Conditions et licences des composants</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

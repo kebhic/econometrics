@@ -4,7 +4,7 @@
 |:-----|:------|
 | 0. Conception | achevée ; décisions acceptées le 23 décembre 2026 |
 | 1. Infrastructure | outils, charte éditoriale, glossaire, carnets et site faits ; sauvegarde des anciennes sources et compilation par une personne extérieure **à faire** |
-| 2. Volume pilote D-REG | trois chapitres sur huit en première version |
+| 2. Volume pilote D-REG | quatre chapitres sur huit en première version |
 
 : Avancement des étapes {tbl-colwidths="[30,70]"}
 
@@ -13,4 +13,4 @@
 1. Choisir la licence.
 2. Sauvegarder les sources des manuels existants dans un dépôt privé.
 3. Faire compiler le dépôt par une personne extérieure, sous Windows.
-4. Relire les chapitres 1 à 3 de D-REG, puis rédiger les cinq autres.
+4. Relire les chapitres 1 à 4 de D-REG, puis rédiger les quatre autres.

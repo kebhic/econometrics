@@ -1,0 +1,135 @@
+---
+title: "Régression multiple"
+subtitle: "D-REG, chapitre 4, Licence 3"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+copier: [../../../commun/figures/partielle.pdf]
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## Une question simple
+
+Les pays qui étudient plus produisent plus.
+
+Mais ces pays ont aussi plus de machines.
+
+\cle{Quelle part vient de l'éducation ?\\ Quelle part vient des machines ?}
+
+## Le modèle
+
+On met les deux variables ensemble :
+
+$$y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + u_i$$
+
+- $y$ : la production par travailleur
+- $x_1$ : le capital par travailleur (les machines)
+- $x_2$ : le capital humain (l'éducation)
+
+\cle{$\beta_2$ compare des pays qui ont le même capital.}
+
+## Avec des matrices
+
+$$
+\underbrace{\begin{pmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{pmatrix}}_{y}
+=
+\underbrace{\begin{pmatrix} 1 & x_{11} & x_{12} \\ 1 & x_{21} & x_{22} \\ \vdots & \vdots & \vdots \\ 1 & x_{n1} & x_{n2} \end{pmatrix}}_{X}
+\underbrace{\begin{pmatrix} \beta_0 \\ \beta_1 \\ \beta_2 \end{pmatrix}}_{\beta}
++
+\underbrace{\begin{pmatrix} u_1 \\ u_2 \\ \vdots \\ u_n \end{pmatrix}}_{u}
+$$
+
+La formule ne change pas : $\hat\beta = (X'X)^{-1}X'y$.
+
+## À la main : cinq magasins
+
+Le prix $x_1$, la publicité $x_2$, les ventes $y$.
+
+$$x_1 = (1,2,3,4,5)' \qquad x_2 = (0,2,1,2,5)' \qquad y = (2,9,5,5,9)'$$
+
+Avec le prix seul, la pente est $+1$.
+
+\cle{Vendre plus cher ferait vendre plus ?\\ C'est suspect.}
+
+## On ajoute la publicité
+
+$$
+X'X = \begin{pmatrix} 5 & 15 & 10 \\ 15 & 55 & 40 \\ 10 & 40 & 34 \end{pmatrix} \qquad
+X'y = \begin{pmatrix} 30 \\ 100 \\ 78 \end{pmatrix} \qquad
+\hat\beta = \begin{pmatrix} 5 \\ -1 \\ 2 \end{pmatrix}
+$$
+
+Le prix a maintenant un effet de $-1$.
+
+La publicité a un effet de $+2$.
+
+\cle{Le signe a changé.}
+
+## Pourquoi le signe a changé
+
+Les magasins chers font plus de publicité.
+
+$$
+\underbrace{1}_{\text{pente du prix seul}} = \underbrace{-1}_{\text{effet du prix}} + \underbrace{2}_{\text{effet de la publicité}} \times \underbrace{1}_{\text{lien prix-publicité}}
+$$
+
+\cle{Une variable oubliée se cache dans l'autre.\\ C'est le \textbf{biais de variable omise}.}
+
+## Enlever, puis comparer
+
+Le théorème de Frisch-Waugh-Lovell donne une autre route :
+
+1. on enlève de $x_2$ ce que $x_1$ explique ;
+2. on enlève de $y$ ce que $x_1$ explique ;
+3. on compare les deux restes.
+
+$$\hat r = (0,1,-1,-1,1)' \qquad \hat\beta_2 = \frac{\hat r'y}{\hat r'\hat r} = \frac{8}{4} = 2$$
+
+\cle{On trouve le même coefficient.}
+
+## Sur données réelles : 144 pays
+
+| | éducation seule | avec le capital |
+|:--|--:|--:|
+| éducation | 3,02 | 0,42 |
+| capital | | 0,73 |
+| $R^2$ | 0,578 | 0,887 |
+
+Le coefficient de l'éducation est divisé par sept.
+
+\cle{Les pays éduqués sont aussi les mieux équipés.}
+
+## Avant et après
+
+```{=latex}
+\begin{center}
+\fcolorbox{white}{white}{\includegraphics[height=5.6cm]{_figures/partielle.pdf}}
+\end{center}
+```
+
+La pente de droite est le coefficient partiel : 0,42.
+
+## Le prix à payer
+
+$$\mathbb V(\hat\beta_j \mid X) = \frac{\sigma^2}{S_{jj}\,(1 - R_j^2)}$$
+
+$R_j^2$ mesure le lien entre $x_j$ et les autres variables.
+
+Si ce lien est fort, il reste peu d'information.
+
+\cle{Des variables trop liées donnent\\ une estimation peu précise.}
+
+## Ce qu'il faut retenir
+
+- Un coefficient partiel compare « à autres variables égales ».
+- Une variable oubliée peut changer le signe.
+- Ajouter une variable coûte en précision.
+
+\cle{Le calcul enlève l'effet des variables présentes.\\ Il ne peut rien contre celles qui manquent.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Penn World Table 10.01, doi 10.1257/aer.20130954.}

@@ -1,0 +1,378 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire et estimer un modèle à plusieurs variables explicatives ;
+- démontrer le théorème de Frisch-Waugh-Lovell et dire ce que mesure un coefficient partiel ;
+- calculer à la main une régression à deux variables, par deux chemins ;
+- prévoir le sens de l'erreur quand une variable manque ;
+- expliquer pourquoi des variables très liées donnent des estimations imprécises.
+:::
+
+## Le problème économique {#sec-04-probleme}
+
+Les pays où l'on étudie longtemps produisent beaucoup par travailleur. Faut-il en conclure que l'éducation explique l'essentiel de l'écart ? Ces pays ont aussi plus de machines, de routes et de bâtiments. Une comparaison simple mélange les deux.
+
+On voudrait comparer des pays **qui ont le même capital**, mais pas la même éducation. De tels pays sont rares. La régression multiple fait cette comparaison par le calcul. Ce chapitre explique comment, et à quel prix.
+
+## Le modèle {#sec-04-modele}
+
+On part de la fonction de production de @cobb1928, à laquelle on ajoute le capital humain, dans l'esprit de @mankiw1992. Pour le pays $i$,
+
+$$
+q_i = A_i\, k_i^{\,\beta_1}\, h_i^{\,\beta_2} ,
+\tag{4.1}
+$$
+
+où $q_i$ est la production par travailleur, $k_i$ le capital par travailleur, $h_i$ un indice de capital humain et $A_i$ l'efficacité. Ce produit devient une somme quand on prend les logarithmes. En posant $y_i = \ln q_i$, $x_{i1} = \ln k_i$, $x_{i2} = \ln h_i$ et $\ln A_i = \beta_0 + u_i$,
+
+$$
+y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + u_i .
+\tag{4.2}
+$$
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Symbole | Nom | Sens économique |
+|:--|:-----|:----------|
+| $\beta_1$ | coefficient partiel du capital | élasticité : effet en % sur $q$ de 1 % de $k$ en plus, à $h$ égal |
+| $\beta_2$ | coefficient partiel du capital humain | élasticité : effet en % sur $q$ de 1 % de $h$ en plus, à $k$ égal |
+| $\beta_0$ | constante | niveau moyen de $\ln A$ |
+| $u_i$ | terme d'erreur | efficacité du pays $i$, par rapport à la moyenne |
+
+: Les éléments du modèle {tbl-colwidths="[10,36,54]"}
+
+Avec $k$ colonnes au total, constante comprise, l'écriture matricielle est celle du chapitre 2 :
+
+$$
+\underbrace{\begin{pmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{pmatrix}}_{y\;(n\times 1)}
+=
+\underbrace{\begin{pmatrix} 1 & x_{11} & x_{12} \\ 1 & x_{21} & x_{22} \\ \vdots & \vdots & \vdots \\ 1 & x_{n1} & x_{n2} \end{pmatrix}}_{X\;(n\times k)}
+\underbrace{\begin{pmatrix} \beta_0 \\ \beta_1 \\ \beta_2 \end{pmatrix}}_{\beta\;(k\times 1)}
++
+\underbrace{\begin{pmatrix} u_1 \\ u_2 \\ \vdots \\ u_n \end{pmatrix}}_{u\;(n\times 1)},
+\qquad
+\hat\beta = (X'X)^{-1}X'y .
+\tag{4.3}
+$$
+
+## Les hypothèses {#sec-04-hypotheses}
+
+Ce sont toujours H1, H2 et H3. Leur sens s'enrichit avec plusieurs variables.
+
+| N° | Hypothèse | Ce qui change ici |
+|:--|:--------|:-------|
+| **H1** | $\operatorname{rang}(X) = k$ | aucune variable n'est une combinaison linéaire exacte des autres |
+| **H2** | $\mathbb E(u \mid X) = 0$ | rien de ce qui reste dans $u$ ne varie, en moyenne, avec les variables du modèle |
+| **H3** | $\mathbb V(u \mid X) = \sigma^2 I_n$ | inchangée |
+
+: Le rôle de chaque hypothèse {tbl-colwidths="[8,32,60]"}
+
+Avec plusieurs variables, H1 n'est plus évidente. Mettre à la fois l'âge, l'année de naissance et l'année de l'enquête la viole : la troisième est la somme des deux autres. Quant à H2, on ajoute justement des variables pour la rendre plus crédible.
+
+## La méthode : enlever, puis comparer {#sec-04-methode}
+
+### Le théorème de Frisch-Waugh-Lovell
+
+On partage les colonnes en deux blocs, $X = (X_1 \;\; X_2)$, et les coefficients de même. Soit $M_1 = I_n - X_1(X_1'X_1)^{-1}X_1'$ le projecteur qui donne les résidus d'une régression sur $X_1$. Le vecteur $M_1y$ est **ce qui reste de $y$ quand on a enlevé tout ce que $X_1$ explique linéairement**.
+
+::: {#thm-fwl}
+## Frisch-Waugh-Lovell
+
+Sous H1, le coefficient de $X_2$ dans la régression de $y$ sur $X_1$ et $X_2$ est celui de la régression de $M_1y$ sur $M_1X_2$ :
+
+$$
+\hat\beta_2 = (X_2'M_1X_2)^{-1}X_2'M_1y .
+\tag{4.4}
+$$
+
+Les deux régressions ont aussi les mêmes résidus.
+:::
+
+::: {.proof}
+La régression complète s'écrit $y = X_1\hat\beta_1 + X_2\hat\beta_2 + \hat e$, avec $X_1'\hat e = 0$ et $X_2'\hat e = 0$. On multiplie par $M_1$. Comme $M_1X_1 = 0$ et $M_1\hat e = \hat e$,
+$$
+M_1y = M_1X_2\,\hat\beta_2 + \hat e .
+$$
+Le vecteur $\hat e$ est orthogonal à $M_1X_2$, car $(M_1X_2)'\hat e = X_2'M_1\hat e = X_2'\hat e = 0$. L'égalité ci-dessus est donc la décomposition des moindres carrés de $M_1y$ sur $M_1X_2$. Elle est unique, car $M_1X_2$ est de plein rang : si $M_1X_2c = 0$, alors $X_2c$ est une combinaison des colonnes de $X_1$, et H1 impose $c = 0$. La formule (4.4) suit, puisque $M_1$ est symétrique et idempotente.
+:::
+
+@yule1907 avait déjà montré qu'un coefficient partiel se calcule sur des résidus. @frisch1933 l'ont établi pour l'élimination d'une tendance, et @lovell1963 dans le cas général.
+
+### Un seul coefficient
+
+Prenons la variable $x_j$ et notons $\hat r_j$ le résidu de sa régression sur **toutes les autres**, constante comprise. Le théorème devient
+
+$$
+\hat\beta_j = \frac{\hat r_j'\,y}{\hat r_j'\,\hat r_j} .
+\tag{4.5}
+$$
+
+C'est la formule du chapitre 3, où l'écart à la moyenne $x_i - \bar x$ est remplacé par le résidu $\hat r_{ij}$. Voilà le sens de « toutes choses égales par ailleurs » en régression : **le coefficient n'utilise que la partie de $x_j$ que les autres variables n'expliquent pas**.
+
+### Le prix à payer : la variance
+
+::: {#prp-variance}
+## La variance d'un coefficient partiel
+
+Soit $S_{jj} = \sum_i (x_{ij} - \bar x_j)^2$, et $R_j^2$ le $R^2$ de la régression de $x_j$ sur les autres variables. Sous H1, H2 et H3,
+
+$$
+\mathbb V(\hat\beta_j \mid X) = \frac{\sigma^2}{\hat r_j'\,\hat r_j} = \frac{\sigma^2}{S_{jj}\,(1 - R_j^2)} .
+\tag{4.6}
+$$
+:::
+
+::: {.proof}
+On reporte $y = X\beta + u$ dans (4.5). Le résidu $\hat r_j$ est orthogonal à toutes les autres colonnes, et $\hat r_j'x_j = \hat r_j'\hat r_j$. Il reste $\hat\beta_j = \beta_j + \hat r_j'u / \hat r_j'\hat r_j$. Sous H3, la variance de $\hat r_j'u$ est $\sigma^2\hat r_j'\hat r_j$, d'où la première égalité. La seconde est la définition de $R_j^2$ : la somme des carrés des résidus $\hat r_j'\hat r_j$ vaut $(1 - R_j^2)S_{jj}$.
+:::
+
+Le facteur $1/(1 - R_j^2)$ est le **facteur d'inflation de la variance** (*variance inflation factor*, VIF). Si les autres variables expliquent presque $x_j$, il ne reste presque rien pour estimer son effet propre. Ce n'est pas un défaut de la méthode : les données contiennent alors peu d'information sur la question posée.
+
+### Ce qui arrive quand une variable manque
+
+On compare maintenant deux régressions. La **longue** contient $x_1$ et $x_2$. La **courte** oublie $x_1$. Soit $\tilde\beta_2$ la pente de la courte, et $\hat\delta$ la pente de la régression de $x_1$, la variable oubliée, sur $x_2$, la variable gardée.
+
+::: {#thm-omise}
+## Régression courte et régression longue
+
+Dans tout échantillon qui vérifie H1,
+
+$$
+\tilde\beta_2 = \hat\beta_2 + \hat\beta_1\,\hat\delta .
+\tag{4.7}
+$$
+
+Si le modèle long vérifie H2, alors
+
+$$
+\mathbb E(\tilde\beta_2 \mid X) - \beta_2 = \beta_1\,\hat\delta .
+\tag{4.8}
+$$
+:::
+
+::: {.proof}
+Notons $S_{ab}$ la somme des produits des écarts aux moyennes. On calcule $S_{2y}$ en remplaçant $y$ par $\hat\beta_0 + \hat\beta_1x_1 + \hat\beta_2x_2 + \hat e$. Le résidu est orthogonal à $x_2$ et à la constante, donc $S_{2y} = \hat\beta_1S_{12} + \hat\beta_2S_{22}$. On divise par $S_{22}$ : à gauche on trouve $\tilde\beta_2$, à droite $\hat\beta_1\hat\delta + \hat\beta_2$. Enfin $\hat\beta_1$ et $\hat\beta_2$ sont sans biais sous H2, et $\hat\delta$ ne dépend que de $X$, d'où (4.8).
+:::
+
+L'équation (4.7) est une identité : elle est exacte dans chaque échantillon, sans aucune hypothèse sur les erreurs. L'équation (4.8) donne le **biais de variable omise** (*omitted variable bias*). Il est nul dans deux cas seulement : la variable oubliée n'agit pas ($\beta_1 = 0$), ou elle n'est pas liée à la variable gardée ($\hat\delta = 0$).
+
+```{=latex}
+\needspace{8\baselineskip}
+```
+
+| Signe du biais | lien positif, $\hat\delta > 0$ | lien négatif, $\hat\delta < 0$ |
+|:---|:--|:--|
+| effet oublié positif, $\beta_1 > 0$ | on surestime $\beta_2$ | on sous-estime $\beta_2$ |
+| effet oublié négatif, $\beta_1 < 0$ | on sous-estime $\beta_2$ | on surestime $\beta_2$ |
+
+: Prévoir le sens de l'erreur sans rien calculer
+
+### Le $R^2$ ajusté
+
+Ajouter une variable ne peut pas faire baisser le $R^2$ : on projette $y$ sur un espace plus grand. On corrige donc par les degrés de liberté :
+
+$$
+\bar R^2 = 1 - \frac{\text{SCR}/(n-k)}{\text{SCT}/(n-1)} .
+\tag{4.9}
+$$
+
+Le $\bar R^2$ peut baisser quand une variable apporte trop peu. Il ne dit ni si le modèle est causal, ni si une variable manque.
+
+## Le calcul à la main {#sec-04-main}
+
+Cinq magasins vendent le même produit. On note $y$ les ventes, $x_1$ le prix et $x_2$ la publicité. Ces nombres sont **construits pour l'exercice** :
+
+$$
+x_1 = (1,\ 2,\ 3,\ 4,\ 5)', \qquad x_2 = (0,\ 2,\ 1,\ 2,\ 5)', \qquad y = (2,\ 9,\ 5,\ 5,\ 9)' .
+$$
+
+### La régression courte
+
+On régresse d'abord les ventes sur le prix seul. Les moyennes sont $\bar x_1 = 3$ et $\bar y = 6$. On a $S_{11} = 4 + 1 + 0 + 1 + 4 = 10$ et
+$$
+S_{1y} = (-2)(-4) + (-1)(3) + 0 + (1)(-1) + (2)(3) = 10 ,
+$$
+donc la pente est $10/10 = \mathbf{1}$. Les ventes augmenteraient avec le prix ! Ce résultat est suspect.
+
+### La régression longue, par les matrices
+
+**Étape 1.** Les produits croisés.
+
+$$
+X = \begin{pmatrix} 1 & 1 & 0 \\ 1 & 2 & 2 \\ 1 & 3 & 1 \\ 1 & 4 & 2 \\ 1 & 5 & 5 \end{pmatrix}, \qquad
+X'X = \begin{pmatrix} 5 & 15 & 10 \\ 15 & 55 & 40 \\ 10 & 40 & 34 \end{pmatrix}, \qquad
+X'y = \begin{pmatrix} 30 \\ 100 \\ 78 \end{pmatrix} .
+$$
+
+**Étape 2.** L'inverse. Le déterminant vaut
+$$
+5(55 \times 34 - 40^2) - 15(15 \times 34 - 40 \times 10) + 10(15 \times 40 - 55 \times 10) = 1\,350 - 1\,650 + 500 = 200 ,
+$$
+et les cofacteurs donnent
+$$
+(X'X)^{-1} = \frac{1}{200}\begin{pmatrix} 270 & -110 & 50 \\ -110 & 70 & -50 \\ 50 & -50 & 50 \end{pmatrix} .
+$$
+
+**Étape 3.** Les coefficients.
+
+$$
+\hat\beta = \frac{1}{200}\begin{pmatrix} 270 \times 30 - 110 \times 100 + 50 \times 78 \\ -110 \times 30 + 70 \times 100 - 50 \times 78 \\ 50 \times 30 - 50 \times 100 + 50 \times 78 \end{pmatrix}
+= \frac{1}{200}\begin{pmatrix} 1\,000 \\ -200 \\ 400 \end{pmatrix}
+= \begin{pmatrix} 5 \\ -1 \\ 2 \end{pmatrix} .
+$$
+
+**Le prix a maintenant un coefficient de −1.** À publicité égale, une unité de prix en plus va avec une unité de ventes en moins.
+
+**Étape 4.** L'ajustement. $\hat y = (4, 7, 4, 5, 10)'$ et $\hat e = (-2, 2, 1, 0, -1)'$. On vérifie que $\hat e$ est orthogonal aux trois colonnes. Puis $\text{SCR} = 10$ et $\text{SCT} = 36$, donc $R^2 = 26/36 \approx 0{,}72$, $s^2 = 10/(5-3) = 5$ et $\bar R^2 = 1 - \frac{10/2}{36/4} \approx 0{,}44$.
+
+### Le même coefficient, par les résidus
+
+Retrouvons le coefficient de la publicité avec le théorème de Frisch-Waugh-Lovell.
+
+```{=latex}
+\needspace{11\baselineskip}
+```
+
+| Étape | Calcul | Résultat |
+|:---|:-----|:-----|
+| a. régresser $x_2$ sur $x_1$ | $\hat x_2 = -1 + x_1$ | $\hat r = (0, 1, -1, -1, 1)'$ |
+| b. régresser $y$ sur $x_1$ | $\hat y = 3 + x_1$ | $M_1y = (-2, 4, -1, -2, 1)'$ |
+| c. régresser b sur a | $\hat r'M_1y = 8$ et $\hat r'\hat r = 4$ | $\hat\beta_2 = 8/4 = \mathbf{2}$ |
+| d. résidu final | $M_1y - 2\hat r$ | $(-2, 2, 1, 0, -1)'$ |
+
+: Frisch-Waugh-Lovell en quatre lignes {tbl-colwidths="[30,36,34]"}
+
+On retrouve le coefficient 2, et exactement le même résidu $\hat e$.
+
+### Pourquoi le signe a changé
+
+La variable oubliée était la publicité. Sa pente sur le prix est $\hat\delta = 1$ : dans ces données, les magasins chers font plus de publicité. L'identité (4.7), appliquée au prix, donne
+$$
+\underbrace{1}_{\text{pente courte}} = \underbrace{-1}_{\text{effet du prix}} + \underbrace{2}_{\text{effet de la publicité}} \times \underbrace{1}_{\hat\delta} .
+$$
+La régression courte attribuait au prix le succès de la publicité.
+
+### Le prix en précision
+
+Pour $x_1$, on a $S_{12} = 10$ et $S_{22} = 14$, donc $R_1^2 = 10^2/(10 \times 14) \approx 0{,}714$ et le facteur d'inflation est $1/(1 - R_1^2) = 3{,}5$. L'écart-type estimé est $\sqrt{5 \times 3{,}5/10} \approx 1{,}32$. Avec cinq magasins, l'effet du prix reste très imprécis.
+
+## La vérification dans trois langages {#sec-04-codes}
+
+Le modèle (4.2) est estimé sur **144 pays** de la Penn World Table 10.01, en 2019 [@feenstra2015]. Ce sont les pays du chapitre 3 pour lesquels l'indice de capital humain existe. Cet indice est construit à partir du nombre moyen d'années d'études.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="multiple.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="multiple.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="multiple.jl"}
+:::
+:::
+
+Deux égalités du chapitre se lisent dans la sortie. `humain` et `humain_fwl` sont le même nombre, comme le veut (4.4). `humain_seul` et `decomposition` aussi, comme le veut (4.7).
+
+```{=latex}
+\needspace{15\baselineskip}
+```
+
+## L'interprétation économique {#sec-04-interpretation}
+
+| Coefficient | Régression courte | Régression longue |
+|:----|--:|--:|
+| capital humain, $\ln h$ | 3,02 | 0,42 |
+| capital par travailleur, $\ln k$ | | 0,73 |
+| constante | 0,49 | −0,44 |
+| $R^2$ | 0,578 | 0,887 |
+
+: Production par travailleur dans 144 pays, en 2019 {tbl-colwidths="[50,25,25]"}
+
+- **Sans le capital**, un pays dont l'indice de capital humain est supérieur de 1 % produit en moyenne 3,02 % de plus par travailleur.
+- **À capital égal**, l'écart n'est plus que de 0,42 %. Il est divisé par sept.
+- **Le capital** a une élasticité de 0,73 : 1 % de capital par travailleur en plus va avec 0,73 % de production en plus, à capital humain égal.
+
+L'identité (4.7) explique toute la différence. Les pays plus éduqués sont aussi beaucoup mieux équipés : $\hat\delta = 3{,}57$.
+
+![D'où vient la pente de 3,02 : une partie directe, et une partie qui passe par le capital.](../../commun/figures/chemins){#fig-chemins fig-alt="Schéma en triangle. Du capital humain à la production, la partie directe vaut 0,42. Par le capital, 3,57 fois 0,73. La somme est 3,02." width=82%}
+
+La figure suivante montre le théorème à l'œuvre. À gauche, le nuage brut. À droite, chaque variable a perdu ce que le capital explique ; la pente de ce nuage *est* le coefficient partiel.
+
+![Le même lien, avant et après avoir retiré l'influence du capital. Les deux graphiques ont les mêmes échelles.](../../commun/figures/partielle){#fig-partielle fig-alt="À gauche, un nuage étiré avec une pente de 3,02. À droite, un nuage resserré avec une pente de 0,42. Le Venezuela est très en dessous des autres points." width=100%}
+
+- **La précision.** L'écart-type classique du coefficient 0,42 est 0,17, et l'écart-type robuste HC1 est 0,26. L'effet propre du capital humain est donc mal connu. Le facteur d'inflation, 2,4, y contribue : les deux variables vont ensemble.
+- **Le Venezuela.** Son résidu est de loin le plus grand. Sans ce seul pays, le coefficient passe de 0,42 à 0,65. Un point aussi isolé doit être signalé, et sa donnée vérifiée, avant toute conclusion.
+- **L'Algérie.** Son résidu est de 0,007 : sa production par travailleur est à moins de 1 % de ce que le modèle prévoit avec son capital et son capital humain. L'écart vu au chapitre 3 portait sur la consommation, pas sur la production.
+
+## Les limites {#sec-04-limites}
+
+1. **Contrôler n'est pas toujours corriger.** Si l'éducation attire l'investissement, le capital est un *canal* de son effet. Le retirer revient alors à effacer une partie de ce que l'on cherche. Le coefficient 0,42 répond à la question « à capital égal », pas à la question « que se passe-t-il si l'on éduque davantage ? ».
+2. **Il manque encore des variables.** Les institutions, les ressources naturelles ou l'ouverture commerciale sont dans $u_i$. Si elles sont liées à $k$ ou à $h$, H2 est fausse, et (4.8) s'applique de nouveau.
+3. **L'élasticité du capital est élevée.** En concurrence parfaite et à rendements constants, elle serait égale à la part du capital dans le revenu, que l'on situe habituellement autour d'un tiers. La valeur 0,73 suggère que $k$ capte aussi l'influence de variables absentes.
+4. **L'indice de capital humain est une construction.** Il repose sur les années d'études et sur des rendements supposés. Il ignore la qualité de l'enseignement.
+5. **Une variable de plus n'est pas toujours un progrès.** Elle peut augmenter la variance sans réduire le biais. Le choix se fait par le raisonnement économique, pas par le $R^2$.
+
+## Exercices {#sec-04-exercices}
+
+::: {#exr-prix}
+## Application
+
+Avec les cinq magasins, retrouver le coefficient du prix par le théorème de Frisch-Waugh-Lovell : régresser $x_1$ sur $x_2$, puis utiliser (4.5).
+:::
+
+::: {#exr-signe}
+## Application
+
+On régresse le salaire sur les années d'études, sans mesurer les aptitudes. Les aptitudes augmentent le salaire et vont avec des études plus longues. Dans quel sens la pente se trompe-t-elle ? Même question si l'on étudie l'effet du nombre de policiers sur la criminalité, sans tenir compte de la taille de la ville.
+:::
+
+::: {#exr-constante}
+## Application
+
+Appliquer (4.4) avec $X_1 = \mathbf 1$ et $X_2 = x$. Quelle formule du chapitre 3 retrouve-t-on ?
+:::
+
+::: {#exr-demi}
+## Avancé : une erreur fréquente
+
+Pour « enlever l'effet » de $x_1$, un étudiant régresse $M_1y$ sur $x_2$ et une constante, sans enlever $x_1$ de $x_2$. Montrer qu'il obtient $(1 - R_2^2)\,\hat\beta_2$, où $R_2^2$ est le $R^2$ de la régression de $x_2$ sur $x_1$. Vérifier avec les cinq magasins.
+:::
+
+::: {#exr-ajuste}
+## Avancé
+
+On ajoute une variable $x_j$ à une régression. Soit $t = \hat\beta_j / \operatorname{et}(\hat\beta_j)$ calculé dans la régression longue. Montrer que le $\bar R^2$ augmente si, et seulement si, $|t| > 1$.
+:::
+
+## Corrigés {#sec-04-corriges}
+
+**@Exr-prix.** La pente de $x_1$ sur $x_2$ est $S_{12}/S_{22} = 10/14 = 5/7$. Avec $x_2 - \bar x_2 = (-2, 0, -1, 0, 3)'$, le résidu est $\hat r_1 = \tfrac17(-4, -7, 5, 7, -1)'$. Donc $\hat r_1'\hat r_1 = 140/49 = 20/7$ et $\hat r_1'y = \tfrac17(-8 - 63 + 25 + 35 - 9) = -20/7$. Le rapport est $-1$, comme par les matrices.
+
+**@Exr-signe.** Pour le salaire, $\beta_1 > 0$ et $\hat\delta > 0$ : on surestime le rendement des études. Pour la criminalité, les grandes villes ont à la fois plus de délits et plus de policiers. Les deux signes sont positifs, donc la pente est poussée vers le haut. Elle peut même devenir positive et laisser croire que la police augmente la criminalité.
+
+**@Exr-constante.** Ici $M_1 = I_n - \tfrac1n\mathbf 1\mathbf 1'$ : ce projecteur retire la moyenne. Donc $M_1x$ a pour éléments $x_i - \bar x$, et (4.4) devient $\sum(x_i - \bar x)(y_i - \bar y)/\sum(x_i - \bar x)^2 = S_{xy}/S_{xx}$. C'est la formule (3.3).
+
+**@Exr-demi.** Le vecteur $M_1y$ est de somme nulle, donc la pente obtenue est $x_2'M_1y / S_{22}$. D'après (4.4), $x_2'M_1y = \hat\beta_2\,x_2'M_1x_2 = \hat\beta_2(1 - R_2^2)S_{22}$, d'où le résultat. Avec les magasins, $1 - R_2^2 = 4/14$ et la pente est $2 \times 4/14 \approx 0{,}57$ au lieu de 2. Il faut enlever $x_1$ **de $x_2$**. L'enlever aussi de $y$ ne change pas le coefficient, puisque $\hat r'M_1y = \hat r'y$.
+
+**@Exr-ajuste.** D'après (4.9), $\bar R^2$ augmente si et seulement si $s^2 = \text{SCR}/(n-k)$ diminue. Notons $\text{SCR}$ et $s^2$ les valeurs de la régression longue, à $k$ colonnes. Avec Frisch-Waugh-Lovell, ajouter $x_j$ réduit la somme des carrés de $\hat\beta_j^2\,\hat r_j'\hat r_j = t^2s^2$. La régression courte a donc pour variance estimée
+$$
+\frac{\text{SCR} + t^2s^2}{n-k+1} = s^2\,\frac{n-k+t^2}{n-k+1} .
+$$
+Elle dépasse $s^2$ si et seulement si $t^2 > 1$.
+
+## Synthèse {#sec-04-synthese}
+
+| Idée | Écriture | Condition |
+|:----|:----|:--|
+| Un coefficient partiel se calcule sur des résidus | $\hat\beta_j = \hat r_j'y/\hat r_j'\hat r_j$ | H1 |
+| Pente courte = pente longue + détour | $\tilde\beta_2 = \hat\beta_2 + \hat\beta_1\hat\delta$ | H1 |
+| Une variable oubliée crée un biais | $\beta_1\hat\delta$ | H1, H2 dans le modèle long |
+| Des variables liées coûtent en précision | $\sigma^2/[S_{jj}(1 - R_j^2)]$ | H1, H2, H3 |
+| Le $R^2$ ne baisse jamais ; le $\bar R^2$ le peut | $\bar R^2$ augmente si $\lvert t\rvert > 1$ | H1 |
+
+: Ce qu'il faut retenir, et sous quelle condition {tbl-colwidths="[44,34,22]"}

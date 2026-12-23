@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.5.0, 23 décembre 2026
+
+- D-REG, chapitre 4, « Régression multiple et théorème de Frisch-Waugh-Lovell » : manuel, page web, Beamer clair et sombre, codes et carnets.
+- Données : production, capital, emploi et capital humain de 144 pays (Penn World Table 10.01, CC BY 4.0).
+- Les pages générées détectent seules les chapitres publiés.
+- Le site compilé est aussi installé à la racine de `main` : l'adresse publique affichait le README au lieu du site.
+
 ## 0.4.0, 23 décembre 2026
 
 - D-REG, chapitre 3, « Régression simple » : manuel, page web, Beamer clair et sombre, codes et carnets.

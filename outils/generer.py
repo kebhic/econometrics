@@ -178,7 +178,7 @@ s += tableau(["Ressource", "Version", "Statut", "Compilation", "Calculs", "Réf�
                r["controles"]["relecture"] or "**à faire**") for i, r in R.items()], [20, 9, 16, 14, 12, 13, 16], "Ressources produites et contrôles réellement effectués")
 s += f"\n## Ce qui est en cours et ce qui reste\n\n"
 s += tableau(["Statut", "Volumes"], [(k, n) for k, n in st.items()], [60, 40], "Volumes par statut")
-s += f"\nChapitres rédigés dans ce dépôt : **3 sur {total}**. Chapitres validés par un relecteur : **0**.\n\n"
+s += f"\nChapitres rédigés dans ce dépôt : **{len(site_web.publies())} sur {total}**. Chapitres validés par un relecteur : **0**.\n\n"
 s += "## Ce qui nécessite une vérification\n\nLes ressources en « Première version » attendent une relecture ligne à ligne par un spécialiste.\n\n"
 s += (racine / "gouvernance/_etapes.md").read_text(encoding="utf-8")
 ecrire("gouvernance/suivi.qmd", s)

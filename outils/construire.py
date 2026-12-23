@@ -1,4 +1,5 @@
-"""Construit les PDF de tous les volumes, les copie dans telechargements/, puis compile le site.
+"""Construit les PDF de tous les volumes, les copie dans telechargements/, puis compile le site
+et l'installe à la racine du dépôt, d'où GitHub Pages le sert.
 
     python outils/construire.py            tout
     python outils/construire.py site       le site seul
@@ -43,6 +44,7 @@ def main(choix):
         for d in volumes:
             volume(d)
     lancer(racine, "render")
+    subprocess.run([sys.executable, racine / "outils/installer_site.py"], check=True)
 
 
 if __name__ == "__main__":

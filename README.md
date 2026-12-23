@@ -8,7 +8,7 @@ Une bibliothèque en français, de la première année de licence à la recherch
 - **Dossier fondateur :** [PDF](telechargements/dossier-fondateur.pdf)
 - **État réel du projet :** [suivi](https://kebhic.github.io/econometrics/gouvernance/suivi.html)
 
-Le projet a commencé en décembre 2026. Il contient son dossier fondateur, son registre, un site complet et trois chapitres du volume D-REG, en première version. Aucun contenu n'a encore été relu par un spécialiste.
+Le projet a commencé en décembre 2026. Il contient son dossier fondateur, son registre, un site complet et quatre chapitres du volume D-REG, en première version. Aucun contenu n'a encore été relu par un spécialiste.
 
 ## Compiler
 
@@ -47,7 +47,7 @@ Le [guide d'ajout](https://kebhic.github.io/econometrics/gouvernance/guide.html)
 
 ## Publier
 
-La branche `main` contient les sources ; la branche `gh-pages`, le site compilé. `quarto publish gh-pages` met le site à jour.
+La branche `main` contient les sources et le site compilé, installé à la racine par `python outils/construire.py`. La branche `gh-pages` contient une copie du seul site. GitHub Pages peut donc publier l'une ou l'autre. Les fichiers `.html` sont produits : ne les modifiez pas, modifiez les `.qmd`.
 
 ## Organisation
 
