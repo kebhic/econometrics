@@ -1,0 +1,85 @@
+Cette analyse porte sur le document fondateur du projet. Elle examine d'abord ce qui existe déjà, puis ce qui se répète, ce qui manque et ce qui se contredit. Chaque constat débouche sur une décision, reprise dans le [registre des décisions](decisions.qmd).
+
+## Le constat de départ : le projet ne part pas de zéro
+
+La vision décrit une bibliothèque à créer. Or huit sites de cours sont déjà en ligne. L'inventaire de leurs dépôts publics, fait le 23 décembre 2026, donne ceci.
+
+{{< include ../gouvernance/_gen_inventaire.qmd >}}
+
+Trois conséquences.
+
+**1. Le risque principal est le doublon, pas le vide.** Neuf manuels publiés totalisent 4 298 pages. Trois d'entre eux traitent d'économétrie : *Économétrie I* (482 pages), *La coupe transversale* (312) et *Les séries temporelles* (269). Leurs matières se recouvrent, puisque la régression simple y est traitée deux fois. Un troisième exposé dans `econometrics` créerait trois versions à corriger à chaque erreur trouvée. *Décision DEC-002 : `econometrics` devient la source unique ; les sites de cours y puisent.*
+
+**2. Les sources ne sont pas versionnées.** Aucun des huit dépôts ne contient de fichier `.qmd` : seuls les produits compilés sont publiés. Une perte du poste de travail serait une perte des sources. *Décision DEC-003 : dans ce dépôt, la source est publiée, et le produit s'en déduit.*
+
+**3. Les vidéos dominent tout.** Sur 36 266 fichiers, 32 234 sont des vidéos, soit 89 %. C'est ce qui a déjà obligé à scinder le site M2 FCI. *Décision DEC-007 : aucune vidéo dans le dépôt.*
+
+## Les chevauchements
+
+La vision énumère 197 modules, de A1 à J3. Plusieurs décrivent la même matière sous deux noms. La règle retenue est simple : **un module a un seul volume propriétaire ; les autres volumes le citent.**
+
+| Modules | Nature du recouvrement | Résolution |
+|:----|:------|:------|
+| B18, H1 | le même intitulé, « théorie asymptotique avancée » | B-ASY |
+| D14, D15 | indicatrices et explicatives qualitatives : même objet | D-REG |
+| D2, section 4 | l'histoire apparaît deux fois | K-HIS |
+| D17, H19 | simultanéité et équations simultanées | D-END |
+| D18, D19, H8 | instruments, élémentaires puis avancés | D-END |
+| E8, E14 | dépendance transversale, deux fois | E-DYN |
+| E16, H24 (partie panel), I27 | panels spatiaux, trois fois | H-SPA |
+| F7, F8 | racine unitaire, puis trois de ses tests | F-UNI |
+| F9, H31 | ruptures simples et ruptures multiples | F-UNI, puis F-ESP |
+| F10, F12, F14 | la correction d'erreur, trois fois | F-MUL |
+| F18, F19 | changements de régime et Markov-switching | F-ESP |
+| F24, H26 | facteurs dynamiques et modèles à facteurs | F-ESP, H-HDM |
+| G9, G13 | Tobit et variables censurées | G-LIM |
+| G11, G12 | durée, survie, risque | G-LIM |
+| B17, B20, H32, H33 | simulation et bootstrap, quatre fois | B-SIM |
+| H20 à H23 | bayésien, inférence bayésienne, MCMC, hiérarchique | H-BAY |
+| H25, H34, H35, I3 à I5 | la pénalisation, six fois | H-HDM (théorie), I-APP (pratique) |
+| B19, I12, I13, I14 | analyse des données et apprentissage non supervisé | B-MUL |
+| H16, E20, I23, I24 | effets hétérogènes | H-CAU, E-DYN, I-CAU selon l'outil |
+| J1 à J3, D à I | chaque langage réenseigne la régression, les panels, etc. | J enseigne le langage ; l'économétrie reste en D à I |
+
+: Principaux chevauchements et leur résolution {tbl-colwidths="[24,44,32]"}
+
+Le dernier est le plus coûteux. Tel quel, il demanderait d'écrire l'économétrie quatre fois : une dans les manuels, trois dans les langages.
+
+## Les lacunes
+
+Trente-cinq modules ont été ajoutés. Les plus importants sont ceux dont l'absence bloquerait d'autres chapitres.
+
+- **Moindres carrés généralisés.** Ils manquent dans la bibliothèque D, alors qu'ils fondent le traitement de l'hétéroscédasticité, les effets aléatoires et les systèmes SUR.
+- **Espace d'états et filtre de Kalman.** Les facteurs dynamiques, la volatilité stochastique et le nowcasting en dépendent.
+- **Inférence par grappes et instruments faibles.** Aucun travail appliqué actuel ne s'en passe.
+- **Résultats potentiels, graphes causaux, expériences randomisées.** Les méthodes causales de la vision sont listées sans leur cadre commun. L'adoption échelonnée du traitement, qui a renouvelé les différences de différences [@callaway2021], manque aussi.
+- **Erreurs de mesure et données manquantes.** Elles sont omniprésentes dans les données des économies en développement.
+- **VAR structurels et projections locales.** Un VAR sans identification ne répond pas à une question de politique économique [@sims1980].
+- **Analyse entrées-sorties, comptes nationaux, indices.** La vision demande d'interpréter des données sans enseigner comment elles sont construites. C'est aussi un domaine où une contribution originale sur l'Algérie est possible.
+- **Mathématiques de service.** Nombres complexes (racines des processus AR), équations aux différences, produit de Kronecker, programmation dynamique, théorie de la mesure.
+- **Pratique de la recherche.** Pré-enregistrement, réplication, éthique, usage déclaré de l'IA.
+
+La liste complète figure dans la [cartographie](cartographie.qmd).
+
+## Les incohérences
+
+| | La vision demande | Mais aussi | Résolution |
+|:-|:-----|:-----|:------|
+| 1 | produire tous les fondements (phase 2), puis l'économétrie (phase 3) | être utile rapidement | des **tranches verticales** : chaque vague va des prérequis à l'application |
+| 2 | trois langages dans chaque chapitre | n'enseigner la programmation qu'en phase 6 | J-OUT et J-RRR passent dans la première vague |
+| 3 | trois langages partout | peu de dépendances, un poste modeste | le noyau du calcul en trois langages sans package ; les packages dans un ou deux seulement |
+| 4 | une arborescence « définitive » | une « proposition de départ », extensible | ce qui est définitif est l'**identifiant**, pas le dossier |
+| 5 | un contenu « exhaustif » | un système toujours inachevé | l'exhaustivité est une *cible mesurée* : un taux de couverture calculé |
+| 6 | l'inférence causale en doctorat (bibliothèque H) | la causalité en M2 (section 7) | un volume peut couvrir plusieurs niveaux ; H-CAU commence en M1 |
+| 7 | une théorie économique complète (C1 à C12) | un projet d'économétrie | C est limité au passage de la théorie à l'équation estimable |
+| 8 | des dossiers par discipline (01 à 13) | des dossiers par support (14, 15) | un volume = un dossier contenant *tous* ses formats |
+| 9 | un niveau « postdoctorat » | des niveaux d'enseignement | ce n'est pas un cours mais une *pratique* : le volume M-PRO |
+| 10 | deux Beamer par cours | des sources maintenables | une seule source, deux profils de couleurs |
+
+: Dix incohérences et leur résolution {tbl-colwidths="[4,31,27,38]"}
+
+## La contrainte que la vision ne nomme pas
+
+La vision impose une vérification mathématique, statistique et pédagogique de chaque contenu. C'est juste. Mais elle ne dit pas *qui* vérifie, ni en combien de temps. Or produire un chapitre va désormais vite, avec l'aide de l'IA ; **le relire vraiment prend plusieurs heures à un spécialiste**. La relecture humaine est donc le goulot d'étranglement du projet, et la [feuille de route](feuille-de-route.qmd) est calculée à partir d'elle.
+
+Il en découle une règle : le statut « Validé » n'est jamais attribué par une machine, ni par un simple accord sur la forme. Il porte le nom du relecteur et la date.

@@ -1,0 +1,112 @@
+project:
+  type: website
+  output-dir: _site
+  post-render: outils/nettoyer.lua
+  render:
+    - index.qmd
+    - catalogue.qmd
+    - 404.qmd
+    - bibliotheques/*.qmd
+    - gouvernance/*.qmd
+    - lecture/**/*.qmd
+    - "!gouvernance/_*.qmd"
+  resources:
+    - telechargements/*.pdf
+    - commun/web/polices/*
+    - commun/web/mathjax/*
+
+website:
+  title: "Économétrie"
+  description: "Bibliothèque scientifique ouverte d'économétrie, de la première année de licence à la recherche."
+  site-url: https://kebhic.github.io/econometrics/
+  repo-url: https://github.com/kebhic/econometrics
+  page-navigation: false
+  bread-crumbs: true
+  search:
+    location: navbar
+    type: overlay
+  navbar:
+    left:
+      - text: "Bibliothèques"
+        href: bibliotheques/index.qmd
+      - text: "Catalogue"
+        href: catalogue.qmd
+      - text: "Lire"
+        href: lecture/d-reg/02-projection.qmd
+      - text: "Le projet"
+        menu:
+          - text: "Présentation du projet"
+            href: gouvernance/index.qmd
+          - text: "Charte"
+            href: gouvernance/charte.qmd
+          - text: "Cartographie"
+            href: gouvernance/cartographie.qmd
+          - text: "Feuille de route"
+            href: gouvernance/feuille-de-route.qmd
+          - text: "Suivi"
+            href: gouvernance/suivi.qmd
+    right:
+      - icon: github
+        href: https://github.com/kebhic/econometrics
+        aria-label: "Dépôt GitHub"
+  sidebar:
+    - id: projet
+      title: "Le projet"
+      contents:
+        - gouvernance/index.qmd
+        - text: "Analyse critique"
+          href: gouvernance/analyse.qmd
+        - text: "1. Charte"
+          href: gouvernance/charte.qmd
+        - text: "2. Cartographie"
+          href: gouvernance/cartographie.qmd
+        - text: "3. Pédagogie"
+          href: gouvernance/pedagogie.qmd
+        - text: "4. Documents"
+          href: gouvernance/documentaire.qmd
+        - text: "5. Technique"
+          href: gouvernance/technique.qmd
+        - text: "6. Matrice"
+          href: gouvernance/matrice.qmd
+        - text: "7. Feuille de route"
+          href: gouvernance/feuille-de-route.qmd
+        - text: "8. Prototype"
+          href: gouvernance/prototype.qmd
+        - text: "Qualité"
+          href: gouvernance/qualite.qmd
+        - text: "Décisions"
+          href: gouvernance/decisions.qmd
+        - text: "Suivi"
+          href: gouvernance/suivi.qmd
+    - id: biblio
+      title: "Bibliothèques"
+      contents: "bibliotheques/*.qmd"
+  page-footer:
+    left: "Hicham Kebieche, Université Abderrahmane Mira de Béjaïa"
+    right: "[Suivi du projet](/gouvernance/suivi.qmd) · [Signaler une erreur](https://github.com/kebhic/econometrics/issues)"
+
+lang: fr
+bibliography: bibliographie/references.bib
+csl: commun/csl/APA.csl
+link-citations: true
+filters:
+  - commun/filtres/encadres.lua
+  - commun/filtres/code-verifie.lua
+  - commun/filtres/typographie.lua
+
+format:
+  html:
+    theme:
+      light: [cosmo, commun/web/clair.scss, commun/web/commun.scss]
+      dark: [cosmo, commun/web/sombre.scss, commun/web/commun.scss]
+    default-image-extension: svg
+    toc: true
+    toc-title: "Sur cette page"
+    code-copy: true
+    code-overflow: wrap
+    html-math-method:
+      method: mathjax
+      url: "data:text/javascript,"
+    include-in-header: commun/web/mathjax.html
+    css: commun/web/site.css
+    number-sections: false

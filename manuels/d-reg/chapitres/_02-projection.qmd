@@ -1,0 +1,329 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire le problème des moindres carrés avec des matrices ;
+- démontrer que sa solution est une projection orthogonale ;
+- calculer cette solution à la main sur cinq ménages ;
+- la vérifier en R, en Python et en Julia, puis l'appliquer à 235 ménages réels ;
+- dire ce que le résultat ne prouve pas.
+:::
+
+## Le problème économique {#sec-probleme}
+
+Quand le revenu d'un ménage augmente, sa dépense alimentaire augmente aussi, mais moins vite. La *part* du budget consacrée à l'alimentation diminue donc. C'est la loi d'Engel, l'une des plus anciennes régularités quantitatives de l'économie.
+
+Pour l'examiner, on observe $n$ ménages. Le ménage $i$ a un revenu $x_i$ et une dépense alimentaire $y_i$. On cherche la droite qui résume le mieux le nuage des points $(x_i, y_i)$. Deux questions se posent alors : que veut dire « le mieux », et comment trouver cette droite ?
+
+## Le modèle {#sec-modele}
+
+On écrit, pour chaque ménage,
+
+$$
+y_i = \beta_0 + \beta_1 x_i + u_i, \qquad i = 1, \dots, n .
+\tag{2.1}
+$$
+
+| Symbole | Nom | Sens économique |
+|:--|:-----|:----------|
+| $y_i$ | variable expliquée (*dependent variable*) | dépense alimentaire du ménage $i$ |
+| $x_i$ | variable explicative (*regressor*) | revenu du ménage $i$ |
+| $\beta_0$ | constante (*intercept*) | ordonnée à l'origine de la droite |
+| $\beta_1$ | pente (*slope*) | part d'un franc supplémentaire consacrée à l'alimentation |
+| $u_i$ | terme d'erreur (*error term*) | tout ce qui agit sur $y_i$ sans passer par la droite |
+
+: Les éléments du modèle {tbl-colwidths="[12,38,50]"}
+
+Si la constante $\beta_0$ est positive, la part $y/x = \beta_1 + \beta_0/x$ diminue quand $x$ augmente. **Dans ce modèle, la loi d'Engel s'écrit donc $\beta_0 > 0$.** L'hypothèse économique est devenue une restriction sur un paramètre.
+
+Les $n$ équations (2.1) s'écrivent ensemble :
+
+$$
+\underbrace{\begin{pmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{pmatrix}}_{y \; (n \times 1)}
+=
+\underbrace{\begin{pmatrix} 1 & x_1 \\ 1 & x_2 \\ \vdots & \vdots \\ 1 & x_n \end{pmatrix}}_{X \; (n \times k)}
+\underbrace{\begin{pmatrix} \beta_0 \\ \beta_1 \end{pmatrix}}_{\beta \; (k \times 1)}
++
+\underbrace{\begin{pmatrix} u_1 \\ u_2 \\ \vdots \\ u_n \end{pmatrix}}_{u \; (n \times 1)}
+\qquad\text{soit}\qquad y = X\beta + u .
+\tag{2.2}
+$$
+
+Ici $k = 2$. Tout ce qui suit reste vrai pour un nombre $k$ quelconque de colonnes.
+
+## Les hypothèses {#sec-hypotheses}
+
+On sépare ce qui sert à *calculer* de ce qui sert à *interpréter*.
+
+| | Hypothèse | Sert à |
+|:--|:--------|:-------|
+| **H1** | les colonnes de $X$ sont linéairement indépendantes : $\operatorname{rang}(X) = k$ | obtenir une solution unique |
+| **H2** | $\mathbb E(u \mid X) = 0$ | un estimateur sans biais de $\beta$ |
+| **H3** | $\mathbb V(u \mid X) = \sigma^2 I_n$ | la formule classique de la variance |
+
+: Le rôle de chaque hypothèse {tbl-colwidths="[8,52,40]"}
+
+La géométrie de ce chapitre ne demande que **H1**. C'est un point essentiel : on peut toujours calculer une droite des moindres carrés, même quand elle n'a aucun sens causal.
+
+## La méthode : minimiser une distance {#sec-methode}
+
+Pour un vecteur $b$ quelconque, les écarts entre les observations et la droite forment le vecteur $y - Xb$. Le critère des moindres carrés est le carré de sa longueur :
+
+$$
+S(b) = \lVert y - Xb \rVert^2 = \sum_{i=1}^{n} (y_i - b_0 - b_1 x_i)^2 .
+\tag{2.3}
+$$
+
+Quand $b$ varie, $Xb$ décrit un sous-espace de $\mathbb R^n$ : l'espace engendré par les colonnes de $X$, noté $\mathcal C(X)$. Minimiser $S(b)$, c'est donc chercher **le point de $\mathcal C(X)$ le plus proche de $y$**. La géométrie donne la réponse : c'est le pied de la perpendiculaire.
+
+![Le vecteur $y$, sa projection $\hat y$ sur l'espace des colonnes de $X$, et le résidu $\hat e$, perpendiculaire à cet espace.](../../commun/figures/projection){#fig-projection width=78%}
+
+::: {#def-projecteur}
+## Projecteur orthogonal
+
+Une matrice carrée $P$ est un *projecteur orthogonal* si elle est idempotente, $P^2 = P$, et symétrique, $P' = P$.
+:::
+
+::: {#thm-projection}
+## Les moindres carrés sont une projection
+
+Sous H1, le critère $S(b)$ admet un minimum unique $\hat\beta$. Il est caractérisé par l'orthogonalité des résidus aux colonnes de $X$ :
+
+$$
+X'(y - X\hat\beta) = 0 ,
+\tag{2.4}
+$$
+
+c'est-à-dire par les *équations normales*
+
+$$
+X'X \hat\beta = X'y ,
+\tag{2.5}
+$$
+
+dont la solution est
+
+$$
+\hat\beta = (X'X)^{-1} X'y .
+\tag{2.6}
+$$
+:::
+
+::: {.proof}
+**La matrice $X'X$ est inversible.** Soit $c$ tel que $X'Xc = 0$. Alors $c'X'Xc = \lVert Xc \rVert^2 = 0$, donc $Xc = 0$. Les colonnes de $X$ étant indépendantes (H1), $c = 0$. La matrice carrée $X'X$ est donc inversible, et (2.6) définit un vecteur $\hat\beta$ et un seul, qui vérifie (2.5) et (2.4).
+
+**Ce vecteur minimise $S$.** Posons $\hat e = y - X\hat\beta$. Pour tout $b$,
+
+$$
+y - Xb = \hat e + X(\hat\beta - b).
+$$
+
+On prend le carré de la norme. Le double produit $2\,\hat e' X (\hat\beta - b)$ est nul d'après (2.4). Il reste
+
+$$
+S(b) = \lVert \hat e \rVert^2 + \lVert X(\hat\beta - b) \rVert^2 \;\geq\; \lVert \hat e \rVert^2 = S(\hat\beta).
+$$
+
+**Il est le seul.** L'égalité demande $X(\hat\beta - b) = 0$, donc $b = \hat\beta$ d'après H1.
+:::
+
+Aucune dérivée n'a été nécessaire, et la démonstration établit directement un minimum *global*.
+
+::: {#prp-projecteurs}
+## Les deux projecteurs
+
+Sous H1, posons
+
+$$
+H = X(X'X)^{-1}X' , \qquad M = I_n - H .
+\tag{2.7}
+$$
+
+Alors : (a) $H$ et $M$ sont des projecteurs orthogonaux ; (b) $\hat y = Hy$ et $\hat e = My$ ; (c) $HX = X$, $MX = 0$ et $HM = 0$ ; (d) $\operatorname{tr}(H) = k$ et $\operatorname{tr}(M) = n - k$.
+:::
+
+::: {.proof}
+**(a)** $H$ est symétrique, car $(X'X)^{-1}$ l'est. De plus $H^2 = X(X'X)^{-1}X'X(X'X)^{-1}X' = H$. Ensuite $M' = M$ et $M^2 = I_n - 2H + H^2 = I_n - H = M$.
+**(b)** $\hat y = X\hat\beta = Hy$ d'après (2.6), puis $\hat e = y - \hat y = My$.
+**(c)** $HX = X(X'X)^{-1}X'X = X$, donc $MX = 0$ ; et $HM = H - H^2 = 0$.
+**(d)** La trace est invariante par permutation circulaire : $\operatorname{tr}(H) = \operatorname{tr}\big((X'X)^{-1}X'X\big) = \operatorname{tr}(I_k) = k$, et $\operatorname{tr}(M) = n - k$.
+:::
+
+La matrice $H$ « met un chapeau » sur $y$, d'où son nom anglais de *hat matrix*. Le point (d) explique le nombre de degrés de liberté : les résidus vivent dans un espace de dimension $n - k$. Sous H2 et H3, on en déduit que
+
+$$
+s^2 = \frac{\hat e'\hat e}{n - k}, \qquad \widehat{\mathbb V}(\hat\beta \mid X) = s^2 (X'X)^{-1}
+\tag{2.8}
+$$
+
+sont des estimateurs sans biais de $\sigma^2$ et de la variance de $\hat\beta$. Si H3 est fausse, la seconde formule ne convient plus. @white1980 en propose une qui reste convergente ; avec la correction de taille finie $n/(n-k)$, étudiée par @mackinnon1985, elle s'écrit
+
+$$
+\widehat{\mathbb V}_{\mathrm{HC1}}(\hat\beta) = \frac{n}{n-k}\,(X'X)^{-1}\Big(\sum_{i=1}^n \hat e_i^{\,2}\, x_i^{\vphantom{\prime}} x_i'\Big)(X'X)^{-1},
+\tag{2.9}
+$$
+
+où $x_i'$ désigne ici la $i$-ième ligne de $X$. Enfin, si $X$ contient une colonne de 1, le théorème de Pythagore appliqué aux écarts à la moyenne donne
+
+$$
+\underbrace{\sum (y_i - \bar y)^2}_{\text{SCT}} = \underbrace{\sum (\hat y_i - \bar y)^2}_{\text{SCE}} + \underbrace{\sum \hat e_i^{\,2}}_{\text{SCR}} , \qquad R^2 = 1 - \frac{\text{SCR}}{\text{SCT}} .
+\tag{2.10}
+$$
+
+## Le calcul à la main {#sec-main}
+
+Prenons cinq ménages. Ces nombres sont **construits pour l'exercice** ; les données réelles viennent ensuite. Revenus et dépenses sont en centaines de francs :
+
+$$
+x = (2,\ 4,\ 6,\ 8,\ 10)', \qquad y = (2,\ 3,\ 3,\ 5,\ 7)' .
+$$
+
+**Étape 1. Les matrices.**
+
+$$
+X = \begin{pmatrix} 1 & 2 \\ 1 & 4 \\ 1 & 6 \\ 1 & 8 \\ 1 & 10 \end{pmatrix}, \qquad
+X'X = \begin{pmatrix} 5 & 30 \\ 30 & 220 \end{pmatrix}, \qquad
+X'y = \begin{pmatrix} 20 \\ 144 \end{pmatrix} .
+$$
+
+Le terme 220 est $2^2 + 4^2 + 6^2 + 8^2 + 10^2$. Le terme 144 est $2 \cdot 2 + 4 \cdot 3 + 6 \cdot 3 + 8 \cdot 5 + 10 \cdot 7$.
+
+**Étape 2. L'inverse.** Le déterminant vaut $5 \times 220 - 30^2 = 200$, donc
+
+$$
+(X'X)^{-1} = \frac{1}{200}\begin{pmatrix} 220 & -30 \\ -30 & 5 \end{pmatrix} .
+$$
+
+**Étape 3. Les coefficients**, par l'équation (2.6) :
+
+$$
+\hat\beta = \frac{1}{200}\begin{pmatrix} 220 \times 20 - 30 \times 144 \\ -30 \times 20 + 5 \times 144 \end{pmatrix}
+= \frac{1}{200}\begin{pmatrix} 80 \\ 120 \end{pmatrix} = \begin{pmatrix} 0{,}4 \\ 0{,}6 \end{pmatrix} .
+$$
+
+**Étape 4. La projection et le résidu.**
+
+$$
+\hat y = \begin{pmatrix} 1{,}6 \\ 2{,}8 \\ 4{,}0 \\ 5{,}2 \\ 6{,}4 \end{pmatrix}, \qquad
+\hat e = y - \hat y = \begin{pmatrix} 0{,}4 \\ 0{,}2 \\ -1{,}0 \\ -0{,}2 \\ 0{,}6 \end{pmatrix} .
+$$
+
+**Étape 5. Le contrôle de l'orthogonalité (2.4).** La somme des résidus est $0{,}4 + 0{,}2 - 1 - 0{,}2 + 0{,}6 = 0$. Leur produit scalaire avec $x$ est $0{,}8 + 0{,}8 - 6 - 1{,}6 + 6 = 0$. Le résidu est bien perpendiculaire aux deux colonnes de $X$.
+
+**Étape 6. La matrice $H$.** Avec $\bar x = 6$ et $\sum (x_i - \bar x)^2 = 40$, son terme général est $h_{ij} = \tfrac15 + \tfrac{(x_i - 6)(x_j - 6)}{40}$ :
+
+$$
+H = \begin{pmatrix}
+0{,}6 & 0{,}4 & 0{,}2 & 0 & -0{,}2 \\
+0{,}4 & 0{,}3 & 0{,}2 & 0{,}1 & 0 \\
+0{,}2 & 0{,}2 & 0{,}2 & 0{,}2 & 0{,}2 \\
+0 & 0{,}1 & 0{,}2 & 0{,}3 & 0{,}4 \\
+-0{,}2 & 0 & 0{,}2 & 0{,}4 & 0{,}6
+\end{pmatrix}, \qquad \operatorname{tr}(H) = 0{,}6 + 0{,}3 + 0{,}2 + 0{,}3 + 0{,}6 = 2 = k .
+$$
+
+**Étape 7. L'ajustement.** $\text{SCR} = 0{,}16 + 0{,}04 + 1 + 0{,}04 + 0{,}36 = 1{,}6$ ; $\text{SCT} = 4 + 1 + 1 + 1 + 9 = 16$. Donc $R^2 = 1 - 1{,}6/16 = 0{,}9$ et $s^2 = 1{,}6/3 \approx 0{,}533$.
+
+**Lecture.** Sur 100 francs de revenu supplémentaire, 60 vont à l'alimentation. La constante est positive : la part alimentaire prédite passe de $0{,}4/2 + 0{,}6 = 80\ \%$ pour le ménage le plus pauvre à $0{,}4/10 + 0{,}6 = 64\ \%$ pour le plus riche.
+
+## La vérification dans trois langages {#sec-codes}
+
+Le même calcul est maintenant appliqué à **235 ménages ouvriers européens du XIX^e^ siècle**. Ces données ont été utilisées par @koenker1982, puis par @koenker2001. Chaque script suit les équations (2.6) à (2.10) sans aucun package d'économétrie.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="mco.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="mco.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="mco.jl"}
+:::
+:::
+
+Les trois langages donnent les mêmes dix chiffres significatifs. Seule la dernière ligne diffère : elle mesure l'orthogonalité (2.4), nulle en théorie, et ne contient que des erreurs d'arrondi de l'ordre de $10^{-16}$.
+
+**Pourquoi la décomposition QR ?** Les scripts n'inversent pas $X'X$ directement pour obtenir $\hat\beta$. Former $X'X$ élève au carré le conditionnement de $X$ (en norme 2), donc amplifie les erreurs d'arrondi quand les colonnes sont presque colinéaires. En écrivant $X = QR$, avec $Q'Q = I_k$ et $R$ triangulaire inversible, l'équation (2.5) devient $R\hat\beta = Q'y$. C'est la voie suivie par la fonction `lm` de R et par l'opérateur `\` de Julia pour une matrice rectangulaire ; `numpy.linalg.lstsq` utilise une décomposition en valeurs singulières.
+
+## L'interprétation économique {#sec-interpretation}
+
+![Dépense alimentaire et revenu de 235 ménages, avec la droite des moindres carrés.](../../commun/figures/engel){#fig-engel width=88%}
+
+La droite estimée est
+
+$$
+\widehat{\text{alimentation}} = 147{,}48 + 0{,}485 \times \text{revenu}, \qquad R^2 = 0{,}830, \qquad n = 235 .
+$$
+
+- **La pente.** Un franc de revenu en plus s'accompagne de 48,5 centimes de dépense alimentaire en plus, en moyenne dans cet échantillon.
+- **La constante.** Elle est positive et vaut plus de neuf fois son écart-type classique (15,96). La part alimentaire prédite diminue donc avec le revenu, conformément à la loi d'Engel. La valeur 147,48 n'est pas la dépense d'un ménage sans revenu : aucun ménage observé n'a un revenu inférieur à 377 francs.
+- **La précision.** L'écart-type classique de la pente est 0,0144. L'écart-type robuste HC1 est 0,0520, soit 3,6 fois plus. La figure montre pourquoi : la dispersion augmente avec le revenu, et H3 n'est pas crédible. C'est l'écart-type robuste qu'il faut publier.
+
+## Les limites {#sec-limites}
+
+1. **Une projection n'est pas une cause.** L'équation (2.4) vaut pour n'importe quelles données. Lire $\hat\beta_1$ comme un effet du revenu demande H2, qu'aucun calcul fait à partir de $\hat e$ ne peut vérifier : les résidus sont orthogonaux à $X$ *par construction*.
+2. **La taille du ménage est absente.** Si elle est liée au revenu et à la dépense alimentaire, la pente mélange les deux influences. Ce biais est étudié dans le volume D-DIA.
+3. **La moyenne ne dit pas tout.** Quand la dispersion augmente avec le revenu, la relation peut différer entre petits et gros consommateurs. C'est l'objet de la régression quantile, que @koenker2001 illustrent précisément avec ces données.
+4. **Quelques points pèsent lourd.** Le ménage le plus riche (4 958 francs) est très éloigné des autres ; son poids $h_{ii}$ dans la projection est élevé.
+
+## Exercices {#sec-exercices}
+
+::: {#exr-somme}
+## Application
+
+Avec les cinq ménages de la section « Le calcul à la main », on ajoute 1 à chaque $y_i$. Sans refaire l'étape 2, donner le nouveau $\hat\beta$, puis les nouveaux résidus.
+:::
+
+::: {#exr-unites}
+## Application
+
+On exprime le revenu en francs et non plus en centaines de francs, sans changer l'unité de $y$. Que deviennent $\hat\beta_0$, $\hat\beta_1$, $\hat y$ et $R^2$ ? Répondre d'abord par un argument géométrique.
+:::
+
+::: {#exr-levier}
+## Application
+
+Montrer que $0 \leq h_{ii} \leq 1$ pour tout $i$. Quel est le ménage au plus fort levier dans l'exemple à cinq ménages ?
+:::
+
+::: {#exr-fwl}
+## Avancé : théorème de Frisch-Waugh-Lovell
+
+On partage $X = (X_1 \; X_2)$ et $\hat\beta = (\hat\beta_1', \hat\beta_2')'$. Soit $M_1 = I_n - X_1(X_1'X_1)^{-1}X_1'$. Montrer que $\hat\beta_2 = (X_2'M_1X_2)^{-1}X_2'M_1y$, et que les résidus de la régression complète sont ceux de la régression de $M_1y$ sur $M_1X_2$.
+:::
+
+::: {#exr-invariance}
+## Avancé
+
+Soit $A$ une matrice $k \times k$ inversible. Montrer que remplacer $X$ par $XA$ ne change ni $\hat y$ ni $\hat e$. En déduire l'exercice sur les unités.
+:::
+
+## Corrigés {#sec-corriges}
+
+**@Exr-somme.** Le vecteur $y$ devient $y + \mathbf 1$, et $\mathbf 1$ est la première colonne de $X$. D'après (2.6), $\hat\beta$ augmente de $(X'X)^{-1}X'\mathbf 1 = (1, 0)'$. Le nouveau vecteur est donc $(1{,}4\,;\ 0{,}6)'$. Les résidus sont inchangés, car $M\mathbf 1 = 0$.
+
+**@Exr-unites.** Multiplier la colonne $x$ par 100 ne change pas l'espace $\mathcal C(X)$. La projection $\hat y$, les résidus et $R^2$ sont donc inchangés. Comme $\hat\beta_1 x$ doit rester le même, $\hat\beta_1$ est divisé par 100, soit 0,006 ; $\hat\beta_0 = 0{,}4$ ne change pas.
+
+**@Exr-levier.** Comme $H = H'H$, on a $h_{ii} = \sum_j h_{ij}^2 = h_{ii}^2 + \sum_{j \neq i} h_{ij}^2 \geq h_{ii}^2 \geq 0$. Donc $h_{ii} \geq 0$ et $h_{ii}(1 - h_{ii}) \geq 0$, d'où $h_{ii} \leq 1$. Dans l'exemple, les ménages 1 et 5, aux revenus extrêmes, ont le plus fort levier : 0,6.
+
+**@Exr-fwl.** Partons de $y = X_1\hat\beta_1 + X_2\hat\beta_2 + \hat e$. On multiplie à gauche par $M_1$. On a $M_1X_1 = 0$, et $M_1\hat e = \hat e$ puisque $X_1'\hat e = 0$. Donc
+$$
+M_1y = M_1X_2\hat\beta_2 + \hat e .
+$$
+On multiplie par $X_2'$. Comme $X_2'\hat e = 0$, il vient $X_2'M_1y = X_2'M_1X_2\,\hat\beta_2$. La matrice $X_2'M_1X_2 = (M_1X_2)'(M_1X_2)$ est inversible : si $M_1X_2c = 0$, alors $X_2c$ appartient à $\mathcal C(X_1)$, donc $c = 0$ d'après H1. On obtient la formule annoncée. Comme $(M_1X_2)'\hat e = X_2'M_1\hat e = X_2'\hat e = 0$, l'égalité ci-dessus est la décomposition des moindres carrés de $M_1y$ sur $M_1X_2$ : les résidus sont les mêmes. Le résultat remonte à @frisch1933 pour une tendance linéaire ; @lovell1963 l'a étendu.
+
+**@Exr-invariance.** Tout vecteur $XAc$ s'écrit $X(Ac)$, et tout $Xc$ s'écrit $XA(A^{-1}c)$ : $\mathcal C(XA) = \mathcal C(X)$. La projection sur un même espace est la même, donc $\hat y$ et $\hat e$ ne changent pas. Le changement d'unité est le cas $A = \operatorname{diag}(1, 100)$.
+
+## Synthèse {#sec-synthese}
+
+| Idée | Écriture | Condition |
+|:----|:----|:--|
+| Le résidu est perpendiculaire aux régresseurs | $X'\hat e = 0$ | aucune |
+| La solution est unique | $\hat\beta = (X'X)^{-1}X'y$ | H1 |
+| L'ajustement est une projection | $\hat y = Hy$, $H^2 = H = H'$ | H1 |
+| L'estimateur est sans biais | $\mathbb E(\hat\beta \mid X) = \beta$ | H1, H2 |
+| La variance classique est valable | $s^2(X'X)^{-1}$ | H1, H2, H3 |
+
+: Ce qu'il faut retenir, et sous quelle condition {tbl-colwidths="[44,34,22]"}

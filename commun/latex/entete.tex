@@ -1,0 +1,45 @@
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+\usepackage{scrlayer-scrpage}
+\usepackage{unicode-math}
+\usepackage{fvextra}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs,longtable,array,microtype}
+% Polices appelées par nom de fichier ; repli sur Latin Modern si Libertinus est absente.
+\IfFontExistsTF{LibertinusSerif-Regular.otf}{%
+  \setmainfont{LibertinusSerif}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]%
+  \setsansfont{LibertinusSans}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic]%
+  \setmathfont{LibertinusMath-Regular.otf}}{}
+% Césure française sans babel : motifs chargés directement par LuaTeX.
+\AtBeginDocument{\directlua{
+  local p = kpse.find_file("hyph-fr.pat.txt", "tex") or kpse.find_file("hyph-fr.pat.txt")
+  if p then local f = io.open(p); local s = f:read("*a"); f:close()
+    local l = lang.new(); l:patterns(s); tex.language = l:id() end}%
+  \lccode`\'=`\'\lccode`\’=`\’\lefthyphenmin=2\righthyphenmin=3}
+\definecolor{bouteille}{HTML}{1E4D3E}
+\definecolor{laiton}{HTML}{9A7420}
+\definecolor{encre}{HTML}{16241F}
+\definecolor{cinabre}{HTML}{9A3B2E}
+\definecolor{ardoise}{HTML}{3D4F60}
+\definecolor{fondvert}{HTML}{EEF4F1}
+\definecolor{fondardoise}{HTML}{F1F3F6}
+\definecolor{fondlaiton}{HTML}{FAF5E8}
+\addtokomafont{disposition}{\color{bouteille}}
+\addtokomafont{pagehead}{\normalfont\small\sffamily\color{ardoise}}
+\addtokomafont{pagefoot}{\normalfont\small\sffamily}
+\setlength{\emergencystretch}{2.5em}
+\tcbset{enonce/.style={enhanced,breakable,colback=#1!6!white,colframe=#1,boxrule=0pt,leftrule=3pt,arc=0pt,outer arc=0pt,left=9pt,right=9pt,top=5pt,bottom=5pt,before skip=11pt,after skip=11pt}}
+\newtcolorbox{cadreentree}[1]{enhanced,breakable,colback=fondardoise,colframe=ardoise,boxrule=.5pt,arc=1pt,title={#1},fonttitle=\sffamily\small\bfseries,left=6pt,right=6pt,top=1pt,bottom=1pt,before skip=11pt,after skip=0pt}
+\newtcolorbox{cadresortie}[1]{enhanced,breakable,colback=white,colframe=laiton,boxrule=.5pt,arc=1pt,title={#1},fonttitle=\sffamily\small\bfseries,left=6pt,right=6pt,top=1pt,bottom=1pt,before skip=3pt,after skip=11pt}
+\AtBeginDocument{%
+  \hypersetup{colorlinks=true,linkcolor=bouteille,citecolor=bouteille,urlcolor=cinabre}%
+  \RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,fontsize=\footnotesize}%
+  \ifcsname Highlighting\endcsname\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\},fontsize=\footnotesize}\fi
+  \ifcsname theorem\endcsname\tcolorboxenvironment{theorem}{enonce=cinabre}\fi
+  \ifcsname proposition\endcsname\tcolorboxenvironment{proposition}{enonce=cinabre}\fi
+  \ifcsname definition\endcsname\tcolorboxenvironment{definition}{enonce=bouteille}\fi
+  \ifcsname example\endcsname\tcolorboxenvironment{example}{enonce=laiton}\fi
+  \ifcsname exercise\endcsname\tcolorboxenvironment{exercise}{enonce=ardoise}\fi
+  \renewcommand{\contentsname}{Table des matières}%
+  \renewcommand{\figurename}{Figure}\renewcommand{\tablename}{Tableau}%
+  \providecommand{\chaptername}{}\renewcommand{\chaptername}{Chapitre}%
+  \renewcommand{\bibname}{Bibliographie}\providecommand{\proofname}{}\renewcommand{\proofname}{Démonstration}}

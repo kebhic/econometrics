@@ -1,0 +1,79 @@
+## Le principe : séparer le calcul de la composition
+
+![Du code écrit à l'archive citable.](../commun/figures/flux){#fig-flux width=100%}
+
+D'ordinaire, un document Quarto exécute son code pendant la compilation. Avec trois langages, il faudrait R, Python, Julia et leurs passerelles, installés et compatibles, pour corriger une virgule. Ici, les deux étapes sont séparées.
+
+1. `outils/executer_codes.py` lance les scripts, enregistre leurs sorties, et **compare les résultats des langages** à $10^{-8}$ près.
+2. Quarto compose le texte en lisant les scripts et les sorties enregistrées. Il ne calcule rien.
+
+Trois avantages en découlent. Un poste modeste suffit pour compiler. Le site se construit en ligne sans installer R ni Julia. Enfin, une divergence entre langages arrête la production au lieu de passer inaperçue.
+
+Le prix à payer est une discipline : après toute modification d'un script, il faut relancer l'étape 1.
+
+## Le partage des langages
+
+Chaque langage a un rôle, choisi pour ce qu'il fait le mieux et pour ce que les étudiants utiliseront.
+
+| Rôle | R | Python | Julia |
+|:----|:--:|:--:|:--:|
+| Noyau du calcul, sans package | oui | oui | oui |
+| Packages d'économétrie | par défaut | par défaut | si un package maintenu existe |
+| Apprentissage profond | en complément | par défaut | en complément |
+| Simulation intensive | oui | oui | par défaut |
+| Bibliothèque J, le langage lui-même | J-RRR | J-PYT | J-JUL |
+
+: Qui fait quoi {tbl-colwidths="[43,19,19,19]"}
+
+Le registre fixe les langages de chaque volume. Les trois ne sont exigés que là où la comparaison apprend quelque chose. Google Colab propose des environnements d'exécution pour Python, R et Julia [@colab] : c'est la solution de repli pour les calculs lourds.
+
+## Les produits
+
+| Produit | Outil | Règle |
+|:---|:----|:------|
+| Site | Quarto, HTML | recompilé en entier ; aucun calcul |
+| Manuel PDF | Quarto, LuaLaTeX, classe `scrbook` | un projet autonome par volume |
+| Beamer | Quarto, Beamer | profils `clair` et `sombre` d'une même source |
+| Figures | TikZ et PGFPlots | une source `.tex`, exportée en PDF et en SVG |
+| Animations | Manim | script dans `manuels/<volume>/animations/`, vidéo hors dépôt |
+| Vidéos | YouTube | page de la ressource : objectif, scénario, durée, lien |
+
+: Chaîne de production {tbl-colwidths="[18,34,48]"}
+
+## Où vivent les fichiers
+
+Les limites à respecter sont celles-ci. Un site GitHub Pages publié ne peut pas dépasser 1 Go, avec une limite souple de 100 Go de trafic par mois [@githubpages]. Un fichier joint à une *release* doit rester sous 2 Gio, sans plafond de taille totale ni de trafic [@githubreleases]. Git LFS ne fonctionne pas avec GitHub Pages [@githublfs]. Zenodo accepte 50 Go et 100 fichiers par dépôt [@zenodo].
+
+| Contenu | Emplacement | Seuil |
+|:----|:-----|:----|
+| Sources, registres, scripts | dépôt Git | fichiers texte |
+| Petits jeux de données | dépôt, dossier du volume | moins de 1 Mo |
+| PDF légers | site, `telechargements/` | moins de 5 Mo |
+| Manuels complets | GitHub Releases | plus de 5 Mo |
+| Données volumineuses | Zenodo, avec DOI | plus de 1 Mo |
+| Vidéos et animations | YouTube ; copie dans une *release* | toutes |
+
+: Emplacement de chaque type de fichier {tbl-colwidths="[34,42,24]"}
+
+Le budget interne du site est fixé à **300 Mo**, soit moins d'un tiers de la limite.
+
+## Compiler
+
+```text
+python outils/verifier.py          contrôle les registres
+python outils/generer.py           produit pages, tables et catalogue
+python outils/executer_codes.py d-reg
+python outils/construire.py        PDF, puis site complet
+```
+
+Les trois premiers scripts n'utilisent que la bibliothèque standard de Python, version 3.11 ou plus. Les fichiers générés sont versionnés : `quarto render` suffit donc à recompiler le site sur une machine sans Python.
+
+## Publier
+
+La branche `main` contient les sources. La branche `gh-pages` contient le site compilé, et elle seule est servie par GitHub Pages. Publier revient à remplacer le contenu de `gh-pages` ; revenir en arrière, à reprendre une version antérieure.
+
+L'adresse de départ est `https://kebhic.github.io/econometrics/`. Tous les liens internes sont relatifs : le site pourra être déplacé sous un domaine personnel sans être réécrit.
+
+## Pérennité
+
+Chaque version majeure est archivée sur Zenodo, qui attribue un DOI. Les sources sont du texte ; les formats de sortie sont ouverts. Si GitHub, Quarto ou YouTube disparaissait, le contenu resterait lisible et recompilable par d'autres moyens.

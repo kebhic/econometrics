@@ -1,0 +1,69 @@
+## Ce qui est insuffisant dans la proposition initiale
+
+L'arborescence proposée est lisible, mais elle poserait cinq problèmes en grandissant.
+
+1. **Elle mélange deux classements** : par discipline (01 à 13) et par support (`14-videos-and-animations`, `15-datasets-and-notebooks`). Le diaporama d'un chapitre serait loin de son manuel et de son code.
+2. **Elle numérote les dossiers.** Insérer une discipline obligerait à renuméroter, donc à casser les liens.
+3. **Elle n'a pas de registre.** L'état du projet ne serait lisible que dans la mémoire de l'auteur.
+4. **Elle n'isole pas ce qui est commun** : styles, filtres, notations seraient recopiés d'un manuel à l'autre.
+5. **Elle ne sépare pas la source du produit**, alors que la vision le demande.
+
+## L'arborescence retenue
+
+```text
+econometrics/
+├── README.md, LICENSE.md, CONTRIBUTING.md, CHANGELOG.md, CITATION.cff
+├── _quarto.yml            configuration du site
+├── index.qmd              page d'accueil
+│
+├── registre/              SOURCE DE VÉRITÉ : ce qui existe, ce qui est prévu
+│   ├── bibliotheques.toml     13 bibliothèques et leurs frontières
+│   ├── volumes.toml           51 volumes, chapitres, prérequis, statuts
+│   ├── modules.toml           232 modules et leur volume propriétaire
+│   ├── ressources.toml        ressources produites et leurs contrôles
+│   ├── heritage.toml          documents des sites de cours à reprendre
+│   └── donnees.toml           jeux de données : source, licence, nature
+│
+├── manuels/               UN VOLUME = UN DOSSIER, avec tous ses formats
+│   └── d-reg/
+│       ├── _quarto.yml        projet Quarto autonome (le livre)
+│       ├── chapitres/         le texte, écrit une seule fois
+│       ├── code/              scripts R, Python, Julia et sorties/
+│       ├── donnees/           petits fichiers CSV documentés
+│       └── beamer/            une source, deux profils : clair, sombre
+│
+├── lecture/               pages du site qui incluent les chapitres
+├── bibliotheques/         pages générées depuis le registre
+├── gouvernance/           charte, cartographie, décisions, suivi
+├── dossier/               le dossier fondateur en PDF
+├── commun/                styles, filtres, polices, figures partagées
+├── bibliographie/         references.bib
+├── outils/                vérifier, générer, exécuter, construire
+└── telechargements/       petits PDF publiés avec le site
+```
+
+Un dossier n'est créé que lorsqu'il a un contenu. Aujourd'hui, `manuels/` contient un seul volume. Les cinquante autres existent dans le registre, pas sous forme de dossiers vides.
+
+## La nomenclature
+
+L'identifiant est **permanent**. Les titres, les dossiers et l'ordre des chapitres peuvent changer ; lui, non.
+
+| Objet | Forme | Exemple |
+|:---|:----|:-----|
+| Bibliothèque | une lettre | `D` |
+| Volume | lettre, tiret, sigle de trois lettres | `D-REG` |
+| Ressource | volume, type, chapitre s'il y a lieu | `D-REG-BEA-02` |
+| Décision | `DEC-` et trois chiffres | `DEC-002` |
+| Clé bibliographique | premier auteur et année | `white1980` |
+
+: Règles de nommage {tbl-colwidths="[25,45,30]"}
+
+Les types de ressources sont : `MAN` manuel, `BEA` diaporama, `SER` série d'exercices, `FIC` fiche de synthèse, `COD` code, `CAR` carnet Colab, `ANI` animation, `VID` vidéo, `QCM` questionnaire, `ETU` étude de cas.
+
+Les fichiers et dossiers s'écrivent en minuscules, sans accent ni espace, avec des tirets. Ces règles évitent des erreurs entre Windows, qui ignore la casse, et GitHub, qui la respecte.
+
+## Une source, plusieurs produits
+
+Le texte d'un chapitre est écrit **une seule fois**, dans `manuels/<volume>/chapitres/`. La page du site et le manuel PDF l'incluent. Corriger une démonstration la corrige partout.
+
+Le même principe vaut pour les sites de cours. Ils garderont leur identité, leur progression et leurs évaluations, mais renverront vers les volumes de cette bibliothèque pour la matière commune.
