@@ -228,6 +228,51 @@
       trace(2);
     },
 
+    /* marché : offre q = c p + uo et demande q = 10 - a p + ud ; la pente estimée est la moyenne pondérée (1.6) */
+    marche(fig) {
+      const W = 560, H = 400, g = 40, b = 48, h0 = 34, A = 10, px = v => g + v / A * (W - g - 14), py = v => H - b - v / A * (H - b - h0);
+      const svg = cadre(fig, W, H, "Points d'équilibre d'un marché, avec l'offre moyenne, la demande moyenne et la droite estimée");
+      for (let k = 0; k <= A; k += 2) { el("line", { x1: px(k), x2: px(k), y1: h0, y2: H - b, class: k ? "grille" : "axe" }, svg); el("line", { x1: g, x2: W - 14, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, px(k), H - b + 16, fr(k, 0), { "text-anchor": "middle" }); if (k) txt(svg, g - 6, py(k) + 4, fr(k, 0), { "text-anchor": "end" }); }
+      txt(svg, W - 14, H - 9, "prix", { "text-anchor": "end" }); txt(svg, g + 6, 20, "quantité");
+      const coupe = el("clipPath", { id: "coupe-marche" }, svg); el("rect", { x: g, y: h0, width: W - g - 14, height: H - b - h0 }, coupe);
+      const Z = el("g", { "clip-path": "url(#coupe-marche)" }, svg), G = el("g", { class: "points" }, Z), D = el("line", { class: "vrai" }, Z), O = el("line", { class: "reference" }, Z), c = el("line", { class: "droite" }, Z), tD = txt(svg, 0, 0, "demande", { "text-anchor": "end" }), tO = txt(svg, 0, 0, "offre", { "text-anchor": "end" });
+      let h = 20261223; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; }, z = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
+      const n = 200, T = Array.from({ length: n }, () => [z(), z()]), C = T.map(() => el("circle", { r: 2.6 }, G)), d = commandes(fig); let sd = 1.5, so = 0.5, a = 1, k = 1;
+      curseur(d, "Chocs de demande", 0, 2, 0.1, 1.5, 1, v => { sd = v; trace(); });
+      curseur(d, "Chocs d'offre", 0, 2, 0.1, 0.5, 1, v => { so = v; trace(); });
+      curseur(d, "Baisse de la demande si le prix monte de 1", 0.2, 2, 0.1, 1, 1, v => { a = v; trace(); });
+      const o = sortie(d);
+      function trait(l, f) { Object.entries({ x1: px(0), y1: py(f(0)), x2: px(A), y2: py(f(A)) }).forEach(([q, v]) => l.setAttribute(q, v)); }
+      function trace() {
+        const X = T.map(([e, f]) => 5 + (sd * e - so * f) / (a + k)), Y = T.map(([e, f]) => 5 + (k * sd * e + a * so * f) / (a + k)), mx = X.reduce((s, v) => s + v, 0) / n, my = Y.reduce((s, v) => s + v, 0) / n;
+        let xx = 0, xy = 0; X.forEach((v, i) => { xx += (v - mx) ** 2; xy += (v - mx) * (Y[i] - my); C[i].setAttribute("cx", px(v).toFixed(1)); C[i].setAttribute("cy", py(Y[i]).toFixed(1)); });
+        const fD = p => 5 - a * (p - 5), fO = p => 5 + k * (p - 5); trait(D, fD); trait(O, fO);
+        const xD = Math.min(9.7, 5 + 4.2 / a); tD.setAttribute("x", px(xD) - 14); tD.setAttribute("y", Math.min(H - b - 6, py(fD(xD)) + (a < 0.6 ? 20 : 4))); tO.setAttribute("x", px(9.2) - 14); tO.setAttribute("y", py(fO(9.2)) + 4);
+        if (sd + so === 0) { c.setAttribute("display", "none"); o.textContent = "Sans aucun choc, tous les jours se ressemblent : un seul point, et aucune droite à estimer."; return; }
+        c.removeAttribute("display"); const m = xy / xx, t = (k * sd * sd - a * so * so) / (sd * sd + so * so); trait(c, p => my + m * (p - mx));
+        o.textContent = `Vraie demande : pente ${fr(-a, 1)}. Vraie offre : pente ${fr(k, 1)}. Pente estimée sur 200 jours : ${fr(m, 2)}. Valeur donnée par la formule : ${fr(t, 2)}. ${so === 0 ? "Seule la demande bouge : les points dessinent l'offre." : sd === 0 ? "Seule l'offre bouge : les points dessinent la demande." : "La droite n'est ni l'offre, ni la demande."}`;
+      }
+      trace();
+    },
+
+    /* sens de l'erreur selon la source d'endogénéité, formules (1.2) à (1.8) */
+    sens(fig) {
+      const d = commandes(fig), M = "La pente estimée est trop grande.", m = "La pente estimée est trop petite.", algebre = " « Petite » et « grande » tiennent compte du signe : -3 est plus petit que -1.".replaceAll("-", "\u2212");
+      const S = {
+        omise: ["Une variable est oubliée", "Effet de la variable oubliée sur y", ["positif", "négatif"], "Lien entre la variable oubliée et x", ["positif", "négatif"], (p, q) => (p === q ? M : m) + algebre, "Ajoutez la variable si vous l'avez. Sinon, mesurez la force qu'elle devrait avoir (chapitre 6 du volume Diagnostics), ou cherchez un instrument."],
+        mesure: ["x est mal mesurée, au hasard", "Signe du vrai effet de x", ["positif", "négatif"], "", [], p => (p ? m : M) + " L'effet est tiré vers zéro." , "Cherchez une deuxième mesure indépendante (chapitre 6 du volume Diagnostics)."],
+        retour: ["y agit aussi sur x", "Effet de y sur x", ["positif", "négatif"], "", [], p => (p ? M : m) + algebre, "Écrivez les deux équations. Cherchez ce qui fait bouger x sans agir directement sur y."],
+        choix: ["Les gens choisissent ou sont choisis", "Sans le programme, les participants auraient eu un résultat", ["plus élevé que les autres", "plus faible que les autres"], "", [], p => (p ? "Le programme paraît meilleur qu'il n'est." : "Le programme paraît moins bon qu'il n'est. Il peut même sembler nuisible."), "Cherchez un tirage au sort, une règle ou une date qui décide à la place des gens. Faites un placebo sur le résultat d'avant."],
+        passe: ["Le modèle contient le passé de y", "Mémoire de l'erreur", ["positive", "négative"], "", [], p => (p ? "La mémoire de y est surestimée." : "La mémoire de y est sous-estimée."), "Testez l'autocorrélation des résidus et ajoutez des retards (chapitre 3 du volume Diagnostics)."]
+      };
+      const liste = (nom, choix, f) => { const l = document.createElement("label"), s = document.createElement("span"), e = document.createElement("select"); l.className = "champ"; s.textContent = nom; l.append(s, e); d.appendChild(l); const met = (n, c) => { s.textContent = n; e.replaceChildren(...c.map(([v, t]) => new Option(t, v))); l.hidden = !c.length; }; met(nom, choix); e.addEventListener("change", f); return [e, met]; };
+      const [A, ] = liste("D'où vient le problème ?", Object.entries(S).map(([k, v]) => [k, v[0]]), () => prepare()), [B, metB] = liste("", [], () => trace()), [E, metE] = liste("", [], () => trace()), o = sortie(d);
+      const oui = c => c.map((t, i) => [i ? "0" : "1", t]);
+      function prepare() { const s = S[A.value]; metB(s[1], oui(s[2])); metE(s[3], oui(s[4])); trace(); }
+      function trace() { const s = S[A.value]; o.textContent = `${s[5](B.value === "1", E.value === "1")} Que faire ? ${s[6]}`; }
+      prepare();
+    },
+
     /* recherche : loi exacte du plus grand |t| parmi m tests indépendants sans aucun effet */
     recherche(fig) {
       const W = 560, H = 280, b = 40, A = 5, px = v => 14 + v / A * (W - 28), svg = cadre(fig, W, H, "Densité du plus grand t en valeur absolue quand on essaie plusieurs variables inutiles ; la partie au-delà du seuil habituel est colorée");

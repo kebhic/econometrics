@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.18.0, 23 décembre 2026
+
+- **Volume D-END ouvert**, « Endogénéité et variables instrumentales ». Chapitre 1, « Sources d'endogénéité » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Nouveau jeu de données : une formation professionnelle évaluée par tirage au sort, puis avec une enquête (LaLonde, 1986 ; Dehejia et Wahba, 1999).
+- Figure interactive « Ni l'offre, ni la demande » et outil « Dans quel sens votre estimation se trompe-t-elle ? ».
+- Le volume D-DIA renvoie au volume suivant.
+
 ## 0.17.0, 23 décembre 2026
 
 - D-DIA, chapitre 8, « Sélection de modèles et inférence après sélection », sur la croissance de 90 pays : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

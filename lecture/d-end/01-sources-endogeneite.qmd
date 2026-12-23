@@ -1,0 +1,64 @@
+---
+title: "Sources d'endogénéité"
+subtitle: "[Endogénéité et variables instrumentales](index.qmd), chapitre 1 sur 8. Première version, en attente de relecture."
+description: "Pourquoi une bonne régression peut-elle donner un effet du mauvais signe ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-END-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-END-BEA-01-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-END-BEA-01-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-end/carnets/01-sources-endogeneite-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-end/carnets/01-sources-endogeneite-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-end/carnets/01-sources-endogeneite-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-01">fiche de révision</a></li></ul></div>
+```
+
+{{< include ../../manuels/d-end/chapitres/_01-sources-endogeneite.qmd >}}
+
+## Vérifiez vos acquis {#sec-01-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. On trace les résidus contre <span class="math inline">\(x\)</span> : leur corrélation est nulle. Que peut-on dire de l'endogénéité de <span class="math inline">\(x\)</span> ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Il n'y en a pas</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Rien : cette corrélation est nulle par construction</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Il y en a sûrement</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Sur un marché, la demande bouge beaucoup et l'offre ne bouge pas. Que dessine la droite de la quantité sur le prix ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>L'offre</span></label><label><input type="radio" name="quiz-2" value="2"> <span>La demande</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Une droite plate</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Un programme aide surtout des gens qui auraient gagné moins que les autres. Que fait une simple comparaison ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Elle surestime l'effet</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Elle donne le bon effet si l'échantillon est grand</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Elle sous-estime l'effet, et peut changer son signe</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. On trouve un « effet » d'une formation sur le revenu d'avant la formation. Que faut-il conclure ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>La formation agit très vite</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Les deux groupes étaient déjà différents</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Il faut plus d'observations</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Rien : cette corrélation est nulle par construction.</strong> <span class="pourquoi">Les moindres carrés imposent <span class="math inline">\(X'e = 0\)</span>, que <span class="math inline">\(x\)</span> soit exogène ou non.</span></li><li><strong>L'offre.</strong> <span class="pourquoi">Dans (1.6), le poids de l'offre est <span class="math inline">\(\sigma_d^2/(\sigma_d^2 + \sigma_o^2) = 1\)</span> : la demande se déplace le long de l'offre.</span></li><li><strong>Elle sous-estime l'effet, et peut changer son signe.</strong> <span class="pourquoi">Le biais de sélection est négatif. Il ne diminue pas quand l'échantillon grandit.</span></li><li><strong>Les deux groupes étaient déjà différents.</strong> <span class="pourquoi">Cet effet est impossible. C'est un placebo qui échoue : la comparaison est mauvaise.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-01-figure}
+
+### Ni l'offre, ni la demande
+
+```{=html}
+<figure class="demo" id="demo-marche" data-demo="marche"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Deux cents jours d'un marché simulé, avec les mêmes tirages à chaque réglage. En tirets rouges, la demande moyenne ; en tirets gris, l'offre moyenne ; en trait plein, la droite des moindres carrés. Mettez les chocs d'offre à zéro : les points se placent sur l'offre. Faites ensuite l'inverse.</figcaption></figure>
+```
+
+### Dans quel sens votre estimation se trompe-t-elle ?
+
+```{=html}
+<figure class="demo" id="demo-sens" data-demo="sens"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Choisissez la source du problème, puis répondez à la question. Les réponses suivent les formules du chapitre. Elles valent quand il y a une seule source et quand x est la seule variable du modèle. Dans les autres cas, le sens peut changer.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Sources d&#x27;endogénéité. Dans <cite>Endogénéité et variables instrumentales</cite> (D-END, chapitre 1, version 0.1.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-end/01-sources-endogeneite.html">https://kebhic.github.io/econometrics/lecture/d-end/01-sources-endogeneite.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dend_01,
+  author    = {Kebieche, Hicham},
+  title     = {Sources d'endogénéité},
+  booktitle = {Endogénéité et variables instrumentales},
+  chapter   = {1},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.1.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-end/01-sources-endogeneite.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+```

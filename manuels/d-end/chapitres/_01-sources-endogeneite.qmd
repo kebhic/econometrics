@@ -1,0 +1,407 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- définir l'endogénéité, et dire pourquoi les résidus ne la montrent jamais ;
+- reconnaître ses cinq sources dans un problème économique ;
+- prévoir dans quel sens une estimation se trompe ;
+- utiliser un faux effet pour découvrir un problème.
+:::
+
+## Le problème économique {#sec-01-probleme}
+
+Une formation aide-t-elle des chômeurs à gagner plus ? La question se pose pour tout programme d'aide à l'emploi, en Algérie comme ailleurs.
+
+Aux États-Unis, dans les années 1970, un programme a répondu de la meilleure façon : on a **tiré au sort** les hommes à former parmi les candidats. En 1978, les formés gagnent en moyenne **1 794 dollars de plus** dans l'année que les autres candidats.
+
+Mais un tirage au sort est rare. D'habitude, on compare les formés à des gens ordinaires, pris dans une enquête. @lalonde1986 a eu l'idée de le faire avec les **mêmes** formés. Résultat : ils gagnent **8 498 dollars de moins**. La formation semble appauvrir.
+
+Les données sont bonnes, le calcul est juste, l'échantillon est grand. Et la réponse est fausse, jusqu'au signe. Ce chapitre explique pourquoi. Le mot est **endogénéité** (*endogeneity*).
+
+## Le modèle {#sec-01-modele}
+
+On étudie l'effet d'une variable $x$ sur un résultat $y$. Pour alléger, les variables sont centrées :
+
+$$
+y = \beta x + u .
+\tag{1.1}
+$$
+
+Le paramètre $\beta$ répond à une question précise : **de combien $y$ changerait-il si l'on changeait $x$ d'une unité, sans toucher au reste ?** C'est un effet causal. L'erreur $u$ contient tout ce qui agit sur $y$ en dehors de $x$ : le talent, la santé, la chance.
+
+- $x$ est **exogène** si $\operatorname{Cov}(x, u) = 0$.
+- $x$ est **endogène** si $\operatorname{Cov}(x, u) \neq 0$ : ceux qui ont beaucoup de $x$ sont aussi différents pour d'autres raisons.
+
+Avec plusieurs variables, on écrit $y = X\beta + u$, et l'exogénéité s'écrit $\mathbb E(X_i u_i) = 0$ :
+
+$$
+\mathbb E\begin{pmatrix} u_i \\ x_{i1}u_i \\ \vdots \\ x_{ik}u_i \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \\ \vdots \\ 0 \end{pmatrix} .
+$$
+
+Il suffit qu'**une seule** ligne ne soit pas nulle pour que l'estimation soit fausse.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $\beta$ | effet causal cherché |
+| $b^*$ | pente vers laquelle tendent les moindres carrés |
+| $p,\ q$ | prix et quantité sur un marché |
+| $a,\ c$ | réaction de la demande et de l'offre au prix, toutes deux positives |
+| $u_d,\ u_o$ | chocs de demande et chocs d'offre, de variances $\sigma_d^2$ et $\sigma_o^2$ |
+| $y_1,\ y_0$ | résultat d'une personne avec et sans le programme |
+| $\rho,\ \varphi$ | mémoire de $y$, mémoire de l'erreur |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-01-hypotheses}
+
+| Hypothèse | Rôle |
+|:----|:------|
+| observations tirées de la même population, moments finis | les moyennes de l'échantillon tendent vers les vraies |
+| $\operatorname{Var}(x) > 0$ | la pente existe |
+| $\operatorname{Cov}(x, u) = 0$ | **c'est elle qui tombe** ; dans D-REG, elle était contenue dans H2 |
+
+: Ce que l'on garde, et ce que l'on perd {tbl-colwidths="[44,56]"}
+
+La dernière hypothèse n'est pas une propriété des données. C'est une affirmation sur le monde. On la défend par un raisonnement économique, pas par un test sur les résidus. La proposition suivante dit pourquoi.
+
+## La méthode {#sec-01-methode}
+
+### Un mal invisible
+
+::: {#prp-invisible}
+## Les résidus ne montrent rien
+
+Les résidus $e$ des moindres carrés vérifient toujours $X'e = 0$, que les variables soient exogènes ou non. De plus, **toute** valeur de $\beta$ est compatible avec les données : il suffit de choisir l'erreur qui va avec.
+:::
+
+::: {.proof}
+L'estimateur vérifie $X'X\hat\beta = X'y$, donc $X'e = X'(y - X\hat\beta) = 0$ : c'est de l'algèbre, sans aucune hypothèse. Pour le second point, prenons une valeur $\beta$ quelconque et posons $u = y - X\beta$. L'équation $y = X\beta + u$ est vraie pour chaque observation. Rien dans $(y, X)$ ne permet de dire que ce $u$ n'est pas le bon.
+:::
+
+Tracer les résidus contre $x$ est utile pour voir une courbe ou une variance qui change. Pour l'endogénéité, cela ne sert à rien : la corrélation est **exactement nulle, par construction**.
+
+### Vers quoi tend la pente
+
+::: {#prp-limite}
+## Le biais d'endogénéité
+
+Quand le nombre d'observations grandit, la pente des moindres carrés tend vers
+
+$$
+b^* = \beta + \frac{\operatorname{Cov}(x, u)}{\operatorname{Var}(x)} .
+\tag{1.2}
+$$
+
+Avec plusieurs variables,
+
+$$
+b^* = \beta + \mathbb E(X_iX_i')^{-1}\,\mathbb E(X_iu_i) .
+\tag{1.3}
+$$
+:::
+
+::: {.proof}
+La pente estimée est $\frac{\sum x_iy_i}{\sum x_i^2} = \beta + \frac{\frac1n\sum x_iu_i}{\frac1n\sum x_i^2}$. Par la loi des grands nombres, le numérateur tend vers $\operatorname{Cov}(x, u)$ et le dénominateur vers $\operatorname{Var}(x) > 0$. Pour (1.3), le calcul est le même avec $\hat\beta = \beta + \big(\frac1nX'X\big)^{-1}\frac1nX'u$.
+:::
+
+Deux conséquences.
+
+1. **Le biais ne diminue pas avec $n$.** Un million d'observations donnent une réponse fausse et très précise.
+2. **Le mal se propage.** Dans (1.3), la matrice inverse mélange les lignes. Une seule variable endogène peut fausser le coefficient de toutes les autres (exercice 4).
+
+Tout se ramène donc à une question : **d'où vient $\operatorname{Cov}(x, u)$ ?** Il y a cinq sources. Les deux premières ont été étudiées au chapitre 6 du volume D-DIA : la **variable omise** et l'**erreur de mesure**. Voici les trois autres.
+
+### La simultanéité : quand les deux décident ensemble
+
+Sur un marché, le prix ne tombe pas du ciel. Il s'ajuste jusqu'à ce que l'offre égale la demande. Notons les écarts à la moyenne :
+
+$$
+\text{demande :}\quad q = -a\,p + u_d ,
+\tag{1.4}
+$$
+
+$$
+\text{offre :}\quad q = c\,p + u_o .
+\tag{1.5}
+$$
+
+On observe seulement le point de rencontre, un par jour. On résout les deux équations :
+
+$$
+\begin{pmatrix} 1 & a \\ 1 & -c \end{pmatrix}\begin{pmatrix} q \\ p \end{pmatrix} = \begin{pmatrix} u_d \\ u_o \end{pmatrix}
+\quad\Longrightarrow\quad
+p = \frac{u_d - u_o}{a + c} , \qquad q = \frac{c\,u_d + a\,u_o}{a + c} .
+$$
+
+Le prix contient $u_d$. **Il est donc corrélé avec l'erreur de la demande.** Un jour de fête, la demande monte, et le prix monte avec elle.
+
+::: {#prp-marche}
+## La droite des moindres carrés n'est ni l'offre, ni la demande
+
+Si $u_d$ et $u_o$ ne sont pas corrélés, la pente de $q$ sur $p$ tend vers
+
+$$
+b^* = \frac{\sigma_d^2}{\sigma_d^2 + \sigma_o^2}\;c \;+\; \frac{\sigma_o^2}{\sigma_d^2 + \sigma_o^2}\;(-a) .
+\tag{1.6}
+$$
+:::
+
+::: {.proof}
+On a $\operatorname{Var}(p) = \frac{\sigma_d^2 + \sigma_o^2}{(a + c)^2}$ et $\operatorname{Cov}(q, p) = \frac{c\,\sigma_d^2 - a\,\sigma_o^2}{(a + c)^2}$. Le rapport des deux donne (1.6).
+:::
+
+C'est une **moyenne pondérée** des deux pentes. Si la demande bouge beaucoup et l'offre peu, les points dessinent l'offre. Si c'est l'offre qui bouge, ils dessinent la demande. @working1927 l'avait expliqué avec des dessins ; @haavelmo1943 l'a démontré pour un système d'équations.
+
+Le même problème apparaît chaque fois que $y$ agit aussi sur $x$ : la police et la criminalité, le taux de change et l'inflation, le crédit et la croissance.
+
+### La sélection : quand les gens choisissent
+
+Chaque personne a deux résultats possibles : $y_1$ avec le programme, $y_0$ sans lui [@rubin1974]. On n'en voit qu'un. Notons $d = 1$ pour les participants.
+
+::: {#prp-selection}
+## Ce que mesure une simple comparaison
+
+$$
+\underbrace{\mathbb E(y \mid d = 1) - \mathbb E(y \mid d = 0)}_{\text{écart observé}} = \underbrace{\mathbb E(y_1 - y_0 \mid d = 1)}_{\text{effet sur les participants}} + \underbrace{\mathbb E(y_0 \mid d = 1) - \mathbb E(y_0 \mid d = 0)}_{\text{biais de sélection}} .
+\tag{1.7}
+$$
+:::
+
+::: {.proof}
+Les participants montrent $y_1$, les autres $y_0$. On ajoute et on retranche $\mathbb E(y_0 \mid d = 1)$, le résultat que les participants auraient eu sans le programme.
+:::
+
+Le second terme est l'écart qui existait **déjà**, sans aucun programme. Un tirage au sort l'annule : les deux groupes ont alors le même $y_0$ en moyenne. Sans tirage, il peut dominer tout le reste.
+
+Une autre forme de sélection vient de l'échantillon : on n'observe un salaire que pour les personnes qui travaillent. @heckman1979 a montré que cela revient aussi à oublier une variable.
+
+### Le passé qui persiste
+
+Dans une série, on met souvent la valeur passée de $y$ parmi les variables :
+
+$$
+y_t = \rho\,y_{t-1} + u_t , \qquad u_t = \varphi\,u_{t-1} + \varepsilon_t , \qquad |\rho|, |\varphi| < 1 .
+$$
+
+Si l'erreur a de la mémoire ($\varphi \neq 0$), alors $y_{t-1}$ contient $u_{t-1}$, qui est lié à $u_t$. La variable est endogène.
+
+::: {#prp-memoire}
+## Valeur passée et erreur persistante
+
+La pente des moindres carrés de $y_t$ sur $y_{t-1}$ tend vers
+
+$$
+b^* = \frac{\rho + \varphi}{1 + \rho\varphi} .
+\tag{1.8}
+$$
+:::
+
+::: {.proof}
+En remplaçant $u_{t-1}$ par $y_{t-1} - \rho y_{t-2}$, on obtient $y_t = (\rho + \varphi)y_{t-1} - \rho\varphi\,y_{t-2} + \varepsilon_t$. On multiplie par $y_{t-1}$ et on prend l'espérance. Avec $\gamma_0$ la variance de $y$ et $\gamma_1$ sa covariance avec sa valeur passée, $\gamma_1 = (\rho + \varphi)\gamma_0 - \rho\varphi\gamma_1$. La pente limite est $\gamma_1/\gamma_0$.
+:::
+
+Avec $\rho = 0{,}5$ et $\varphi = 0{,}4$, on croit mesurer 0,5 et l'on trouve $0{,}9/1{,}2 = 0{,}75$. C'est la règle annoncée au chapitre 3 de D-DIA : ici, corriger l'écart-type ne suffit pas.
+
+### Les cinq sources
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Source | Exemple | Sens de l'erreur |
+|:----|:------|:------|
+| variable omise | le talent, dans le rendement des études | signe de $\gamma\delta$ |
+| erreur de mesure au hasard | un revenu déclaré de mémoire | vers zéro |
+| simultanéité | prix et quantité, police et crime | vers l'autre relation |
+| sélection | qui entre dans un programme ? | l'écart qui existait déjà |
+| passé et erreur persistante | l'inflation expliquée par l'inflation passée | signe de $\varphi$ |
+
+: D'où vient l'endogénéité, et dans quel sens on se trompe {tbl-colwidths="[27,40,33]"}
+
+### Se donner une chance de la voir
+
+Les résidus ne disent rien. Mais on peut chercher **un effet qui ne peut pas exister**. Une formation suivie après 1975 ne peut pas changer le revenu de 1975. Si l'on trouve pourtant un « effet » sur 1975, il ne vient pas du programme : les deux groupes étaient déjà différents. On appelle cela un **test placebo** (*placebo test*).
+
+Un placebo qui échoue révèle un problème. Un placebo réussi ne prouve pas que tout va bien.
+
+## Le calcul à la main {#sec-01-main}
+
+Les nombres sont **construits pour l'exercice**.
+
+**Étape 1. Quatre jours de marché.** La demande est $q = 10 - p + u_d$ et l'offre $q = p + u_o$. Les chocs valent $u_d = \pm 2$ et $u_o = \pm 1$. À l'équilibre, $p = (10 + u_d - u_o)/2$ et $q = (10 + u_d + u_o)/2$.
+
+| Jour | choc $u_d$ | choc $u_o$ | prix | quantité | écart de prix | écart de quantité | produit | carré du prix |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| 1 | 2 | 1 | 5,5 | 6,5 | 0,5 | 1,5 | 0,75 | 0,25 |
+| 2 | 2 | $-1$ | 6,5 | 5,5 | 1,5 | 0,5 | 0,75 | 2,25 |
+| 3 | $-2$ | 1 | 3,5 | 4,5 | $-1{,}5$ | $-0{,}5$ | 0,75 | 2,25 |
+| 4 | $-2$ | $-1$ | 4,5 | 3,5 | $-0{,}5$ | $-1{,}5$ | 0,75 | 0,25 |
+| **Somme** | | | 20 | 20 | 0 | 0 | **3** | **5** |
+
+: Prix et quantités d'équilibre {tbl-colwidths="[12,9,9,9,13,12,13,12,11]"}
+
+La pente vaut $3/5 = 0{,}6$. La formule (1.6) donne la même chose : $\frac45 \times 1 + \frac15 \times (-1) = 0{,}6$. Celui qui croit estimer une demande conclut que **les gens achètent plus quand le prix monte**. La vraie pente est $-1$.
+
+**Étape 2. Les résidus se taisent.** Les résidus $(q - \bar q) - 0{,}6(p - \bar p)$ valent 1,2, $-0{,}4$, 0,4 et $-1{,}2$. Leur produit avec le prix donne
+
+$$
+0{,}5 \times 1{,}2 + 1{,}5 \times (-0{,}4) + (-1{,}5) \times 0{,}4 + (-0{,}5) \times (-1{,}2) = 0 .
+$$
+
+La vraie erreur $u_d$, elle, est liée au prix : $0{,}5 \times 2 + 1{,}5 \times 2 + 1{,}5 \times 2 + 0{,}5 \times 2 = 8$. La relation (1.2) se vérifie : $-1 + 8/5 = 0{,}6$.
+
+**Étape 3. Un programme et quatre personnes.** La formation augmente chaque revenu de 2. Les deux plus pauvres la suivent.
+
+| Personne | sans : $y_0$ | avec : $y_1$ | formée | revenu observé |
+|:--|--:|--:|:-:|--:|
+| A | 3 | 5 | oui | 5 |
+| B | 5 | 7 | oui | 7 |
+| C | 9 | 11 | non | 9 |
+| D | 11 | 13 | non | 11 |
+
+: Les deux revenus possibles ; dans la vie, on n'en voit qu'un {tbl-colwidths="[20,16,16,20,28]"}
+
+L'écart observé est $6 - 10 = -4$. L'effet est $+2$. Le biais de sélection est $4 - 10 = -6$. On retrouve (1.7) : $-4 = 2 - 6$.
+
+## La vérification dans trois langages {#sec-01-codes}
+
+Les données viennent du programme américain *National Supported Work*, dans la version de @dehejia1999, et sont distribuées avec le package `causaldata` de R [@causaldata2024]. Le tirage au sort compte 445 hommes, dont 185 formés. L'enquête compte 15 992 hommes. Le programme simule ensuite un marché et une série, dont on connaît les vraies pentes.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="sources.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="sources.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="sources.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-01-interpretation}
+
+### Une même formation, quatre réponses
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Comparaison | Contrôles | Effet (dollars) | Écart-type |
+|:------|:-----|--:|--:|
+| tirage au sort | aucun | $+1\,794$ | 673 |
+| enquête | aucun | $-8\,498$ | 585 |
+| enquête | âge, études, situation | $-3\,437$ | 615 |
+| enquête | les mêmes, et revenus passés | $+794$ | 622 |
+
+: Effet de la formation sur le revenu de 1978, écarts-types HC3 {tbl-colwidths="[24,40,20,16]"}
+
+- **Le tirage au sort donne la référence.** L'intervalle à 95 % va d'environ 475 à 3 113 dollars. L'effet est positif, mais mal connu.
+- **L'enquête seule se trompe de signe.** Son intervalle est pourtant étroit. Précis ne veut pas dire juste.
+- **Les contrôles réduisent l'erreur.** Le plus utile est le revenu passé : c'est lui qui distingue le mieux les deux groupes.
+- **La dernière ligne s'approche, sans rassurer.** Son intervalle contient 1 794, mais aussi zéro. Et sans le tirage au sort, **comment saurait-on que c'est la bonne ?**
+
+### D'où vient l'écart ?
+
+On peut calculer chaque terme de (1.7), car les candidats non tirés au sort montrent ce que les formés auraient gagné : 4 555 dollars. Les hommes de l'enquête gagnent 14 847 dollars.
+
+$$
+\underbrace{-8\,498}_{\text{écart observé}} = \underbrace{+1\,794}_{\text{effet}} + \underbrace{(4\,555 - 14\,847)}_{\text{biais de sélection : } -10\,292} .
+$$
+
+Les formés sont plus jeunes (26 ans contre 33), plus souvent sans diplôme (71 % contre 30 %) et bien plus pauvres. Le programme leur était destiné. Il est normal qu'ils gagnent moins ensuite ; ce n'est pas la faute de la formation.
+
+![À gauche : 80 jours d'un marché simulé ; la droite des moindres carrés monte, alors que la demande descend. À droite : l'effet d'une même formation selon la comparaison, avec les intervalles à 95 %.](../../commun/figures/sources){#fig-sources fig-alt="À gauche, un nuage de points de prix et de quantités, avec la demande décroissante, l'offre croissante et une droite estimée croissante. À droite, quatre intervalles : le tirage au sort est positif, l'enquête seule très négative, avec contrôles moins négative, avec le revenu passé légèrement positive." width=100%}
+
+### Le placebo parle
+
+Mesurons l'« effet » de la formation sur le revenu de **1975**, avant qu'elle ait lieu.
+
+- Avec le tirage au sort : $+265$ dollars, écart-type 306. Rien de visible, comme il se doit.
+- Avec l'enquête et les contrôles d'âge, d'études et de situation : $-5\,701$ dollars, écart-type 401. **Impossible**, donc la comparaison est mauvaise.
+
+Un chercheur qui n'a que l'enquête peut faire ce calcul. Il sait alors qu'il ne doit pas croire son $-3\,437$.
+
+### Le marché simulé
+
+Sur 20 000 jours, la pente est de 0,611, pour une valeur théorique de 0,6 et une vraie demande de pente $-1$. La corrélation entre le prix et le résidu est nulle. La corrélation entre le prix et la vraie erreur est de 0,89, mais dans la vie on ne peut pas la calculer. **Vingt mille observations n'ont rien arrangé.**
+
+### Que faire ?
+
+1. **Dire la question.** Quel changement de $x$ imagine-t-on ? Qui le décide ?
+2. **Chercher ce qui fait varier $x$.** Une loi, une distance, la météo, un choix personnel ? Tout est là.
+3. **Prévoir le sens de l'erreur** avec le tableau des cinq sources.
+4. **Chercher un placebo.**
+5. **Trouver une meilleure source de variation.** C'est l'objet des chapitres suivants : une **variable instrumentale** fait bouger $x$ sans toucher à $u$.
+
+## Les limites {#sec-01-limites}
+
+1. **Le tirage au sort répond à une seule question.** L'effet concerne les candidats de ce programme, à cette époque. Rien ne dit qu'il serait le même ailleurs.
+2. **Un petit échantillon bien tiré reste petit.** L'écart-type de 673 dollars laisse beaucoup d'incertitude.
+3. **Une bonne réponse avec contrôles peut être un hasard.** @lalonde1986 a montré que les résultats changent beaucoup avec l'enquête et le modèle choisis.
+4. **Le sens du biais se prévoit surtout quand il y a une seule source.** Avec deux sources opposées, on ne sait plus.
+5. **« Exogène » ne se dit pas d'une variable seule**, mais d'une variable dans une question. Le prix du pétrole peut être exogène pour une petite économie, et ne pas l'être pour un grand producteur.
+
+## Exercices {#sec-01-exercices}
+
+::: {#exr-marche}
+## Application : un marché agricole
+
+Sur un marché, $a = 2$, $c = 1$, $\sigma_d^2 = 1$ et $\sigma_o^2 = 4$ : l'offre dépend beaucoup de la météo. Calculer la pente limite des moindres carrés. Est-elle proche de la demande ou de l'offre ? Pour quel rapport $\sigma_d^2/\sigma_o^2$ serait-elle nulle ?
+:::
+
+::: {#exr-programme}
+## Application : une aide à l'embauche
+
+Les bénéficiaires d'une aide gagnent 40 en moyenne. Sans elle, ils auraient gagné 34. Les autres gagnent 45. Calculer l'écart observé, l'effet sur les bénéficiaires et le biais de sélection.
+:::
+
+::: {#exr-sens}
+## Application : dans quel sens ?
+
+Donner la source de l'endogénéité et le sens de l'erreur. (a) On régresse le nombre de crimes sur le nombre de policiers, ville par ville. (b) On régresse la consommation sur un revenu déclaré de mémoire. (c) On compare la santé des personnes qui vont à l'hôpital à celle des autres.
+:::
+
+::: {#exr-propagation}
+## Avancé : le mal se propage
+
+Deux variables centrées ont une variance de 1 et une corrélation $r$. Seule la première est endogène : $\operatorname{Cov}(x_1, u) = s$ et $\operatorname{Cov}(x_2, u) = 0$. Calculer les deux biais avec (1.3). Application : $s = 0{,}3$ et $r = 0{,}5$.
+:::
+
+::: {#exr-retour}
+## Avancé : la causalité en retour
+
+On a $y = \beta x + u$ et $x = \delta y + v$, avec $u$ et $v$ non corrélés et $\beta\delta < 1$. Montrer que $\operatorname{Cov}(x, u) = \frac{\delta\,\sigma_u^2}{1 - \beta\delta}$. En déduire le signe du biais.
+:::
+
+## Corrigés {#sec-01-corriges}
+
+**@Exr-marche.** $b^* = \frac15 \times 1 + \frac45 \times (-2) = -1{,}4$. La pente est négative et plus proche de la demande ($-2$), car c'est l'offre qui bouge le plus. Elle est nulle si $c\,\sigma_d^2 = a\,\sigma_o^2$, soit $\sigma_d^2/\sigma_o^2 = a/c = 2$. On conclurait alors que le prix n'a aucun effet.
+
+**@Exr-programme.** Écart observé : $40 - 45 = -5$. Effet : $40 - 34 = +6$. Biais de sélection : $34 - 45 = -11$. On vérifie : $6 - 11 = -5$.
+
+**@Exr-sens.** (a) Simultanéité : une ville touchée par le crime recrute des policiers. Le biais est positif, et la police peut sembler créer du crime. (b) Erreur de mesure : la pente est tirée vers zéro, si l'erreur est au hasard. (c) Sélection : ceux qui vont à l'hôpital étaient déjà malades. L'hôpital semble nuire à la santé.
+
+**@Exr-propagation.** L'inverse de $\begin{pmatrix} 1 & r \\ r & 1 \end{pmatrix}$ est $\frac{1}{1 - r^2}\begin{pmatrix} 1 & -r \\ -r & 1 \end{pmatrix}$. Le biais vaut donc $\frac{s}{1 - r^2}$ pour la première variable et $\frac{-rs}{1 - r^2}$ pour la seconde. Avec les nombres donnés : $0{,}3/0{,}75 = 0{,}4$ et $-0{,}2$. La seconde variable est exogène, et son coefficient est faux aussi. Il est juste seulement si $r = 0$.
+
+**@Exr-retour.** On remplace $y$ : $x = \delta(\beta x + u) + v$, donc $x = \frac{\delta u + v}{1 - \beta\delta}$. Comme $u$ et $v$ ne sont pas corrélés, $\operatorname{Cov}(x, u) = \frac{\delta\sigma_u^2}{1 - \beta\delta}$. Le dénominateur est positif : le biais a le **signe de $\delta$**, l'effet de $y$ sur $x$.
+
+## Synthèse {#sec-01-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| Endogénéité | $\operatorname{Cov}(x, u) \neq 0$ | la pente n'est pas l'effet |
+| Invisible | $X'e = 0$ toujours | les résidus ne montrent rien |
+| Biais | $\operatorname{Cov}(x,u)/\operatorname{Var}(x)$ | ne diminue pas avec $n$ |
+| Simultanéité | moyenne de $c$ et de $-a$ | ni l'offre, ni la demande |
+| Sélection | écart = effet + différence de départ | comparer des gens comparables |
+| Placebo | effet sur le passé | un effet impossible révèle le problème |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,40,36]"}
+
+On sait maintenant reconnaître le mal. Le chapitre 2 présente le remède le plus utilisé : trouver une variable qui fait bouger $x$ **sans passer par l'erreur**.
