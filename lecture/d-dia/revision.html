@@ -468,6 +468,7 @@ window.Quarto = {
   <li><a href="#fiche-04" id="toc-fiche-04" class="nav-link" data-scroll-target="#fiche-04">4. Moindres carrés généralisés</a></li>
   <li><a href="#fiche-05" id="toc-fiche-05" class="nav-link" data-scroll-target="#fiche-05">5. Inférence par grappes</a></li>
   <li><a href="#fiche-06" id="toc-fiche-06" class="nav-link" data-scroll-target="#fiche-06">6. Variables omises et erreurs de mesure</a></li>
+  <li><a href="#fiche-07" id="toc-fiche-07" class="nav-link" data-scroll-target="#fiche-07">7. Observations influentes et estimation robuste</a></li>
   </ul>
 </nav>
     </div>
@@ -645,6 +646,32 @@ window.Quarto = {
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> La vraie pente est 0,8. La variable explicative a une variance de 9, et son erreur de mesure une variance de 3. Quelle pente trouve-t-on dans un très grand échantillon ?</p>
 <p><strong>Réponse.</strong> <span class="math inline">\(\lambda = \frac{9}{9 + 3} = 0{,}75\)</span>. On trouve <span class="math inline">\(0{,}8 \times 0{,}75 = 0{,}6\)</span>.</p>
+</div>
+</section>
+<section id="fiche-07" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-07">7. Observations influentes et estimation robuste</h2>
+<p><strong>La question.</strong> Un ou deux points décident-ils du résultat ? Que faire ?</p>
+<p><strong>L’idée.</strong> Un point est influent s’il est loin des autres <strong>et</strong> loin de la droite des autres.</p>
+<p><span class="math display">\[
+h_{ii} = \frac1n + \frac{(x_i - \bar x)^2}{S_{xx}} \qquad\quad
+\hat\beta - \hat\beta_{(-i)} = \frac{(X'X)^{-1}x_i\,\hat e_i}{1 - h_{ii}} \qquad\quad
+D_i = \frac{\hat e_i^2}{k\,s^2}\cdot\frac{h_{ii}}{(1 - h_{ii})^2}
+\]</span></p>
+<p><span class="math display">\[
+\text{droite résistante} : \ \sum_iw(\hat e_i/\hat s)\,x_i\,\hat e_i = 0 , \quad \text{départ} : \ \operatorname{med}_{i&lt;j}\frac{y_j - y_i}{x_j - x_i}
+\]</span></p>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Calculer un levier et la pente sans un point.</li>
+<li>Distinguer éloigné, mal expliqué et influent.</li>
+<li>Comparer MCO et droite robuste, et conclure.</li>
+</ul>
+<p><strong>L’exemple.</strong> <span class="math inline">\(x = (0,1,2,3,9)\)</span>, <span class="math inline">\(y = (1,3,5,7,9)\)</span>&nbsp;: pente 0,8, puis 2 sans le dernier point, dont le résidu n’est que <span class="math inline">\(-0{,}8\)</span>.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> La donnée, puis la forme du modèle, avant de penser à écarter un point.</p>
+<p><strong>Le piège.</strong> Chercher les points influents parmi les grands résidus&nbsp;: le plus influent peut avoir un petit résidu.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> Dans une régression simple, <span class="math inline">\(n = 10\)</span>, <span class="math inline">\(x_i - \bar x = 6\)</span>, <span class="math inline">\(S_{xx} = 60\)</span>, <span class="math inline">\(\hat e_i = 1\)</span>, pente estimée 0,5. Calculer le levier, puis la pente sans ce point.</p>
+<p><strong>Réponse.</strong> <span class="math inline">\(h_{ii} = 0{,}1 + 0{,}6 = 0{,}7\)</span>. La pente devient <span class="math inline">\(0{,}5 - \frac{6}{60}\times\frac{1}{0{,}3} \approx 0{,}17\)</span>.</p>
 </div>
 
 

@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.16.0, 23 décembre 2026
+
+- D-DIA, chapitre 7, « Observations influentes et estimation robuste », sur la consommation de 175 pays : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Outil « Diagnostiquer vos propres données » : on colle deux colonnes, la page calcule leviers, distances de Cook et droite résistante, sans rien envoyer.
+- Figure interactive « Un seul point peut-il tout changer ? ».
+
 ## 0.15.0, 23 décembre 2026
 
 - D-DIA, chapitre 6, « Variables omises et erreurs de mesure », sur le suivi des élèves STAR : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

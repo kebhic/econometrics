@@ -59,6 +59,18 @@
   }
   const douce = t => 1 - Math.pow(1 - t, 3);
 
+  /* régression simple : coefficients, leviers, résidus studentisés, distances de Cook, pentes sans chaque point */
+  function diagnostics(P) {
+    const n = P.length, mx = P.reduce((s, p) => s + p[0], 0) / n, my = P.reduce((s, p) => s + p[1], 0) / n, S = P.reduce((s, p) => s + (p[0] - mx) ** 2, 0), b = P.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / S, a = my - b * mx;
+    const e = P.map(p => p[1] - a - b * p[0]), h = P.map(p => 1 / n + (p[0] - mx) ** 2 / S), Q = e.reduce((s, v) => s + v * v, 0), s2 = Q / (n - 2);
+    return { a, b, e, h, t: e.map((v, i) => { const r = (Q - v * v / (1 - h[i])) / (n - 3); return Math.abs(v) < 1e-12 ? 0 : r > 1e-12 * Q ? v / Math.sqrt(r * (1 - h[i])) : Infinity; }), c: e.map((v, i) => Q ? v * v * h[i] / (2 * s2 * (1 - h[i]) ** 2) : 0), sans: e.map((v, i) => b - (P[i][0] - mx) / S * v / (1 - h[i])) };
+  }
+  function theilSen(P) {
+    const med = v => { v.sort((x, y) => x - y); const k = v.length >> 1; return v.length % 2 ? v[k] : (v[k - 1] + v[k]) / 2; }, p = [];
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (P[i][0] !== P[j][0]) p.push((P[j][1] - P[i][1]) / (P[j][0] - P[i][0]));
+    const b = med(p); return [med(P.map(q => q[1] - b * q[0])), b];
+  }
+
   const DEMOS = {
     /* y = b0 + b1 x sur les 235 ménages d'Engel ; la droite pivote autour du point moyen */
     regression(fig) {
@@ -214,6 +226,62 @@
         }
       }
       trace(2);
+    },
+
+    /* un point que l'on déplace : levier, résidu studentisé, distance de Cook, droites avec, sans, et résistante */
+    levier(fig) {
+      const F = [[1, 1.9], [1.6, 1.5], [2.1, 2.4], [2.7, 2], [3.2, 2.9], [3.6, 2.4], [4.1, 3.3], [4.7, 3.1], [5.2, 3.9], [5.8, 3.6], [6.3, 4.4], [6.9, 4.1]], W = 560, H = 360, g = 40, b = 40, px = v => g + v / 15 * (W - g - 10), py = v => H - b - v / 10 * (H - b - 10);
+      const svg = cadre(fig, W, H, "Douze points fixes, un point que l'on déplace, et trois droites : avec lui, sans lui, et résistante");
+      for (let k = 0; k <= 14; k += 2) { el("line", { x1: px(k), x2: px(k), y1: 10, y2: H - b, class: k ? "grille" : "axe" }, svg); txt(svg, px(k), H - b + 16, fr(k, 0), { "text-anchor": "middle" }); }
+      for (let k = 0; k <= 10; k += 2) { el("line", { x1: g, x2: W - 10, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, g - 6, py(k) + 4, fr(k, 0), { "text-anchor": "end" }); }
+      const coupe = el("clipPath", { id: "coupe-levier" }, svg); el("rect", { x: g, y: 10, width: W - g - 10, height: H - b - 10 }, coupe);
+      const Z = el("g", { "clip-path": "url(#coupe-levier)" }, svg), G = el("g", { class: "points" }, Z); F.forEach(p => el("circle", { cx: px(p[0]), cy: py(p[1]), r: 4 }, G));
+      const L = ["droite", "vrai", "courbe"].map(k => el("line", { class: k }, Z)), pt = el("circle", { r: 7, class: "cible" }, Z), d = commandes(fig); let x = 13, y = 2;
+      curseur(d, "Position du point rouge", 0, 14, 0.1, 13, 1, v => { x = v; trace(); });
+      curseur(d, "Hauteur du point rouge", 0, 10, 0.1, 2, 1, v => { y = v; trace(); });
+      const o = sortie(d), pose = (l, a, c) => Object.entries({ x1: px(0), y1: py(a), x2: px(15), y2: py(a + 15 * c) }).forEach(([k, v]) => l.setAttribute(k, v));
+      function trace() {
+        const D = diagnostics(F.concat([[x, y]])), i = F.length, S = diagnostics(F), t = theilSen(F.concat([[x, y]]));
+        pose(L[0], D.a, D.b); pose(L[1], S.a, S.b); pose(L[2], t[0], t[1]); pt.setAttribute("cx", px(x)); pt.setAttribute("cy", py(y));
+        o.textContent = `Point rouge : levier ${fr(D.h[i], 2)}, résidu ${fr(D.e[i], 2)}, résidu studentisé ${fr(D.t[i], 1)}, distance de Cook ${fr(D.c[i], 2)}. Pente avec lui : ${fr(D.b, 2)} ; sans lui : ${fr(S.b, 2)} ; médiane des pentes : ${fr(t[1], 2)}.`;
+      }
+      trace();
+    },
+
+    /* diagnostic des données de l'utilisateur, calculé dans la page */
+    diagnostic(fig) {
+      const W = 560, H = 320, g = 58, b = 40, svg = cadre(fig, W, H, "Vos données, la droite des moindres carrés et la droite résistante ; les points les plus influents sont entourés"), d = commandes(fig);
+      const l = document.createElement("label"), s = document.createElement("span"), T = document.createElement("textarea"); l.className = "zone"; s.textContent = "Vos données : une observation par ligne, x puis y (un nom peut les précéder)";
+      T.rows = 7; T.spellcheck = false; T.value = "A 0 1\nB 1 3\nC 2 5\nD 3 7\nE 9 9"; l.append(s, T); d.appendChild(l); T.addEventListener("input", () => trace());
+      const o = sortie(d), boite = document.createElement("div"); boite.className = "tableau-diagnostic"; boite.tabIndex = 0; boite.setAttribute("role", "region"); boite.setAttribute("aria-label", "Observations les plus influentes"); d.appendChild(boite);
+      function lire() {
+        const P = [], noms = []; let ignorees = 0;
+        T.value.split(/\r?\n/).forEach((ligne, i) => {
+          if (!ligne.trim()) return;
+          const c = (/[;\t]/.test(ligne) ? ligne.split(/[;\t]/) : /\s/.test(ligne.trim()) ? ligne.trim().split(/\s+/) : ligne.split(",")).map(v => v.trim()).filter(v => v !== ""), y = lireNombre(c[c.length - 1] || ""), x = lireNombre(c[c.length - 2] || "");
+          if (c.length >= 2 && isFinite(x) && isFinite(y)) { P.push([x, y]); noms.push(c.length > 2 ? c.slice(0, -2).join(" ") : "ligne " + (i + 1)); } else ignorees++;
+        });
+        return { P, noms, ignorees };
+      }
+      function trace() {
+        const { P, noms, ignorees } = lire(), n = P.length; svg.replaceChildren(); boite.replaceChildren();
+        const D = n >= 4 && n <= 1000 ? diagnostics(P) : null;
+        if (!D || !isFinite(D.b)) { o.textContent = n > 1000 ? "Cet outil accepte 1\u00a0000 observations au plus." : "Entrez au moins quatre observations, avec des valeurs de x différentes."; return; }
+        const t = theilSen(P), X = P.map(p => p[0]), Y = P.map(p => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), mx = (x1 - x0) * 0.05 || 1, my = (y1 - y0) * 0.08 || 1;
+        const px = v => g + (v - x0 + mx) / (x1 - x0 + 2 * mx) * (W - g - 12), py = v => H - b - (v - y0 + my) / (y1 - y0 + 2 * my) * (H - b - 12), dec = e => Math.max(0, Math.min(6, 2 - Math.floor(Math.log10(e || 1))));
+        for (let k = 0; k <= 4; k++) { const u = x0 + (x1 - x0) * k / 4, v = y0 + (y1 - y0) * k / 4; el("line", { x1: px(u), x2: px(u), y1: 12, y2: H - b, class: "grille" }, svg); el("line", { x1: g, x2: W - 12, y1: py(v), y2: py(v), class: "grille" }, svg); txt(svg, px(u), H - b + 18, fr(u, dec(x1 - x0) - 1 > 0 ? dec(x1 - x0) - 1 : 0), { "text-anchor": k ? (k === 4 ? "end" : "middle") : "start" }); txt(svg, g - 6, py(v) + 4, fr(v, dec(y1 - y0) - 1 > 0 ? dec(y1 - y0) - 1 : 0), { "text-anchor": "end" }); }
+        txt(svg, W - 12, H - 6, "x", { "text-anchor": "end" }); txt(svg, g + 6, 24, "y");
+        const coupe = el("clipPath", { id: "coupe-diagnostic" }, svg); el("rect", { x: g, y: 12, width: W - g - 12, height: H - b - 12 }, coupe); const Z = el("g", { "clip-path": "url(#coupe-diagnostic)" }, svg), G = el("g", { class: "points" }, Z);
+        P.forEach(p => el("circle", { cx: px(p[0]).toFixed(1), cy: py(p[1]).toFixed(1), r: 3.4 }, G));
+        [["droite", D.a, D.b], ["courbe", t[0], t[1]]].forEach(([k, a, c]) => el("line", { class: k, x1: px(x0 - mx), y1: py(a + c * (x0 - mx)), x2: px(x1 + mx), y2: py(a + c * (x1 + mx)) }, Z));
+        const rang = P.map((_, i) => i).sort((i, j) => D.c[j] - D.c[i]).slice(0, Math.min(5, n)), q = Math.max(2, dec(Math.abs(D.b) || 1));
+        rang.filter(i => D.c[i] > 4 / n).forEach(i => el("circle", { cx: px(P[i][0]), cy: py(P[i][1]), r: 8, class: "entoure" }, Z));
+        const tab = document.createElement("table"), ligne = (cel, v) => { const r = document.createElement("tr"); v.forEach((u, i) => { const c = document.createElement(cel === "th" || !i ? "th" : "td"); c.scope = cel === "th" ? "col" : "row"; if (cel !== "th" && i) c.removeAttribute("scope"); c.textContent = u; r.appendChild(c); }); return r; };
+        const cap = document.createElement("caption"), th = document.createElement("thead"), tb = document.createElement("tbody"); cap.textContent = "Les observations les plus influentes"; th.appendChild(ligne("th", ["Observation", "Levier", "Résidu studentisé", "Distance de Cook", "Pente sans elle"]));
+        rang.forEach(i => tb.appendChild(ligne("td", [noms[i], fr(D.h[i], 3), isFinite(D.t[i]) && Math.abs(D.t[i]) < 1e6 ? fr(D.t[i], 2) : "infini", fr(D.c[i], 2), fr(D.sans[i], q)]))); tab.append(cap, th, tb); boite.appendChild(tab);
+        o.textContent = `${n} observations${ignorees ? `, ${ignorees} ligne${ignorees > 1 ? "s ignorées" : " ignorée"}` : ""}. Pente des moindres carrés : ${fr(D.b, q)} ; médiane des pentes : ${fr(t[1], q)}. Points entourés : distance de Cook supérieure à 4/n, soit ${fr(4 / n, 3)}. C'est un repère pour regarder, pas une règle pour supprimer.`;
+      }
+      trace();
     },
 
     /* erreur de mesure : vraie pente 1, z de variance 1, x = z + e ; mêmes tirages pour tous les réglages */

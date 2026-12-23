@@ -1,0 +1,309 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- distinguer un point éloigné, un point mal expliqué et un point influent ;
+- calculer ce que devient la droite quand on retire une observation ;
+- estimer une droite qui résiste à quelques points ;
+- décider quoi faire d'un point influent, sans le supprimer en silence.
+:::
+
+## Le problème économique {#sec-07-probleme}
+
+Quand le PIB par habitant augmente de 1 000 dollars, de combien augmente la consommation ? Avec 175 pays en 2019, les moindres carrés ordinaires (MCO) répondent : 525 dollars. Retirons le Qatar, l'Irlande et Macao. La réponse devient 621 dollars. **Trois pays sur 175 déplacent la pente de près de 20 %.**
+
+Faut-il croire la première réponse ou la seconde ? Avant de choisir, il faut savoir trois choses. Comment repérer ces points ? Pourquoi ont-ils tant de pouvoir ? Que faire ensuite ?
+
+@anscombe1973 a donné un avertissement resté célèbre : quatre jeux de données très différents, avec presque la même droite et le même $R^2$. Dans l'un d'eux, un seul point décide de tout. **Aucun tableau de résultats ne le montre. Un graphique, si.**
+
+## Le modèle {#sec-07-modele}
+
+On garde le modèle $y = X\beta + u$, avec $k$ coefficients. Rappelons deux objets du volume D-REG : la matrice de projection et ses éléments diagonaux, les **leviers** (*leverages*).
+
+$$
+\hat y = Hy , \qquad H = X(X'X)^{-1}X' , \qquad h_{ii} = x_i'(X'X)^{-1}x_i .
+\tag{7.1}
+$$
+
+Le levier $h_{ii}$ mesure le poids de $y_i$ dans sa propre prévision. Dans une régression simple, $h_{ii} = \frac1n + \frac{(x_i - \bar x)^2}{\sum_j(x_j - \bar x)^2}$ : il est grand quand $x_i$ est loin de la moyenne. Il est compris entre 0 et 1, et la somme des leviers est $k$ [@hoaglin1978].
+
+| Un point est | si | Exemple |
+|:---|:-----|:-----|
+| éloigné | son levier $h_{ii}$ est grand | un pays très riche |
+| mal expliqué | son résidu est grand | un pays qui consomme très peu |
+| **influent** | la droite change beaucoup sans lui | souvent les deux à la fois |
+
+: Trois idées à ne pas confondre {tbl-colwidths="[18,42,40]"}
+
+| Symbole | Sens |
+|:--|:------|
+| $h_{ii}$ | levier de l'observation $i$ |
+| $\hat\beta_{(-i)},\ s_{(-i)}$ | estimations sans l'observation $i$ |
+| $t_i$ | résidu studentisé |
+| $D_i$ | distance de Cook |
+| $w(\cdot)$ | fonction de poids |
+| $\hat s$ | échelle robuste des résidus |
+
+: Symboles du chapitre {tbl-colwidths="[24,76]"}
+
+## Les hypothèses {#sec-07-hypotheses}
+
+| Hypothèse | Rôle |
+|:----|:------|
+| **H1** | sans elle, pas de droite unique |
+| **H2** pour la majorité des points | l'estimation robuste vise la droite suivie par le plus grand nombre |
+| **H4** | elle justifie les MCO ; des erreurs extrêmes fréquentes la rendent fausse |
+| erreurs symétriques | nécessaire pour que MCO et droite robuste visent la même valeur |
+
+: Ce que demande la méthode {tbl-colwidths="[34,66]"}
+
+La deuxième ligne contient un choix. Suivre la majorité est raisonnable si les points à part sont des erreurs de saisie. C'est discutable si ce sont de vrais pays.
+
+## La méthode {#sec-07-methode}
+
+### Retirer une observation sans tout recalculer
+
+::: {#prp-retrait}
+## La droite sans l'observation $i$
+
+Si $h_{ii} < 1$,
+
+$$
+\hat\beta_{(-i)} = \hat\beta - \frac{(X'X)^{-1}x_i\,\hat e_i}{1 - h_{ii}} .
+\tag{7.2}
+$$
+:::
+
+::: {.proof}
+On note $\hat\beta_{(-i)}$ l'estimateur sans $i$, et $\hat y_i^* = x_i'\hat\beta_{(-i)}$ la prévision de $y_i$ qu'il donne. Remplaçons $y_i$ par $\hat y_i^*$ dans l'échantillon complet. Le point $i$ est alors exactement sur la droite $\hat\beta_{(-i)}$ : cette droite reste la meilleure. Elle s'écrit donc aussi $(X'X)^{-1}X'\tilde y$, où $\tilde y$ ne diffère de $y$ que par sa ligne $i$. D'où $\hat\beta - \hat\beta_{(-i)} = (X'X)^{-1}x_i(y_i - \hat y_i^*)$. En multipliant par $x_i'$ : $\hat y_i - \hat y_i^* = h_{ii}(y_i - \hat y_i^*)$, donc $\hat e_i = (1 - h_{ii})(y_i - \hat y_i^*)$. On remplace $y_i - \hat y_i^*$ par $\hat e_i/(1 - h_{ii})$.
+:::
+
+Cette formule dit tout. L'influence est le **produit** du levier et du résidu. Et elle contient un piège : quand $h_{ii}$ est proche de 1, la droite passe presque par le point. **Son résidu est petit, justement parce qu'il est influent.** Regarder les résidus ne suffit donc pas.
+
+### Deux mesures
+
+Le **résidu studentisé** compare le résidu à ce que l'on attend, avec un écart-type calculé **sans** le point :
+
+$$
+t_i = \frac{\hat e_i}{s_{(-i)}\sqrt{1 - h_{ii}}} , \qquad s^2_{(-i)} = \frac{1}{n - k - 1}\Big(\sum_j\hat e_j^2 - \frac{\hat e_i^2}{1 - h_{ii}}\Big) .
+\tag{7.3}
+$$
+
+Sous H1 à H4, il suit une loi de Student à $n - k - 1$ degrés de liberté. Attention : on regarde $n$ points à la fois. Sur 175 pays, environ huit dépassent 2 par hasard.
+
+La **distance de Cook** [@cook1977] mesure de combien toutes les prévisions bougent :
+
+$$
+D_i = \frac{(\hat\beta - \hat\beta_{(-i)})'X'X(\hat\beta - \hat\beta_{(-i)})}{k\,s^2} = \frac{\hat e_i^2}{k\,s^2}\cdot\frac{h_{ii}}{(1 - h_{ii})^2} .
+\tag{7.4}
+$$
+
+La seconde écriture vient de (7.2). On lit souvent les seuils 1 ou $4/n$. Ce sont des repères pour savoir **où regarder**, pas des règles de suppression.
+
+### Une droite qui résiste
+
+Les MCO élèvent les résidus au carré. Un résidu dix fois plus grand pèse cent fois plus. L'idée de @huber1964 est de donner moins de poids aux grands résidus. On résout
+
+$$
+\sum_{i=1}^n w\Big(\frac{\hat e_i}{\hat s}\Big)\,x_i\,\hat e_i = 0 .
+\tag{7.5}
+$$
+
+Ce sont les équations normales des moindres carrés pondérés du chapitre 4, mais les poids dépendent des résidus. On procède donc **par étapes** : on estime, on calcule les poids, on réestime, et l'on recommence jusqu'à ce que rien ne bouge. C'est un **M-estimateur**. Deux fonctions de poids sont courantes :
+
+$$
+\text{Huber} : \ w(u) = \min\Big(1, \frac{1{,}345}{|u|}\Big) ,
+\tag{7.6}
+$$
+
+$$
+\text{Tukey} : \ w(u) = \Big[1 - \Big(\frac{u}{4{,}685}\Big)^2\Big]^2 \ \text{ si } |u| < 4{,}685 , \quad 0 \text{ sinon} .
+\tag{7.7}
+$$
+
+Huber réduit les grands résidus sans jamais les ignorer. Tukey [@beaton1974] les annule au-delà d'un seuil. Les constantes sont choisies pour garder 95 % de la précision des MCO quand les erreurs sont normales.
+
+L'échelle $\hat s$ doit elle aussi résister. On utilise l'écart absolu médian (*MAD*) :
+
+$$
+\hat s = \frac{\operatorname{med}_i\,|\hat e_i - \operatorname{med}_j\hat e_j|}{0{,}6745} .
+\tag{7.8}
+$$
+
+### Le problème du départ
+
+Une faiblesse demeure. Huber part des résidus des MCO. Un point à fort levier attire la droite, garde un petit résidu, et reçoit donc un poids **normal**. Il faut partir d'une droite déjà résistante. La plus simple est celle de Theil et Sen [@sen1968] : on trace la droite entre chaque couple de points, et l'on prend la **médiane** des pentes.
+
+$$
+\hat\beta_1^{\text{TS}} = \operatorname{med}_{i<j}\ \frac{y_j - y_i}{x_j - x_i} , \qquad \hat\beta_0^{\text{TS}} = \operatorname{med}_i\,(y_i - \hat\beta_1^{\text{TS}}x_i) .
+\tag{7.9}
+$$
+
+On lance ensuite (7.5) avec les poids de Tukey, en gardant fixe l'échelle de ce départ. L'idée d'un départ très résistant suivi d'une étape précise est celle de @yohai1987, qui utilise d'autres estimateurs pour ce départ.
+
+| Méthode | Part de mauvais points supportée |
+|:----|:-----|
+| MCO | aucune : un seul point suffit |
+| Huber, départ MCO | aucune, si le point a un fort levier |
+| Theil et Sen | environ 29 % |
+
+: Résistance à des points quelconques {tbl-colwidths="[38,62]"}
+
+## Le calcul à la main {#sec-07-main}
+
+Cinq observations, **construites pour l'exercice**. Les quatre premières sont exactement sur la droite $1 + 2x$. La cinquième est très loin.
+
+$$
+x = (0,\ 1,\ 2,\ 3,\ 9)' , \qquad y = (1,\ 3,\ 5,\ 7,\ 9)' .
+$$
+
+**Étape 1. Les MCO.** $\bar x = 3$, $\bar y = 5$, $S_{xx} = 50$ et $S_{xy} = 40$. La droite est $2{,}6 + 0{,}8x$. La pente est très loin de 2.
+
+**Étape 2. Les résidus.** $(-1{,}6 ;\ -0{,}4 ;\ 0{,}8 ;\ 2 ;\ -0{,}8)$. Le plus grand est celui du **quatrième** point, qui est pourtant bon. Le cinquième a un petit résidu.
+
+**Étape 3. Les leviers.** $h_{55} = \frac15 + \frac{6^2}{50} = 0{,}92$. Les autres valent 0,38, 0,28, 0,22 et 0,20. La somme est bien 2.
+
+**Étape 4. Retirer le cinquième point.** D'après (7.2), la pente devient
+
+$$
+0{,}8 - \frac{6}{50}\times\frac{-0{,}8}{1 - 0{,}92} = 0{,}8 + 1{,}2 = 2 .
+$$
+
+On retrouve la pente des quatre autres, sans refaire la régression.
+
+**Étape 5. La distance de Cook.** La somme des carrés est 8, donc $s^2 = \frac83$. Pour le cinquième point,
+
+$$
+D_5 = \frac{0{,}64}{2 \times \frac83}\times\frac{0{,}92}{0{,}08^2} = 17{,}25 ,
+$$
+
+contre $D_4 = 0{,}23$. Le point au petit résidu est 70 fois plus influent.
+
+**Étape 6. Theil et Sen.** Il y a dix couples. Les six qui n'utilisent pas le cinquième point ont une pente de 2. Les quatre autres donnent 0,33, 0,57, 0,75 et 0,89. La médiane des dix pentes est **2** : la méthode n'a pas été trompée.
+
+## La vérification dans trois langages {#sec-07-codes}
+
+On étudie la consommation et le PIB par habitant de 175 pays, en milliers de dollars, d'abord en niveau, puis en logarithmes. Les 48 wilayas servent de comparaison.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="influence.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="influence.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="influence.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-07-interpretation}
+
+### Trois pays
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Estimation | En niveau | En logarithmes |
+|:-----|--:|--:|
+| MCO, 175 pays | 0,525 | 0,885 |
+| sans le Qatar, l'Irlande et Macao | 0,621 | 0,903 |
+| Huber | 0,673 | |
+| Theil et Sen | 0,737 | |
+| Tukey, départ Theil et Sen | 0,761 | 0,916 |
+
+: Pente de la consommation par rapport au PIB, 2019 {tbl-colwidths="[50,24,26]"}
+
+- **Le Qatar** a un levier de 0,098, pour une moyenne de $2/175 = 0{,}011$. Son résidu studentisé est $-6{,}8$ et sa distance de Cook vaut 2,0. Sans lui, la pente passe à 0,562.
+- **L'Irlande** suit, avec une distance de 1,15.
+- **L'écart-type HC3 l'annonçait.** Il vaut 0,052, contre 0,019 pour l'écart-type classique. Un tel rapport est un signal : quelques points pèsent très lourd.
+
+Ces pays ne sont pas des erreurs de saisie. Ils ont une histoire. Le PIB du Qatar vient surtout du gaz, et une grande part n'est pas consommée sur place. En Irlande, des multinationales enregistrent leurs profits. L'office statistique irlandais publie pour cela un revenu national corrigé, qui ne représentait que 60 % du PIB en 2019 [@cso2019]. **Le point influent nous apprend quelque chose : le PIB mesure mal le revenu des habitants.** C'est l'erreur de mesure du chapitre 6.
+
+![À gauche, en niveau : le Qatar, l'Irlande et Macao, en rouge, tirent la droite des MCO vers le bas. À droite, en logarithmes : les mêmes points n'ont presque plus d'influence, et les deux droites sont voisines.](../../commun/figures/influence){#fig-influence fig-alt="À gauche, un nuage de 175 pays avec deux droites nettement différentes ; trois points rouges à droite du nuage, sous les droites. À droite, le même nuage en logarithmes, presque aligné, avec deux droites voisines." width=100%}
+
+### Quand trop de points sont écartés
+
+La méthode de Tukey donne un poids presque nul à **20 pays**, dont la plupart sont riches. Vingt points sur 175, ce n'est plus une exception. C'est un message : la relation n'est pas la même droite pour tous, et la dispersion augmente avec la richesse.
+
+La bonne réponse n'est donc pas d'ignorer 20 pays, mais de **changer le modèle**. En logarithmes, les MCO donnent 0,885 et Tukey 0,916 : l'écart relatif tombe de 45 % à moins de 4 %. L'influence dépendait surtout d'une forme mal choisie.
+
+### Quand tout va bien
+
+Pour les 48 wilayas du chapitre 4, la plus grande distance de Cook est 0,10. Les trois pentes sont voisines : $-0{,}196$ (MCO), $-0{,}199$ (Huber) et $-0{,}202$ (Tukey). Aucune wilaya ne décide seule du résultat. **Quand la méthode robuste confirme les MCO, on garde les MCO et on le dit.**
+
+### Que faire d'un point influent ?
+
+1. **Vérifier** la donnée : unité, virgule, code du pays.
+2. **Comprendre** le point. Il a souvent une explication économique.
+3. **Revoir la forme** du modèle : logarithmes, groupe à part, autre variable.
+4. **Montrer les deux résultats**, avec et sans, et dire lequel on retient et pourquoi.
+
+Une seule chose est interdite : supprimer un point parce qu'il gêne, sans le dire.
+
+## Les limites {#sec-07-limites}
+
+1. **Les points influents peuvent se cacher l'un l'autre.** On retire le Qatar, et l'Irlande tire encore la droite. Les mesures qui retirent un seul point peuvent manquer un groupe. @rousseeuw1984 a proposé des méthodes plus résistantes pour ce cas.
+2. **Un petit groupe peut décider sans être visible.** @broderick2020 montrent que des conclusions publiées changent quand on retire moins de 1 % de l'échantillon bien choisi, parfois sans qu'aucun point ne semble étrange.
+3. **La droite robuste répond à une autre question.** Elle décrit la majorité. Si l'on veut une moyenne sur tous les pays, les pays riches en font partie.
+4. **L'écart-type d'une droite robuste demande une autre formule**, ou un rééchantillonnage. Nous ne le donnons pas ici.
+5. **La médiane des pentes se limite à une variable.** Avec plusieurs variables, il faut d'autres départs.
+
+## Exercices {#sec-07-exercices}
+
+::: {#exr-leviers}
+## Application
+
+Montrer que dans une régression simple la somme des leviers vaut 2. Que vaut le levier d'un point placé exactement à la moyenne de $x$ ?
+:::
+
+::: {#exr-huber}
+## Application : une moyenne robuste
+
+On observe 11, 12, 12, 13 et 52. Calculer la moyenne, la médiane et l'échelle (7.8). Partir de la médiane et faire **une** étape de Huber pour estimer la valeur centrale.
+:::
+
+::: {#exr-indicatrice}
+## Application : une indicatrice pour un seul point
+
+On ajoute au modèle une variable qui vaut 1 pour l'observation $i$ et 0 ailleurs. Expliquer pourquoi les autres coefficients deviennent $\hat\beta_{(-i)}$. À quoi correspond le coefficient de l'indicatrice ?
+:::
+
+::: {#exr-levier-un}
+## Application
+
+Montrer que si $h_{ii} = 1$, la droite passe par le point $i$, quelle que soit la valeur de $y_i$. Donner un exemple avec une variable indicatrice.
+:::
+
+::: {#exr-rupture}
+## Avancé : la résistance de Theil et Sen
+
+Une proportion $\varepsilon$ des points est mauvaise, dans un grand échantillon. Quelle proportion des couples ne contient que de bons points ? En déduire que la méthode résiste tant que $\varepsilon < 1 - \frac{1}{\sqrt2} \approx 0{,}29$.
+:::
+
+## Corrigés {#sec-07-corriges}
+
+**@Exr-leviers.** $\sum_ih_{ii} = \sum_i\frac1n + \frac{\sum_i(x_i - \bar x)^2}{\sum_j(x_j - \bar x)^2} = 1 + 1 = 2$. À la moyenne, le levier vaut $\frac1n$, sa plus petite valeur : ce point peut déplacer la droite vers le haut ou vers le bas, mais pas la faire tourner.
+
+**@Exr-huber.** La moyenne est 20, la médiane 12. Les écarts absolus à la médiane sont 1, 0, 0, 1 et 40, de médiane 1, donc $\hat s = \frac{1}{0{,}6745} \approx 1{,}48$. Les quatre premiers points ont $|u| \leq 0{,}67$, donc un poids de 1. Pour 52, $u \approx 27$ et le poids est $\frac{1{,}345}{27} \approx 0{,}05$. La moyenne pondérée est $\frac{48 + 0{,}05 \times 52}{4{,}05} \approx 12{,}5$. Le point extrême déplaçait la moyenne de 8 unités ; il ne la déplace plus que de 0,5.
+
+**@Exr-indicatrice.** L'indicatrice permet d'ajuster parfaitement le point $i$ : son résidu devient nul, quelle que soit la droite. Il ne compte donc plus dans la somme des carrés, et les autres coefficients sont ceux de l'échantillon sans $i$. Le coefficient de l'indicatrice est l'écart entre $y_i$ et la prévision faite sans lui, $\hat e_i/(1 - h_{ii})$. Sa statistique $t$ est le résidu studentisé (7.3).
+
+**@Exr-levier-un.** $H$ est symétrique et $H^2 = H$, donc $h_{ii} = \sum_jh_{ij}^2 = h_{ii}^2 + \sum_{j\neq i}h_{ij}^2$. Si $h_{ii} = 1$, tous les $h_{ij}$ sont nuls pour $j \neq i$, et $\hat y_i = \sum_jh_{ij}y_j = y_i$. C'est le cas quand une indicatrice vaut 1 pour un seul pays : son coefficient ne dépend que de ce pays.
+
+**@Exr-rupture.** Dans un grand échantillon, un couple tiré au hasard ne contient que de bons points avec la probabilité $(1 - \varepsilon)^2$. La médiane reste du côté des bonnes pentes tant qu'elles sont majoritaires : $(1 - \varepsilon)^2 > \frac12$, soit $\varepsilon < 1 - \frac{1}{\sqrt2} \approx 0{,}293$.
+
+## Synthèse {#sec-07-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| Loin des autres | levier $h_{ii}$ | un pouvoir possible |
+| Influence | $\frac{(X'X)^{-1}x_i\hat e_i}{1 - h_{ii}}$ | levier et résidu ensemble |
+| Où regarder | distance de Cook | un repère, pas une règle |
+| Donner moins de poids | Huber, Tukey | partir d'une droite résistante |
+| Beaucoup de points écartés | 20 pays sur 175 | revoir le modèle |
+| Honnêteté | avec et sans | jamais de suppression en silence |
+
+: Ce qu'il faut retenir {tbl-colwidths="[32,34,34]"}
