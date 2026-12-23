@@ -466,6 +466,7 @@ window.Quarto = {
   <li><a href="#fiche-02" id="toc-fiche-02" class="nav-link" data-scroll-target="#fiche-02">2. Hétéroscédasticité et variances robustes</a></li>
   <li><a href="#fiche-03" id="toc-fiche-03" class="nav-link" data-scroll-target="#fiche-03">3. Autocorrélation et variances HAC</a></li>
   <li><a href="#fiche-04" id="toc-fiche-04" class="nav-link" data-scroll-target="#fiche-04">4. Moindres carrés généralisés</a></li>
+  <li><a href="#fiche-05" id="toc-fiche-05" class="nav-link" data-scroll-target="#fiche-05">5. Inférence par grappes</a></li>
   </ul>
 </nav>
     </div>
@@ -592,6 +593,31 @@ window.Quarto = {
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Deux mesures de la même quantité&nbsp;: 20 (écart-type 1) et 26 (écart-type 2). Calculer l’estimateur pondéré et sa variance. Comparer à la moyenne simple.</p>
 <p><strong>Réponse.</strong> Poids 1 et <span class="math inline">\(\frac14\)</span>&nbsp;: <span class="math inline">\(\frac{20 + 6{,}5}{1{,}25} = 21{,}2\)</span>, de variance <span class="math inline">\(\frac{1}{1{,}25} = 0{,}8\)</span>. La moyenne simple est 23, de variance <span class="math inline">\(\frac{1 + 4}{4} = 1{,}25\)</span>.</p>
+</div>
+</section>
+<section id="fiche-05" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-05">5. Inférence par grappes</h2>
+<p><strong>La question.</strong> Les observations sont réunies en groupes. Combien d’informations a-t-on vraiment ?</p>
+<p><strong>L’idée.</strong> Dans un groupe, les erreurs se ressemblent. On additionne par groupe, puis on élève au carré.</p>
+<p><span class="math display">\[
+\mathbb V(\bar y) = \frac{\sigma^2}{n}\big[1 + (m-1)\rho\big] , \qquad
+\text{pente} : \ 1 + (m-1)\rho_x\rho_u
+\]</span></p>
+<p><span class="math display">\[
+\hat V = c\,(X'X)^{-1}\Big(\sum_gs_gs_g'\Big)(X'X)^{-1} , \quad s_g = X_g'\hat e_g , \quad c = \frac{G}{G-1}\cdot\frac{n-1}{n-k}
+\]</span></p>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Calculer le nombre d’observations indépendantes équivalentes.</li>
+<li>Calculer un écart-type par grappes et utiliser le seuil à <span class="math inline">\(G - 1\)</span> degrés de liberté.</li>
+<li>Choisir le niveau&nbsp;: comment a-t-on tiré, à quel niveau a-t-on décidé ?</li>
+</ul>
+<p><strong>L’exemple.</strong> Quatre écoles, notes (8, 10), (12, 14) sans programme, (13, 15), (17, 19) avec. Pente 5 ; écart-type 1,83, puis 2,49 par école.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> Le nombre de <strong>groupes</strong> est-il grand ? Leurs tailles sont-elles proches ?</p>
+<p><strong>Le piège.</strong> Croire que des milliers de lignes suffisent. Pour une variable commune à tout le groupe, seuls les groupes comptent.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> On interroge 600 salariés dans 30 entreprises de 20 personnes, avec <span class="math inline">\(\rho = 0{,}05\)</span>. Combien d’observations indépendantes cela représente-t-il ? Et avec 60 entreprises de 10 ?</p>
+<p><strong>Réponse.</strong> <span class="math inline">\(1 + 19 \times 0{,}05 = 1{,}95\)</span>, donc <span class="math inline">\(600/1{,}95 \approx 308\)</span>. Avec 60 entreprises&nbsp;: <span class="math inline">\(1 + 9 \times 0{,}05 = 1{,}45\)</span>, donc <span class="math inline">\(\approx 414\)</span>.</p>
 </div>
 
 

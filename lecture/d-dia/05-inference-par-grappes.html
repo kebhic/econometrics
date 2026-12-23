@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="5 786 élèves dans 79 écoles&nbsp;: combien d’informations avons-nous ?">
+
+<title>Inférence par grappes – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../lecture/index.html"> 
+<span class="menu-text">Lire</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../donnees.html">
+ <span class="dropdown-text">Données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-05-probleme" id="toc-sec-05-probleme" class="nav-link active" data-scroll-target="#sec-05-probleme">Le problème économique</a></li>
+  <li><a href="#sec-05-modele" id="toc-sec-05-modele" class="nav-link" data-scroll-target="#sec-05-modele">Le modèle</a></li>
+  <li><a href="#sec-05-hypotheses" id="toc-sec-05-hypotheses" class="nav-link" data-scroll-target="#sec-05-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-05-methode" id="toc-sec-05-methode" class="nav-link" data-scroll-target="#sec-05-methode">La méthode&nbsp;: additionner par groupe</a>
+  <ul class="collapse">
+  <li><a href="#ce-que-vaut-une-moyenne" id="toc-ce-que-vaut-une-moyenne" class="nav-link" data-scroll-target="#ce-que-vaut-une-moyenne">Ce que vaut une moyenne</a></li>
+  <li><a href="#ce-que-vaut-une-pente" id="toc-ce-que-vaut-une-pente" class="nav-link" data-scroll-target="#ce-que-vaut-une-pente">Ce que vaut une pente</a></li>
+  <li><a href="#estimer-la-corrélation-intra-groupe" id="toc-estimer-la-corrélation-intra-groupe" class="nav-link" data-scroll-target="#estimer-la-corrélation-intra-groupe">Estimer la corrélation intra-groupe</a></li>
+  <li><a href="#lécart-type-par-grappes" id="toc-lécart-type-par-grappes" class="nav-link" data-scroll-target="#lécart-type-par-grappes">L’écart-type par grappes</a></li>
+  <li><a href="#à-quel-niveau-regrouper" id="toc-à-quel-niveau-regrouper" class="nav-link" data-scroll-target="#à-quel-niveau-regrouper">À quel niveau regrouper ?</a></li>
+  </ul></li>
+  <li><a href="#sec-05-main" id="toc-sec-05-main" class="nav-link" data-scroll-target="#sec-05-main">Le calcul à la main</a></li>
+  <li><a href="#sec-05-codes" id="toc-sec-05-codes" class="nav-link" data-scroll-target="#sec-05-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-05-interpretation" id="toc-sec-05-interpretation" class="nav-link" data-scroll-target="#sec-05-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#trois-variables-trois-réponses" id="toc-trois-variables-trois-réponses" class="nav-link" data-scroll-target="#trois-variables-trois-réponses">Trois variables, trois réponses</a></li>
+  <li><a href="#un-regroupement-trop-fin-trompe-aussi" id="toc-un-regroupement-trop-fin-trompe-aussi" class="nav-link" data-scroll-target="#un-regroupement-trop-fin-trompe-aussi">Un regroupement trop fin trompe aussi</a></li>
+  </ul></li>
+  <li><a href="#sec-05-limites" id="toc-sec-05-limites" class="nav-link" data-scroll-target="#sec-05-limites">Les limites</a></li>
+  <li><a href="#sec-05-exercices" id="toc-sec-05-exercices" class="nav-link" data-scroll-target="#sec-05-exercices">Exercices</a></li>
+  <li><a href="#sec-05-corriges" id="toc-sec-05-corriges" class="nav-link" data-scroll-target="#sec-05-corriges">Corrigés</a></li>
+  <li><a href="#sec-05-synthese" id="toc-sec-05-synthese" class="nav-link" data-scroll-target="#sec-05-synthese">Synthèse</a></li>
+  <li><a href="#sec-05-quiz" id="toc-sec-05-quiz" class="nav-link" data-scroll-target="#sec-05-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-05-figure" id="toc-sec-05-figure" class="nav-link" data-scroll-target="#sec-05-figure">À manipuler</a>
+  <ul class="collapse">
+  <li><a href="#quand-les-voisins-se-ressemblent" id="toc-quand-les-voisins-se-ressemblent" class="nav-link" data-scroll-target="#quand-les-voisins-se-ressemblent">Quand les voisins se ressemblent</a></li>
+  <li><a href="#combien-valent-vos-observations" id="toc-combien-valent-vos-observations" class="nav-link" data-scroll-target="#combien-valent-vos-observations">Combien valent vos observations ?</a></li>
+  </ul></li>
+  <li><a href="#citer-ce-chapitre" id="toc-citer-ce-chapitre" class="nav-link" data-scroll-target="#citer-ce-chapitre">Citer ce chapitre</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Inférence par grappes</h1>
+<p class="subtitle lead"><a href="../../lecture/d-dia/index.html">Diagnostics, moindres carrés généralisés et inférence robuste</a>, chapitre 5 sur 8. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    5 786 élèves dans 79 écoles&nbsp;: combien d’informations avons-nous ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-DIA-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-DIA-BEA-05-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-DIA-BEA-05-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/05-inference-par-grappes-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/05-inference-par-grappes-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/05-inference-par-grappes-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-05">fiche de révision</a></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>reconnaître des observations qui se ressemblent à l’intérieur d’un groupe ;</li>
+<li>calculer ce que vaut vraiment un échantillon de ce type ;</li>
+<li>construire un écart-type par grappes, à la main puis sur ordinateur ;</li>
+<li>choisir le bon niveau de regroupement, et voir quand il y a trop peu de groupes.</li>
+</ul>
+</div>
+<section id="sec-05-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-probleme">Le problème économique</h2>
+<p>Une enquête interroge 20 ménages dans chacun de 50 villages. A-t-elle 1&nbsp;000 informations ? Les ménages d’un même village partagent le marché, la route, l’école et la pluie. Quand on en connaît quelques-uns, les suivants apprennent moins. À l’extrême, si tous les ménages d’un village étaient identiques, l’enquête ne contiendrait que 50 informations.</p>
+<p>La situation est très courante. Les grandes enquêtes tirent souvent des zones, puis des ménages dans ces zones. Les politiques publiques s’appliquent à une commune ou à une école entière. Les salariés sont réunis en entreprises.</p>
+<p>Nous étudierons l’expérience STAR, menée dans le Tennessee à partir de 1985. Des élèves de maternelle ont été répartis au hasard entre de petites classes et des classes normales <span class="citation" data-cites="krueger1999">(<a href="#ref-krueger1999" role="doc-biblioref">Krueger, 1999</a>)</span>. Nous avons les notes de <strong>5&nbsp;786 élèves</strong>, mais dans <strong>79 écoles</strong> seulement. <strong>Combien d’informations avons-nous&nbsp;: 5&nbsp;786 ou 79 ?</strong> La réponse dépend de la question posée.</p>
+</section>
+<section id="sec-05-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-modele">Le modèle</h2>
+<p>On note <span class="math inline">\(i\)</span> l’élève et <span class="math inline">\(g\)</span> son groupe, ou <strong>grappe</strong> (<em>cluster</em>)&nbsp;:</p>
+<p><span class="math display">\[
+y_{ig} = x_{ig}'\beta + u_{ig} , \qquad \mathbb E(u_{ig} \mid X) = 0 , \qquad \operatorname{Cov}(u_{ig}, u_{jh} \mid X) = 0 \ \text{ si } g \neq h .
+\tag{5.1}
+\]</span></p>
+<p>Deux élèves d’écoles différentes ont des erreurs non corrélées. Dans une même école, <strong>tout est permis</strong>. La matrice des variances est donc faite de blocs&nbsp;:</p>
+<p><span class="math display">\[
+\mathbb V(u \mid X) = \begin{pmatrix} \Omega_1 &amp; &amp; 0 \\ &amp; \ddots &amp; \\ 0 &amp; &amp; \Omega_G \end{pmatrix} ,
+\qquad\text{par exemple}\qquad
+\Omega_g = \sigma^2\begin{pmatrix} 1 &amp; \rho &amp; \cdots &amp; \rho \\ \rho &amp; 1 &amp; \cdots &amp; \rho \\ \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\ \rho &amp; \rho &amp; \cdots &amp; 1 \end{pmatrix} .
+\tag{5.2}
+\]</span></p>
+<p>L’exemple de droite est le plus simple&nbsp;: deux erreurs du même groupe ont toujours la même corrélation <span class="math inline">\(\rho\)</span>. C’est la <strong>corrélation intra-groupe</strong>.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Symboles du chapitre</caption>
+<colgroup>
+<col style="width: 24%">
+<col style="width: 76%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(G\)</span></td>
+<td style="text-align: left;">nombre de groupes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(m\)</span> ou <span class="math inline">\(m_g\)</span></td>
+<td style="text-align: left;">taille d’un groupe</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\rho,\ \rho_u\)</span></td>
+<td style="text-align: left;">corrélation intra-groupe des erreurs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\rho_x\)</span></td>
+<td style="text-align: left;">ressemblance de <span class="math inline">\(x\)</span> à l’intérieur des groupes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(X_g,\ \hat e_g\)</span></td>
+<td style="text-align: left;">lignes de <span class="math inline">\(X\)</span> et résidus du groupe <span class="math inline">\(g\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-05-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-hypotheses">Les hypothèses</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce que demande la méthode</caption>
+<colgroup>
+<col style="width: 34%">
+<col style="width: 66%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hypothèse</th>
+<th style="text-align: left;">Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>H1</strong> et <strong>H2</strong></td>
+<td style="text-align: left;">comme avant ; elles donnent une pente sans biais</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">groupes non corrélés entre eux</td>
+<td style="text-align: left;">remplace H3 ; à l’intérieur, rien n’est imposé</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>beaucoup de groupes</strong></td>
+<td style="text-align: left;">la formule est justifiée quand <span class="math inline">\(G\)</span> est grand ; <span class="math inline">\(n\)</span> grand ne suffit pas</td>
+</tr>
+</tbody>
+</table></div>
+<p>La dernière ligne est la plus importante. Dix mille élèves dans six écoles forment un <strong>petit</strong> échantillon.</p>
+</section>
+<section id="sec-05-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-methode">La méthode&nbsp;: additionner par groupe</h2>
+<section id="ce-que-vaut-une-moyenne" class="level3">
+<h3 class="anchored" data-anchor-id="ce-que-vaut-une-moyenne">Ce que vaut une moyenne</h3>
+<div id="prp-moyenne" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Effet de grappe sur une moyenne)</strong></span> Si <span class="math inline">\(n = Gm\)</span> observations forment <span class="math inline">\(G\)</span> groupes de taille <span class="math inline">\(m\)</span> avec une corrélation intra-groupe <span class="math inline">\(\rho\)</span>, alors</p>
+<p><span class="math display">\[
+\mathbb V(\bar y) = \frac{\sigma^2}{n}\,\big[1 + (m - 1)\rho\big] .
+\tag{5.3}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>La variance d’une somme est la somme de toutes les variances et covariances. Il y a <span class="math inline">\(n\)</span> variances, égales à <span class="math inline">\(\sigma^2\)</span>. Dans chaque groupe, il y a <span class="math inline">\(m(m-1)\)</span> couples ordonnés, de covariance <span class="math inline">\(\rho\sigma^2\)</span>. Le total est <span class="math inline">\(n\sigma^2 + Gm(m-1)\rho\sigma^2 = n\sigma^2[1 + (m-1)\rho]\)</span>. On divise par <span class="math inline">\(n^2\)</span>.</p>
+</div>
+<p>Le crochet est l’<strong>effet de plan</strong> (<em>design effect</em>). On peut dire la même chose autrement&nbsp;: l’échantillon vaut <span class="math inline">\(\frac{n}{1 + (m-1)\rho}\)</span> observations indépendantes. Avec 50 villages de 20 ménages et <span class="math inline">\(\rho = 0{,}1\)</span>, le crochet vaut 2,9. Les 1&nbsp;000 ménages en valent 345.</p>
+<p><strong>Une petite corrélation suffit</strong>, car elle est multipliée par <span class="math inline">\(m - 1\)</span>.</p>
+</section>
+<section id="ce-que-vaut-une-pente" class="level3">
+<h3 class="anchored" data-anchor-id="ce-que-vaut-une-pente">Ce que vaut une pente</h3>
+<p>Pour la pente d’une régression simple, une seconde quantité intervient&nbsp;: <span class="math inline">\(x\)</span> se ressemble-t-il dans les groupes ? On note <span class="math inline">\(z_{ig} = x_{ig} - \bar x\)</span> et <span class="math inline">\(S = \sum z_{ig}^2\)</span>.</p>
+<div id="prp-moulton" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Facteur de Moulton)</strong></span> Sous (5.2), la variance de la pente des moindres carrés ordinaires (MCO) est</p>
+<p><span class="math display">\[
+\mathbb V(\hat\beta_1 \mid X) = \frac{\sigma^2}{S}\Big[1 + \rho_u\,\frac{\sum_g\sum_{i \neq j}z_{ig}z_{jg}}{S}\Big] ,
+\tag{5.4}
+\]</span></p>
+<p>et, si les groupes ont tous la taille <span class="math inline">\(m\)</span>, le crochet s’écrit <span class="math inline">\(1 + (m-1)\rho_x\rho_u\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span><span class="math inline">\(\hat\beta_1 - \beta_1 = \frac1S\sum z_{ig}u_{ig}\)</span>. Sa variance est <span class="math inline">\(\frac{1}{S^2}\)</span> fois la somme des <span class="math inline">\(z_{ig}z_{jg}\operatorname{Cov}(u_{ig}, u_{jg})\)</span>. Les termes <span class="math inline">\(i = j\)</span> donnent <span class="math inline">\(\sigma^2S\)</span>. Les termes <span class="math inline">\(i \neq j\)</span> d’un même groupe donnent <span class="math inline">\(\rho_u\sigma^2\sum_g\sum_{i\neq j}z_{ig}z_{jg}\)</span>. Les autres sont nuls. La seconde écriture utilise la définition <span class="math inline">\(\rho_x = \frac{1}{(m-1)S}\sum_g\sum_{i\neq j}z_{ig}z_{jg}\)</span>.</p>
+</div>
+<p>Le terme <span class="math inline">\(\sigma^2/S\)</span> est la variance que l’on aurait sans corrélation. Deux cas limites guident l’intuition&nbsp;:</p>
+<ul>
+<li><span class="math inline">\(x\)</span> est <strong>le même pour tout le groupe</strong> (école rurale ou non)&nbsp;: <span class="math inline">\(\rho_x = 1\)</span>, et le facteur est maximal ;</li>
+<li><span class="math inline">\(x\)</span> <strong>se répartit de la même façon dans chaque groupe</strong> (filles et garçons)&nbsp;: <span class="math inline">\(\rho_x\)</span> est proche de 0, et la correction est faible.</li>
+</ul>
+<p><span class="citation" data-cites="moulton1990">Moulton (<a href="#ref-moulton1990" role="doc-biblioref">1990</a>)</span> a montré sur des salaires américains à quel point oublier ce facteur est trompeur.</p>
+</section>
+<section id="estimer-la-corrélation-intra-groupe" class="level3">
+<h3 class="anchored" data-anchor-id="estimer-la-corrélation-intra-groupe">Estimer la corrélation intra-groupe</h3>
+<p>On compare la dispersion <strong>entre</strong> les groupes (<span class="math inline">\(B\)</span>) et <strong>dans</strong> les groupes (<span class="math inline">\(W\)</span>). Pour des groupes de même taille&nbsp;:</p>
+<p><span class="math display">\[
+W = \frac{\sum_g\sum_i(\hat e_{ig} - \bar e_g)^2}{n - G} , \qquad B = \frac{m\sum_g\bar e_g^2}{G - 1} , \qquad \hat\rho = \frac{B - W}{B + (m-1)W} .
+\tag{5.5}
+\]</span></p>
+<p>Pour des tailles inégales, on remplace <span class="math inline">\(m\)</span> par <span class="math inline">\(n_0 = \frac{1}{G-1}\big(n - \frac{\sum m_g^2}{n}\big)\)</span>.</p>
+</section>
+<section id="lécart-type-par-grappes" class="level3">
+<h3 class="anchored" data-anchor-id="lécart-type-par-grappes">L’écart-type par grappes</h3>
+<p>Le facteur de Moulton suppose que la corrélation est la même partout. On peut s’en passer. L’idée est celle du sandwich du chapitre 2, mais on additionne <strong>d’abord</strong> dans chaque groupe, et l’on élève au carré <strong>ensuite</strong>&nbsp;:</p>
+<p><span class="math display">\[
+\hat V = c\,(X'X)^{-1}\Big(\sum_{g=1}^G s_gs_g'\Big)(X'X)^{-1} , \qquad s_g = X_g'\hat e_g = \sum_{i \in g}x_{ig}\hat e_{ig} , \qquad c = \frac{G}{G-1}\cdot\frac{n-1}{n-k} .
+\tag{5.6}
+\]</span></p>
+<p>Pourquoi cela suffit-il ? Le carré d’une somme contient tous les produits croisés <span class="math inline">\(\hat e_{ig}\hat e_{jg}\)</span> du groupe. Les covariances sont donc prises en compte, sans jamais être modélisées. L’idée vient de <span class="citation" data-cites="liang1986">Liang &amp; Zeger (<a href="#ref-liang1986" role="doc-biblioref">1986</a>)</span>.</p>
+<p><strong>Pour les tests</strong>, on compare la statistique <span class="math inline">\(t\)</span> à une loi de Student à <span class="math inline">\(G - 1\)</span> degrés de liberté, et non <span class="math inline">\(n - k\)</span>. C’est un usage prudent, pas un résultat exact.</p>
+</section>
+<section id="à-quel-niveau-regrouper" class="level3">
+<h3 class="anchored" data-anchor-id="à-quel-niveau-regrouper">À quel niveau regrouper ?</h3>
+<p>Élève, classe, école, ville&nbsp;: quel groupe choisir ? <span class="citation" data-cites="abadie2023">Abadie et al. (<a href="#ref-abadie2023" role="doc-biblioref">2023</a>)</span> proposent de partir de la façon dont les données sont nées&nbsp;:</p>
+<ol type="1">
+<li><strong>Le tirage.</strong> A-t-on tiré des écoles, puis des élèves ? Alors on regroupe par école.</li>
+<li><strong>La décision étudiée.</strong> La politique s’applique-t-elle à toute une commune ? Alors on regroupe au moins par commune.</li>
+</ol>
+<p>Si l’on a tiré des individus au hasard et décidé pour chacun séparément, il n’y a pas lieu de regrouper, même si leurs résultats se ressemblent. À l’inverse, il ne faut pas monter trop haut&nbsp;: regrouper par région ne laisse parfois que cinq ou six groupes.</p>
+</section>
+</section>
+<section id="sec-05-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-main">Le calcul à la main</h2>
+<p>Huit élèves, dans quatre écoles, <strong>construits pour l’exercice</strong>. Les écoles 3 et 4 suivent un programme (<span class="math inline">\(x = 1\)</span>), les écoles 1 et 2 non (<span class="math inline">\(x = 0\)</span>).</p>
+<div class="defile"><table class="caption-top table">
+<caption>Quatre écoles de deux élèves</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 25%">
+<col style="width: 33%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">École</th>
+<th style="text-align: right;">Programme <span class="math inline">\(x\)</span></th>
+<th style="text-align: right;">Notes des élèves</th>
+<th style="text-align: right;">Moyenne</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8 et 10</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">12 et 14</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">13 et 15</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">17 et 19</td>
+<td style="text-align: right;">18</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Étape 1. La pente.</strong> Sans programme, la moyenne est 11 ; avec, elle est 16. Donc <span class="math inline">\(\hat\beta_1 = 5\)</span>.</p>
+<p><strong>Étape 2. Les résidus.</strong> <span class="math inline">\((-3, -1)\)</span>, <span class="math inline">\((1, 3)\)</span>, <span class="math inline">\((-3, -1)\)</span>, <span class="math inline">\((1, 3)\)</span>. Dans une école, ils ont toujours le même signe.</p>
+<p><strong>Étape 3. L’écart-type classique.</strong> La somme des carrés est 40, donc <span class="math inline">\(s^2 = \frac{40}{6} = 6{,}67\)</span>. Comme <span class="math inline">\(S = 8 \times \frac14 = 2\)</span>, l’écart-type est <span class="math inline">\(\sqrt{6{,}67/2} = 1{,}83\)</span>, et <span class="math inline">\(t = 2{,}74\)</span>. Le seuil à 6 degrés de liberté est 2,45&nbsp;: <strong>on conclut à un effet</strong>.</p>
+<p><strong>Étape 4. Une somme par école.</strong> Avec <span class="math inline">\(z = \mp\frac12\)</span>, les sommes <span class="math inline">\(\sum_i z_{ig}\hat e_{ig}\)</span> valent <span class="math inline">\(2\)</span>, <span class="math inline">\(-2\)</span>, <span class="math inline">\(-2\)</span> et <span class="math inline">\(2\)</span>. La somme de leurs carrés est 16.</p>
+<p><strong>Étape 5. L’écart-type par grappes.</strong></p>
+<p><span class="math display">\[
+\hat V = \underbrace{\frac43 \times \frac76}_{c \,=\, 1{,}56} \times \frac{16}{2^2} = 6{,}22 , \qquad \text{écart-type} = 2{,}49 , \qquad t = \frac{5}{2{,}49} = 2{,}00 .
+\]</span></p>
+<p>Le seuil à <span class="math inline">\(G - 1 = 3\)</span> degrés de liberté est 3,18&nbsp;: <strong>on ne conclut plus</strong>. Le programme n’a peut-être aucun effet&nbsp;: il n’y a que deux écoles de chaque côté.</p>
+<p><strong>Étape 6. La corrélation.</strong> <span class="math inline">\(W = \frac84 = 2\)</span> et <span class="math inline">\(B = \frac{2 \times 16}{3} = 10{,}67\)</span>. Donc <span class="math inline">\(\hat\rho = \frac{10{,}67 - 2}{10{,}67 + 2} = 0{,}68\)</span>. Le facteur de Moulton est <span class="math inline">\(1 + 0{,}68 = 1{,}68\)</span>&nbsp;: l’écart-type classique serait à multiplier par <span class="math inline">\(\sqrt{1{,}68} = 1{,}30\)</span>, soit 2,37.</p>
+</section>
+<section id="sec-05-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-codes">La vérification dans trois langages</h2>
+<p>On explique la note totale (lecture et mathématiques) par trois variables, l’une après l’autre&nbsp;: être une fille, être dans une petite classe, être dans une école rurale.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<div class="etiquette">
+R : grappes.R
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inférence par grappes, équations (5.3) à (5.6), R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/star_maternelle.csv"</span>); y <span class="ot">&lt;-</span> d<span class="sc">$</span>score; n <span class="ot">&lt;-</span> <span class="fu">length</span>(y)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>somme <span class="ot">&lt;-</span> <span class="cf">function</span>(z, g) <span class="fu">rowsum</span>(<span class="fu">as.matrix</span>(z), g, <span class="at">reorder =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>grappes <span class="ot">&lt;-</span> <span class="cf">function</span>(x, g) {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, x); A <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X)); b <span class="ot">&lt;-</span> <span class="fu">drop</span>(A <span class="sc">%*%</span> <span class="fu">crossprod</span>(X, y)); e <span class="ot">&lt;-</span> <span class="fu">drop</span>(y <span class="sc">-</span> X <span class="sc">%*%</span> b)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  S <span class="ot">&lt;-</span> <span class="fu">somme</span>(X <span class="sc">*</span> e, g); G <span class="ot">&lt;-</span> <span class="fu">nrow</span>(S); k <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X)             <span class="co"># une somme par grappe</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  V <span class="ot">&lt;-</span> A <span class="sc">%*%</span> <span class="fu">crossprod</span>(S) <span class="sc">%*%</span> A <span class="sc">*</span> G <span class="sc">/</span> (G <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> (n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> (n <span class="sc">-</span> k)      <span class="co"># (5.6)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">b =</span> b[[<span class="dv">2</span>]], <span class="at">e =</span> e, <span class="at">cl =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(e<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (n <span class="sc">-</span> k) <span class="sc">*</span> A[<span class="dv">2</span>, <span class="dv">2</span>]), <span class="at">gr =</span> <span class="fu">sqrt</span>(V[<span class="dv">2</span>, <span class="dv">2</span>]))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> <span class="cf">function</span>(e, g) {                                        <span class="co"># (5.5), analyse de la variance</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  t <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">somme</span>(<span class="fu">rep</span>(<span class="dv">1</span>, n), g)); m <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">somme</span>(e, g)) <span class="sc">/</span> t; G <span class="ot">&lt;-</span> <span class="fu">length</span>(t)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  W <span class="ot">&lt;-</span> (<span class="fu">sum</span>(e<span class="sc">^</span><span class="dv">2</span>) <span class="sc">-</span> <span class="fu">sum</span>(t <span class="sc">*</span> m<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">/</span> (n <span class="sc">-</span> G); B <span class="ot">&lt;-</span> <span class="fu">sum</span>(t <span class="sc">*</span> (m <span class="sc">-</span> <span class="fu">mean</span>(e))<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (G <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  n0 <span class="ot">&lt;-</span> (n <span class="sc">-</span> <span class="fu">sum</span>(t<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> n) <span class="sc">/</span> (G <span class="sc">-</span> <span class="dv">1</span>); (B <span class="sc">-</span> W) <span class="sc">/</span> (B <span class="sc">+</span> (n0 <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> W)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>moulton <span class="ot">&lt;-</span> <span class="cf">function</span>(x, r, g) { z <span class="ot">&lt;-</span> x <span class="sc">-</span> <span class="fu">mean</span>(x); S <span class="ot">&lt;-</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span>); <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">+</span> r <span class="sc">*</span> (<span class="fu">sum</span>(<span class="fu">somme</span>(z, g)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">-</span> S) <span class="sc">/</span> S) }   <span class="co"># (5.4)</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> d<span class="sc">$</span>ecole; petite <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(d<span class="sc">$</span>classe <span class="sc">==</span> <span class="st">"petite"</span>); V <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">fille =</span> d<span class="sc">$</span>fille, <span class="at">petite =</span> petite, <span class="at">rural =</span> d<span class="sc">$</span>rural)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">eleves =</span> n, <span class="at">ecoles =</span> <span class="fu">length</span>(<span class="fu">unique</span>(g)), <span class="at">rho =</span> <span class="fu">rho</span>(y <span class="sc">-</span> <span class="fu">mean</span>(y), g))</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (v <span class="cf">in</span> <span class="fu">names</span>(V)) {</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">grappes</span>(V[[v]], g)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">c</span>(res, <span class="fu">setNames</span>(<span class="fu">c</span>(m<span class="sc">$</span>b, m<span class="sc">$</span>cl, m<span class="sc">$</span>gr, m<span class="sc">$</span>gr <span class="sc">/</span> m<span class="sc">$</span>cl, <span class="fu">moulton</span>(V[[v]], <span class="fu">rho</span>(m<span class="sc">$</span>e, g), g)), <span class="fu">paste0</span>(v, <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"_cl"</span>, <span class="st">"_gr"</span>, <span class="st">"_rapport"</span>, <span class="st">"_moulton"</span>))))</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(res, <span class="at">t_rural_cl =</span> res[[<span class="st">"rural"</span>]] <span class="sc">/</span> res[[<span class="st">"rural_cl"</span>]], <span class="at">t_rural_gr =</span> res[[<span class="st">"rural"</span>]] <span class="sc">/</span> res[[<span class="st">"rural_gr"</span>]],</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">petite_classe =</span> <span class="fu">grappes</span>(petite, <span class="fu">paste</span>(g, petite))<span class="sc">$</span>gr)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">names</span>(res), res), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie R
+</div>
+<pre class="sortie"><code>eleves           5786
+ecoles           79
+rho              0.2136107803
+fille            13.7076074
+fille_cl         1.931503691
+fille_gr         1.941369567
+fille_rapport    1.005107873
+fille_moulton    0.994323083
+petite           13.74055323
+petite_cl        2.107333685
+petite_gr        3.816180402
+petite_rapport   1.810904666
+petite_moulton   1.107090069
+rural            7.577732288
+rural_cl         1.939910635
+rural_gr         8.020119654
+rural_rapport    4.134272738
+rural_moulton    4.222478033
+t_rural_cl       3.906227508
+t_rural_gr       0.9448403034
+petite_classe    6.339047622</code></pre>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Python : grappes.py
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inférence par grappes, équations (5.3) à (5.6), NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/star_maternelle.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="va">None</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> d[<span class="st">"score"</span>].astype(<span class="bu">float</span>)<span class="op">;</span> n <span class="op">=</span> <span class="bu">len</span>(y)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> somme(z, g):</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> np.zeros((g.<span class="bu">max</span>() <span class="op">+</span> <span class="dv">1</span>,) <span class="op">+</span> z.shape[<span class="dv">1</span>:])<span class="op">;</span> np.add.at(s, g, z)<span class="op">;</span> <span class="cf">return</span> s</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grappes(x, g):</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> np.column_stack([np.ones(n), x])<span class="op">;</span> A <span class="op">=</span> np.linalg.inv(X.T <span class="op">@</span> X)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> A <span class="op">@</span> X.T <span class="op">@</span> y<span class="op">;</span> e <span class="op">=</span> y <span class="op">-</span> X <span class="op">@</span> b</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> somme(X <span class="op">*</span> e[:, <span class="va">None</span>], g)<span class="op">;</span> G, k <span class="op">=</span> S.shape                       <span class="co"># une somme par grappe</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    V <span class="op">=</span> A <span class="op">@</span> (S.T <span class="op">@</span> S) <span class="op">@</span> A <span class="op">*</span> G <span class="op">/</span> (G <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> (n <span class="op">-</span> <span class="dv">1</span>) <span class="op">/</span> (n <span class="op">-</span> k)            <span class="co"># (5.6)</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> b[<span class="dv">1</span>], e, np.sqrt(e <span class="op">@</span> e <span class="op">/</span> (n <span class="op">-</span> k) <span class="op">*</span> A[<span class="dv">1</span>, <span class="dv">1</span>]), np.sqrt(V[<span class="dv">1</span>, <span class="dv">1</span>])</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rho(e, g):                                                         <span class="co"># (5.5), analyse de la variance</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.bincount(g)<span class="op">;</span> m <span class="op">=</span> somme(e, g) <span class="op">/</span> t<span class="op">;</span> G <span class="op">=</span> <span class="bu">len</span>(t)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    W <span class="op">=</span> (e <span class="op">@</span> e <span class="op">-</span> t <span class="op">@</span> m<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> (n <span class="op">-</span> G)<span class="op">;</span> B <span class="op">=</span> t <span class="op">@</span> (m <span class="op">-</span> e.mean())<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (G <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    n0 <span class="op">=</span> (n <span class="op">-</span> t <span class="op">@</span> t <span class="op">/</span> n) <span class="op">/</span> (G <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (B <span class="op">-</span> W) <span class="op">/</span> (B <span class="op">+</span> (n0 <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> W)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> moulton(x, r, g):                                                  <span class="co"># (5.4)</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> x <span class="op">-</span> x.mean()<span class="op">;</span> S <span class="op">=</span> z <span class="op">@</span> z</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(<span class="dv">1</span> <span class="op">+</span> r <span class="op">*</span> ((somme(z, g)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>() <span class="op">-</span> S) <span class="op">/</span> S)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> np.unique(d[<span class="st">"ecole"</span>], return_inverse<span class="op">=</span><span class="va">True</span>)[<span class="dv">1</span>]<span class="op">;</span> petite <span class="op">=</span> (d[<span class="st">"classe"</span>] <span class="op">==</span> <span class="st">"petite"</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> {<span class="st">"eleves"</span>: n, <span class="st">"ecoles"</span>: g.<span class="bu">max</span>() <span class="op">+</span> <span class="dv">1</span>, <span class="st">"rho"</span>: rho(y <span class="op">-</span> y.mean(), g)}</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, x <span class="kw">in</span> {<span class="st">"fille"</span>: d[<span class="st">"fille"</span>], <span class="st">"petite"</span>: petite, <span class="st">"rural"</span>: d[<span class="st">"rural"</span>]}.items():</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    b, e, cl, gr <span class="op">=</span> grappes(x, g)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    res <span class="op">|=</span> {nom: b, nom <span class="op">+</span> <span class="st">"_cl"</span>: cl, nom <span class="op">+</span> <span class="st">"_gr"</span>: gr, nom <span class="op">+</span> <span class="st">"_rapport"</span>: gr <span class="op">/</span> cl, nom <span class="op">+</span> <span class="st">"_moulton"</span>: moulton(x, rho(e, g), g)}</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>res[<span class="st">"t_rural_cl"</span>] <span class="op">=</span> res[<span class="st">"rural"</span>] <span class="op">/</span> res[<span class="st">"rural_cl"</span>]<span class="op">;</span> res[<span class="st">"t_rural_gr"</span>] <span class="op">=</span> res[<span class="st">"rural"</span>] <span class="op">/</span> res[<span class="st">"rural_gr"</span>]</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>res[<span class="st">"petite_classe"</span>] <span class="op">=</span> grappes(petite, np.unique(<span class="dv">2</span> <span class="op">*</span> g <span class="op">+</span> petite, return_inverse<span class="op">=</span><span class="va">True</span>)[<span class="dv">1</span>])[<span class="dv">3</span>]</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, val <span class="kw">in</span> res.items():</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:&lt;16}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Python
+</div>
+<pre class="sortie"><code>eleves           5786
+ecoles           79
+rho              0.2136107803
+fille            13.7076074
+fille_cl         1.931503691
+fille_gr         1.941369567
+fille_rapport    1.005107873
+fille_moulton    0.994323083
+petite           13.74055323
+petite_cl        2.107333685
+petite_gr        3.816180402
+petite_rapport   1.810904666
+petite_moulton   1.107090069
+rural            7.577732288
+rural_cl         1.939910635
+rural_gr         8.020119654
+rural_rapport    4.134272738
+rural_moulton    4.222478033
+t_rural_cl       3.906227508
+t_rural_gr       0.9448403034
+petite_classe    6.339047622</code></pre>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Julia : grappes.jl
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inférence par grappes, équations (5.3) à (5.6), bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>d, _ <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/star_maternelle.csv"</span>, <span class="ch">','</span>, header <span class="op">=</span> <span class="cn">true</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> <span class="fu">Float64</span>.(d[<span class="op">:</span>, <span class="fl">3</span>]); n <span class="op">=</span> <span class="fu">length</span>(y); <span class="fu">moyenne</span>(v) <span class="op">=</span> <span class="fu">sum</span>(v) <span class="op">/</span> <span class="fu">length</span>(v)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">somme</span>(z, g)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> <span class="fu">zeros</span>(<span class="fu">maximum</span>(g), <span class="fu">size</span>(z, <span class="fl">2</span>))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n, j <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu">size</span>(z, <span class="fl">2</span>); s[g[i], j] <span class="op">+=</span> z[i, j]; <span class="cf">end</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    s</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">grappes</span>(x, g)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> [<span class="fu">ones</span>(n) x]; A <span class="op">=</span> <span class="fu">inv</span>(X<span class="op">'</span>X); b <span class="op">=</span> A <span class="op">*</span> X<span class="op">'</span>y; <span class="cn">e</span> <span class="op">=</span> y <span class="op">-</span> X <span class="op">*</span> b</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> <span class="fu">somme</span>(X <span class="op">.*</span> <span class="cn">e</span>, g); G, k <span class="op">=</span> <span class="fu">size</span>(S)                       <span class="co"># une somme par grappe</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    V <span class="op">=</span> A <span class="op">*</span> (S<span class="op">'</span>S) <span class="op">*</span> A <span class="op">*</span> G <span class="op">/</span> (G <span class="op">-</span> <span class="fl">1</span>) <span class="op">*</span> (n <span class="op">-</span> <span class="fl">1</span>) <span class="op">/</span> (n <span class="op">-</span> k)        <span class="co"># (5.6)</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    b[<span class="fl">2</span>], <span class="cn">e</span>, <span class="fu">sqrt</span>(e<span class="op">'</span>e <span class="op">/</span> (n <span class="op">-</span> k) <span class="op">*</span> A[<span class="fl">2</span>, <span class="fl">2</span>]), <span class="fu">sqrt</span>(V[<span class="fl">2</span>, <span class="fl">2</span>])</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">rho</span>(<span class="cn">e</span>, g)                                             <span class="co"># (5.5), analyse de la variance</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">somme</span>(<span class="fu">ones</span>(n), g)); m <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">somme</span>(<span class="cn">e</span>, g)) <span class="op">./</span> t; G <span class="op">=</span> <span class="fu">length</span>(t)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    W <span class="op">=</span> (e<span class="op">'</span>e <span class="op">-</span> <span class="fu">sum</span>(t <span class="op">.*</span> m <span class="op">.^</span> <span class="fl">2</span>)) <span class="op">/</span> (n <span class="op">-</span> G); B <span class="op">=</span> <span class="fu">sum</span>(t <span class="op">.*</span> (m <span class="op">.-</span> <span class="fu">moyenne</span>(<span class="cn">e</span>)) <span class="op">.^</span> <span class="fl">2</span>) <span class="op">/</span> (G <span class="op">-</span> <span class="fl">1</span>)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    n0 <span class="op">=</span> (n <span class="op">-</span> <span class="fu">sum</span>(t <span class="op">.^</span> <span class="fl">2</span>) <span class="op">/</span> n) <span class="op">/</span> (G <span class="op">-</span> <span class="fl">1</span>); (B <span class="op">-</span> W) <span class="op">/</span> (B <span class="op">+</span> (n0 <span class="op">-</span> <span class="fl">1</span>) <span class="op">*</span> W)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">moulton</span>(x, r, g)                                      <span class="co"># (5.4)</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> x <span class="op">.-</span> <span class="fu">moyenne</span>(x); S <span class="op">=</span> z<span class="op">'</span>z; <span class="fu">sqrt</span>(<span class="fl">1</span> <span class="op">+</span> r <span class="op">*</span> (<span class="fu">sum</span>(<span class="fu">somme</span>(z, g) <span class="op">.^</span> <span class="fl">2</span>) <span class="op">-</span> S) <span class="op">/</span> S)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="fu">numeros</span>(v) <span class="op">=</span> (u <span class="op">=</span> <span class="fu">Dict</span>(c <span class="op">=&gt;</span> i <span class="cf">for</span> (i, c) <span class="kw">in</span> <span class="fu">enumerate</span>(<span class="fu">unique</span>(v))); [u[c] for c <span class="kw">in</span> v])</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> <span class="fu">numeros</span>(d[<span class="op">:</span>, <span class="fl">1</span>]); petite <span class="op">=</span> <span class="fu">Float64</span>.(d[<span class="op">:</span>, <span class="fl">2</span>] <span class="op">.==</span> <span class="st">"petite"</span>)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> <span class="dt">Pair</span>{<span class="dt">String</span>,<span class="dt">Float64</span>}[<span class="st">"eleves"</span> <span class="op">=&gt;</span> n, <span class="st">"ecoles"</span> <span class="op">=&gt;</span> <span class="fu">maximum</span>(g), <span class="st">"rho"</span> <span class="op">=&gt;</span> <span class="fu">rho</span>(y <span class="op">.-</span> <span class="fu">moyenne</span>(y), g)]</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, x) <span class="kw">in</span> (<span class="st">"fille"</span> <span class="op">=&gt;</span> <span class="fu">Float64</span>.(d[<span class="op">:</span>, <span class="fl">4</span>]), <span class="st">"petite"</span> <span class="op">=&gt;</span> petite, <span class="st">"rural"</span> <span class="op">=&gt;</span> <span class="fu">Float64</span>.(d[<span class="op">:</span>, <span class="fl">5</span>]))</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    b, <span class="cn">e</span>, cl, gr <span class="op">=</span> <span class="fu">grappes</span>(x, g)</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">append!</span>(res, [nom <span class="op">=&gt;</span> b, nom <span class="op">*</span> <span class="st">"_cl"</span> <span class="op">=&gt;</span> cl, nom <span class="op">*</span> <span class="st">"_gr"</span> <span class="op">=&gt;</span> gr, nom <span class="op">*</span> <span class="st">"_rapport"</span> <span class="op">=&gt;</span> gr <span class="op">/</span> cl, nom <span class="op">*</span> <span class="st">"_moulton"</span> <span class="op">=&gt;</span> <span class="fu">moulton</span>(x, <span class="fu">rho</span>(<span class="cn">e</span>, g), g)])</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> <span class="fu">Dict</span>(res)</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="fu">append!</span>(res, [<span class="st">"t_rural_cl"</span> <span class="op">=&gt;</span> v[<span class="st">"rural"</span>] <span class="op">/</span> v[<span class="st">"rural_cl"</span>], <span class="st">"t_rural_gr"</span> <span class="op">=&gt;</span> v[<span class="st">"rural"</span>] <span class="op">/</span> v[<span class="st">"rural_gr"</span>],</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>              <span class="st">"petite_classe"</span> <span class="op">=&gt;</span> <span class="fu">grappes</span>(petite, <span class="fu">numeros</span>(<span class="fu">collect</span>(<span class="fu">zip</span>(g, petite))))[<span class="fl">4</span>]])</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, val) <span class="kw">in</span> res</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@printf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, nom, val)</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Julia
+</div>
+<pre class="sortie"><code>eleves           5786
+ecoles           79
+rho              0.2136107803
+fille            13.7076074
+fille_cl         1.931503691
+fille_gr         1.941369567
+fille_rapport    1.005107873
+fille_moulton    0.994323083
+petite           13.74055323
+petite_cl        2.107333685
+petite_gr        3.816180402
+petite_rapport   1.810904666
+petite_moulton   1.107090069
+rural            7.577732288
+rural_cl         1.939910635
+rural_gr         8.020119654
+rural_rapport    4.134272738
+rural_moulton    4.222478033
+t_rural_cl       3.906227508
+t_rural_gr       0.9448403034
+petite_classe    6.339047622</code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-05-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-interpretation">L’interprétation économique</h2>
+<section id="trois-variables-trois-réponses" class="level3">
+<h3 class="anchored" data-anchor-id="trois-variables-trois-réponses">Trois variables, trois réponses</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Écarts-types de la pente, 5&nbsp;786 élèves dans 79 écoles</caption>
+<colgroup>
+<col style="width: 21%">
+<col style="width: 12%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 14%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">Pente</th>
+<th style="text-align: right;">Classique</th>
+<th style="text-align: right;">Par école</th>
+<th style="text-align: right;">Rapport</th>
+<th style="text-align: right;">Prévu par (5.4)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fille</td>
+<td style="text-align: right;">13,7</td>
+<td style="text-align: right;">1,93</td>
+<td style="text-align: right;">1,94</td>
+<td style="text-align: right;">1,01</td>
+<td style="text-align: right;">0,99</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">petite classe</td>
+<td style="text-align: right;">13,7</td>
+<td style="text-align: right;">2,11</td>
+<td style="text-align: right;">3,82</td>
+<td style="text-align: right;">1,81</td>
+<td style="text-align: right;">1,11</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">école rurale</td>
+<td style="text-align: right;">7,6</td>
+<td style="text-align: right;">1,94</td>
+<td style="text-align: right;">8,02</td>
+<td style="text-align: right;">4,13</td>
+<td style="text-align: right;">4,22</td>
+</tr>
+</tbody>
+</table></div>
+<p>La corrélation intra-école des notes est <span class="math inline">\(\hat\rho = 0{,}21\)</span>. Elle est à peu près la même pour les trois lignes. Pourtant les conséquences sont opposées.</p>
+<ul>
+<li><strong>Fille.</strong> Chaque école accueille des filles et des garçons. On compare des élèves de la même école, et la correction est presque nulle.</li>
+<li><strong>École rurale.</strong> La variable ne change que d’une école à l’autre. L’écart-type est multiplié par <strong>4,1</strong>, comme le prévoit la formule de Moulton. La statistique <span class="math inline">\(t\)</span> passe de 3,91 à 0,94. <strong>Un effet «&nbsp;très significatif&nbsp;» ne se distingue plus du hasard.</strong> Cela ne prouve pas qu’il est nul. Pour cette question, nous avons 79 informations, et non 5&nbsp;786.</li>
+<li><strong>Petite classe.</strong> L’effet reste net, avec <span class="math inline">\(t = 3{,}60\)</span>. Mais l’écart-type augmente de 81&nbsp;%, bien plus que les 11&nbsp;% prévus par (5.4). Cette formule suppose la même corrélation partout. Or les élèves d’une même classe partagent en plus leur enseignant, et l’effet peut changer d’une école à l’autre. L’écart-type par grappes n’a pas besoin de cette hypothèse.</li>
+</ul>
+<div id="fig-grappes" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, deux colonnes de points très dispersés, de moyennes voisines. À droite, des barres : les deux écarts-types sont égaux pour la variable fille, presque du simple au double pour petite classe, et du simple au quadruple pour école rurale.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-grappes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/grappes.svg" class="img-fluid figure-img" style="width:100.0%" alt="À gauche, deux colonnes de points très dispersés, de moyennes voisines. À droite, des barres : les deux écarts-types sont égaux pour la variable fille, presque du simple au double pour petite classe, et du simple au quadruple pour école rurale.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grappes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: À gauche&nbsp;: la moyenne de chacune des 79 écoles. Les écoles rurales et les autres se recouvrent largement ; les traits marquent la note moyenne de leurs élèves. À droite&nbsp;: l’écart-type classique et l’écart-type par école, pour les trois variables.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="un-regroupement-trop-fin-trompe-aussi" class="level3">
+<h3 class="anchored" data-anchor-id="un-regroupement-trop-fin-trompe-aussi">Un regroupement trop fin trompe aussi</h3>
+<p>Que se passe-t-il si l’on regroupe par école <strong>et</strong> par type de classe, petite ou non ? On obtient 158 grappes au lieu de 79, et l’écart-type de «&nbsp;petite classe&nbsp;» passe de 3,82 à <strong>6,34</strong>. Il augmente !</p>
+<p>La raison est instructive. L’expérience compare des classes <strong>de la même école</strong>. Une bonne école élève à la fois la moyenne de sa petite classe et celle des autres&nbsp;: dans la différence, cet effet disparaît. En séparant les deux, on oublie qu’elles varient ensemble, et l’on surestime l’incertitude. On regroupe donc par école, le niveau où le hasard a joué.</p>
+</section>
+</section>
+<section id="sec-05-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-limites">Les limites</h2>
+<ol type="1">
+<li><strong>Peu de groupes, écart-type trop petit.</strong> Avec 5, 10 ou même 30 groupes, le test rejette encore trop souvent, surtout si les groupes ont des tailles très différentes ou si peu d’entre eux sont traités. <span class="citation" data-cites="cameron2008">Cameron et al. (<a href="#ref-cameron2008" role="doc-biblioref">2008</a>)</span> proposent un rééchantillonnage adapté (<em>wild cluster bootstrap</em>), et <span class="citation" data-cites="mackinnon2023">MacKinnon et al. (<a href="#ref-mackinnon2023" role="doc-biblioref">2023</a>)</span> font le point sur la pratique.</li>
+<li><strong>Aucun seuil magique.</strong> On lit souvent «&nbsp;40 ou 50 groupes&nbsp;». C’est un ordre de grandeur, pas un théorème.</li>
+<li><strong>Un écart-type ne corrige pas un biais.</strong> Si les écoles rurales accueillent d’autres familles, la pente mélange deux effets, quel que soit l’écart-type.</li>
+<li><strong>La mémoire compte aussi.</strong> Quand on suit les mêmes régions pendant plusieurs années, les erreurs d’une région sont liées dans le temps. <span class="citation" data-cites="bertrand2004">Bertrand et al. (<a href="#ref-bertrand2004" role="doc-biblioref">2004</a>)</span> ont simulé des lois qui n’existent pas, et des tests naïfs leur trouvaient un effet jusque dans 45&nbsp;% des cas. On regroupe alors par région, toutes années réunies.</li>
+<li><strong>Deux regroupements à la fois</strong> (par exemple par pays et par année) demandent une autre formule <span class="citation" data-cites="cameron2011">(<a href="#ref-cameron2011" role="doc-biblioref">Cameron et al., 2011</a>)</span>. Pour un panorama complet, voir <span class="citation" data-cites="cameron2015">Cameron &amp; Miller (<a href="#ref-cameron2015" role="doc-biblioref">2015</a>)</span>.</li>
+</ol>
+</section>
+<section id="sec-05-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-exercices">Exercices</h2>
+<div id="exr-enquete" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application&nbsp;: préparer une enquête)</strong></span> On peut interroger 1&nbsp;000 ménages. Avec <span class="math inline">\(\rho = 0{,}1\)</span>, combien d’observations indépendantes obtient-on avec 50 villages de 20 ménages ? avec 100 villages de 10 ? avec 20 villages de 50 ? Quel plan choisir, et pourquoi ne le choisit-on pas toujours ?</p>
+</div>
+<div id="exr-equilibre" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application&nbsp;: une variable répartie de la même façon partout)</strong></span> Chaque groupe de taille <span class="math inline">\(m\)</span> (paire) contient une moitié de filles. Montrer que <span class="math inline">\(\sum_iz_{ig} = 0\)</span> dans chaque groupe, puis que <span class="math inline">\(\rho_x = -\frac{1}{m-1}\)</span>. Que vaut le facteur de Moulton ? L’écart-type classique est-il trop petit ou trop grand ?</p>
+</div>
+<div id="exr-un-seul" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: les cas extrêmes)</strong></span> Que devient la formule (5.6) si chaque observation forme son propre groupe ? Et si toutes les observations forment un seul groupe ?</p>
+</div>
+<div id="exr-moyennes" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Application&nbsp;: régresser les moyennes)</strong></span> Dans l’exemple à la main, faire la régression sur les quatre <strong>moyennes</strong> d’école. Calculer la pente, son écart-type classique et <span class="math inline">\(t\)</span>. Comparer au seuil à 2 degrés de liberté, 4,30.</p>
+</div>
+<div id="exr-niveau" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: pourquoi un regroupement trop fin surestime ici)</strong></span> Dans l’école <span class="math inline">\(g\)</span>, la moyenne de la petite classe est <span class="math inline">\(\mu + \delta + a_g + c_{g1}\)</span> et celle d’une classe normale est <span class="math inline">\(\mu + a_g + c_{g0}\)</span>. Les effets <span class="math inline">\(a_g\)</span> et <span class="math inline">\(c\)</span> sont indépendants, de variances <span class="math inline">\(\tau^2\)</span> et <span class="math inline">\(\kappa^2\)</span>. Calculer la vraie variance de la différence dans une école, puis celle que l’on obtient en traitant les deux classes comme indépendantes.</p>
+</div>
+</section>
+<section id="sec-05-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-corriges">Corrigés</h2>
+<p><strong><a href="#exr-enquete" class="quarto-xref">Exercice&nbsp;1</a>.</strong> On divise 1&nbsp;000 par <span class="math inline">\(1 + (m-1)\rho\)</span>. Avec <span class="math inline">\(m = 20\)</span>&nbsp;: 2,9, soit 345. Avec <span class="math inline">\(m = 10\)</span>&nbsp;: 1,9, soit 526. Avec <span class="math inline">\(m = 50\)</span>&nbsp;: 5,9, soit 169. Il vaut mieux visiter beaucoup de villages et peu de ménages dans chacun. Mais se rendre dans un nouveau village coûte bien plus cher qu’interroger un ménage de plus&nbsp;: on cherche un compromis.</p>
+<p><strong><a href="#exr-equilibre" class="quarto-xref">Exercice&nbsp;2</a>.</strong> La moyenne générale de <span class="math inline">\(x\)</span> est <span class="math inline">\(\frac12\)</span>, donc <span class="math inline">\(z = \pm\frac12\)</span>, avec autant de <span class="math inline">\(+\)</span> que de <span class="math inline">\(-\)</span> dans chaque groupe&nbsp;: la somme est nulle. En l’élevant au carré, <span class="math inline">\(0 = \sum_iz_{ig}^2 + \sum_{i\neq j}z_{ig}z_{jg}\)</span>. En additionnant les groupes, <span class="math inline">\(\sum_g\sum_{i\neq j}z_{ig}z_{jg} = -S\)</span>, donc <span class="math inline">\(\rho_x = -\frac{1}{m-1}\)</span>. Le facteur est <span class="math inline">\(1 - \rho_u\)</span>. Il est plus petit que 1&nbsp;: l’écart-type classique est trop <strong>grand</strong>, car il compte l’effet d’école, qui disparaît dans la comparaison.</p>
+<p><strong><a href="#exr-un-seul" class="quarto-xref">Exercice&nbsp;3</a>.</strong> Avec un groupe par observation, <span class="math inline">\(s_gs_g' = \hat e_i^2x_ix_i'\)</span> et <span class="math inline">\(G = n\)</span>&nbsp;: on retrouve le sandwich du chapitre 2, multiplié par <span class="math inline">\(\frac{n}{n-k}\)</span> (la version HC1). Avec un seul groupe, <span class="math inline">\(s_1 = X'\hat e = 0\)</span>&nbsp;: la variance estimée est nulle, ce qui est absurde. Il faut au moins deux groupes, et en pratique beaucoup plus.</p>
+<p><strong><a href="#exr-moyennes" class="quarto-xref">Exercice&nbsp;4</a>.</strong> Les moyennes sont 9 et 13, puis 14 et 18. La pente est encore 5. Les résidus sont <span class="math inline">\(\pm2\)</span>, de somme des carrés 16, donc <span class="math inline">\(s^2 = \frac{16}{2} = 8\)</span>. Comme <span class="math inline">\(S = 1\)</span>, l’écart-type est <span class="math inline">\(\sqrt8 = 2{,}83\)</span> et <span class="math inline">\(t = 1{,}77\)</span>, loin de 4,30. Quand <span class="math inline">\(x\)</span> est constant dans des groupes de même taille, les moyennes contiennent toute l’information sur la pente.</p>
+<p><strong><a href="#exr-niveau" class="quarto-xref">Exercice&nbsp;5</a>.</strong> La différence est <span class="math inline">\(\delta + c_{g1} - c_{g0}\)</span>, de variance <span class="math inline">\(2\kappa^2\)</span>&nbsp;: l’effet <span class="math inline">\(a_g\)</span> a disparu. Si l’on traite les deux classes comme indépendantes, on additionne leurs variances et l’on trouve <span class="math inline">\(2(\kappa^2 + \tau^2)\)</span>. On surestime de <span class="math inline">\(2\tau^2\)</span>, et d’autant plus que les écoles sont différentes.</p>
+</section>
+<section id="sec-05-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir</caption>
+<colgroup>
+<col style="width: 36%">
+<col style="width: 32%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Un groupe répète l’information</td>
+<td style="text-align: left;"><span class="math inline">\(1 + (m-1)\rho\)</span></td>
+<td style="text-align: left;">un petit <span class="math inline">\(\rho\)</span> suffit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Tout dépend de la variable</td>
+<td style="text-align: left;"><span class="math inline">\(1 + (m-1)\rho_x\rho_u\)</span></td>
+<td style="text-align: left;">maximal si <span class="math inline">\(x\)</span> est commun au groupe</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Additionner, puis élever au carré</td>
+<td style="text-align: left;"><span class="math inline">\(s_g = X_g'\hat e_g\)</span></td>
+<td style="text-align: left;">aucune forme supposée</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Compter les groupes, pas les lignes</td>
+<td style="text-align: left;">loi de Student, <span class="math inline">\(G - 1\)</span></td>
+<td style="text-align: left;">il en faut beaucoup</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Choisir le niveau</td>
+<td style="text-align: left;">tirage et décision</td>
+<td style="text-align: left;">ni trop fin, ni trop large</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-05-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Une enquête interroge 20 ménages dans chacun de 50 villages, avec <span class="math inline">\(\rho = 0{,}1\)</span>. Combien d'observations indépendantes vaut-elle&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Environ 1 000</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Environ 345</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Exactement 50</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Pour quelle variable l'écart-type classique est-il le plus trompeur&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Une variable commune à toute l'école</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Une variable répartie de la même façon dans chaque école</span></label><label><input type="radio" name="quiz-2" value="3"> <span>L'erreur est la même pour toutes les variables</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. On a 10 000 salariés dans 6 entreprises, et la variable étudiée est propre à l'entreprise. L'échantillon est-il grand&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Oui, 10 000 lignes suffisent</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Oui, si l'on utilise un écart-type par grappes</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Non, il n'y a que 6 groupes</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Comment choisir le niveau de regroupement&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>On prend le niveau qui donne le plus petit écart-type</span></label><label><input type="radio" name="quiz-4" value="2"> <span>On regarde comment on a tiré les données et à quel niveau la décision est prise</span></label><label><input type="radio" name="quiz-4" value="3"> <span>On prend toujours le niveau le plus fin</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Environ 345.</strong> <span class="pourquoi">On divise 1 000 par <span class="math inline">\(1 + 19 \times 0{,}1 = 2{,}9\)</span>.</span></li><li><strong>Une variable commune à toute l'école.</strong> <span class="pourquoi">Le facteur est <span class="math inline">\(1 + (m-1)\rho_x\rho_u\)</span>. Il est maximal quand <span class="math inline">\(\rho_x = 1\)</span>, c'est-à-dire quand <span class="math inline">\(x\)</span> ne change pas dans l'école.</span></li><li><strong>Non, il n'y a que 6 groupes.</strong> <span class="pourquoi">La formule par grappes est justifiée quand le nombre de groupes est grand. Avec 6 groupes, elle est trop optimiste.</span></li><li><strong>On regarde comment on a tiré les données et à quel niveau la décision est prise.</strong> <span class="pourquoi">C'est la façon dont les données sont nées qui décide, pas le résultat obtenu.</span></li></ol></details></form>
+</section>
+<section id="sec-05-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-05-figure">À manipuler</h2>
+<section id="quand-les-voisins-se-ressemblent" class="level3">
+<h3 class="anchored" data-anchor-id="quand-les-voisins-se-ressemblent">Quand les voisins se ressemblent</h3>
+<figure class="demo figure" id="demo-grappes" data-demo="grappes"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Un programme sans aucun effet est attribué à des groupes entiers. Un bon test à 5 % (trait rouge) ne devrait se tromper que dans 5 % des cas. Augmentez la ressemblance, puis la taille des groupes. Essayez enfin très peu de groupes traités : même le test par grappes se trompe. 4 000 expériences simulées à chaque réglage.</figcaption></figure>
+</section>
+<section id="combien-valent-vos-observations" class="level3">
+<h3 class="anchored" data-anchor-id="combien-valent-vos-observations">Combien valent vos observations ?</h3>
+<figure class="demo figure" id="demo-enquete" data-demo="enquete"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Combien valent vos observations ? Entrez la taille de votre enquête, avec une virgule ou un point. La courbe montre la part de l'échantillon qui reste utile, selon la taille des groupes. Le calcul suit la formule (5.3), pour une moyenne et des groupes de même taille.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+</section>
+<section id="citer-ce-chapitre" class="level2">
+<h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
+<div class="citer"><p>Kebieche, H. (2026). Inférence par grappes. Dans <cite>Diagnostics, moindres carrés généralisés et inférence robuste</cite> (D-DIA, chapitre 5, version 0.5.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-dia/05-inference-par-grappes.html">https://kebhic.github.io/econometrics/lecture/d-dia/05-inference-par-grappes.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_ddia_05,
+  author    = {Kebieche, Hicham},
+  title     = {Inférence par grappes},
+  booktitle = {Diagnostics, moindres carrés généralisés et inférence robuste},
+  chapter   = {5},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.5.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-dia/05-inference-par-grappes.html}
+}</code></pre></details></div>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-abadie2023" class="csl-entry" role="listitem">
+Abadie, A., Athey, S., Imbens, G. W., &amp; Wooldridge, J. M. (2023). When should you adjust standard errors for clustering? <em>The Quarterly Journal of Economics</em>, <em>138</em>(1), 1‑35. <a href="https://doi.org/10.1093/qje/qjac038">https://doi.org/10.1093/qje/qjac038</a>
+</div>
+<div id="ref-bertrand2004" class="csl-entry" role="listitem">
+Bertrand, M., Duflo, E., &amp; Mullainathan, S. (2004). How much should we trust differences-in-differences estimates? <em>The Quarterly Journal of Economics</em>, <em>119</em>(1), 249‑275. <a href="https://doi.org/10.1162/003355304772839588">https://doi.org/10.1162/003355304772839588</a>
+</div>
+<div id="ref-cameron2008" class="csl-entry" role="listitem">
+Cameron, A. C., Gelbach, J. B., &amp; Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. <em>The Review of Economics and Statistics</em>, <em>90</em>(3), 414‑427. <a href="https://doi.org/10.1162/rest.90.3.414">https://doi.org/10.1162/rest.90.3.414</a>
+</div>
+<div id="ref-cameron2011" class="csl-entry" role="listitem">
+Cameron, A. C., Gelbach, J. B., &amp; Miller, D. L. (2011). Robust inference with multiway clustering. <em>Journal of Business &amp; Economic Statistics</em>, <em>29</em>(2), 238‑249. <a href="https://doi.org/10.1198/jbes.2010.07136">https://doi.org/10.1198/jbes.2010.07136</a>
+</div>
+<div id="ref-cameron2015" class="csl-entry" role="listitem">
+Cameron, A. C., &amp; Miller, D. L. (2015). A practitioner’s guide to cluster-robust inference. <em>Journal of Human Resources</em>, <em>50</em>(2), 317‑372. <a href="https://doi.org/10.3368/jhr.50.2.317">https://doi.org/10.3368/jhr.50.2.317</a>
+</div>
+<div id="ref-krueger1999" class="csl-entry" role="listitem">
+Krueger, A. B. (1999). Experimental estimates of education production functions. <em>The Quarterly Journal of Economics</em>, <em>114</em>(2), 497‑532. <a href="https://doi.org/10.1162/003355399556052">https://doi.org/10.1162/003355399556052</a>
+</div>
+<div id="ref-liang1986" class="csl-entry" role="listitem">
+Liang, K.-Y., &amp; Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. <em>Biometrika</em>, <em>73</em>(1), 13‑22. <a href="https://doi.org/10.1093/biomet/73.1.13">https://doi.org/10.1093/biomet/73.1.13</a>
+</div>
+<div id="ref-mackinnon2023" class="csl-entry" role="listitem">
+MacKinnon, J. G., Nielsen, M. Ø., &amp; Webb, M. D. (2023). Cluster-robust inference: A guide to empirical practice. <em>Journal of Econometrics</em>, <em>232</em>(2), 272‑299. <a href="https://doi.org/10.1016/j.jeconom.2022.04.001">https://doi.org/10.1016/j.jeconom.2022.04.001</a>
+</div>
+<div id="ref-moulton1990" class="csl-entry" role="listitem">
+Moulton, B. R. (1990). An illustration of a pitfall in estimating the effects of aggregate variables on micro units. <em>The Review of Economics and Statistics</em>, <em>72</em>(2), 334‑338. <a href="https://doi.org/10.2307/2109724">https://doi.org/10.2307/2109724</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="04-moindres-generalises.html"><span>Chapitre précédent</span>Moindres carrés généralisés</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Textes et figures&nbsp;: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Détail des licences</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
