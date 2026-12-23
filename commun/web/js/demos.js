@@ -216,6 +216,36 @@
       trace(2);
     },
 
+    /* hétéroscédasticité : dispersion proportionnelle à une puissance du revenu, écarts-types classique et HC3 */
+    dispersion(fig) {
+      const TOUS = (window.ENGEL || []).map(p => p[0] / 1000).filter(x => x < 3), W = 560, H = 340, g = 44, b = 40, px = v => g + v / 3 * (W - g - 8), py = v => H - b - v / 2 * (H - b - 10), M = 2000;
+      const svg = cadre(fig, W, H, "Un échantillon simulé, revenu en abscisse et dépense en ordonnée, avec la vraie droite et la zone de dispersion");
+      for (let k = 0; k <= 3; k += 0.5) { el("line", { x1: px(k), x2: px(k), y1: 10, y2: H - b, class: k ? "grille" : "axe" }, svg); txt(svg, px(k), H - b + 16, fr(k, 1), { "text-anchor": "middle" }); }
+      for (let k = 0; k <= 2; k += 0.5) { el("line", { x1: g, x2: W - 8, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, g - 6, py(k) + 4, fr(k, 1), { "text-anchor": "end" }); }
+      txt(svg, W - 8, H - 6, "revenu (milliers de francs)", { "text-anchor": "end" }); txt(svg, g + 8, 24, "dépense simulée");
+      const clip = el("clipPath", { id: "coupe-dispersion" }, svg); el("rect", { x: g, y: 10, width: W - g - 8, height: H - b - 10 }, clip);
+      const Z = el("g", { "clip-path": "url(#coupe-dispersion)" }, svg), A = el("path", { class: "aire" }, Z), G = el("g", { class: "points" }, Z); el("line", { x1: px(0), y1: py(0.1), x2: px(3), y2: py(1.6), class: "vrai" }, Z);
+      const d = commandes(fig); let gam = 1, n = 100;
+      curseur(d, "Lien entre dispersion et revenu", -1, 2, 0.1, 1, 1, v => { gam = v; trace(); });
+      curseur(d, "Nombre de ménages", 20, TOUS.length, 1, 100, 0, v => { n = v; trace(); });
+      const o = sortie(d);
+      function trace() {
+        const X = TOUS.slice(0, n), m = X.reduce((s, x) => s + x, 0) / n, c = X.map(x => x - m), S = c.reduce((s, x) => s + x * x, 0), sg = x => 0.12 * Math.pow(x / 0.9, gam);
+        const vraie = Math.sqrt(c.reduce((s, x, i) => s + (x * sg(X[i])) ** 2, 0)) / S, lev = c.map(x => 1 / n + x * x / S), cr = Math.sqrt(critique(0.05, 1, n - 2));
+        let h = 20261223; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; };
+        let cl = 0, ro = 0, ok1 = 0, ok2 = 0; G.replaceChildren();
+        for (let r = 0; r < M; r++) {
+          const U = X.map(x => sg(x) * Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u())), mu = U.reduce((s, v) => s + v, 0) / n, e1 = c.reduce((s, x, i) => s + x * U[i], 0) / S;
+          let scr = 0, hc = 0; U.forEach((v, i) => { const e = v - mu - e1 * c[i]; scr += e * e; hc += (c[i] * e / (1 - lev[i])) ** 2; });
+          const a = Math.sqrt(scr / (n - 2) / S), w = Math.sqrt(hc) / S; cl += a; ro += w; if (Math.abs(e1) <= cr * a) ok1++; if (Math.abs(e1) <= cr * w) ok2++;
+          if (!r) X.forEach((x, i) => el("circle", { cx: px(x).toFixed(1), cy: py(0.1 + 0.5 * x + U[i]).toFixed(1), r: 2.6 }, G));
+        }
+        const R = Array.from({ length: 57 }, (_, i) => 0.2 + i * 0.05); A.setAttribute("d", chemin(R.map(x => [px(x), py(0.1 + 0.5 * x + 2 * sg(x))]).concat(R.map(x => [px(x), py(0.1 + 0.5 * x - 2 * sg(x))]).reverse())) + "Z");
+        o.textContent = `Vrai écart-type de la pente : ${fr(vraie, 3)}. En moyenne, le classique annonce ${fr(cl / M, 3)} et HC3 annonce ${fr(ro / M, 3)}. Intervalles à 95 % qui contiennent la vraie pente, sur 2\u00a0000 échantillons : ${fr(100 * ok1 / M, 0)}\u00a0% avec le classique, ${fr(100 * ok2 / M, 0)}\u00a0% avec HC3.`;
+      }
+      trace();
+    },
+
     /* multicolinéarité : nuage des estimations de deux coefficients et ellipse à 95 % */
     colineaire(fig) {
       const W = 560, H = 400, g = 44, b = 40, c = 44, B1 = 2, B2 = 3, N = 300, s2 = 16, px = v => g + (v + 2) * c, py = v => H - b - (v + 1) * c;
