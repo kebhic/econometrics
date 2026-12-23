@@ -1,0 +1,324 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- reconnaître une dispersion qui change d'une observation à l'autre ;
+- dire ce qui reste juste, et ce qui devient faux, quand H3 ne tient pas ;
+- calculer un écart-type robuste à la main ;
+- choisir entre les versions HC0 à HC3, et savoir ce qu'un écart-type robuste ne répare pas.
+:::
+
+## Le problème économique {#sec-02-probleme}
+
+Revenons aux 235 ménages d'Engel, dans les données de @koenker1982. La dépense alimentaire augmente avec le revenu : c'est la droite du volume D-REG. Regardons maintenant les écarts à cette droite.
+
+Un ménage pauvre n'a presque pas de choix : il doit manger, et il n'a guère plus à dépenser. Les ménages pauvres se ressemblent. Un ménage riche peut choisir. Certains dépensent beaucoup pour leur table, d'autres non. **La dispersion augmente avec le revenu.** Dans le quart le plus pauvre, l'écart-type des résidus est de 45 francs ; dans le quart le plus riche, il est de 191 francs.
+
+Le même phénomène apparaît partout en économie : les profits des grandes entreprises, les exportations des grands pays, les salaires des plus diplômés. On l'appelle **hétéroscédasticité** (*heteroskedasticity*). Que valent alors nos écarts-types et nos tests ?
+
+## Le modèle {#sec-02-modele}
+
+La droite ne change pas. Seule la variance de l'erreur change d'une observation à l'autre :
+
+$$
+y = X\beta + u , \qquad \mathbb V(u \mid X) = \Omega = \begin{pmatrix} \sigma_1^2 & & 0 \\ & \ddots & \\ 0 & & \sigma_n^2 \end{pmatrix} .
+\tag{2.1}
+$$
+
+La matrice est diagonale : les erreurs restent sans lien entre elles. Le cas des erreurs liées vient aux chapitres 3 et 5.
+
+| Symbole | Sens |
+|:--|:------|
+| $\sigma_i^2$ | variance de l'erreur de l'observation $i$, inconnue |
+| $\hat e_i$ | résidu de l'observation $i$ |
+| $h_{ii}$ | levier de l'observation $i$ |
+| $\tilde x_i = x_i - \bar x$ | écart à la moyenne |
+| $S_{xx}$ | $\sum\tilde x_i^2$ |
+
+: Symboles du chapitre {tbl-colwidths="[24,76]"}
+
+## Les hypothèses {#sec-02-hypotheses}
+
+Une seule moitié d'hypothèse tombe : la variance constante, dans H3.
+
+| Résultat | Sans variance constante |
+|:----|:------|
+| $\hat\beta$ est sans biais | **reste vrai** : la preuve n'utilise que H1 et H2 |
+| $\hat y$ et $R^2$ | restent les mêmes nombres, avec le même sens |
+| $\mathbb V(\hat\beta) = \sigma^2(X'X)^{-1}$ | **devient faux** : il n'y a plus un seul $\sigma^2$ |
+| tests $t$ et $F$, intervalles | **deviennent faux**, même avec un très grand échantillon |
+| Gauss-Markov | ne s'applique plus : un estimateur plus précis existe (chapitre 4) |
+
+: Ce qui tient et ce qui tombe {tbl-colwidths="[38,62]"}
+
+L'estimation est donc bonne. C'est **la mesure de sa précision** qui est mauvaise.
+
+## La méthode : corriger la variance {#sec-02-methode}
+
+### La vraie variance
+
+On part de $\hat\beta - \beta = (X'X)^{-1}X'u$. Avec $\mathbb V(u \mid X) = \Omega$,
+
+$$
+\mathbb V(\hat\beta \mid X) = (X'X)^{-1}\,\big(X'\Omega X\big)\,(X'X)^{-1} , \qquad X'\Omega X = \sum_{i=1}^n \sigma_i^2\,x_ix_i' .
+\tag{2.2}
+$$
+
+On parle de formule **sandwich** : deux fois la même tranche, et la garniture au milieu. Si $\Omega = \sigma^2I$, tout se simplifie et l'on retrouve $\sigma^2(X'X)^{-1}$.
+
+::: {#prp-sens}
+## Dans quel sens se trompe-t-on ?
+
+Dans la régression simple, la vraie variance de la pente est
+
+$$
+\mathbb V(\hat\beta_1 \mid X) = \frac{1}{S_{xx}}\sum_{i=1}^n p_i\,\sigma_i^2 , \qquad p_i = \frac{\tilde x_i^2}{S_{xx}} , \quad \sum p_i = 1 .
+\tag{2.3}
+$$
+
+La formule classique estime en moyenne $\frac{1}{S_{xx}} \times \frac{1}{n-2}\sum(1 - h_{ii})\,\sigma_i^2$.
+:::
+
+::: {.proof}
+La pente est $\hat\beta_1 = \beta_1 + \sum\frac{\tilde x_i}{S_{xx}}u_i$. Les erreurs ne sont pas liées, donc sa variance est $\sum\frac{\tilde x_i^2}{S_{xx}^2}\sigma_i^2$, ce qui est (2.3). Pour la formule classique, $\hat e = (I - H)u$, donc $\mathbb E(\hat e'\hat e \mid X) = \operatorname{tr}\big((I - H)\Omega\big) = \sum(1 - h_{ii})\sigma_i^2$. On divise par $n - 2$, puis par $S_{xx}$.
+:::
+
+Les deux formules sont des moyennes des $\sigma_i^2$. La classique donne presque le même poids à tous. La vraie donne plus de poids aux observations **éloignées de la moyenne**. Donc :
+
+- si la dispersion est plus forte aux extrémités, l'écart-type classique est **trop petit** ;
+- si elle est plus forte au centre, il est **trop grand**.
+
+### L'idée de White
+
+On ne peut pas estimer $n$ variances avec $n$ observations. @white1980 remarque que ce n'est pas nécessaire. On a seulement besoin de la *somme* $\sum\sigma_i^2x_ix_i'$, et on l'obtient en remplaçant $\sigma_i^2$ par $\hat e_i^2$ :
+
+$$
+\hat V_{\text{HC0}} = (X'X)^{-1}\Big(\sum_{i=1}^n \hat e_i^2\,x_ix_i'\Big)(X'X)^{-1} .
+\tag{2.4}
+$$
+
+::: {#thm-white}
+## Convergence, cas de la régression simple
+
+On suppose que les couples $(x_i, u_i)$ sont tirés au hasard et indépendamment, que $\mathbb E(u_i \mid x_i) = 0$, que $\mathbb V(x_i) > 0$ et que $x_i$ et $u_i$ ont des moments d'ordre 4. Alors $n\hat V_{\text{HC0}}(\hat\beta_1)$ converge en probabilité vers la variance limite de $\sqrt n(\hat\beta_1 - \beta_1)$, quelle que soit la forme de l'hétéroscédasticité.
+:::
+
+::: {.proof}
+La variance limite est $\frac{\mathbb E[(x - \mu)^2u^2]}{\mathbb V(x)^2}$, d'après le théorème central limite. De son côté, $n\hat V_{\text{HC0}}(\hat\beta_1) = \frac{\frac1n\sum\tilde x_i^2\hat e_i^2}{(S_{xx}/n)^2}$, et $S_{xx}/n$ converge vers $\mathbb V(x)$. Il reste le numérateur. On écrit $\hat e_i = u_i - d_i$ avec $d_i = \bar u + (\hat\beta_1 - \beta_1)\tilde x_i$, donc
+$$
+\frac1n\sum\tilde x_i^2\hat e_i^2 = \frac1n\sum\tilde x_i^2u_i^2 - \frac2n\sum\tilde x_i^2u_id_i + \frac1n\sum\tilde x_i^2d_i^2 .
+$$
+Les deux derniers termes sont des sommes de produits. Chaque produit contient $\bar u$ ou $\hat\beta_1 - \beta_1$, qui tendent vers 0, multiplié par une moyenne telle que $\frac1n\sum\tilde x_i^3u_i$ ou $\frac1n\sum\tilde x_i^4$, qui converge vers une limite finie grâce aux moments d'ordre 4. Ils tendent donc vers 0. Le premier terme converge vers $\mathbb E[(x - \mu)^2u^2]$ par la loi des grands nombres.
+:::
+
+Le résultat est remarquable, mais il est **asymptotique**. Il ne dit rien pour 30 observations.
+
+### Les petits échantillons : HC1, HC2, HC3
+
+La droite s'approche des points qui ont un fort levier. Leurs résidus sont donc trop petits, justement là où ils comptent le plus.
+
+::: {#prp-residu}
+## Les résidus sous-estiment les erreurs
+
+Si H1, H2 et H3 sont vraies,
+
+$$
+\mathbb E(\hat e_i^2 \mid X) = \sigma^2(1 - h_{ii}) .
+\tag{2.5}
+$$
+:::
+
+::: {.proof}
+$\mathbb V(\hat e \mid X) = (I - H)\,\sigma^2I\,(I - H)' = \sigma^2(I - H)$, car $I - H$ est symétrique et idempotente. Son $i$-ième élément diagonal est $\sigma^2(1 - h_{ii})$, et $\hat e_i$ a une moyenne nulle.
+:::
+
+@mackinnon1985 comparent plusieurs corrections. On remplace $\hat e_i^2$ dans (2.4) par
+
+$$
+\text{HC1} : \frac{n}{n - k}\,\hat e_i^2 , \qquad
+\text{HC2} : \frac{\hat e_i^2}{1 - h_{ii}} , \qquad
+\text{HC3} : \frac{\hat e_i^2}{(1 - h_{ii})^2} .
+\tag{2.6}
+$$
+
+- **HC1** corrige le nombre de degrés de liberté, sans regarder les leviers.
+- **HC2** est exactement sans biais si la variance est en réalité constante, d'après (2.5).
+- **HC3** utilise l'erreur de prévision sans l'observation $i$, vue au chapitre 8 de D-REG. Il est le plus prudent.
+
+@long2000 comparent ces versions par simulation. Ils recommandent HC3, surtout pour moins de 250 observations. Ils déconseillent aussi de faire d'abord un test d'hétéroscédasticité pour décider ensuite.
+
+### Tester l'hétéroscédasticité
+
+Les tests servent à décrire. L'idée est de régresser $\hat e_i^2$ sur des variables et de regarder le $R^2$. Le test de @breusch1979, dans la version de @koenker1981 qui ne demande pas la loi normale, utilise les $p$ variables explicatives :
+
+$$
+\text{BP} = n\,R^2_{\hat e^2 \text{ sur } x} \ \longrightarrow\ \chi^2(p) .
+\tag{2.7}
+$$
+
+Le test de @white1980 ajoute les carrés et les produits, soit $q$ termes en tout :
+
+$$
+\text{W} = n\,R^2_{\hat e^2 \text{ sur } x,\, x^2,\, \text{produits}} \ \longrightarrow\ \chi^2(q) .
+\tag{2.8}
+$$
+
+Au seuil de 5 %, la valeur critique est 3,84 pour un degré de liberté et 5,99 pour deux. Pour deux degrés de liberté, la p-valeur est simplement $e^{-W/2}$.
+
+## Le calcul à la main {#sec-02-main}
+
+Six exploitations agricoles, **construites pour l'exercice**. Quatre sont petites ($x = 1$ hectare), deux sont plus grandes ($x = 4$). On note $y$ le revenu :
+
+$$
+x = (1,\ 1,\ 1,\ 1,\ 4,\ 4)' , \qquad y = (3,\ 5,\ 3,\ 5,\ 9,\ 17)' .
+$$
+
+**Étape 1. La droite.** $\bar x = 2$, $\bar y = 7$. $S_{xx} = 4 \times 1 + 2 \times 4 = 12$ et $S_{xy} = 36$. Donc $\hat\beta_1 = 3$ et $\hat\beta_0 = 1$. La droite passe par la moyenne de chaque groupe, 4 et 13.
+
+**Étape 2. Les résidus.** $\hat e = (-1;\ 1;\ -1;\ 1;\ -4;\ 4)$. Les grandes exploitations sont beaucoup plus dispersées.
+
+**Étape 3. L'écart-type classique.** $\text{SCR} = 4 + 32 = 36$, $s^2 = 36/4 = 9$, donc $\hat V = 9/12 = 0{,}75$ et l'écart-type est 0,87. On trouve $t = 3/0{,}87 = 3{,}46$. Le seuil à 4 degrés de liberté est 2,78 : on rejette $\beta_1 = 0$.
+
+**Étape 4. Les leviers.** $h_{ii} = \frac16 + \frac{\tilde x_i^2}{12}$, soit $0{,}25$ pour les petites et $0{,}5$ pour les grandes.
+
+**Étape 5. Les écarts-types robustes.** Pour la pente, (2.4) devient $\frac{1}{S_{xx}^2}\sum\tilde x_i^2\,\hat e_i^2$, avec la correction voulue. Ici $S_{xx}^2 = 144$.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Version | Petites, $\tilde x^2 = 1$ | Grandes, $\tilde x^2 = 4$ | Variance | Écart-type | Statistique $t$ |
+|:--|:--|:--|--:|--:|--:|
+| HC0 | $4 \times 1$ | $2 \times 4 \times 16$ | $132/144 = 0{,}92$ | 0,96 | 3,13 |
+| HC1 | $\times\ 6/4$ | $\times\ 6/4$ | 1,38 | 1,17 | 2,56 |
+| HC2 | $4/0{,}75$ | $128/0{,}5$ | 1,81 | 1,35 | 2,23 |
+| HC3 | $4/0{,}75^2$ | $128/0{,}5^2$ | 3,60 | 1,90 | 1,58 |
+
+: Quatre écarts-types robustes pour la même pente {tbl-colwidths="[11,18,21,20,14,16]"}
+
+**Lecture.** Avec HC2, $t = 2{,}23$ : on ne rejette plus. Toutes les versions disent que l'écart-type classique est trop petit. Mais elles vont de 0,96 à 1,90, du simple au double. **Avec deux grandes exploitations, on ne peut pas mesurer sérieusement leur dispersion.** Aucune formule n'y change rien.
+
+**Vérification.** La pente est une différence de moyennes divisée par 3. Sa variance peut se calculer groupe par groupe : $\frac19\big(\frac{s_1^2}{4} + \frac{s_2^2}{2}\big)$, avec $s_1^2 = 4/3$ et $s_2^2 = 32$. On trouve 1,81 : **c'est exactement HC2**, et c'est la variance utilisée par @welch1947 pour comparer deux moyennes.
+
+## La vérification dans trois langages {#sec-02-codes}
+
+Le programme reprend les 235 ménages, d'abord en francs, puis en logarithmes.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="robuste.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="robuste.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="robuste.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-02-interpretation}
+
+### Une précision qui était une illusion
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Écart-type de la pente | Valeur | Intervalle à 95 % |
+|:----|--:|:--|
+| classique | 0,014 | de 0,46 à 0,51 |
+| HC0 | 0,052 | de 0,38 à 0,59 |
+| HC3 | 0,066 | de 0,35 à 0,62 |
+
+: La même pente, 0,485, avec trois mesures de sa précision {tbl-colwidths="[44,22,34]"}
+
+L'écart-type HC3 est **4,6 fois** plus grand que l'écart-type classique. Le ménage consacre à l'alimentation entre 35 et 62 centimes d'un franc supplémentaire, et non entre 46 et 51. La conclusion principale tient toujours : l'effet est nettement positif.
+
+Les deux tests rejettent très largement la variance constante : 109 pour Breusch-Pagan (seuil 3,84) et 181 pour White (seuil 5,99).
+
+### Un seul ménage
+
+Pourquoi HC3 est-il plus grand que HC0, avec 235 observations ? Un ménage a un revenu de 4 958 francs, très loin des autres. Son levier est 0,25, trente fois le levier moyen ($k/n = 0{,}0085$). **Sans lui, la pente passe de 0,485 à 0,547**, et l'écart-type HC3 descend de 0,066 à 0,033. L'écart-type robuste a signalé un problème qu'il ne règle pas. Le chapitre 7 traite des observations influentes.
+
+![Résidus de la dépense alimentaire. À gauche, en francs : ils s'ouvrent en éventail. À droite, en logarithmes : la dispersion est presque régulière. Le ménage au revenu de 4 958 francs est hors du cadre de gauche.](../../commun/figures/eventail){#fig-eventail fig-alt="Deux nuages de résidus. À gauche, les points s'écartent de zéro quand le revenu augmente. À droite, la dispersion est à peu près constante." width=100%}
+
+### Changer de question plutôt que de formule
+
+En logarithmes, les ménages riches ne sont plus que 1,3 fois plus dispersés que les pauvres, contre 4,3 fois en francs. L'écart-type HC3 (0,027) est proche du classique (0,020). Il reste de l'hétéroscédasticité, car les tests rejettent encore, mais elle compte beaucoup moins.
+
+L'élasticité est 0,86, avec un intervalle robuste de 0,80 à 0,91. Elle est inférieure à 1 : quand le revenu augmente, la **part** de l'alimentation diminue. C'est la loi d'Engel, et elle résiste ici à l'écart-type le plus prudent.
+
+La leçon est générale. Une forte différence entre l'écart-type classique et le robuste est un **signal**. @king2015 conseillent de ne pas s'arrêter à la correction, et de chercher d'abord si le modèle est mal écrit.
+
+## Les limites {#sec-02-limites}
+
+1. **Robuste à une seule chose.** Ces écarts-types ne corrigent ni une variable oubliée, ni une mauvaise forme, ni des erreurs liées entre elles.
+2. **La garantie est pour les grands échantillons.** Et c'est l'équilibre des leviers qui compte, pas seulement $n$.
+3. **Robuste ne veut pas dire plus grand.** Si la dispersion est au centre, l'écart-type robuste est le plus petit des deux.
+4. **On ne choisit pas l'écart-type après avoir vu les résultats.** On annonce la règle avant : HC3 par défaut dans une coupe transversale est un choix raisonnable.
+5. **$\hat\beta$ n'est plus le plus précis.** Si l'on connaît la forme de la variance, on peut faire mieux (chapitre 4).
+
+## Exercices {#sec-02-exercices}
+
+::: {#exr-sens}
+## Application
+
+Dans quel sens l'écart-type classique se trompe-t-il si la dispersion est forte pour les valeurs moyennes de $x$ et faible aux deux extrémités ? Calculer les deux variances de la pente pour $x = (-1, 0, 0, 1)$ et $\sigma_i^2 = (1, 9, 9, 1)$.
+:::
+
+::: {#exr-bp}
+## Application
+
+Avec les six exploitations, régresser $\hat e_i^2$ sur $x_i$. Quel est le $R^2$ ? Calculer la statistique de Breusch-Pagan et conclure. Que penser de ce test avec six observations ?
+:::
+
+::: {#exr-moyenne-robuste}
+## Application
+
+On estime un modèle sans variable explicative : $y_i = \mu + u_i$. Écrire $\hat\mu$, son écart-type classique, puis HC0, HC1, HC2 et HC3. Que remarque-t-on ?
+:::
+
+::: {#exr-hc2}
+## Avancé
+
+Montrer que $\hat V_{\text{HC2}}$ est sans biais quand la variance est constante. Que peut-on dire de HC0 dans ce cas ?
+:::
+
+::: {#exr-welch}
+## Avancé
+
+Une indicatrice $D$ partage l'échantillon en deux groupes de tailles $n_0$ et $n_1$. Montrer que, pour le coefficient de $D$, HC2 donne exactement $\frac{s_0^2}{n_0} + \frac{s_1^2}{n_1}$. Que donne la formule classique ? Quand les deux sont-elles égales ?
+:::
+
+## Corrigés {#sec-02-corriges}
+
+**@Exr-sens.** Il est trop grand. On a $S_{xx} = 2$. La vraie variance est $\frac{1 \times 1 + 1 \times 1}{2^2} = 0{,}5$. Les leviers sont $\frac14 + \frac{\tilde x_i^2}{2}$, soit $0{,}75$ aux extrémités et $0{,}25$ au centre. La formule classique vaut en moyenne $\frac{1}{S_{xx}} \times \frac{0{,}25 + 0{,}25 + 6{,}75 + 6{,}75}{2} = 3{,}5$, sept fois trop.
+
+**@Exr-bp.** $\hat e^2 = (1, 1, 1, 1, 16, 16)$ ne prend que deux valeurs, une par valeur de $x$ : la droite passe par toutes, donc $R^2 = 1$ et $\text{BP} = 6 \times 1 = 6 > 3{,}84$. On rejette. Mais la loi du $\chi^2$ est une approximation pour les grands échantillons ; avec six observations, ce résultat n'a pas de valeur. Remarquer aussi que 6 est ici la plus grande valeur possible.
+
+**@Exr-moyenne-robuste.** $\hat\mu = \bar y$ et $h_{ii} = 1/n$ pour tous. La variance classique est $s^2/n$ avec $s^2 = \frac{\sum\hat e_i^2}{n - 1}$. On trouve HC0 $= \frac{\sum\hat e_i^2}{n^2}$, HC1 $=$ HC2 $= \frac{s^2}{n}$ et HC3 $= \frac{\sum\hat e_i^2}{(n-1)^2} = \frac{s^2}{n} \times \frac{n}{n-1}$. Pour une moyenne, la formule classique est déjà robuste à l'hétéroscédasticité. La raison est (2.3) : tous les poids sont égaux.
+
+**@Exr-hc2.** D'après (2.5), $\mathbb E\big(\frac{\hat e_i^2}{1 - h_{ii}} \mid X\big) = \sigma^2$. L'espérance de HC2 est donc
+$$
+(X'X)^{-1}\Big(\sigma^2\sum x_ix_i'\Big)(X'X)^{-1} = \sigma^2(X'X)^{-1} ,
+$$
+la vraie variance. Pour HC0, on remplace $\sigma^2$ par $\sigma^2(1 - h_{ii})$ : les variances sont en moyenne trop petites.
+
+**@Exr-welch.** Le coefficient est $\bar y_1 - \bar y_0$. Dans le groupe $g$, $h_{ii} = 1/n_g$, et la différence des moyennes donne à chaque observation le poids $\pm 1/n_g$. HC2 est donc
+$$
+\sum_g\frac{1}{n_g^2}\sum_{i \in g}\frac{\hat e_i^2}{1 - 1/n_g} = \sum_g\frac{1}{n_g^2} \times \frac{n_g}{n_g - 1}\sum_{i \in g}\hat e_i^2 = \sum_g\frac{s_g^2}{n_g} .
+$$
+La formule classique met une variance commune : $s^2\big(\frac{1}{n_0} + \frac{1}{n_1}\big)$. Elles sont égales si les deux groupes ont la même taille, ou la même variance estimée.
+
+## Synthèse {#sec-02-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| La droite reste bonne | $\mathbb E(\hat\beta \mid X) = \beta$ | seule la précision est mal mesurée |
+| La vraie variance est un sandwich | $(X'X)^{-1}X'\Omega X(X'X)^{-1}$ | les points éloignés pèsent le plus |
+| White n'estime qu'une somme | $\sum\hat e_i^2x_ix_i'$ | valable pour un grand échantillon |
+| On corrige par le levier | $\hat e_i^2/(1 - h_{ii})^2$ | HC3 par défaut |
+| Un grand écart est un signal | robuste contre classique | revoir d'abord le modèle |
+
+: Ce qu'il faut retenir {tbl-colwidths="[34,34,32]"}

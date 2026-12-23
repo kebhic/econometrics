@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.11.0, 23 décembre 2026
+
+- D-DIA, chapitre 2, « Hétéroscédasticité et variances robustes » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Figure interactive « Quand la dispersion change ».
+- Chaque chapitre en ligne indique comment le citer, avec une entrée BibTeX.
+
 ## 0.10.0, 23 décembre 2026
 
 - Ouverture du volume D-DIA, « Diagnostics, moindres carrés généralisés et inférence robuste ».

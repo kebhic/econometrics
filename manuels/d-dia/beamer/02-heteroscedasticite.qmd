@@ -1,0 +1,111 @@
+---
+title: "Hétéroscédasticité et variances robustes"
+subtitle: "D-DIA, chapitre 2, Licence 3 et Master 1"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## Riches et pauvres
+
+On étudie 235 ménages. On mesure leur dépense pour manger.
+
+- Les ménages pauvres se ressemblent.
+- Les ménages riches sont très différents.
+
+\cle{La dispersion augmente avec le revenu.}
+
+## Le bon mot
+
+C'est l'**hétéroscédasticité** (une dispersion qui change).
+
+$$\mathbb V(u_i \mid X) = \sigma_i^2$$
+
+Chaque observation a sa propre variance.
+
+## Ce qui tient, ce qui tombe
+
+- La droite est bonne.
+- Les coefficients sont sans biais.
+- Mais l'écart-type est faux.
+- Et les tests sont faux.
+
+\cle{On vise bien. On mesure mal sa précision.}
+
+## La vraie formule
+
+$$\mathbb V(\hat\beta) = (X'X)^{-1}\;\big(X'\Omega X\big)\;(X'X)^{-1}$$
+
+On l'appelle la formule **sandwich** (deux tranches et un milieu).
+
+\cle{Les points éloignés pèsent le plus.}
+
+## L'idée de White
+
+On ne connaît pas chaque variance.
+
+On met à sa place le carré du résidu.
+
+$$\sigma_i^2 \;\longrightarrow\; \hat e_i^2$$
+
+\cle{On n'estime pas $n$ variances.\\ On estime une seule somme.}
+
+## À la main : six fermes
+
+Surface : $x = (1, 1, 1, 1, 4, 4)$. Revenu : $y = (3, 5, 3, 5, 9, 17)$.
+
+La pente est 3. Les résidus sont $(-1, 1, -1, 1, -4, 4)$.
+
+| Écart-type | valeur | statistique $t$ |
+|:--|--:|--:|
+| classique | 0,87 | 3,5 |
+| robuste, HC2 | 1,35 | 2,2 |
+
+\cle{Le seuil est 2,8. La conclusion change.}
+
+## Quelle version choisir ?
+
+Il y a quatre versions : HC0, HC1, HC2, HC3.
+
+HC3 est la plus prudente.
+
+$$\text{HC3} : \; \frac{\hat e_i^2}{(1 - h_{ii})^2}$$
+
+\cle{On choisit HC3 avant de voir les résultats.}
+
+## Les 235 ménages
+
+La pente est 0,485.
+
+| Écart-type | valeur | intervalle à 95 % |
+|:--|--:|:--|
+| classique | 0,014 | de 0,46 à 0,51 |
+| robuste, HC3 | 0,066 | de 0,35 à 0,62 |
+
+\cle{La précision était une illusion.}
+
+## Un signal, pas un remède
+
+Un grand écart entre les deux nous parle.
+
+Il dit : regardez votre modèle.
+
+En logarithmes, l'écart devient petit.
+
+\cle{On corrige d'abord le modèle.\\ On corrige ensuite l'écart-type.}
+
+## Ce qu'il faut retenir
+
+- La droite reste bonne. L'écart-type change.
+- On utilise un écart-type **robuste** (il accepte des variances différentes).
+- Il ne répare ni un oubli, ni une mauvaise forme.
+
+\cle{Robuste ne veut pas dire invincible.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données d'Engel : Koenker et Bassett, 1982.}

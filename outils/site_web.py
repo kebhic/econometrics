@@ -124,6 +124,7 @@ LEG = {
     "gradient": "Descente de gradient sur f(t) = (t − 2)², depuis t = −2,5. Un pas trop petit avance lentement, un pas supérieur à 1 diverge.",
     "ar1": "Série simulée de 200 dates, y(t) = φ y(t − 1) + e(t). Les chocs e(t) sont les mêmes pour toutes les valeurs de φ ; seule la mémoire change.",
     "regles": "Simulation sur les revenus des 235 ménages d'Engel. À chaque tirage, on fabrique de nouvelles dépenses avec une vraie pente de 0,485 et des erreurs normales de même variance, puis on applique les trois règles. Toutes visent juste en moyenne ; la première se disperse le moins.",
+    "dispersion": "Revenus réels des ménages d'Engel, dépenses simulées avec une vraie pente de 0,5. À 0, la dispersion est constante. Au-dessus de 0, elle augmente avec le revenu ; en dessous, elle diminue. La zone colorée contient environ 95 % des ménages. Comparez les deux derniers nombres à 95 %.",
     "colineaire": "Trois cents échantillons simulés, avec les mêmes tirages au sort pour tous les réglages. Les vrais effets sont 2 et 3, l'erreur a une variance de 16 et les deux variables une variance de 1. L'ellipse contient 95 % des estimations en moyenne. Augmentez la corrélation : le nuage s'étire le long de la droite où la somme des effets vaut 5. Augmentez ensuite le nombre d'observations.",
     "prevision": "175 pays en 2019, Penn World Table 10.01, en milliers de dollars par habitant. La bande contient 95 % des pays si le modèle est juste. Changez de forme, puis déplacez le PIB du pays à prévoir vers les valeurs faibles, et vers les valeurs fortes.",
     "groupes": "144 pays en 2019, Penn World Table 10.01. En ambre, les 41 pays d'Afrique. Choisissez un modèle : une seule droite, deux droites parallèles, ou deux droites libres. La somme des carrés des résidus diminue toujours quand le modèle s'enrichit ; la question est de savoir si elle diminue assez.",
@@ -131,7 +132,7 @@ LEG = {
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -315,6 +316,11 @@ def lecture():
                 for q in L:
                     t += (f"### {R[NOM_DEMO[q]]['titre']}\n\n" if len(L) > 1 else "") + brut(figure_demo(q, LEG[q])) + "\n"
                 t += brut(SCRIPTS.format("../../")) + "\n"
+            r, titre = R[man], v["chapitres"][k - 1]
+            ad = f"https://kebhic.github.io/econometrics/{pub[vol, k]}"
+            t += "## Citer ce chapitre\n\n" + brut(f'<div class="citer"><p>Kebieche, H. ({r["mise_a_jour"]:%Y}). {E(titre)}. Dans <cite>{E(v["titre"])}</cite> ({vol}, chapitre {k}, version {r["version"]}). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="{ad}">{ad}</a></p>'
+                      f'<details><summary>Entrée BibTeX</summary><pre><code>' + E(f"@incollection{{kebieche_{dos.replace('-', '')}_{k:02d},\n  author    = {{Kebieche, Hicham}},\n  title     = {{{titre}}},\n  booktitle = {{{v['titre']}}},\n  chapter   = {{{k}}},\n  publisher = {{Bibliothèque ECONOMETRICS, Université de Béjaïa}},\n  year      = {{{r['mise_a_jour']:%Y}}},\n  note      = {{Version {r['version']}, première version non relue}},\n  url       = {{{ad}}}\n}}", quote=False)
+                      + "</code></pre></details></div>") + "\n"
             voisins = "".join(f'<a class="{c}" href="{pathlib.Path(pub[vol, n]).name}"><span>{a}</span>{E(v["chapitres"][n-1])}</a>' if n in faits else ""
                               for n, a, c in ((k - 1, "Chapitre précédent", "avant"), (k + 1, "Chapitre suivant", "apres")))
             if k == len(v["chapitres"]):
