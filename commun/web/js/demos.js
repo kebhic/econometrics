@@ -219,7 +219,7 @@
     /* grappes : traitement attribué à des groupes entiers, vrai effet nul ; fausses alarmes des deux tests.
        Les moyennes de groupe et la dispersion interne suffisent : on les tire directement, ce qui est exact pour des erreurs normales */
     grappes(fig) {
-      const W = 560, H = 150, g = 104, M = 4000, px = v => g + v / 100 * (W - g - 58), svg = cadre(fig, W, H, "Part des fausses alarmes, test classique et test par grappes, comparée à 5 %");
+      const W = 560, H = 150, g = 136, M = 4000, px = v => g + v / 100 * (W - g - 58), svg = cadre(fig, W, H, "Part des fausses alarmes, test classique et test par grappes, comparée à 5 %");
       for (let k = 0; k <= 100; k += 25) { el("line", { x1: px(k), x2: px(k), y1: 12, y2: 116, class: k ? "grille" : "axe" }, svg); txt(svg, px(k), 134, fr(k, 0) + "\u00a0%", { "text-anchor": "middle" }); }
       const B = ["classique", "par grappes"].map((nom, i) => { txt(svg, g - 8, 42 + 48 * i, nom, { "text-anchor": "end" }); return [el("rect", { x: px(0), y: 22 + 48 * i, height: 30, class: i ? "barres" : "barres b1" }, svg), txt(svg, 0, 42 + 48 * i, "")]; });
       el("line", { x1: px(5), x2: px(5), y1: 12, y2: 116, class: "vrai" }, svg);
