@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Les moindres carrés comme projection orthogonale – Économétrie</title>
+<title>Les moindres carrés comme projection orthogonale – ECONOMETRICS</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -88,20 +88,21 @@ div.csl-indent {
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1456605ff4fe62ec7cec32a493c9b128.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-085545f2c4c35f03c751eb899ef1aae5.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1456605ff4fe62ec7cec32a493c9b128.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-64229fb5af7d00cc22a3ecd3a0393960.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-5dad6c8d8b67ccc9baec64949286a9a6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-64229fb5af7d00cc22a3ecd3a0393960.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -129,10 +130,16 @@ div.csl-indent {
   }
 }</script>
 <script>
-/* MathJax hébergé avec le site : chemin relatif à la racine, donné par Quarto. */
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
 window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
-(function(){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
-s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)})();
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
 </script>
 
   
@@ -165,10 +172,16 @@ window.Quarto = {
 };
 </script>
 
-<link rel="stylesheet" href="../../commun/web/site.css">
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
 </head>
 
-<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -311,7 +324,8 @@ window.Quarto = {
       }
     };
     const authorPrefersDark = false;
-    const darkModeDefault = authorPrefersDark;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
       document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
       document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
     let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
@@ -324,6 +338,14 @@ window.Quarto = {
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
     };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
     // Switch to dark mode if need be
     if (hasAlternateSentinel()) {
       toggleColorMode(true);
@@ -334,11 +356,15 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
     <a class="navbar-brand" href="../../index.html">
-    <span class="navbar-title">Économétrie</span>
+    <span class="navbar-title">ECONOMETRICS</span>
     </a>
   </div>
             <div id="quarto-search" class="" title="Recherche"></div>
@@ -347,22 +373,92 @@ window.Quarto = {
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
   <li class="nav-item">
-    <a class="nav-link" href="../../bibliotheques/index.html"> 
-<span class="menu-text">Bibliothèques</span></a>
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../../catalogue.html"> 
-<span class="menu-text">Catalogue</span></a>
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../../glossaire.html"> 
-<span class="menu-text">Glossaire</span></a>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link active" href="../../lecture/d-reg/02-projection.html" aria-current="page"> 
-<span class="menu-text">Lire</span></a>
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
   <li class="nav-item dropdown ">
     <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
  <span class="menu-text">Le projet</span>
@@ -370,33 +466,26 @@ window.Quarto = {
     <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
         <li>
     <a class="dropdown-item" href="../../gouvernance/index.html">
- <span class="dropdown-text">Présentation du projet</span></a>
+ <span class="dropdown-text">Présentation</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../gouvernance/charte.html">
- <span class="dropdown-text">Charte</span></a>
-  </li>  
-        <li>
-    <a class="dropdown-item" href="../../gouvernance/cartographie.html">
- <span class="dropdown-text">Cartographie</span></a>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
  <span class="dropdown-text">Feuille de route</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../gouvernance/suivi.html">
- <span class="dropdown-text">Suivi</span></a>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
   </li>  
     </ul>
   </li>
-</ul>
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
-  <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/kebhic/econometrics"> <i class="bi bi-github" role="img" aria-label="Dépôt GitHub">
-</i> 
-<span class="menu-text"></span></a>
-  </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -414,23 +503,24 @@ window.Quarto = {
     <h2 id="toc-title">Sur cette page</h2>
    
   <ul>
-  <li><a href="#sec-probleme" id="toc-sec-probleme" class="nav-link active" data-scroll-target="#sec-probleme">Le problème économique</a></li>
-  <li><a href="#sec-modele" id="toc-sec-modele" class="nav-link" data-scroll-target="#sec-modele">Le modèle</a></li>
-  <li><a href="#sec-hypotheses" id="toc-sec-hypotheses" class="nav-link" data-scroll-target="#sec-hypotheses">Les hypothèses</a></li>
-  <li><a href="#sec-methode" id="toc-sec-methode" class="nav-link" data-scroll-target="#sec-methode">La méthode&nbsp;: minimiser une distance</a></li>
-  <li><a href="#sec-main" id="toc-sec-main" class="nav-link" data-scroll-target="#sec-main">Le calcul à la main</a></li>
-  <li><a href="#sec-codes" id="toc-sec-codes" class="nav-link" data-scroll-target="#sec-codes">La vérification dans trois langages</a></li>
-  <li><a href="#sec-interpretation" id="toc-sec-interpretation" class="nav-link" data-scroll-target="#sec-interpretation">L’interprétation économique</a></li>
-  <li><a href="#sec-limites" id="toc-sec-limites" class="nav-link" data-scroll-target="#sec-limites">Les limites</a></li>
-  <li><a href="#sec-exercices" id="toc-sec-exercices" class="nav-link" data-scroll-target="#sec-exercices">Exercices</a></li>
-  <li><a href="#sec-corriges" id="toc-sec-corriges" class="nav-link" data-scroll-target="#sec-corriges">Corrigés</a></li>
-  <li><a href="#sec-synthese" id="toc-sec-synthese" class="nav-link" data-scroll-target="#sec-synthese">Synthèse</a></li>
+  <li><a href="#sec-02-probleme" id="toc-sec-02-probleme" class="nav-link active" data-scroll-target="#sec-02-probleme">Le problème économique</a></li>
+  <li><a href="#sec-02-modele" id="toc-sec-02-modele" class="nav-link" data-scroll-target="#sec-02-modele">Le modèle</a></li>
+  <li><a href="#sec-02-hypotheses" id="toc-sec-02-hypotheses" class="nav-link" data-scroll-target="#sec-02-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-02-methode" id="toc-sec-02-methode" class="nav-link" data-scroll-target="#sec-02-methode">La méthode&nbsp;: minimiser une distance</a></li>
+  <li><a href="#sec-02-main" id="toc-sec-02-main" class="nav-link" data-scroll-target="#sec-02-main">Le calcul à la main</a></li>
+  <li><a href="#sec-02-codes" id="toc-sec-02-codes" class="nav-link" data-scroll-target="#sec-02-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-02-interpretation" id="toc-sec-02-interpretation" class="nav-link" data-scroll-target="#sec-02-interpretation">L’interprétation économique</a></li>
+  <li><a href="#sec-02-limites" id="toc-sec-02-limites" class="nav-link" data-scroll-target="#sec-02-limites">Les limites</a></li>
+  <li><a href="#sec-02-exercices" id="toc-sec-02-exercices" class="nav-link" data-scroll-target="#sec-02-exercices">Exercices</a></li>
+  <li><a href="#sec-02-corriges" id="toc-sec-02-corriges" class="nav-link" data-scroll-target="#sec-02-corriges">Corrigés</a></li>
+  <li><a href="#sec-02-synthese" id="toc-sec-02-synthese" class="nav-link" data-scroll-target="#sec-02-synthese">Synthèse</a></li>
   <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
+
 
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -463,19 +553,19 @@ window.Quarto = {
 <li>dire ce que le résultat ne prouve pas.</li>
 </ul>
 </div>
-<section id="sec-probleme" class="level2">
-<h2 class="anchored" data-anchor-id="sec-probleme">Le problème économique</h2>
+<section id="sec-02-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-probleme">Le problème économique</h2>
 <p>Quand le revenu d’un ménage augmente, sa dépense alimentaire augmente aussi, mais moins vite. La <em>part</em> du budget consacrée à l’alimentation diminue donc. C’est la loi d’Engel, l’une des plus anciennes régularités quantitatives de l’économie.</p>
 <p>Pour l’examiner, on observe <span class="math inline">\(n\)</span> ménages. Le ménage <span class="math inline">\(i\)</span> a un revenu <span class="math inline">\(x_i\)</span> et une dépense alimentaire <span class="math inline">\(y_i\)</span>. On cherche la droite qui résume le mieux le nuage des points <span class="math inline">\((x_i, y_i)\)</span>. Deux questions se posent alors&nbsp;: que veut dire «&nbsp;le mieux&nbsp;», et comment trouver cette droite ?</p>
 </section>
-<section id="sec-modele" class="level2">
-<h2 class="anchored" data-anchor-id="sec-modele">Le modèle</h2>
+<section id="sec-02-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-modele">Le modèle</h2>
 <p>On écrit, pour chaque ménage,</p>
 <p><span class="math display">\[
 y_i = \beta_0 + \beta_1 x_i + u_i, \qquad i = 1, \dots, n .
 \tag{2.1}
 \]</span></p>
-<table class="caption-top table">
+<div class="defile"><table class="caption-top table">
 <caption>Les éléments du modèle</caption>
 <colgroup>
 <col style="width: 12%">
@@ -516,7 +606,7 @@ y_i = \beta_0 + \beta_1 x_i + u_i, \qquad i = 1, \dots, n .
 <td style="text-align: left;">tout ce qui agit sur <span class="math inline">\(y_i\)</span> sans passer par la droite</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Si la constante <span class="math inline">\(\beta_0\)</span> est positive, la part <span class="math inline">\(y/x = \beta_1 + \beta_0/x\)</span> diminue quand <span class="math inline">\(x\)</span> augmente. <strong>Dans ce modèle, la loi d’Engel s’écrit donc <span class="math inline">\(\beta_0 &gt; 0\)</span>.</strong> L’hypothèse économique est devenue une restriction sur un paramètre.</p>
 <p>Les <span class="math inline">\(n\)</span> équations (2.1) s’écrivent ensemble&nbsp;:</p>
 <p><span class="math display">\[
@@ -531,10 +621,10 @@ y_i = \beta_0 + \beta_1 x_i + u_i, \qquad i = 1, \dots, n .
 \]</span></p>
 <p>Ici <span class="math inline">\(k = 2\)</span>. Tout ce qui suit reste vrai pour un nombre <span class="math inline">\(k\)</span> quelconque de colonnes.</p>
 </section>
-<section id="sec-hypotheses" class="level2">
-<h2 class="anchored" data-anchor-id="sec-hypotheses">Les hypothèses</h2>
+<section id="sec-02-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-hypotheses">Les hypothèses</h2>
 <p>On sépare ce qui sert à <em>calculer</em> de ce qui sert à <em>interpréter</em>.</p>
-<table class="caption-top table">
+<div class="defile"><table class="caption-top table">
 <caption>Le rôle de chaque hypothèse</caption>
 <colgroup>
 <col style="width: 8%">
@@ -543,7 +633,7 @@ y_i = \beta_0 + \beta_1 x_i + u_i, \qquad i = 1, \dots, n .
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;"></th>
+<th style="text-align: left;">N°</th>
 <th style="text-align: left;">Hypothèse</th>
 <th style="text-align: left;">Sert à</th>
 </tr>
@@ -565,21 +655,21 @@ y_i = \beta_0 + \beta_1 x_i + u_i, \qquad i = 1, \dots, n .
 <td style="text-align: left;">la formule classique de la variance</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>La géométrie de ce chapitre ne demande que <strong>H1</strong>. C’est un point essentiel&nbsp;: on peut toujours calculer une droite des moindres carrés, même quand elle n’a aucun sens causal.</p>
 </section>
-<section id="sec-methode" class="level2">
-<h2 class="anchored" data-anchor-id="sec-methode">La méthode&nbsp;: minimiser une distance</h2>
+<section id="sec-02-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-methode">La méthode&nbsp;: minimiser une distance</h2>
 <p>Pour un vecteur <span class="math inline">\(b\)</span> quelconque, les écarts entre les observations et la droite forment le vecteur <span class="math inline">\(y - Xb\)</span>. Le critère des moindres carrés est le carré de sa longueur&nbsp;:</p>
 <p><span class="math display">\[
 S(b) = \lVert y - Xb \rVert^2 = \sum_{i=1}^{n} (y_i - b_0 - b_1 x_i)^2 .
 \tag{2.3}
 \]</span></p>
 <p>Quand <span class="math inline">\(b\)</span> varie, <span class="math inline">\(Xb\)</span> décrit un sous-espace de <span class="math inline">\(\mathbb R^n\)</span>&nbsp;: l’espace engendré par les colonnes de <span class="math inline">\(X\)</span>, noté <span class="math inline">\(\mathcal C(X)\)</span>. Minimiser <span class="math inline">\(S(b)\)</span>, c’est donc chercher <strong>le point de <span class="math inline">\(\mathcal C(X)\)</span> le plus proche de <span class="math inline">\(y\)</span></strong>. La géométrie donne la réponse&nbsp;: c’est le pied de la perpendiculaire.</p>
-<div id="fig-projection" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-projection" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Le vecteur y au-dessus d'un plan, sa projection sur ce plan et le résidu, perpendiculaire au plan.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-projection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../../commun/figures/projection.svg" class="img-fluid figure-img" style="width:78.0%">
+<img src="../../commun/figures/projection.svg" class="img-fluid figure-img" style="width:78.0%" alt="Le vecteur y au-dessus d'un plan, sa projection sur ce plan et le résidu, perpendiculaire au plan.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-projection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Le vecteur <span class="math inline">\(y\)</span>, sa projection <span class="math inline">\(\hat y\)</span> sur l’espace des colonnes de <span class="math inline">\(X\)</span>, et le résidu <span class="math inline">\(\hat e\)</span>, perpendiculaire à cet espace.
@@ -628,7 +718,9 @@ H = X(X'X)^{-1}X' , \qquad M = I_n - H .
 <p>Alors&nbsp;: (a) <span class="math inline">\(H\)</span> et <span class="math inline">\(M\)</span> sont des projecteurs orthogonaux ; (b) <span class="math inline">\(\hat y = Hy\)</span> et <span class="math inline">\(\hat e = My\)</span> ; (c) <span class="math inline">\(HX = X\)</span>, <span class="math inline">\(MX = 0\)</span> et <span class="math inline">\(HM = 0\)</span> ; (d) <span class="math inline">\(\operatorname{tr}(H) = k\)</span> et <span class="math inline">\(\operatorname{tr}(M) = n - k\)</span>.</p>
 </div>
 <div class="proof">
-<p><span class="proof-title"><em>Preuve</em>. </span><strong>(a)</strong> <span class="math inline">\(H\)</span> est symétrique, car <span class="math inline">\((X'X)^{-1}\)</span> l’est. De plus <span class="math inline">\(H^2 = X(X'X)^{-1}X'X(X'X)^{-1}X' = H\)</span>. Ensuite <span class="math inline">\(M' = M\)</span> et <span class="math inline">\(M^2 = I_n - 2H + H^2 = I_n - H = M\)</span>. <strong>(b)</strong> <span class="math inline">\(\hat y = X\hat\beta = Hy\)</span> d’après (2.6), puis <span class="math inline">\(\hat e = y - \hat y = My\)</span>. <strong>(c)</strong> <span class="math inline">\(HX = X(X'X)^{-1}X'X = X\)</span>, donc <span class="math inline">\(MX = 0\)</span> ; et <span class="math inline">\(HM = H - H^2 = 0\)</span>. <strong>(d)</strong> La trace est invariante par permutation circulaire&nbsp;: <span class="math inline">\(\operatorname{tr}(H) = \operatorname{tr}\big((X'X)^{-1}X'X\big) = \operatorname{tr}(I_k) = k\)</span>, et <span class="math inline">\(\operatorname{tr}(M) = n - k\)</span>.</p>
+<p><span class="proof-title"><em>Preuve</em>. </span><strong>(a)</strong> <span class="math inline">\(H\)</span> est symétrique, car <span class="math inline">\((X'X)^{-1}\)</span> l’est. De plus <span class="math display">\[
+H^2 = X(X'X)^{-1}X'X(X'X)^{-1}X' = X(X'X)^{-1}X' = H .
+\]</span> Ensuite <span class="math inline">\(M' = M\)</span> et <span class="math inline">\(M^2 = I_n - 2H + H^2 = I_n - H = M\)</span>. <strong>(b)</strong> <span class="math inline">\(\hat y = X\hat\beta = Hy\)</span> d’après (2.6), puis <span class="math inline">\(\hat e = y - \hat y = My\)</span>. <strong>(c)</strong> <span class="math inline">\(HX = X(X'X)^{-1}X'X = X\)</span>, donc <span class="math inline">\(MX = 0\)</span> ; et <span class="math inline">\(HM = H - H^2 = 0\)</span>. <strong>(d)</strong> La trace est invariante par permutation circulaire&nbsp;: <span class="math inline">\(\operatorname{tr}(H) = \operatorname{tr}\big((X'X)^{-1}X'X\big) = \operatorname{tr}(I_k) = k\)</span>, et <span class="math inline">\(\operatorname{tr}(M) = n - k\)</span>.</p>
 </div>
 <p>La matrice <span class="math inline">\(H\)</span> «&nbsp;met un chapeau&nbsp;» sur <span class="math inline">\(y\)</span>, d’où son nom anglais de <em>hat matrix</em>. Le point (d) explique le nombre de degrés de liberté&nbsp;: les résidus vivent dans un espace de dimension <span class="math inline">\(n - k\)</span>. Sous H2 et H3, on en déduit que</p>
 <p><span class="math display">\[
@@ -646,8 +738,8 @@ s^2 = \frac{\hat e'\hat e}{n - k}, \qquad \widehat{\mathbb V}(\hat\beta \mid X) 
 \tag{2.10}
 \]</span></p>
 </section>
-<section id="sec-main" class="level2">
-<h2 class="anchored" data-anchor-id="sec-main">Le calcul à la main</h2>
+<section id="sec-02-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-main">Le calcul à la main</h2>
 <p>Prenons cinq ménages. Ces nombres sont <strong>construits pour l’exercice</strong> ; les données réelles viennent ensuite. Revenus et dépenses sont en centaines de francs&nbsp;:</p>
 <p><span class="math display">\[
 x = (2,\ 4,\ 6,\ 8,\ 10)', \qquad y = (2,\ 3,\ 3,\ 5,\ 7)' .
@@ -687,8 +779,8 @@ H = \begin{pmatrix}
 <p><strong>Étape 7. L’ajustement.</strong> <span class="math inline">\(\text{SCR} = 0{,}16 + 0{,}04 + 1 + 0{,}04 + 0{,}36 = 1{,}6\)</span> ; <span class="math inline">\(\text{SCT} = 4 + 1 + 1 + 1 + 9 = 16\)</span>. Donc <span class="math inline">\(R^2 = 1 - 1{,}6/16 = 0{,}9\)</span> et <span class="math inline">\(s^2 = 1{,}6/3 \approx 0{,}533\)</span>.</p>
 <p><strong>Lecture.</strong> Sur 100 francs de revenu supplémentaire, 60 vont à l’alimentation. La constante est positive&nbsp;: la part alimentaire prédite passe de <span class="math inline">\(0{,}4/2 + 0{,}6 = 80\ \%\)</span> pour le ménage le plus pauvre à <span class="math inline">\(0{,}4/10 + 0{,}6 = 64\ \%\)</span> pour le plus riche.</p>
 </section>
-<section id="sec-codes" class="level2">
-<h2 class="anchored" data-anchor-id="sec-codes">La vérification dans trois langages</h2>
+<section id="sec-02-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-codes">La vérification dans trois langages</h2>
 <p>Le même calcul est maintenant appliqué à <strong>235 ménages ouvriers européens du XIX<sup>e</sup> siècle</strong>. Ces données ont été utilisées par <span class="citation" data-cites="koenker1982">Koenker &amp; Bassett (<a href="#ref-koenker1982" role="doc-biblioref">1982</a>)</span>, puis par <span class="citation" data-cites="koenker2001">Koenker &amp; Hallock (<a href="#ref-koenker2001" role="doc-biblioref">2001</a>)</span>. Chaque script suit les équations (2.6) à (2.10) sans aucun package d’économétrie.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
@@ -819,12 +911,12 @@ orthogonalite  2.088838401e-16</code></pre>
 <p>Les trois langages donnent les mêmes dix chiffres significatifs. Seule la dernière ligne diffère&nbsp;: elle mesure l’orthogonalité (2.4), nulle en théorie, et ne contient que des erreurs d’arrondi de l’ordre de <span class="math inline">\(10^{-16}\)</span>.</p>
 <p><strong>Pourquoi la décomposition QR ?</strong> Les scripts n’inversent pas <span class="math inline">\(X'X\)</span> directement pour obtenir <span class="math inline">\(\hat\beta\)</span>. Former <span class="math inline">\(X'X\)</span> élève au carré le conditionnement de <span class="math inline">\(X\)</span> (en norme 2), donc amplifie les erreurs d’arrondi quand les colonnes sont presque colinéaires. En écrivant <span class="math inline">\(X = QR\)</span>, avec <span class="math inline">\(Q'Q = I_k\)</span> et <span class="math inline">\(R\)</span> triangulaire inversible, l’équation (2.5) devient <span class="math inline">\(R\hat\beta = Q'y\)</span>. C’est la voie suivie par la fonction <code>lm</code> de R et par l’opérateur <code>\</code> de Julia pour une matrice rectangulaire ; <code>numpy.linalg.lstsq</code> utilise une décomposition en valeurs singulières.</p>
 </section>
-<section id="sec-interpretation" class="level2">
-<h2 class="anchored" data-anchor-id="sec-interpretation">L’interprétation économique</h2>
-<div id="fig-engel" class="quarto-float quarto-figure quarto-figure-center anchored">
+<section id="sec-02-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-interpretation">L’interprétation économique</h2>
+<div id="fig-engel" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Nuage de 235 ménages. La dépense alimentaire croît avec le revenu et sa dispersion augmente.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-engel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../../commun/figures/engel.svg" class="img-fluid figure-img" style="width:88.0%">
+<img src="../../commun/figures/engel.svg" class="img-fluid figure-img" style="width:88.0%" alt="Nuage de 235 ménages. La dépense alimentaire croît avec le revenu et sa dispersion augmente.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-engel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Dépense alimentaire et revenu de 235 ménages, avec la droite des moindres carrés.
@@ -841,8 +933,8 @@ Figure&nbsp;2: Dépense alimentaire et revenu de 235 ménages, avec la droite de
 <li><strong>La précision.</strong> L’écart-type classique de la pente est 0,0144. L’écart-type robuste HC1 est 0,0520, soit 3,6 fois plus. La figure montre pourquoi&nbsp;: la dispersion augmente avec le revenu, et H3 n’est pas crédible. C’est l’écart-type robuste qu’il faut publier.</li>
 </ul>
 </section>
-<section id="sec-limites" class="level2">
-<h2 class="anchored" data-anchor-id="sec-limites">Les limites</h2>
+<section id="sec-02-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-limites">Les limites</h2>
 <ol type="1">
 <li><strong>Une projection n’est pas une cause.</strong> L’équation (2.4) vaut pour n’importe quelles données. Lire <span class="math inline">\(\hat\beta_1\)</span> comme un effet du revenu demande H2, qu’aucun calcul fait à partir de <span class="math inline">\(\hat e\)</span> ne peut vérifier&nbsp;: les résidus sont orthogonaux à <span class="math inline">\(X\)</span> <em>par construction</em>.</li>
 <li><strong>La taille du ménage est absente.</strong> Si elle est liée au revenu et à la dépense alimentaire, la pente mélange les deux influences. Ce biais est étudié dans le volume D-DIA.</li>
@@ -850,8 +942,8 @@ Figure&nbsp;2: Dépense alimentaire et revenu de 235 ménages, avec la droite de
 <li><strong>Quelques points pèsent lourd.</strong> Le ménage le plus riche (4 958 francs) est très éloigné des autres ; son poids <span class="math inline">\(h_{ii}\)</span> dans la projection est élevé.</li>
 </ol>
 </section>
-<section id="sec-exercices" class="level2">
-<h2 class="anchored" data-anchor-id="sec-exercices">Exercices</h2>
+<section id="sec-02-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-exercices">Exercices</h2>
 <div id="exr-somme" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercice 1 (Application)</strong></span> Avec les cinq ménages de la section «&nbsp;Le calcul à la main&nbsp;», on ajoute 1 à chaque <span class="math inline">\(y_i\)</span>. Sans refaire l’étape 2, donner le nouveau <span class="math inline">\(\hat\beta\)</span>, puis les nouveaux résidus.</p>
 </div>
@@ -868,8 +960,8 @@ Figure&nbsp;2: Dépense alimentaire et revenu de 235 ménages, avec la droite de
 <p><span class="theorem-title"><strong>Exercice 5 (Avancé)</strong></span> Soit <span class="math inline">\(A\)</span> une matrice <span class="math inline">\(k \times k\)</span> inversible. Montrer que remplacer <span class="math inline">\(X\)</span> par <span class="math inline">\(XA\)</span> ne change ni <span class="math inline">\(\hat y\)</span> ni <span class="math inline">\(\hat e\)</span>. En déduire l’exercice sur les unités.</p>
 </div>
 </section>
-<section id="sec-corriges" class="level2">
-<h2 class="anchored" data-anchor-id="sec-corriges">Corrigés</h2>
+<section id="sec-02-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-corriges">Corrigés</h2>
 <p><strong><a href="#exr-somme" class="quarto-xref">Exercice&nbsp;1</a>.</strong> Le vecteur <span class="math inline">\(y\)</span> devient <span class="math inline">\(y + \mathbf 1\)</span>, et <span class="math inline">\(\mathbf 1\)</span> est la première colonne de <span class="math inline">\(X\)</span>. D’après (2.6), <span class="math inline">\(\hat\beta\)</span> augmente de <span class="math inline">\((X'X)^{-1}X'\mathbf 1 = (1, 0)'\)</span>. Le nouveau vecteur est donc <span class="math inline">\((1{,}4\,;\ 0{,}6)'\)</span>. Les résidus sont inchangés, car <span class="math inline">\(M\mathbf 1 = 0\)</span>.</p>
 <p><strong><a href="#exr-unites" class="quarto-xref">Exercice&nbsp;2</a>.</strong> Multiplier la colonne <span class="math inline">\(x\)</span> par 100 ne change pas l’espace <span class="math inline">\(\mathcal C(X)\)</span>. La projection <span class="math inline">\(\hat y\)</span>, les résidus et <span class="math inline">\(R^2\)</span> sont donc inchangés. Comme <span class="math inline">\(\hat\beta_1 x\)</span> doit rester le même, <span class="math inline">\(\hat\beta_1\)</span> est divisé par 100, soit 0,006 ; <span class="math inline">\(\hat\beta_0 = 0{,}4\)</span> ne change pas.</p>
 <p><strong><a href="#exr-levier" class="quarto-xref">Exercice&nbsp;3</a>.</strong> Comme <span class="math inline">\(H = H'H\)</span>, on a <span class="math inline">\(h_{ii} = \sum_j h_{ij}^2 = h_{ii}^2 + \sum_{j \neq i} h_{ij}^2 \geq h_{ii}^2 \geq 0\)</span>. Donc <span class="math inline">\(h_{ii} \geq 0\)</span> et <span class="math inline">\(h_{ii}(1 - h_{ii}) \geq 0\)</span>, d’où <span class="math inline">\(h_{ii} \leq 1\)</span>. Dans l’exemple, les ménages 1 et 5, aux revenus extrêmes, ont le plus fort levier&nbsp;: 0,6.</p>
@@ -878,9 +970,9 @@ M_1y = M_1X_2\hat\beta_2 + \hat e .
 \]</span> On multiplie par <span class="math inline">\(X_2'\)</span>. Comme <span class="math inline">\(X_2'\hat e = 0\)</span>, il vient <span class="math inline">\(X_2'M_1y = X_2'M_1X_2\,\hat\beta_2\)</span>. La matrice <span class="math inline">\(X_2'M_1X_2 = (M_1X_2)'(M_1X_2)\)</span> est inversible&nbsp;: si <span class="math inline">\(M_1X_2c = 0\)</span>, alors <span class="math inline">\(X_2c\)</span> appartient à <span class="math inline">\(\mathcal C(X_1)\)</span>, donc <span class="math inline">\(c = 0\)</span> d’après H1. On obtient la formule annoncée. Comme <span class="math inline">\((M_1X_2)'\hat e = X_2'M_1\hat e = X_2'\hat e = 0\)</span>, l’égalité ci-dessus est la décomposition des moindres carrés de <span class="math inline">\(M_1y\)</span> sur <span class="math inline">\(M_1X_2\)</span>&nbsp;: les résidus sont les mêmes. Le résultat remonte à <span class="citation" data-cites="frisch1933">Frisch &amp; Waugh (<a href="#ref-frisch1933" role="doc-biblioref">1933</a>)</span> pour une tendance linéaire ; <span class="citation" data-cites="lovell1963">Lovell (<a href="#ref-lovell1963" role="doc-biblioref">1963</a>)</span> l’a étendu.</p>
 <p><strong><a href="#exr-invariance" class="quarto-xref">Exercice&nbsp;5</a>.</strong> Tout vecteur <span class="math inline">\(XAc\)</span> s’écrit <span class="math inline">\(X(Ac)\)</span>, et tout <span class="math inline">\(Xc\)</span> s’écrit <span class="math inline">\(XA(A^{-1}c)\)</span>&nbsp;: <span class="math inline">\(\mathcal C(XA) = \mathcal C(X)\)</span>. La projection sur un même espace est la même, donc <span class="math inline">\(\hat y\)</span> et <span class="math inline">\(\hat e\)</span> ne changent pas. Le changement d’unité est le cas <span class="math inline">\(A = \operatorname{diag}(1, 100)\)</span>.</p>
 </section>
-<section id="sec-synthese" class="level2">
-<h2 class="anchored" data-anchor-id="sec-synthese">Synthèse</h2>
-<table class="caption-top table">
+<section id="sec-02-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
 <caption>Ce qu’il faut retenir, et sous quelle condition</caption>
 <colgroup>
 <col style="width: 44%">
@@ -921,7 +1013,7 @@ M_1y = M_1X_2\hat\beta_2 + \hat e .
 <td style="text-align: left;">H1, H2, H3</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 </section>
 <section id="références" class="level2 unnumbered">
 
@@ -1367,14 +1459,63 @@ White, H. (1980). A heteroskedasticity-consistent covariance matrix estimator an
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa</p>
-</div>   
+      &nbsp;
+    </div>   
     <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Licence en cours de choix&nbsp;: d’ici là, tous droits réservés. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Conditions et licences des composants</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
       &nbsp;
     </div>
-    <div class="nav-footer-right">
-<p><a href="../../gouvernance/suivi.html">Suivi du projet</a> · <a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></p>
-</div>
   </div>
 </footer>
 
