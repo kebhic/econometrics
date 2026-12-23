@@ -118,6 +118,11 @@ document.addEventListener("DOMContentLoaded",function(){
   /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
   document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
     var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
   document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
 });
 </script>

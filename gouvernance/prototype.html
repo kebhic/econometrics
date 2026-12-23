@@ -83,6 +83,11 @@ document.addEventListener("DOMContentLoaded",function(){
   /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
   document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
     var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
   document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
 });
 </script>
@@ -651,17 +656,17 @@ document.addEventListener("DOMContentLoaded",function(){
 </tr>
 <tr class="even">
 <td style="text-align: left;">exemple de manuel</td>
-<td style="text-align: left;">D-REG, chapitres 1 à 5, en ligne et en PDF</td>
+<td style="text-align: left;">D-REG, chapitres 1 à 6, en ligne et en PDF</td>
 <td style="text-align: left;"><a href="../lecture/d-reg/02-projection.html">lecture</a></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">exemple de présentation</td>
-<td style="text-align: left;">cinq Beamer, versions claire et sombre</td>
+<td style="text-align: left;">six Beamer, versions claire et sombre</td>
 <td style="text-align: left;"><a href="../catalogue.html">catalogue</a></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">code R, Python et Julia</td>
-<td style="text-align: left;">quinze scripts, test de concordance</td>
+<td style="text-align: left;">dix-huit scripts, test de concordance</td>
 <td style="text-align: left;"><a href="../lecture/d-reg/02-projection.html#sec-02-codes">section du manuel</a></td>
 </tr>
 </tbody>

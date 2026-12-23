@@ -103,6 +103,11 @@ document.addEventListener("DOMContentLoaded",function(){
   /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
   document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
     var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
   document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
 });
 </script>
@@ -561,8 +566,14 @@ Rubin, D. B. (1974). Estimating causal effects of treatments in randomized and n
 <div id="ref-sims1980" class="csl-entry" role="listitem">
 Sims, C. A. (1980). Macroeconomics and reality. <em>Econometrica</em>, <em>48</em>(1), 1‑48. <a href="https://doi.org/10.2307/1912017">https://doi.org/10.2307/1912017</a>
 </div>
+<div id="ref-student1908" class="csl-entry" role="listitem">
+Student. (1908). The probable error of a mean. <em>Biometrika</em>, <em>6</em>(1), 1‑25. <a href="https://doi.org/10.2307/2331554">https://doi.org/10.2307/2331554</a>
+</div>
 <div id="ref-wald1940" class="csl-entry" role="listitem">
 Wald, A. (1940). The fitting of straight lines if both variables are subject to error. <em>The Annals of Mathematical Statistics</em>, <em>11</em>(3), 284‑300. <a href="https://doi.org/10.1214/aoms/1177731868">https://doi.org/10.1214/aoms/1177731868</a>
+</div>
+<div id="ref-wasserstein2016" class="csl-entry" role="listitem">
+Wasserstein, R. L., &amp; Lazar, N. A. (2016). The <span>ASA</span> statement on p-values: Context, process, and purpose. <em>The American Statistician</em>, <em>70</em>(2), 129‑133. <a href="https://doi.org/10.1080/00031305.2016.1154108">https://doi.org/10.1080/00031305.2016.1154108</a>
 </div>
 <div id="ref-white1980" class="csl-entry" role="listitem">
 White, H. (1980). A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity. <em>Econometrica</em>, <em>48</em>(4), 817‑838. <a href="https://doi.org/10.2307/1912934">https://doi.org/10.2307/1912934</a>

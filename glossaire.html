@@ -83,6 +83,11 @@ document.addEventListener("DOMContentLoaded",function(){
   /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
   document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
     var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
   document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
 });
 </script>
@@ -423,7 +428,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Glossaire français-anglais</h1>
-<p class="subtitle lead">59 termes. Chacun renvoie au volume qui le traite.</p>
+<p class="subtitle lead">62 termes. Chacun renvoie au volume qui le traite.</p>
 </div>
 
 
@@ -562,6 +567,10 @@ Variance conditionnelle des erreurs qui n’est pas constante. <a href="./biblio
 <dd>
 Toutes les erreurs ont la même variance, quelles que soient les variables explicatives. <a href="./bibliotheques/d.html#d-reg">D-REG</a>
 </dd>
+<dt><span id="hypothese-nulle"><strong>hypothèse nulle</strong></span> (<em>null hypothesis</em>)</dt>
+<dd>
+Affirmation précise sur les paramètres, que le test met à l’épreuve. <a href="./bibliotheques/d.html#d-reg">D-REG</a>
+</dd>
 <dt><span id="identification"><strong>identification</strong></span> (<em>identification</em>)</dt>
 <dd>
 Un paramètre est identifié si la loi des observables ne peut correspondre qu’à une seule de ses valeurs. <a href="./bibliotheques/h.html#h-str">H-STR</a>
@@ -573,6 +582,10 @@ Inférence qui admet une dépendance quelconque des erreurs à l’intérieur de
 <dt><span id="instrument-faible"><strong>instrument faible</strong></span> (<em>weak instrument</em>)</dt>
 <dd>
 Instrument peu corrélé à la variable endogène ; les approximations usuelles deviennent mauvaises. <a href="./bibliotheques/d.html#d-end">D-END</a>
+</dd>
+<dt><span id="intervalle-de-confiance"><strong>intervalle de confiance</strong></span> (<em>confidence interval</em>)</dt>
+<dd>
+Intervalle calculé par une méthode qui contient la vraie valeur dans une proportion fixée des échantillons. <a href="./bibliotheques/d.html#d-reg">D-REG</a>
 </dd>
 <dt><span id="levier"><strong>levier</strong></span> (<em>leverage</em>)</dt>
 <dd>
@@ -605,6 +618,10 @@ Dépendance linéaire presque exacte entre régresseurs ; elle augmente les va
 <dt><span id="niveau-d-un-test"><strong>niveau d’un test</strong></span> (<em>size, significance level</em>)</dt>
 <dd>
 Probabilité maximale de rejeter l’hypothèse nulle quand elle est vraie. <a href="./bibliotheques/b.html#b-inf">B-INF</a>
+</dd>
+<dt><span id="p-valeur"><strong>p-valeur</strong></span> (<em>p-value</em>)</dt>
+<dd>
+Probabilité, si l’hypothèse nulle et le modèle sont vrais, d’obtenir une statistique au moins aussi extrême que celle observée. <a href="./bibliotheques/d.html#d-reg">D-REG</a>
 </dd>
 <dt><span id="prevision-hors-echantillon"><strong>prévision hors échantillon</strong></span> (<em>out-of-sample forecast</em>)</dt>
 <dd>

@@ -139,6 +139,11 @@ document.addEventListener("DOMContentLoaded",function(){
   /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
   document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
     var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
   document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
 });
 </script>
@@ -1026,7 +1031,8 @@ M_1y = M_1X_2\hat\beta_2 + \hat e .
 </section>
 <section id="sec-02-figure" class="level2">
 <h2 class="anchored" data-anchor-id="sec-02-figure">À manipuler</h2>
-<figure class="demo figure" id="demo-regression" data-demo="regression"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Revenu et dépense alimentaire de 235 ménages (Koenker et Bassett, 1982). La droite pivote autour du point moyen ; les traits rouges sont des écarts verticaux. Un ménage hors du cadre compte dans le calcul.</figcaption></figure><script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/demos.js"></script>
+<figure class="demo figure" id="demo-regression" data-demo="regression"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Revenu et dépense alimentaire de 235 ménages (Koenker et Bassett, 1982). La droite pivote autour du point moyen ; les traits rouges sont des écarts verticaux. Un ménage hors du cadre compte dans le calcul.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/demos.js"></script>
 </section>
 <section id="références" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
@@ -1050,7 +1056,7 @@ MacKinnon, J. G., &amp; White, H. (1985). Some heteroskedasticity-consistent cov
 White, H. (1980). A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity. <em>Econometrica</em>, <em>48</em>(4), 817‑838. <a href="https://doi.org/10.2307/1912934">https://doi.org/10.2307/1912934</a>
 </div>
 </div>
-<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="01-modele.html"><span>Chapitre précédent</span>Qu'est-ce qu'un modèle économétrique ?</a><a class="apres" href="03-simple.html"><span>Chapitre suivant</span>Régression simple</a><a class="tout" href="index.html">Sommaire du volume</a></nav>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="01-modele.html"><span>Chapitre précédent</span>Qu'est-ce qu'un modèle économétrique ?</a><a class="apres" href="03-simple.html"><span>Chapitre suivant</span>Régression simple</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
 
 
 </section>
