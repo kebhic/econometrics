@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.9.0, 23 décembre 2026
+
+- D-REG, chapitre 8, « Forme fonctionnelle et prévision » : manuel, page web, Beamer clair et sombre, codes, carnets et quiz. Le volume est complet, en première version.
+- Fiches de révision du volume, une page par chapitre, en ligne et en PDF.
+- Figure interactive « Prévoir la consommation d'un pays ».
+
 ## 0.8.0, 23 décembre 2026
 
 - D-REG, chapitre 7, « Variables indicatrices et interactions » : manuel, page web, Beamer clair et sombre, codes et carnets.

@@ -1,0 +1,330 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- choisir entre une droite, une courbe et des logarithmes, et lire les coefficients ;
+- calculer une élasticité et un point de retournement ;
+- tester si la forme choisie convient ;
+- construire un intervalle de prévision, plus large qu'un intervalle de confiance ;
+- comparer des modèles sur des observations qu'ils n'ont pas vues.
+:::
+
+## Le problème économique {#sec-08-probleme}
+
+Le chapitre 3 s'est terminé sur un doute. La consommation de 175 pays était expliquée par une droite, de pente 0,525. Mais en retirant les douze pays les plus riches, la pente passait à 0,720. **Une bonne description ne devrait pas dépendre autant de douze points.** La droite se trompait de forme.
+
+Une seconde question est pratique. Un pays a un PIB par habitant de 12 000 dollars. Quelle consommation prévoir ? Et avec quelle marge d'erreur ? Un nombre seul ne suffit pas à une administration ou à une entreprise. Il faut une fourchette, et savoir combien elle vaut.
+
+Les deux questions sont liées : une mauvaise forme donne de mauvaises prévisions, surtout loin de la moyenne.
+
+## Le modèle {#sec-08-modele}
+
+« Linéaire » veut dire **linéaire dans les paramètres**. On peut transformer les variables avant d'estimer :
+
+$$
+f(y_i) = \beta_0 + \beta_1\,g(x_i) + u_i ,
+\tag{8.1}
+$$
+
+où $f$ et $g$ sont des fonctions connues. Tout ce qui a été démontré jusqu'ici reste valable, car $f(y)$ et $g(x)$ sont simplement d'autres variables. Seule la **lecture** des coefficients change.
+
+```{=latex}
+\needspace{15\baselineskip}
+```
+
+| Forme | Équation | Lecture de $\beta_1$ |
+|:---|:-----|:--------|
+| linéaire | $y = \beta_0 + \beta_1x$ | une unité de $x$ en plus va avec $\beta_1$ unités de $y$ |
+| log-log | $\ln y = \beta_0 + \beta_1\ln x$ | 1 % de $x$ en plus va avec environ $\beta_1$ % de $y$ |
+| log-linéaire | $\ln y = \beta_0 + \beta_1x$ | une unité de $x$ en plus va avec environ $100\beta_1$ % de $y$ |
+| linéaire-log | $y = \beta_0 + \beta_1\ln x$ | 1 % de $x$ en plus va avec environ $\beta_1/100$ unités de $y$ |
+| quadratique | $y = \beta_0 + \beta_1x + \beta_2x^2$ | $\beta_1$ seul ne se lit pas : l'effet dépend de $x$ |
+
+: Cinq formes usuelles et leur lecture {tbl-colwidths="[17,33,50]"}
+
+## Les hypothèses {#sec-08-hypotheses}
+
+La forme fonctionnelle n'est pas une hypothèse de plus. Elle est **contenue dans H2**. Écrire $\mathbb E(u \mid X) = 0$, c'est affirmer que l'espérance de $f(y)$ a exactement la forme (8.1). Si la vraie relation est courbe et que l'on ajuste une droite, la courbure passe dans $u$, et $u$ varie avec $x$.
+
+| Hypothèse | Ce qu'elle demande ici |
+|:---|:-------|
+| **H2** | la forme est la bonne : après transformation, il ne reste pas de courbure |
+| **H3** | la dispersion est constante, pour $f(y)$ et non pour $y$ |
+| **H4** | utile pour l'intervalle de prévision d'**une** observation, même quand $n$ est grand |
+
+: Les hypothèses vues depuis la prévision {tbl-colwidths="[16,84]"}
+
+Le dernier point est nouveau. Au chapitre 6, un grand échantillon dispensait de la loi normale. Ici, l'erreur du pays à prévoir ne se moyenne avec rien : sa loi compte toujours.
+
+## La méthode : choisir, tester, prévoir {#sec-08-methode}
+
+### Élasticité et point de retournement
+
+L'**élasticité** (*elasticity*) de $y$ par rapport à $x$ est le rapport de leurs variations relatives :
+
+$$
+\eta(x) = \frac{dy/y}{dx/x} = \frac{d\ln y}{d\ln x} .
+\tag{8.2}
+$$
+
+Dans le modèle log-log, elle est constante et égale à $\beta_1$. Dans le modèle linéaire, elle vaut $\beta_1x/y$ et change le long de la droite. Dans le modèle quadratique, l'effet marginal et le point où il s'annule sont
+
+$$
+\frac{dy}{dx} = \beta_1 + 2\beta_2x , \qquad x^* = -\frac{\beta_1}{2\beta_2} .
+\tag{8.3}
+$$
+
+Il faut toujours vérifier où se trouve $x^*$. S'il est au bord des données, le « retournement » repose sur quelques points.
+
+### Un test de la forme
+
+@ramsey1969 a proposé un test simple, appelé **RESET**. Si la forme est bonne, aucune fonction des valeurs ajustées ne devrait aider à expliquer $y$. On ajoute donc leurs puissances :
+
+$$
+y_i = x_i'\beta + \gamma_2\,\hat y_i^{\,2} + \gamma_3\,\hat y_i^{\,3} + u_i ,
+\tag{8.4}
+$$
+
+et l'on teste $\gamma_2 = \gamma_3 = 0$ avec un test de Fisher. Un rejet dit que la forme ne convient pas. Il ne dit pas quelle est la bonne.
+
+### Prévoir une moyenne ou une observation
+
+Soit $x_0$ le vecteur des variables explicatives d'une nouvelle observation, avec son 1 pour la constante. La prévision est $\hat y_0 = x_0'\hat\beta$.
+
+::: {#prp-prevision}
+## L'erreur de prévision
+
+Sous H1, H2 et H3, si l'erreur $u_0$ de la nouvelle observation n'est pas corrélée aux autres,
+
+$$
+\mathbb V(y_0 - \hat y_0 \mid X, x_0) = \sigma^2\Big(1 + x_0'(X'X)^{-1}x_0\Big) .
+\tag{8.5}
+$$
+
+Sous H4, l'intervalle suivant contient $y_0$ avec une probabilité $1 - \alpha$ :
+
+$$
+\hat y_0 \ \pm\ c\; s\,\sqrt{1 + x_0'(X'X)^{-1}x_0} ,
+\tag{8.6}
+$$
+
+où $c$ est le seuil de Student à $n - k$ degrés de liberté.
+:::
+
+::: {.proof}
+On écrit $y_0 - \hat y_0 = u_0 - x_0'(\hat\beta - \beta)$. Les deux termes ne sont pas corrélés, puisque $\hat\beta - \beta$ ne dépend que des erreurs de l'échantillon. Leurs variances s'ajoutent : $\sigma^2$, et $\sigma^2x_0'(X'X)^{-1}x_0$. Sous H4, la différence est normale et indépendante de $s^2$ ; en la divisant par son écart-type estimé, on obtient une loi de Student.
+:::
+
+Le premier terme, 1, est le **hasard propre à l'observation**. Il ne disparaît jamais, même avec des millions de données. Le second est l'incertitude sur la droite. Il diminue avec $n$, et augmente quand $x_0$ s'éloigne de la moyenne. Pour prévoir la *moyenne* des pays de caractéristiques $x_0$, on enlève le 1 : l'intervalle est beaucoup plus étroit. **Confondre les deux est une erreur fréquente.**
+
+### Juger un modèle sur ce qu'il n'a pas vu
+
+Le $R^2$ mesure l'ajustement aux données qui ont servi à estimer. Un modèle plus riche ajuste toujours mieux, sans prévoir mieux. On peut faire autrement : retirer l'observation $i$, estimer avec les autres, prévoir $y_i$, et recommencer pour chaque $i$. C'est la **validation croisée** (*leave-one-out cross-validation*), étudiée par @stone1974. Il semble falloir $n$ régressions. Une seule suffit.
+
+::: {#thm-loo}
+## Prévoir sans l'observation $i$
+
+Soit $\hat e_i$ le résidu et $h_{ii}$ le levier de l'observation $i$ (chapitre 2), avec $h_{ii} < 1$. L'erreur de prévision de $y_i$ par le modèle estimé sans elle est
+
+$$
+y_i - x_i'\hat\beta_{(-i)} = \frac{\hat e_i}{1 - h_{ii}} .
+\tag{8.7}
+$$
+:::
+
+::: {.proof}
+Notons $\tilde y$ le vecteur $y$ dont la $i$-ième valeur est remplacée par $\tilde y_i = x_i'\hat\beta_{(-i)}$. La régression sur ces $n$ données a pour solution $\hat\beta_{(-i)}$ : ce vecteur minimise la somme des carrés des $n - 1$ autres observations, et donne un résidu nul en $i$. Sa valeur ajustée en $i$ est donc $\tilde y_i = \sum_j h_{ij}\tilde y_j = \hat y_i - h_{ii}y_i + h_{ii}\tilde y_i$. On soustrait cette égalité de $y_i$ :
+$$
+y_i - \tilde y_i = \hat e_i + h_{ii}(y_i - \tilde y_i) ,
+$$
+d'où $(1 - h_{ii})(y_i - \tilde y_i) = \hat e_i$.
+:::
+
+On résume par l'écart quadratique moyen de prévision :
+
+$$
+\text{EQMP} = \sqrt{\frac1n\sum_{i=1}^n\Big(\frac{\hat e_i}{1 - h_{ii}}\Big)^2} .
+\tag{8.8}
+$$
+
+### Revenir des logarithmes aux unités
+
+On compare des modèles **dans la même unité**. Un $R^2$ calculé sur $\ln y$ et un $R^2$ calculé sur $y$ ne se comparent pas. Il faut donc revenir à $y$. Si $\ln y = x'\beta + u$, avec $u$ indépendante de $x$, alors
+
+$$
+\mathbb E(y \mid x) = e^{x'\beta}\;\mathbb E(e^{u}) .
+\tag{8.9}
+$$
+
+Comme $\mathbb E(e^u) > 1$ dès que $u$ varie et a une moyenne nulle, prendre l'exponentielle de la prévision donne une valeur trop basse *pour la moyenne*. @duan1983 propose de la corriger par la moyenne des exponentielles des résidus :
+
+$$
+\widehat{\mathbb E}(y \mid x) = e^{x'\hat\beta}\times\frac1n\sum_{i=1}^n e^{\hat e_i} .
+\tag{8.10}
+$$
+
+Sans correction, $e^{x'\hat\beta}$ estime la **médiane** de $y$, si la loi de $u$ est symétrique. Les bornes d'un intervalle de prévision, elles, se transforment directement par l'exponentielle.
+
+## Le calcul à la main {#sec-08-main}
+
+Quatre entreprises, **construites pour l'exercice**. On note $x$ le nombre d'employés et $y$ la production :
+
+$$
+x = (1,\ 2,\ 4,\ 8)' , \qquad y = (2,\ 4,\ 4,\ 8)' .
+$$
+
+Chaque entreprise est deux fois plus grande que la précédente : les logarithmes s'imposent. On les prend en base 2, pour avoir des nombres simples. **La pente est la même dans toutes les bases**, car changer de base multiplie les deux logarithmes par le même nombre.
+
+$$
+\log_2x = (0,\ 1,\ 2,\ 3)' , \qquad \log_2y = (1,\ 2,\ 2,\ 3)' .
+$$
+
+**Étape 1. L'élasticité.** Les moyennes sont 1,5 et 2. On a $S_{xx} = 2{,}25 + 0{,}25 + 0{,}25 + 2{,}25 = 5$ et $S_{xy} = (-1{,}5)(-1) + 0 + 0 + (1{,}5)(1) = 3$. Donc $\hat\beta_1 = 0{,}6$ et $\hat\beta_0 = 2 - 0{,}9 = 1{,}1$. Doubler le nombre d'employés multiplie la production par $2^{0{,}6} \approx 1{,}52$, et non par 2.
+
+**Étape 2. L'ajustement.** Les résidus sont $(-0{,}1;\ 0{,}3;\ -0{,}3;\ 0{,}1)$. Donc $\text{SCR} = 0{,}2$ et $s^2 = 0{,}2/2 = 0{,}1$.
+
+**Étape 3. Prévoir une entreprise de 16 employés.** Ici $\log_2 16 = 4$, donc la prévision est $1{,}1 + 0{,}6 \times 4 = 3{,}5$, soit $2^{3{,}5} \approx 11{,}3$ unités.
+
+**Étape 4. L'intervalle de prévision.** On a $x_0'(X'X)^{-1}x_0 = \frac14 + \frac{(4 - 1{,}5)^2}{5} = 1{,}5$. La variance de l'erreur est $0{,}1 \times (1 + 1{,}5) = 0{,}25$, donc son écart-type est 0,5. Avec le seuil 4,303 du chapitre 6, l'intervalle est $3{,}5 \pm 2{,}15$ en logarithmes, soit de $2^{1{,}35} \approx 2{,}5$ à $2^{5{,}65} \approx 50$ unités.
+
+**Lecture.** L'intervalle va de 2,5 à 50 : la prévision n'est presque pas informative. Il y a deux raisons. On n'a que quatre observations, et l'entreprise à prévoir est deux fois plus grande que la plus grande observée. **Prévoir hors des données coûte cher.**
+
+**Étape 5. La validation croisée.** Les leviers sont $h_{ii} = \frac14 + \frac{(\log_2x_i - 1{,}5)^2}{5}$, soit $(0{,}7;\ 0{,}3;\ 0{,}3;\ 0{,}7)$. D'après (8.7), les erreurs de prévision sont
+
+$$
+\frac{-0{,}1}{0{,}3} \approx -0{,}33 ; \quad \frac{0{,}3}{0{,}7} \approx 0{,}43 ; \quad \frac{-0{,}3}{0{,}7} \approx -0{,}43 ; \quad \frac{0{,}1}{0{,}3} \approx 0{,}33 .
+$$
+
+La somme de leurs carrés est 0,59, soit trois fois la SCR. Les deux entreprises extrêmes avaient les plus petits résidus ; hors échantillon, leurs erreurs sont presque aussi grandes que les autres. **Un petit résidu peut venir d'un point qui attire la droite.**
+
+## La vérification dans trois langages {#sec-08-codes}
+
+On reprend les **175 pays** du chapitre 3 [@feenstra2015], avec trois formes : linéaire, quadratique et log-log. L'EQMP est calculé dans la même unité, en milliers de dollars par habitant. On calcule aussi l'erreur relative médiane, en pourcentage de la vraie valeur.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="prevision.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="prevision.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="prevision.jl"}
+:::
+:::
+
+Les deux premières lignes reproduisent l'instabilité signalée au chapitre 3. Les deux suivantes montrent ce que deviennent les mêmes calculs en logarithmes.
+
+## L'interprétation économique {#sec-08-interpretation}
+
+### Une élasticité plus stable qu'une pente
+
+Sans les douze pays les plus riches, la pente de la droite change de 37 %. L'élasticité passe seulement de 0,885 à 0,921, soit 4 %. **La relation est bien plus régulière en proportions qu'en dollars** : un PIB supérieur de 1 % va avec une consommation supérieure d'environ 0,9 %.
+
+L'élasticité est inférieure à 1, donc la part consommée baisse quand le PIB augmente. C'est la même conclusion qu'au chapitre 3, mais obtenue sans dépendre de quelques pays.
+
+![Trois formes pour le même nuage. La courbe quadratique redescend au-delà de 78 000 dollars.](../../commun/figures/formes){#fig-formes fig-alt="Nuage de 175 pays avec une droite, une courbe quadratique qui culmine vers 78 000 dollars puis redescend, et une courbe en logarithmes légèrement concave." width=92%}
+
+### Quel est le meilleur modèle ?
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Modèle | EQMP (milliers de dollars) | Erreur relative médiane |
+|:---|--:|--:|
+| linéaire | 5,70 | 20,9 % |
+| quadratique | **3,17** | 10,7 % |
+| log-log | 5,66 | **10,4 %** |
+
+: Trois modèles jugés sur des pays qu'ils n'ont pas vus {tbl-colwidths="[30,38,32]"}
+
+**La réponse dépend de ce que l'on veut réussir.**
+
+- L'EQMP compte en dollars. Il est dominé par les pays riches, où les erreurs sont grandes. Le modèle quadratique gagne, parce qu'il s'adapte aux quelques pays très riches qui consomment peu.
+- L'erreur relative traite tous les pays de la même façon. Le modèle log-log fait jeu égal avec le quadratique, et la droite est deux fois moins bonne.
+- Le modèle quadratique prédit que la consommation **diminue** au-delà de 78 000 dollars. Cinq pays seulement dépassent ce seuil : Singapour, le Luxembourg, Macao, l'Irlande et le Qatar. Dans plusieurs d'entre eux, une part importante du PIB revient sans doute à des entreprises étrangères ou à l'État plutôt qu'aux ménages ; ces données ne permettent pas de le vérifier. La courbe décrit ces cas ; elle n'énonce pas une loi.
+
+Aucun des modèles n'est « vrai ». Le test RESET rejette la forme linéaire ($F = 198$) et aussi la forme log-log ($F = 23{,}7$), pour un seuil à 5 % proche de 3. La seconde est nettement moins mauvaise, mais il reste de la courbure.
+
+### Prévoir l'Algérie, puis un pays pauvre
+
+| Pays | Modèle linéaire | Modèle log-log |
+|:----|:--|:--|
+| Algérie, PIB de 11 700 dollars | de −0,6 à 21,1 | de 6,4 à 13,8 |
+| pays pauvre, PIB de 1 000 dollars | de −6,3 à 15,5 | de 0,73 à 1,57 |
+
+: Intervalles de prévision à 95 % de la consommation, en milliers de dollars {tbl-colwidths="[40,30,30]"}
+
+La consommation de l'Algérie est de 8,5 : les deux intervalles la contiennent. Mais le modèle linéaire admet une consommation **négative**, ce qui est absurde. Il suppose la même incertitude pour tous, alors que la dispersion augmente avec le revenu. En logarithmes, l'intervalle est proportionnel au niveau : étroit pour un pays pauvre, large pour un pays riche.
+
+![Intervalles de prévision à 95 %. À gauche, une bande de largeur presque constante, qui passe sous zéro. À droite, une bande qui s'ouvre avec le revenu.](../../commun/figures/bandes){#fig-bandes fig-alt="Deux graphiques. À gauche, bande horizontale autour d'une droite, négative pour les petits revenus. À droite, bande en éventail partant de l'origine." width=100%}
+
+## Les limites {#sec-08-limites}
+
+1. **Prévoir n'est pas expliquer.** Un modèle peut bien prévoir sans qu'aucun coefficient ait un sens causal. L'inverse est vrai aussi.
+2. **Le logarithme exclut zéro.** On ne peut pas l'appliquer à une variable nulle ou négative. Ajouter une constante arbitraire avant de prendre le logarithme change les résultats.
+3. **Essayer beaucoup de formes a un coût.** Si l'on choisit la meilleure après de nombreux essais, les tests et les intervalles calculés ensuite sont trop optimistes (volume D-DIA).
+4. **La validation croisée suppose des observations comparables.** Elle ne garantit rien pour un pays très différent, ni pour une autre année.
+5. **Ces données sont une photographie de 2019.** Prévoir l'avenir demande des modèles de séries temporelles (bibliothèque F).
+
+## Exercices {#sec-08-exercices}
+
+::: {#exr-lecture}
+## Application
+
+Interpréter le coefficient de $x$ dans chaque cas : (a) $\ln(\text{salaire}) = 2{,}1 + 0{,}08\,\text{études}$ ; (b) $\ln(\text{demande}) = 5 - 1{,}2\,\ln(\text{prix})$ ; (c) $\text{dépense} = 10 + 40\,\ln(\text{revenu})$.
+:::
+
+::: {#exr-sommet}
+## Application
+
+Pour les 175 pays, le modèle quadratique estimé est $\hat y = -0{,}919 + 1{,}041x - 0{,}00663x^2$. Calculer l'effet marginal du PIB pour $x = 10$, puis pour $x = 50$. Retrouver le point de retournement.
+:::
+
+::: {#exr-moyenne-prevision}
+## Application
+
+Avec les quatre entreprises, calculer l'intervalle de confiance à 95 % de la production *moyenne*, en logarithme de base 2, des entreprises de 16 employés. Le comparer à l'intervalle de prévision de l'étape 4.
+:::
+
+::: {#exr-unites-log}
+## Avancé
+
+On mesure $x$ en dollars et non plus en milliers de dollars. Que deviennent $\hat\beta_0$ et $\hat\beta_1$ dans le modèle log-log ? Et dans le modèle log-linéaire ?
+:::
+
+::: {#exr-optimisme}
+## Avancé : l'optimisme de l'ajustement
+
+Montrer que la somme des carrés des erreurs de prévision (8.7) est toujours supérieure ou égale à la SCR. Montrer que la moyenne des leviers est $k/n$. En remplaçant chaque $h_{ii}$ par cette moyenne, donner une version simplifiée du critère, et dire comment il pénalise les modèles trop riches.
+:::
+
+## Corrigés {#sec-08-corriges}
+
+**@Exr-lecture.** (a) Une année d'études en plus va avec un salaire supérieur d'environ 8 % ; exactement $e^{0{,}08} - 1 \approx 8{,}3\ \%$. (b) L'élasticité-prix est $-1{,}2$ : un prix supérieur de 1 % va avec une demande inférieure d'environ 1,2 %. (c) Un revenu supérieur de 1 % va avec une dépense supérieure d'environ $40/100 = 0{,}4$ unité.
+
+**@Exr-sommet.** L'effet marginal est $1{,}041 - 2 \times 0{,}00663\,x$. Il vaut $0{,}91$ pour $x = 10$ et $0{,}38$ pour $x = 50$ : un même supplément de PIB va avec un supplément de consommation de plus en plus faible. Il s'annule pour $x^* = 1{,}041/(2 \times 0{,}00663) \approx 78{,}5$, soit 78 500 dollars.
+
+**@Exr-moyenne-prevision.** On enlève le 1 : la variance est $0{,}1 \times 1{,}5 = 0{,}15$ et l'écart-type 0,387. L'intervalle est $3{,}5 \pm 4{,}303 \times 0{,}387$, soit de 1,83 à 5,17. Il est plus étroit que l'intervalle de prévision, qui va de 1,35 à 5,65. La différence serait bien plus nette avec un grand échantillon : le premier se réduirait à presque rien, le second non.
+
+**@Exr-unites-log.** Soit $x^* = 1\,000x$, donc $\ln x^* = \ln x + \ln 1\,000$. Dans le modèle log-log, $\hat\beta_1$ ne change pas et $\hat\beta_0$ devient $\hat\beta_0 - \hat\beta_1\ln 1\,000$. Une élasticité n'a pas d'unité. Dans le modèle log-linéaire, $x$ n'est pas en logarithme : $\hat\beta_1$ est divisé par 1 000 et $\hat\beta_0$ ne change pas.
+
+**@Exr-optimisme.** Comme $0 \leq h_{ii} < 1$ (chapitre 2), $1/(1 - h_{ii}) \geq 1$, donc chaque erreur de prévision est au moins aussi grande que le résidu, en valeur absolue. La moyenne des leviers est $\operatorname{tr}(H)/n = k/n$. Le critère simplifié est
+$$
+\frac1n\sum\Big(\frac{\hat e_i}{1 - k/n}\Big)^2 = \frac{\text{SCR}/n}{(1 - k/n)^2} .
+$$
+C'est la *validation croisée généralisée*. Ajouter une variable diminue le numérateur, mais aussi le dénominateur : le critère ne baisse que si l'ajustement s'améliore assez.
+
+## Synthèse {#sec-08-synthese}
+
+| Idée | Écriture | Condition |
+|:----|:----|:--|
+| Une élasticité se lit dans un modèle log-log | $\eta = \beta_1$ | $x > 0$, $y > 0$ |
+| Une courbe a un point de retournement | $x^* = -\beta_1/(2\beta_2)$ | à vérifier dans les données |
+| Une observation est plus incertaine qu'une moyenne | $1 + x_0'(X'X)^{-1}x_0$ | H1 à H4 |
+| On juge un modèle hors échantillon | $\hat e_i/(1 - h_{ii})$ | H1, $h_{ii} < 1$ |
+| On compare dans la même unité | EQMP sur $y$ | même échantillon |
+
+: Ce qu'il faut retenir, et sous quelle condition {tbl-colwidths="[44,32,24]"}

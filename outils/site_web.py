@@ -122,12 +122,13 @@ LEG = {
     "gradient": "Descente de gradient sur f(t) = (t − 2)², depuis t = −2,5. Un pas trop petit avance lentement, un pas supérieur à 1 diverge.",
     "ar1": "Série simulée de 200 dates, y(t) = φ y(t − 1) + e(t). Les chocs e(t) sont les mêmes pour toutes les valeurs de φ ; seule la mémoire change.",
     "regles": "Simulation sur les revenus des 235 ménages d'Engel. À chaque tirage, on fabrique de nouvelles dépenses avec une vraie pente de 0,485 et des erreurs normales de même variance, puis on applique les trois règles. Toutes visent juste en moyenne ; la première se disperse le moins.",
+    "prevision": "175 pays en 2019, Penn World Table 10.01, en milliers de dollars par habitant. La bande contient 95 % des pays si le modèle est juste. Changez de forme, puis déplacez le PIB du pays à prévoir vers les valeurs faibles, et vers les valeurs fortes.",
     "groupes": "144 pays en 2019, Penn World Table 10.01. En ambre, les 41 pays d'Afrique. Choisissez un modèle : une seule droite, deux droites parallèles, ou deux droites libres. La somme des carrés des résidus diminue toujours quand le modèle s'enrichit ; la question est de savoir si elle diminue assez.",
     "student": "Entrez vos propres nombres, avec une virgule ou un point. Au départ : l'effet du capital humain dans 144 pays, avec l'écart-type classique. Remplacez 0,175 par 0,263, l'écart-type robuste, et regardez la conclusion changer. La statistique est tracée au bord du cadre si elle dépasse 6.",
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -259,7 +260,7 @@ def quiz(cle):
     return f'<form class="quiz">{s}<p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol>{rep}</ol></details></form>'
 
 
-SCRIPTS = '<script src="{0}commun/web/js/engel.js"></script><script src="{0}commun/web/js/pays.js"></script><script src="{0}commun/web/js/demos.js"></script>'
+SCRIPTS = '<script src="{0}commun/web/js/engel.js"></script><script src="{0}commun/web/js/pays.js"></script><script src="{0}commun/web/js/conso.js"></script><script src="{0}commun/web/js/demos.js"></script>'
 
 
 def lecture():
@@ -267,6 +268,7 @@ def lecture():
     for vol in sorted({v for v, _ in pub}):
         v, man, dos = V[vol], f"{vol}-MAN", vol.lower()
         faits = [k for w, k in pub if w == vol]
+        rev = (racine / f"manuels/{dos}/revision/_fiches.qmd").exists()
         for k in faits:
             stem, x = pathlib.Path(pub[vol, k]).stem, LEC.get(vol, {}).get(str(k))
             if not x:
@@ -277,6 +279,8 @@ def lecture():
             t += brut('<div class="supports"><span>Pour ce chapitre :</span><ul>' + f'<li><a href="../../telechargements/{man}.pdf">manuel PDF</a></li>'
                       + (f'<li><a href="../../telechargements/{bea}-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/{bea}-sombre.pdf">Beamer sombre</a></li>' if bea in R else "")
                       + "".join(f'<li><a href="{E(u)}">carnet {E(a)}</a></li>' for a, u in R.get(f"{vol}-CAR-{k:02d}", {"liens": {}})["liens"].items()) + "</ul></div>")
+            if rev:
+                t = t.replace("</ul></div>", f'<li><a href="revision.html#fiche-{k:02d}">fiche de révision</a></li></ul></div>', 1)
             t += f"\n{{{{< include ../../manuels/{dos}/chapitres/_{stem}.qmd >}}}}\n\n"
             if f"{vol}.{k}" in QUIZ:
                 t += f"## Vérifiez vos acquis {{#sec-{k:02d}-quiz}}\n\nQuatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.\n\n" + brut(quiz(f"{vol}.{k}")) + "\n"
@@ -295,11 +299,15 @@ def lecture():
         t += brut(f'<nav class="fil" aria-label="Fil d\'Ariane"><a href="../../index.html">Accueil</a> › <a href="../../sections/{section_de[vol[0]]}.html">{E(S[section_de[vol[0]]]["titre"])}</a> › {vol}</nav>'
                   f'<titre-page>{E(v["titre"])}</titre-page><p class="chapeau">{n} chapitres rédigés sur {N2}, en première version. Chaque chapitre part d\'une question économique, démontre, calcule à la main, puis vérifie sur des données réelles.</p>'
                   f'<div class="avancement" role="img" aria-label="{n} chapitres rédigés sur {N2}">' + "".join(f'<i class="{"fait" if k in faits else ""}"></i>' for k in range(1, N2 + 1)) + "</div>"
-                  f'<div class="actions"><a class="bouton" href="{pathlib.Path(pub[vol, faits[0]]).name}">Commencer la lecture {icone("arrow-right")}</a><a class="bouton second" href="../../telechargements/{man}.pdf">Manuel PDF</a></div>')
+                  f'<div class="actions"><a class="bouton" href="{pathlib.Path(pub[vol, faits[0]]).name}">Commencer la lecture {icone("arrow-right")}</a><a class="bouton second" href="../../telechargements/{man}.pdf">Manuel PDF</a>' + ('<a class="bouton second" href="revision.html">Fiches de révision</a>' if rev else "") + "</div>")
         t += "\n## Les chapitres\n\n" + brut(sommaire(vol, "../../"))
         t += "\n## Avant de commencer\n\n" + "Ce volume demande : " + ", ".join(f"[{p}, {V[p]['titre']}](../../{url_vol(p)})" for p in v["prerequis"]) + ".\n"
         t += "\n## Présentations, codes et carnets\n\n" + brut(liste_ressources([r for r in R.values() if r["volume"] == vol and r["type"] != "MAN"], "../../"))
         ecrire(f"lecture/{dos}/index.qmd", t)
+        if rev:
+            ecrire(f"lecture/{dos}/revision.qmd", f'---\ntitle: "Fiches de révision"\nsubtitle: "[{v["titre"]}](index.qmd). Une page par chapitre : la question, les formules, un exemple, le piège."\ndescription-meta: "Fiches de révision du volume {v["titre"]}, une page par chapitre."\nsidebar: false\nbody-classes: lecture revision\n---\n\n{NOTE}\n'
+                   + brut(f'<div class="actions"><a class="bouton" href="../../telechargements/{vol}-FIC-01.pdf">Les fiches en PDF, à imprimer</a><a class="bouton second" href="index.html">Sommaire du volume</a></div>')
+                   + f"\n{{{{< include ../../manuels/{dos}/revision/_fiches.qmd >}}}}\n")
 
 
 def parcours():

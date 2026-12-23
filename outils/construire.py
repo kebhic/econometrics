@@ -30,6 +30,14 @@ def volume(d):
             shutil.move(d / "beamer" / nom, dest / nom)
 
 
+def revision(d):
+    """Fiches de révision du volume, une page par chapitre, si elles existent."""
+    if (d / "revision/fiches.qmd").exists():
+        nom = f"{d.name.upper()}-FIC-01.pdf"
+        lancer(d / "revision", "render", "fiches.qmd", "--output", nom)
+        shutil.move(d / "revision" / nom, dest / nom)
+
+
 def main(choix):
     for s in ("verifier", "generer", "carnets"):
         subprocess.run([sys.executable, racine / f"outils/{s}.py"], check=True)
@@ -43,6 +51,7 @@ def main(choix):
     if choix != "site":
         for d in volumes:
             volume(d)
+            revision(d)
     lancer(racine, "render")
     subprocess.run([sys.executable, racine / "outils/installer_site.py"], check=True)
 

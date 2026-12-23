@@ -216,6 +216,40 @@
       trace(2);
     },
 
+    /* prévision de la consommation : trois formes, bande à 95 % et erreur hors échantillon */
+    prevision(fig) {
+      const D = window.CONSO, n = D.length, X = D.map(p => p[0]), Y = D.map(p => p[1]), W = 560, H = 370, g = 44, b = 44, x1 = 116, y0 = -10, y1 = 90;
+      const px = x => g + x / x1 * (W - g - 8), py = y => H - b - (Math.max(y0, Math.min(y1, y)) - y0) / (y1 - y0) * (H - b - 10);
+      const FORMES = [["Linéaire", x => [1, x / 50], v => v, v => v], ["Quadratique", x => [1, x / 50, (x / 50) ** 2], v => v, v => v], ["Logarithmes", x => [1, Math.log(x)], Math.log, Math.exp]];
+      const inverse = A => { const k = A.length, M = A.map((r, i) => r.concat(r.map((_, j) => +(i === j)))); for (let i = 0; i < k; i++) { let p = i; for (let r = i + 1; r < k; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r; [M[i], M[p]] = [M[p], M[i]]; const q = M[i][i]; M[i] = M[i].map(v => v / q); M.forEach((r, j) => { if (j !== i) { const c = r[i]; M[j] = r.map((v, l) => v - c * M[i][l]); } }); } return M.map(r => r.slice(k)); };
+      const M = FORMES.map(([, z, f, h]) => {
+        const Z = X.map(z), T = Y.map(f), k = Z[0].length, A = Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => Z.reduce((s, r) => s + r[i] * r[j], 0))), I = inverse(A);
+        const c = Array.from({ length: k }, (_, i) => Z.reduce((s, r, t) => s + r[i] * T[t], 0)), B = I.map(r => r.reduce((s, v, j) => s + v * c[j], 0));
+        const pre = r => r.reduce((s, v, j) => s + v * B[j], 0), lev = r => r.reduce((s, v, i) => s + v * I[i].reduce((q, w, j) => q + w * r[j], 0), 0);
+        const e = Z.map((r, t) => T[t] - pre(r)), s2 = e.reduce((s, v) => s + v * v, 0) / (n - k), cr = Math.sqrt(critique(0.05, 1, n - k));
+        const eq = Math.sqrt(Z.reduce((s, r, t) => s + (Y[t] - h(T[t] - e[t] / (1 - lev(r)))) ** 2, 0) / n);
+        return { eq, en: x => { const r = z(x), m = pre(r), d = cr * Math.sqrt(s2 * (1 + lev(r))); return [h(m - d), h(m), h(m + d)]; } };
+      });
+      const svg = cadre(fig, W, H, "Nuage de 175 pays, PIB par habitant en abscisse et consommation par habitant en ordonnée, avec une courbe et sa bande de prévision");
+      for (let k = 0; k <= 100; k += 20) { el("line", { x1: px(k), x2: px(k), y1: 10, y2: H - b, class: "grille" }, svg); txt(svg, px(k), H - b + 18, String(k), { "text-anchor": "middle" }); }
+      for (let k = 0; k <= 80; k += 20) { el("line", { x1: g, x2: W - 8, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, g - 6, py(k) + 4, String(k), { "text-anchor": "end" }); }
+      txt(svg, W - 8, H - 6, "PIB par habitant", { "text-anchor": "end" }); txt(svg, g + 6, 24, "consommation par habitant");
+      const aire = el("path", { class: "aire" }, svg), G = el("g", { class: "points" }, svg); D.forEach(p => el("circle", { cx: px(p[0]).toFixed(1), cy: py(p[1]).toFixed(1), r: 2.6 }, G));
+      const c = el("path", { class: "droite", fill: "none" }, svg), seg = el("line", { class: "vrai" }, svg), pt = el("circle", { r: 5, class: "cible" }, svg);
+      const d = commandes(fig); let m = 0, x = 11.7;
+      const B = FORMES.map(([nom], i) => bouton(d, nom, () => { m = i; trace(); }));
+      curseur(d, "PIB du pays à prévoir (milliers de dollars)", 0.5, 110, 0.1, 11.7, 1, v => { x = v; trace(); });
+      const o = sortie(d), R = Array.from({ length: 116 }, (_, i) => Math.max(0.3, i));
+      function trace() {
+        B.forEach((q, i) => q.setAttribute("aria-pressed", i === m));
+        const V = R.map(M[m].en); c.setAttribute("d", chemin(R.map((v, i) => [px(v), py(V[i][1])])));
+        aire.setAttribute("d", chemin(R.map((v, i) => [px(v), py(V[i][2])]).concat(R.map((v, i) => [px(v), py(V[i][0])]).reverse())) + "Z");
+        const [l, p, h] = M[m].en(x); Object.entries({ x1: px(x), x2: px(x), y1: py(l), y2: py(h) }).forEach(([k, v]) => seg.setAttribute(k, v)); pt.setAttribute("cx", px(x)); pt.setAttribute("cy", py(p));
+        o.textContent = `Consommation prévue : ${fr(p, 1)} ; intervalle à 95 % : de ${fr(l, 1)} à ${fr(h, 1)}. ` + (l < 0 ? "La borne basse est négative : cette forme ne convient pas ici. " : "") + `Erreur moyenne sur les pays non vus : ${fr(M[m].eq, 2)}.`;
+      }
+      trace();
+    },
+
     /* calculateur de Student : t, p-valeur bilatérale, intervalle */
     student(fig) {
       const W = 560, H = 250, b = 32, M = 6, px = t => (t + M) / (2 * M) * W;

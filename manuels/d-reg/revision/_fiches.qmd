@@ -1,0 +1,249 @@
+## 1. Qu'est-ce qu'un modèle économétrique ? {#fiche-01}
+
+**La question.** Que veut dire « expliquer » une variable par une autre ?
+
+**L'idée.** On partage $y$ en deux : ce que l'on prévoit en connaissant $x$, et le reste.
+
+$$
+y = \mathbb E(y \mid x) + u , \qquad \mathbb E(u \mid x) = 0
+$$
+
+$$
+\mathbb V(y) = \mathbb V\big[\mathbb E(y \mid x)\big] + \mathbb E\big[\mathbb V(y \mid x)\big]
+$$
+
+**À savoir faire**
+
+- Calculer des moyennes par groupe, puis partager la variance entre les groupes et dans les groupes.
+- Reconnaître une question de description, de prévision ou de cause.
+
+**L'exemple.** Dans les 48 wilayas, en 2008, la zone géographique rend compte de 31,5 % des écarts d'analphabétisme.
+
+**Ce qu'il faut vérifier.** Qui est observé ? Des personnes, ou des moyennes de régions ?
+
+**Le piège.** Comparer des groupes ne mesure pas un effet : il reste le *biais de sélection*. Et un lien entre régions n'est pas un lien entre personnes (*erreur écologique*).
+
+::: {.a-refaire}
+**À refaire sans regarder.** Deux groupes : (2, 4) et (6, 8). Partager la variance de $y$ entre les groupes et dans les groupes.
+
+**Réponse.** La moyenne est 5 et la variance 5. Entre les groupes : 4. Dans les groupes : 1. Le groupe rend compte de 80 % de la variance.
+:::
+
+## 2. Les moindres carrés comme projection {#fiche-02}
+
+**La question.** Comment trouver la droite qui résume le mieux un nuage de points ?
+
+**L'idée.** On projette $y$ sur l'espace des colonnes de $X$. Le résidu est perpendiculaire à cet espace.
+
+$$
+X'(y - X\hat\beta) = 0 \quad\Longrightarrow\quad \hat\beta = (X'X)^{-1}X'y
+$$
+
+$$
+\hat y = Hy , \qquad H = X(X'X)^{-1}X' , \qquad H^2 = H = H'
+$$
+
+**À savoir faire**
+
+- Écrire $X$, calculer $X'X$, son inverse, puis $\hat\beta$.
+- Contrôler le calcul : les résidus ont une somme nulle et sont orthogonaux à $x$.
+- Calculer $R^2 = 1 - \text{SCR}/\text{SCT}$.
+
+**L'exemple.** $x = (2, 4, 6, 8, 10)$, $y = (2, 3, 3, 5, 7)$ : $\hat\beta = (0{,}4\,;\ 0{,}6)$ et $R^2 = 0{,}9$.
+
+**Ce qu'il faut vérifier.** Les colonnes de $X$ sont linéairement indépendantes (H1).
+
+**Le piège.** L'orthogonalité des résidus est vraie *par construction*. Elle ne prouve pas que le modèle est bon.
+
+::: {.a-refaire}
+**À refaire sans regarder.** $x = (0, 1, 2)$ et $y = (1, 2, 6)$. Calculer la droite, les résidus et $R^2$.
+
+**Réponse.** $\hat\beta_1 = 5/2 = 2{,}5$ et $\hat\beta_0 = 0{,}5$. Résidus : $(0{,}5\,;\ -1\,;\ 0{,}5)$, de somme nulle. $R^2 = 1 - 1{,}5/14 \approx 0{,}89$.
+:::
+
+## 3. Régression simple {#fiche-03}
+
+**La question.** Que vaut une pente estimée, si un autre échantillon en aurait donné une autre ?
+
+**L'idée.** La pente est une somme pondérée des $y_i$. Les points éloignés de la moyenne pèsent le plus.
+
+$$
+\hat\beta_1 = \frac{S_{xy}}{S_{xx}} , \qquad \hat\beta_0 = \bar y - \hat\beta_1\bar x , \qquad \hat\beta_1 = \beta_1 + \sum w_iu_i
+$$
+
+$$
+\mathbb E(\hat\beta_1 \mid x) = \beta_1 , \qquad \mathbb V(\hat\beta_1 \mid x) = \frac{\sigma^2}{S_{xx}} , \qquad s^2 = \frac{\text{SCR}}{n-2}
+$$
+
+**À savoir faire**
+
+- Remplir le tableau des écarts à la moyenne.
+- Calculer la pente, la constante, $s$ et l'écart-type de la pente.
+
+**L'exemple.** $x = (10, 20, 30, 40, 50)$, $y = (12, 19, 29, 36, 44)$ : $S_{xx} = 1\,000$, $S_{xy} = 810$, pente 0,81, constante 3,7.
+
+**Ce qu'il faut vérifier.** H2 pour l'absence de biais ; H3 pour la variance. **On regarde le nuage.**
+
+**Le piège.** Régresser $y$ sur $x$ et $x$ sur $y$ donne deux droites différentes. Le produit des deux pentes est $R^2$.
+
+::: {.a-refaire}
+**À refaire sans regarder.** Avec $x = (0, 1, 2)$ et $y = (1, 2, 6)$, la pente est 2,5 et la SCR est 1,5. Calculer $s$ et l'écart-type de la pente.
+
+**Réponse.** $s^2 = 1{,}5/(3 - 2) = 1{,}5$, donc $s \approx 1{,}22$. Comme $S_{xx} = 2$, l'écart-type de la pente est $\sqrt{1{,}5/2} \approx 0{,}87$.
+:::
+
+## 4. Régression multiple {#fiche-04}
+
+**La question.** Comment comparer « toutes choses égales par ailleurs » ?
+
+**L'idée.** On enlève à $x_j$ ce que les autres variables expliquent. Le coefficient n'utilise que le reste, $\hat r_j$.
+
+$$
+\hat\beta_j = \frac{\hat r_j'y}{\hat r_j'\hat r_j} , \qquad \mathbb V(\hat\beta_j \mid X) = \frac{\sigma^2}{S_{jj}(1 - R_j^2)}
+$$
+
+$$
+\underbrace{\tilde\beta_2}_{\text{sans } x_1} = \hat\beta_2 + \hat\beta_1\,\hat\delta , \qquad \hat\delta : \text{pente de } x_1 \text{ sur } x_2
+$$
+
+**À savoir faire**
+
+- Résoudre un système à trois inconnues, puis retrouver un coefficient par les résidus.
+- Prévoir le signe du biais quand une variable manque : signe de $\beta_1$ fois signe de $\hat\delta$.
+
+**L'exemple.** Avec le prix seul, la pente est $+1$. Avec la publicité, le prix a un effet de $-1$ : $1 = -1 + 2 \times 1$.
+
+**Ce qu'il faut vérifier.** Aucune variable n'est combinaison des autres. Aucune variable importante n'est oubliée.
+
+**Le piège.** Contrôler par un *canal* de l'effet efface une partie de ce que l'on cherche.
+
+::: {.a-refaire}
+**À refaire sans regarder.** Dans le modèle complet, $\hat\beta_1 = 3$ et $\hat\beta_2 = 2$. La pente de $x_1$ sur $x_2$ est $-0{,}5$. Que vaut le coefficient de $x_2$ si l'on oublie $x_1$ ?
+
+**Réponse.** $2 + 3 \times (-0{,}5) = 0{,}5$. L'effet de $x_2$ semble quatre fois plus faible.
+:::
+
+## 5. Le théorème de Gauss-Markov {#fiche-05}
+
+**La question.** Entre plusieurs règles sans biais, laquelle choisir ?
+
+**L'idée.** La précision est une longueur. Les poids des moindres carrés sont les plus courts.
+
+$$
+\text{sans biais} : \ \sum w_i = 0 ,\ \sum w_ix_i = 1 ; \qquad \text{variance} : \ \sigma^2\sum w_i^2
+$$
+
+$$
+\sum w_i^2 = \sum\hat w_i^2 + \sum d_i^2 , \qquad \text{EQM} = \text{variance} + \text{biais}^2
+$$
+
+**À savoir faire**
+
+- Vérifier qu'une règle est sans biais, puis calculer sa variance à partir des poids.
+- Pondérer par l'inverse de la variance quand H3 est fausse.
+
+**L'exemple.** Pour $x = (1, 2, 3, 4)$ : variance $0{,}20\,\sigma^2$ pour les moindres carrés, $0{,}25\,\sigma^2$ pour deux moitiés.
+
+**Ce qu'il faut vérifier.** H1, H2 et H3. La loi normale n'est pas nécessaire.
+
+**Le piège.** « Le meilleur » veut dire : parmi les estimateurs *linéaires et sans biais*. Le théorème ne protège pas d'une variable oubliée.
+
+::: {.a-refaire}
+**À refaire sans regarder.** $x = (1, 2, 3)$. On estime la pente par $y_2 - y_1$. Cette règle est-elle sans biais ? Comparer sa variance à celle des moindres carrés.
+
+**Réponse.** Les poids sont $(-1, 1, 0)$ : $\sum w_i = 0$ et $\sum w_ix_i = 1$, donc elle est sans biais. Sa variance est $2\sigma^2$, contre $\sigma^2/2$ : quatre fois plus.
+:::
+
+## 6. Tests et intervalles {#fiche-06}
+
+**La question.** Un effet mesuré est-il réel, ou dû au hasard ?
+
+**L'idée.** On compare un écart à sa précision.
+
+$$
+t = \frac{\hat\beta_j - \beta_j^0}{\operatorname{et}(\hat\beta_j)} \sim t_{n-k} , \qquad \hat\beta_j \pm c\,\operatorname{et}(\hat\beta_j)
+$$
+
+$$
+F = \frac{(\text{SCR}_0 - \text{SCR})/q}{\text{SCR}/(n-k)} \sim F_{q,\,n-k} , \qquad F = t^2 \ \text{ si } q = 1
+$$
+
+**À savoir faire**
+
+- Calculer $t$, la p-valeur et l'intervalle ; conclure avec une phrase et une unité.
+- Traduire une hypothèse économique en contrainte $R\beta = r$.
+
+**L'exemple.** $\hat\beta = 2$, écart-type 1,118, 2 degrés de liberté : $t = 1{,}79$, $p = 0{,}22$, intervalle de $-2{,}8$ à $6{,}8$.
+
+**Ce qu'il faut vérifier.** H1 à H4, ou un grand échantillon. Si la dispersion varie : écart-type robuste.
+
+**Le piège.** La p-valeur n'est pas la probabilité que l'hypothèse soit vraie. Ne pas rejeter n'est pas démontrer.
+
+::: {.a-refaire}
+**À refaire sans regarder.** Dans un grand échantillon, $\hat\beta = 1{,}5$ avec un écart-type de 0,5. Tester $\beta = 0$ à 5 % et donner l'intervalle à 95 %.
+
+**Réponse.** $t = 3 > 1{,}96$ : on rejette. L'intervalle va de 0,52 à 2,48. L'effet est positif, mais sa taille reste incertaine.
+:::
+
+## 7. Indicatrices et interactions {#fiche-07}
+
+**La question.** Deux groupes suivent-ils la même relation ?
+
+**L'idée.** Une indicatrice change le niveau. Une interaction change la pente.
+
+$$
+y = \beta_0 + \beta_1x + \delta_0D + \delta_1Dx + u , \qquad \text{écart}(x) = \delta_0 + \delta_1x
+$$
+
+$$
+\text{test de Chow} : \ \delta_0 = \delta_1 = 0 ; \qquad \text{si } y = \ln q : \ \text{écart en \%} = 100\,(e^{\delta} - 1)
+$$
+
+**À savoir faire**
+
+- Mettre $m - 1$ indicatrices pour $m$ catégories, et nommer la référence.
+- Faire une régression par groupe, puis en déduire les quatre coefficients.
+- Calculer l'écart entre les groupes pour une valeur de $x$ qui a un sens.
+
+**L'exemple.** Droites $2 + 0{,}5x$ et $1 + 2{,}5x$ : $\hat\delta_0 = -1$, $\hat\delta_1 = 2$, écart de 3 pour $x = 2$.
+
+**Ce qu'il faut vérifier.** Assez d'observations par groupe ; même variance dans les deux groupes.
+
+**Le piège.** $\delta_0$ est l'écart en $x = 0$, pas l'écart moyen. Une catégorie ne se code pas 1, 2, 3.
+
+::: {.a-refaire}
+**À refaire sans regarder.** $\ln(\text{salaire}) = 2 + 0{,}1\,x - 0{,}2\,D + 0{,}01\,Dx$, où $x$ est le nombre d'années d'études. Quel est l'écart entre les groupes pour $x = 10$ ? Pour quel $x$ s'annule-t-il ?
+
+**Réponse.** L'écart est $-0{,}2 + 0{,}1 = -0{,}1$, soit $100(e^{-0{,}1} - 1) \approx -9{,}5$ %. Il s'annule pour $x = 20$.
+:::
+
+## 8. Forme fonctionnelle et prévision {#fiche-08}
+
+**La question.** Quelle forme choisir, et que vaut une prévision ?
+
+**L'idée.** On juge un modèle sur des observations qu'il n'a pas vues, dans la même unité.
+
+$$
+\text{log-log} : \ \eta = \beta_1 ; \qquad \text{quadratique} : \ x^* = -\frac{\beta_1}{2\beta_2} ; \qquad \text{erreur sans } i : \ \frac{\hat e_i}{1 - h_{ii}}
+$$
+
+$$
+\text{prévision d'une observation} : \quad x_0'\hat\beta \pm c\,s\sqrt{1 + x_0'(X'X)^{-1}x_0}
+$$
+
+**À savoir faire**
+
+- Lire un coefficient dans les cinq formes usuelles.
+- Calculer un intervalle de prévision, puis revenir du logarithme à l'unité.
+
+**L'exemple.** $x = (1, 2, 4, 8)$, $y = (2, 4, 4, 8)$ : élasticité 0,6. Doubler $x$ multiplie $y$ par 1,52.
+
+**Ce qu'il faut vérifier.** Pas de courbure restante (test RESET). La prévision reste dans la zone des données.
+
+**Le piège.** Ne pas comparer un $R^2$ sur $y$ et un $R^2$ sur $\ln y$. Enlever le 1 sous la racine donne l'intervalle d'une *moyenne*, pas d'une observation.
+
+::: {.a-refaire}
+**À refaire sans regarder.** (a) $\ln y = 1 + 0{,}8\ln x$ : que devient $y$ si $x$ augmente de 5 % ? (b) $y = 10x - 0{,}5x^2$ : où est le sommet ? (c) Un résidu vaut 2 et son levier 0,6 : quelle est l'erreur sans cette observation ?
+
+**Réponse.** (a) $y$ augmente d'environ 4 %. (b) $x^* = 10/(2 \times 0{,}5) = 10$. (c) $2/(1 - 0{,}6) = 5$.
+:::

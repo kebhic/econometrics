@@ -1,0 +1,124 @@
+---
+title: "Forme fonctionnelle et prévision"
+subtitle: "D-REG, chapitre 8, Licence 3"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+copier: [../donnees/pays_2019.csv]
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## Une question simple
+
+Un pays a un PIB de 12 000 dollars par habitant.
+
+- Quelle consommation prévoir ?
+- Avec quelle marge d'erreur ?
+
+\cle{Il faut d'abord choisir la bonne forme.}
+
+## La droite se trompait
+
+| | 175 pays | sans les 12 plus riches |
+|:--|--:|--:|
+| pente de la droite | 0,525 | 0,720 |
+| élasticité, avec les logarithmes | 0,885 | 0,921 |
+
+La pente change beaucoup. L'élasticité change peu.
+
+\cle{La relation est plus régulière en pourcentages\\ qu'en dollars.}
+
+## Lire un modèle en logarithmes
+
+$$\ln y = \beta_0 + \beta_1\ln x$$
+
+$\beta_1$ est une **élasticité** (une réaction en pourcentage).
+
+\cle{1 \% de PIB en plus va avec\\ environ 0,9 \% de consommation en plus.}
+
+## À la main : quatre entreprises
+
+Les employés : $x = (1, 2, 4, 8)$. La production : $y = (2, 4, 4, 8)$.
+
+En logarithmes de base 2 :
+
+$$\log_2 x = (0, 1, 2, 3) \qquad\qquad \log_2 y = (1, 2, 2, 3)$$
+
+$$\hat\beta_1 = \frac{3}{5} = 0{,}6 \qquad\qquad 2^{0{,}6} \approx 1{,}52$$
+
+\cle{Deux fois plus d'employés\\ vont avec 1,52 fois plus de production.}
+
+## Prévoir une observation
+
+$$\hat y_0 \;\pm\; c\, s\,\sqrt{1 + x_0'(X'X)^{-1}x_0}$$
+
+- Le **1** est le hasard propre au pays à prévoir.
+- Le reste est notre incertitude sur la droite.
+
+\cle{Le 1 ne disparaît jamais,\\ même avec des millions de données.}
+
+## Loin des données, on sait peu
+
+On prévoit une entreprise de 16 employés.
+
+La prévision est 11 unités.
+
+L'intervalle va de 2,5 à 50.
+
+\cle{Prévoir hors des données coûte cher.}
+
+## Trois formes pour 175 pays
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[color=texte]
+\begin{axis}[width=12.4cm,height=5.9cm,xlabel={PIB par habitant (milliers de dollars)},ylabel={Consommation},xmin=0,xmax=115,ymin=0,ymax=74,
+axis lines=left,axis line style={discret},tick style={discret},ticklabel style={font=\scriptsize,color=texte},label style={font=\small,color=texte},legend style={draw=none,fill=none,font=\scriptsize,text=texte,at={(.02,1)},anchor=north west,cells={anchor=west}}]
+\addplot[only marks,mark=*,mark size=1pt,color=discret,opacity=.7,forget plot] table[x=pib_hab,y=conso_hab,col sep=comma]{_figures/pays_2019.csv};
+\addplot[accent,line width=1.4pt,domain=.5:112,samples=2]{4.08942+.525057*x};\addlegendentry{linéaire}
+\addplot[vif,line width=1.4pt,domain=.5:112,samples=60]{-.918807+1.041135*x-.00663488*x^2};\addlegendentry{quadratique}
+\addplot[texte,dashed,line width=1.4pt,domain=.5:112,samples=60]{exp(.0657565)*x^.884991};\addlegendentry{logarithmes}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+```
+
+La courbe quadratique redescend après 78 000 dollars.
+
+## Juger sur ce qu'on n'a pas vu
+
+On retire un pays. On estime. On le prévoit. On recommence.
+
+C'est la **validation croisée** (un examen sur des données nouvelles).
+
+| Modèle | erreur en dollars | erreur en % |
+|:--|--:|--:|
+| linéaire | 5 700 | 21 % |
+| quadratique | 3 170 | 11 % |
+| logarithmes | 5 660 | 10 % |
+
+\cle{Le meilleur modèle dépend de la question.}
+
+## Prévoir un pays pauvre
+
+Le PIB est de 1 000 dollars par habitant.
+
+- Modèle linéaire : de $-6\,300$ à $15\,500$ dollars.
+- Modèle en logarithmes : de $730$ à $1\,570$ dollars.
+
+\cle{Une consommation négative est impossible.\\ La droite ne convient pas aux pays pauvres.}
+
+## Ce qu'il faut retenir
+
+- Un logarithme fait parler en **pourcentages**.
+- Une observation est plus incertaine qu'une moyenne.
+- On juge un modèle sur des données **nouvelles**.
+
+\cle{Bien prévoir n'est pas expliquer.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Penn World Table 10.01, doi 10.1257/aer.20130954.}
