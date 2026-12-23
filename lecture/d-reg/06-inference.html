@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Un effet mesuré sur un échantillon est-il réel, ou dû au hasard ?">
+
+<title>Inférence&nbsp;: Student, Fisher, intervalles – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-06-probleme" id="toc-sec-06-probleme" class="nav-link active" data-scroll-target="#sec-06-probleme">Le problème économique</a></li>
+  <li><a href="#sec-06-modele" id="toc-sec-06-modele" class="nav-link" data-scroll-target="#sec-06-modele">Le modèle</a></li>
+  <li><a href="#sec-06-hypotheses" id="toc-sec-06-hypotheses" class="nav-link" data-scroll-target="#sec-06-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-06-methode" id="toc-sec-06-methode" class="nav-link" data-scroll-target="#sec-06-methode">La méthode&nbsp;: comparer un écart à sa précision</a>
+  <ul class="collapse">
+  <li><a href="#trois-résultats" id="toc-trois-résultats" class="nav-link" data-scroll-target="#trois-résultats">Trois résultats</a></li>
+  <li><a href="#le-test-de-student" id="toc-le-test-de-student" class="nav-link" data-scroll-target="#le-test-de-student">Le test de Student</a></li>
+  <li><a href="#lintervalle-de-confiance" id="toc-lintervalle-de-confiance" class="nav-link" data-scroll-target="#lintervalle-de-confiance">L’intervalle de confiance</a></li>
+  <li><a href="#le-test-de-fisher" id="toc-le-test-de-fisher" class="nav-link" data-scroll-target="#le-test-de-fisher">Le test de Fisher</a></li>
+  <li><a href="#doù-viennent-les-p-valeurs" id="toc-doù-viennent-les-p-valeurs" class="nav-link" data-scroll-target="#doù-viennent-les-p-valeurs">D’où viennent les p-valeurs ?</a></li>
+  <li><a href="#quand-h3-est-douteuse" id="toc-quand-h3-est-douteuse" class="nav-link" data-scroll-target="#quand-h3-est-douteuse">Quand H3 est douteuse</a></li>
+  </ul></li>
+  <li><a href="#sec-06-main" id="toc-sec-06-main" class="nav-link" data-scroll-target="#sec-06-main">Le calcul à la main</a></li>
+  <li><a href="#sec-06-codes" id="toc-sec-06-codes" class="nav-link" data-scroll-target="#sec-06-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-06-interpretation" id="toc-sec-06-interpretation" class="nav-link" data-scroll-target="#sec-06-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#le-capital-humain-a-t-il-un-effet-propre" id="toc-le-capital-humain-a-t-il-un-effet-propre" class="nav-link" data-scroll-target="#le-capital-humain-a-t-il-un-effet-propre">Le capital humain a-t-il un effet propre ?</a></li>
+  <li><a href="#les-rendements-sont-ils-constants" id="toc-les-rendements-sont-ils-constants" class="nav-link" data-scroll-target="#les-rendements-sont-ils-constants">Les rendements sont-ils constants ?</a></li>
+  <li><a href="#les-deux-hypothèses-ensemble" id="toc-les-deux-hypothèses-ensemble" class="nav-link" data-scroll-target="#les-deux-hypothèses-ensemble">Les deux hypothèses ensemble</a></li>
+  </ul></li>
+  <li><a href="#sec-06-limites" id="toc-sec-06-limites" class="nav-link" data-scroll-target="#sec-06-limites">Les limites</a></li>
+  <li><a href="#sec-06-exercices" id="toc-sec-06-exercices" class="nav-link" data-scroll-target="#sec-06-exercices">Exercices</a></li>
+  <li><a href="#sec-06-corriges" id="toc-sec-06-corriges" class="nav-link" data-scroll-target="#sec-06-corriges">Corrigés</a></li>
+  <li><a href="#sec-06-synthese" id="toc-sec-06-synthese" class="nav-link" data-scroll-target="#sec-06-synthese">Synthèse</a></li>
+  <li><a href="#sec-06-figure" id="toc-sec-06-figure" class="nav-link" data-scroll-target="#sec-06-figure">À manipuler</a>
+  <ul class="collapse">
+  <li><a href="#calculateur-de-student" id="toc-calculateur-de-student" class="nav-link" data-scroll-target="#calculateur-de-student">Calculateur de Student</a></li>
+  <li><a href="#calculateur-de-fisher" id="toc-calculateur-de-fisher" class="nav-link" data-scroll-target="#calculateur-de-fisher">Calculateur de Fisher</a></li>
+  <li><a href="#cent-intervalles-de-confiance" id="toc-cent-intervalles-de-confiance" class="nav-link" data-scroll-target="#cent-intervalles-de-confiance">Cent intervalles de confiance</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Inférence&nbsp;: Student, Fisher, intervalles</h1>
+<p class="subtitle lead"><a href="../../lecture/d-reg/index.html">Le modèle linéaire</a>, chapitre 6 sur 8. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    Un effet mesuré sur un échantillon est-il réel, ou dû au hasard ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-REG-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-REG-BEA-06-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-REG-BEA-06-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/06-inference-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/06-inference-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/06-inference-julia.ipynb">carnet Julia</a></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>dire ce que l’hypothèse de normalité ajoute, et quand on peut s’en passer ;</li>
+<li>construire et démontrer le test de Student et le test de Fisher ;</li>
+<li>calculer à la main une statistique, une p-valeur et un intervalle de confiance ;</li>
+<li>traduire une hypothèse économique en contrainte sur les coefficients ;</li>
+<li>lire une p-valeur sans lui faire dire ce qu’elle ne dit pas.</li>
+</ul>
+</div>
+<section id="sec-06-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-probleme">Le problème économique</h2>
+<p>Au chapitre 4, le coefficient du capital humain valait 0,42&nbsp;: à capital égal, un pays dont l’indice est supérieur de 1&nbsp;% produit 0,42&nbsp;% de plus. Mais ce nombre vient d’un échantillon. <strong>Et si le vrai coefficient était nul ?</strong> L’écart à zéro pourrait être dû au hasard.</p>
+<p>Une seconde question vient de la théorie de la production. Si l’on double le capital <em>et</em> le travail, la production double-t-elle ? Ce sont les <em>rendements d’échelle constants</em>. Cette idée se traduit par une égalité entre coefficients. Les données sont-elles compatibles avec elle ?</p>
+<p>Ces deux questions ont la même forme&nbsp;: une hypothèse précise, un échantillon, une décision à prendre avec un risque d’erreur connu.</p>
+</section>
+<section id="sec-06-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-modele">Le modèle</h2>
+<p>C’est le modèle général <span class="math inline">\(y = X\beta + u\)</span>, avec <span class="math inline">\(n\)</span> observations et <span class="math inline">\(k\)</span> colonnes. On étudie la production <span class="math inline">\(Q\)</span> de 144 pays, avec le capital <span class="math inline">\(K\)</span>, l’emploi <span class="math inline">\(L\)</span> et l’indice de capital humain <span class="math inline">\(h\)</span>&nbsp;:</p>
+<p><span class="math display">\[
+\ln Q_i = \beta_0 + \beta_1\ln K_i + \beta_2\ln L_i + \beta_3\ln h_i + u_i .
+\tag{6.1}
+\]</span></p>
+<p>Une <strong>hypothèse nulle</strong> (<em>null hypothesis</em>), notée <span class="math inline">\(H_0\)</span>, est une affirmation sur <span class="math inline">\(\beta\)</span>. Elle s’écrit souvent comme <span class="math inline">\(q\)</span> égalités linéaires, <span class="math inline">\(R\beta = r\)</span>, où <span class="math inline">\(R\)</span> est une matrice <span class="math inline">\(q \times k\)</span> de rang <span class="math inline">\(q\)</span>.</p>
+<div class="defile"><table class="caption-top table">
+<caption>De la question à la contrainte</caption>
+<colgroup>
+<col style="width: 37%">
+<col style="width: 22%">
+<col style="width: 28%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question économique</th>
+<th style="text-align: left;">Hypothèse nulle</th>
+<th style="text-align: left;">matrice <span class="math inline">\(R\)</span></th>
+<th style="text-align: left;">cible <span class="math inline">\(r\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Le capital humain est-il sans effet ?</td>
+<td style="text-align: left;"><span class="math inline">\(\beta_3 = 0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\((0\ \ 0\ \ 0\ \ 1)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Les rendements sont-ils constants ?</td>
+<td style="text-align: left;"><span class="math inline">\(\beta_1 + \beta_2 = 1\)</span></td>
+<td style="text-align: left;"><span class="math inline">\((0\ \ 1\ \ 1\ \ 0)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Les deux à la fois ?</td>
+<td style="text-align: left;">les deux égalités</td>
+<td style="text-align: left;"><span class="math inline">\(\begin{pmatrix} 0 &amp; 1 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 0 &amp; 1 \end{pmatrix}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\begin{pmatrix} 1 \\ 0 \end{pmatrix}\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-06-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-hypotheses">Les hypothèses</h2>
+<p>Pour connaître la <em>loi</em> des estimateurs, et pas seulement leur variance, on ajoute une hypothèse aux trois précédentes&nbsp;:</p>
+<p><span class="math display">\[
+\text{H4} :\quad u \mid X \sim \mathcal N(0,\ \sigma^2 I_n) .
+\tag{6.2}
+\]</span></p>
+<div class="defile"><table class="caption-top table">
+<caption>Ce que chaque groupe d’hypothèses permet</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 46%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hypothèses</th>
+<th style="text-align: left;">Ce que l’on obtient</th>
+<th style="text-align: left;">Valable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">H1, H2, H3</td>
+<td style="text-align: left;">variance exacte de <span class="math inline">\(\hat\beta\)</span></td>
+<td style="text-align: left;">pour tout <span class="math inline">\(n\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">H1, H2, H3, H4</td>
+<td style="text-align: left;">lois <strong>exactes</strong> de Student et de Fisher</td>
+<td style="text-align: left;">pour tout <span class="math inline">\(n &gt; k\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">H1, H2, sans H3 ni H4</td>
+<td style="text-align: left;">lois <strong>approchées</strong>, avec une variance robuste</td>
+<td style="text-align: left;">pour <span class="math inline">\(n\)</span> grand</td>
+</tr>
+</tbody>
+</table></div>
+<p>H4 compte surtout pour les petits échantillons. Quand <span class="math inline">\(n\)</span> est grand, le théorème central limite rend <span class="math inline">\(\hat\beta\)</span> approximativement normal, même si les erreurs ne le sont pas, à condition que les observations soient indépendantes et qu’aucune ne domine les autres. La théorie de ces approximations est dans le volume B-ASY.</p>
+</section>
+<section id="sec-06-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-methode">La méthode&nbsp;: comparer un écart à sa précision</h2>
+<section id="trois-résultats" class="level3">
+<h3 class="anchored" data-anchor-id="trois-résultats">Trois résultats</h3>
+<div id="thm-lois" class="theorem">
+<p><span class="theorem-title"><strong>Théorème 1 (Les lois exactes)</strong></span> Sous H1 à H4, à <span class="math inline">\(X\)</span> donné&nbsp;:</p>
+<ol type="a">
+<li><p><span class="math inline">\(\hat\beta \sim \mathcal N\big(\beta,\ \sigma^2(X'X)^{-1}\big)\)</span> ;</p></li>
+<li><p><span class="math inline">\((n-k)\,s^2/\sigma^2 \sim \chi^2_{n-k}\)</span> ;</p></li>
+<li><p><span class="math inline">\(\hat\beta\)</span> et <span class="math inline">\(s^2\)</span> sont indépendants.</p></li>
+</ol>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span><strong>(a)</strong> <span class="math inline">\(\hat\beta = \beta + (X'X)^{-1}X'u\)</span> est une transformation linéaire d’un vecteur normal. Sa moyenne et sa variance sont connues depuis le chapitre 5. <strong>(b)</strong> Les résidus sont <span class="math inline">\(\hat e = Mu\)</span>, où <span class="math inline">\(M\)</span> est le projecteur du chapitre 2, de rang <span class="math inline">\(n - k\)</span>. Soit <span class="math inline">\(N\)</span> une matrice <span class="math inline">\(n \times (n-k)\)</span> dont les colonnes forment une base orthonormée de l’espace sur lequel <span class="math inline">\(M\)</span> projette&nbsp;: <span class="math inline">\(M = NN'\)</span> et <span class="math inline">\(N'N = I_{n-k}\)</span>. Alors <span class="math inline">\(\hat e'\hat e = u'NN'u = \lVert N'u\rVert^2\)</span>. Le vecteur <span class="math inline">\(N'u\)</span> est normal, de variance <span class="math inline">\(\sigma^2N'N = \sigma^2I_{n-k}\)</span>. Donc <span class="math inline">\(\hat e'\hat e/\sigma^2\)</span> est la somme des carrés de <span class="math inline">\(n - k\)</span> variables normales centrées réduites indépendantes. <strong>(c)</strong> La covariance entre <span class="math inline">\(\hat\beta - \beta\)</span> et <span class="math inline">\(N'u\)</span> est <span class="math inline">\(\sigma^2(X'X)^{-1}X'N\)</span>. Elle est nulle, car <span class="math inline">\(X'M = 0\)</span> entraîne <span class="math inline">\(X'N = X'MN = 0\)</span>. Deux vecteurs conjointement normaux et non corrélés sont indépendants, et <span class="math inline">\(s^2\)</span> ne dépend que de <span class="math inline">\(N'u\)</span>.</p>
+</div>
+<p>Le point (b) donne un sens précis aux <strong>degrés de liberté</strong>&nbsp;: c’est la dimension de l’espace où vivent les résidus.</p>
+</section>
+<section id="le-test-de-student" class="level3">
+<h3 class="anchored" data-anchor-id="le-test-de-student">Le test de Student</h3>
+<p>Soit <span class="math inline">\(\operatorname{et}(\hat\beta_j) = s\sqrt{[(X'X)^{-1}]_{jj}}\)</span> l’écart-type estimé. Le théorème entraîne</p>
+<p><span class="math display">\[
+T_j = \frac{\hat\beta_j - \beta_j}{\operatorname{et}(\hat\beta_j)} \sim t_{n-k} .
+\tag{6.3}
+\]</span></p>
+<p>En effet, <span class="math inline">\(T_j\)</span> est le rapport d’une variable normale centrée réduite et de la racine d’un <span class="math inline">\(\chi^2_{n-k}\)</span> indépendant, divisé par ses degrés de liberté&nbsp;: c’est la définition de la loi que <span class="citation" data-cites="student1908">Student (<a href="#ref-student1908" role="doc-biblioref">1908</a>)</span> a étudiée. Ses queues sont plus épaisses que celles de la loi normale, parce que <span class="math inline">\(\sigma\)</span> est estimé.</p>
+<p>Pour tester <span class="math inline">\(H_0 : \beta_j = \beta_j^0\)</span>, on calcule</p>
+<p><span class="math display">\[
+t = \frac{\hat\beta_j - \beta_j^0}{\operatorname{et}(\hat\beta_j)} .
+\tag{6.4}
+\]</span></p>
+<p><strong>On mesure l’écart à l’hypothèse en nombre d’écarts-types.</strong> La <strong>p-valeur</strong> (<em>p-value</em>) est la probabilité, si <span class="math inline">\(H_0\)</span> et toutes les hypothèses du modèle sont vraies, d’obtenir une statistique au moins aussi éloignée de zéro&nbsp;: <span class="math inline">\(p = \mathbb P(|t_{n-k}| \geq |t|)\)</span>. On rejette <span class="math inline">\(H_0\)</span> au seuil <span class="math inline">\(\alpha\)</span> si <span class="math inline">\(p \leq \alpha\)</span>.</p>
+<div id="fig-student" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Deux courbes en cloche centrées sur zéro. La courbe de Student est plus basse au centre et plus haute dans les queues.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-student-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/student.svg" class="img-fluid figure-img" style="width:86.0%" alt="Deux courbes en cloche centrées sur zéro. La courbe de Student est plus basse au centre et plus haute dans les queues.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-student-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: La loi de Student à deux degrés de liberté et la loi normale. Pour garder 5&nbsp;% dans les deux queues, il faut aller jusqu’à 4,30 au lieu de 1,96.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="lintervalle-de-confiance" class="level3">
+<h3 class="anchored" data-anchor-id="lintervalle-de-confiance">L’intervalle de confiance</h3>
+<p>Soit <span class="math inline">\(c\)</span> le seuil tel que <span class="math inline">\(\mathbb P(|t_{n-k}| \leq c) = 1 - \alpha\)</span>. L’intervalle</p>
+<p><span class="math display">\[
+\big[\ \hat\beta_j - c\,\operatorname{et}(\hat\beta_j)\ ;\ \hat\beta_j + c\,\operatorname{et}(\hat\beta_j)\ \big]
+\tag{6.5}
+\]</span></p>
+<p>contient la vraie valeur avec une probabilité <span class="math inline">\(1 - \alpha\)</span>, <em>avant</em> de voir les données. C’est l’intervalle qui change d’un échantillon à l’autre, pas le paramètre. Il contient exactement les valeurs <span class="math inline">\(\beta_j^0\)</span> que le test ne rejette pas. <strong>Il dit donc plus que le test</strong>&nbsp;: il montre toutes les valeurs compatibles avec les données.</p>
+</section>
+<section id="le-test-de-fisher" class="level3">
+<h3 class="anchored" data-anchor-id="le-test-de-fisher">Le test de Fisher</h3>
+<p>Pour tester <span class="math inline">\(q\)</span> égalités à la fois, on estime le modèle deux fois&nbsp;: librement, puis en imposant <span class="math inline">\(R\beta = r\)</span>. Les contraintes ne peuvent qu’augmenter la somme des carrés des résidus, de <span class="math inline">\(\text{SCR}\)</span> à <span class="math inline">\(\text{SCR}_0\)</span>. La question est&nbsp;: <em>de combien ?</em></p>
+<div id="thm-fisher" class="theorem">
+<p><span class="theorem-title"><strong>Théorème 2 (Test de Fisher)</strong></span> Sous H1 à H4 et si <span class="math inline">\(R\beta = r\)</span>,</p>
+<p><span class="math display">\[
+F = \frac{(\text{SCR}_0 - \text{SCR})/q}{\text{SCR}/(n-k)} \sim F_{q,\,n-k} .
+\tag{6.6}
+\]</span></p>
+<p>Cette statistique s’écrit aussi, sans estimer le modèle contraint,</p>
+<p><span class="math display">\[
+F = \frac1q\,(R\hat\beta - r)'\,\big[\,s^2R(X'X)^{-1}R'\,\big]^{-1}(R\hat\beta - r) .
+\tag{6.7}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span><strong>Les deux formules sont égales.</strong> Pour tout <span class="math inline">\(b\)</span>, le chapitre 2 donne <span class="math inline">\(S(b) = \text{SCR} + (\hat\beta - b)'X'X(\hat\beta - b)\)</span>. Donc <span class="math inline">\(\text{SCR}_0 - \text{SCR}\)</span> est le minimum de <span class="math inline">\((\hat\beta - b)'X'X(\hat\beta - b)\)</span> sous la contrainte <span class="math inline">\(Rb = r\)</span>. Posons <span class="math inline">\(v = \hat\beta - b\)</span>, <span class="math inline">\(\delta = R\hat\beta - r\)</span> et <span class="math inline">\(Q = R(X'X)^{-1}R'\)</span>. On minimise <span class="math inline">\(v'X'Xv\)</span> sous <span class="math inline">\(Rv = \delta\)</span>. Le vecteur <span class="math inline">\(v_0 = (X'X)^{-1}R'Q^{-1}\delta\)</span> vérifie la contrainte. Tout autre s’écrit <span class="math inline">\(v_0 + w\)</span>, avec <span class="math inline">\(Rw = 0\)</span> ; le double produit <span class="math inline">\(2v_0'X'Xw = 2\delta'Q^{-1}Rw\)</span> est nul, donc <span class="math inline">\(v_0\)</span> donne le minimum. Il vaut <span class="math inline">\(v_0'X'Xv_0 = \delta'Q^{-1}\delta\)</span>, d’où (6.7). <strong>La loi.</strong> Si <span class="math inline">\(R\beta = r\)</span>, alors <span class="math inline">\(\delta \sim \mathcal N(0, \sigma^2Q)\)</span>, donc <span class="math inline">\(\delta'Q^{-1}\delta/\sigma^2 \sim \chi^2_q\)</span>. Ce terme ne dépend que de <span class="math inline">\(\hat\beta\)</span>&nbsp;: il est indépendant de <span class="math inline">\(s^2\)</span>. Le rapport de deux <span class="math inline">\(\chi^2\)</span> indépendants, divisés chacun par leurs degrés de liberté, suit une loi de Fisher.</p>
+</div>
+<p>Deux cas sont à connaître. Avec une seule contrainte, <span class="math inline">\(F = t^2\)</span>. Et pour tester que <strong>tous</strong> les coefficients sauf la constante sont nuls, le modèle contraint n’a que la constante, donc <span class="math inline">\(\text{SCR}_0 = \text{SCT}\)</span> et</p>
+<p><span class="math display">\[
+F = \frac{R^2/(k-1)}{(1 - R^2)/(n-k)} .
+\tag{6.8}
+\]</span></p>
+</section>
+<section id="doù-viennent-les-p-valeurs" class="level3">
+<h3 class="anchored" data-anchor-id="doù-viennent-les-p-valeurs">D’où viennent les p-valeurs ?</h3>
+<p>Aucune table n’est nécessaire. Avec un changement de variable, la probabilité cherchée est un rapport de deux aires&nbsp;:</p>
+<p><span class="math display">\[
+\mathbb P(F_{q,\nu} &gt; f) = \frac{\displaystyle\int_{\theta_f}^{\pi/2}\sin^{q-1}\theta\,\cos^{\nu-1}\theta\;d\theta}{\displaystyle\int_{0}^{\pi/2}\sin^{q-1}\theta\,\cos^{\nu-1}\theta\;d\theta} , \qquad \theta_f = \arctan\sqrt{\frac{q f}{\nu}} .
+\tag{6.9}
+\]</span></p>
+<p>La p-valeur bilatérale de Student est le cas <span class="math inline">\(q = 1\)</span>, avec <span class="math inline">\(f = t^2\)</span>. Pour deux degrés de liberté, l’intégrale se calcule exactement&nbsp;:</p>
+<p><span class="math display">\[
+\mathbb P(|t_2| &gt; t) = 1 - \frac{t}{\sqrt{t^2 + 2}} , \qquad \mathbb P(F_{2,2} &gt; f) = \frac{1}{1 + f} .
+\tag{6.10}
+\]</span></p>
+</section>
+<section id="quand-h3-est-douteuse" class="level3">
+<h3 class="anchored" data-anchor-id="quand-h3-est-douteuse">Quand H3 est douteuse</h3>
+<p>On remplace <span class="math inline">\(s^2(X'X)^{-1}\)</span> par la variance robuste HC1 du chapitre 2, dans (6.4) comme dans (6.7)&nbsp;:</p>
+<p><span class="math display">\[
+t_{\text{robuste}} = \frac{\hat\beta_j - \beta_j^0}{\sqrt{[\widehat{\mathbb V}_{\mathrm{HC1}}]_{jj}}} .
+\tag{6.11}
+\]</span></p>
+<p>La loi de cette statistique n’est connue qu’approximativement, pour <span class="math inline">\(n\)</span> grand.</p>
+</section>
+</section>
+<section id="sec-06-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-main">Le calcul à la main</h2>
+<p>Reprenons les cinq magasins du chapitre 4, <strong>construits pour l’exercice</strong>&nbsp;: les ventes <span class="math inline">\(y\)</span>, le prix <span class="math inline">\(x_1\)</span> et la publicité <span class="math inline">\(x_2\)</span>. On avait <span class="math inline">\(n = 5\)</span>, <span class="math inline">\(k = 3\)</span> et</p>
+<p><span class="math display">\[
+\hat\beta = \begin{pmatrix} 5 \\ -1 \\ 2 \end{pmatrix}, \qquad s^2 = 5 , \qquad
+(X'X)^{-1} = \frac{1}{200}\begin{pmatrix} 270 &amp; -110 &amp; 50 \\ -110 &amp; 70 &amp; -50 \\ 50 &amp; -50 &amp; 50 \end{pmatrix} .
+\]</span></p>
+<p><strong>Étape 1. L’écart-type de la publicité.</strong> <span class="math inline">\(\operatorname{et}(\hat\beta_2) = \sqrt{5 \times 50/200} = \sqrt{1{,}25} \approx 1{,}118\)</span>.</p>
+<p><strong>Étape 2. La statistique.</strong> Pour <span class="math inline">\(H_0 : \beta_2 = 0\)</span>, <span class="math inline">\(t = 2/1{,}118 \approx 1{,}789\)</span>, et <span class="math inline">\(t^2 = 4/1{,}25 = 3{,}2\)</span>.</p>
+<p><strong>Étape 3. La p-valeur.</strong> Il reste <span class="math inline">\(5 - 3 = 2\)</span> degrés de liberté. La formule (6.10) donne <span class="math display">\[
+p = 1 - \sqrt{\frac{3{,}2}{5{,}2}} \approx 1 - 0{,}784 = 0{,}216 .
+\]</span> On ne rejette pas <span class="math inline">\(H_0\)</span> au seuil de 5&nbsp;%.</p>
+<p><strong>Étape 4. L’intervalle.</strong> Le seuil <span class="math inline">\(c\)</span> vérifie <span class="math inline">\(c/\sqrt{c^2 + 2} = 0{,}95\)</span>, donc <span class="math inline">\(c^2 = 2 \times 0{,}9025/0{,}0975 \approx 18{,}51\)</span> et <span class="math inline">\(c \approx 4{,}303\)</span>. L’intervalle à 95&nbsp;% est <span class="math inline">\(2 \pm 4{,}303 \times 1{,}118\)</span>, soit <span class="math inline">\([-2{,}81\ ;\ 6{,}81]\)</span>.</p>
+<p><strong>Étape 5. La même chose avec Fisher.</strong> Le modèle sans publicité est la régression courte du chapitre 4. Sa somme des carrés des résidus est <span class="math inline">\(36 - 10^2/10 = 26\)</span>, contre 10 pour le modèle complet. Donc <span class="math display">\[
+F = \frac{(26 - 10)/1}{10/2} = 3{,}2 = t^2 .
+\]</span></p>
+<p><strong>Étape 6. Les deux coefficients à la fois.</strong> Pour <span class="math inline">\(H_0 : \beta_1 = \beta_2 = 0\)</span>, <span class="math inline">\(\text{SCR}_0 = \text{SCT} = 36\)</span>, donc <span class="math inline">\(F = \frac{(36 - 10)/2}{10/2} = 2{,}6\)</span> et <span class="math inline">\(p = 1/(1 + 2{,}6) \approx 0{,}278\)</span>.</p>
+<p><strong>Lecture.</strong> Le modèle explique 72&nbsp;% de la dispersion des ventes, et pourtant rien n’est significatif. Cinq observations ne suffisent pas. L’intervalle le dit clairement&nbsp;: l’effet de la publicité peut être négatif, nul ou très fort. <strong>Ne pas rejeter <span class="math inline">\(H_0\)</span> n’est pas démontrer <span class="math inline">\(H_0\)</span>.</strong></p>
+</section>
+<section id="sec-06-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-codes">La vérification dans trois langages</h2>
+<p>Le modèle (6.1) est estimé sur les <strong>144 pays</strong> du chapitre 4 <span class="citation" data-cites="feenstra2015">(<a href="#ref-feenstra2015" role="doc-biblioref">Feenstra et al., 2015</a>)</span>. R possède les fonctions de répartition de Student et de Fisher. Python et Julia les recalculent ici avec la formule (6.9) et la méthode de Simpson, sans aucune bibliothèque statistique.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<div class="etiquette">
+R : inference.R
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inférence, équations (6.4) à (6.11), R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/production_2019.csv"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">log</span>(p<span class="sc">$</span>pib)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, <span class="fu">log</span>(p<span class="sc">$</span>capital), <span class="fu">log</span>(p<span class="sc">$</span>emploi), <span class="fu">log</span>(p<span class="sc">$</span>capital_humain))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(X); k <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X); nu <span class="ot">&lt;-</span> n <span class="sc">-</span> k</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>mco <span class="ot">&lt;-</span> <span class="cf">function</span>(X, y) {</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X)); b <span class="ot">&lt;-</span> <span class="fu">drop</span>(A <span class="sc">%*%</span> <span class="fu">crossprod</span>(X, y)); e <span class="ot">&lt;-</span> <span class="fu">drop</span>(y <span class="sc">-</span> X <span class="sc">%*%</span> b)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">A =</span> A, <span class="at">b =</span> b, <span class="at">e =</span> e, <span class="at">SCR =</span> <span class="fu">sum</span>(e<span class="sc">^</span><span class="dv">2</span>), <span class="at">et =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(e<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">nrow</span>(X) <span class="sc">-</span> <span class="fu">ncol</span>(X)) <span class="sc">*</span> <span class="fu">diag</span>(A)))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>m   <span class="ot">&lt;-</span> <span class="fu">mco</span>(X, y)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>s2  <span class="ot">&lt;-</span> m<span class="sc">$</span>SCR <span class="sc">/</span> nu</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>HC1 <span class="ot">&lt;-</span> n <span class="sc">/</span> nu <span class="sc">*</span> m<span class="sc">$</span>A <span class="sc">%*%</span> <span class="fu">crossprod</span>(X <span class="sc">*</span> m<span class="sc">$</span>e) <span class="sc">%*%</span> m<span class="sc">$</span>A</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Student : le capital humain a-t-il un effet ?</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>t_cl <span class="ot">&lt;-</span> m<span class="sc">$</span>b[<span class="dv">4</span>] <span class="sc">/</span> m<span class="sc">$</span>et[<span class="dv">4</span>]                          <span class="co"># (6.4)</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>t_rb <span class="ot">&lt;-</span> m<span class="sc">$</span>b[<span class="dv">4</span>] <span class="sc">/</span> <span class="fu">sqrt</span>(HC1[<span class="dv">4</span>, <span class="dv">4</span>])                  <span class="co"># (6.11)</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>crit <span class="ot">&lt;-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, nu)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Rendements constants : capital + emploi = 1</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>a    <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>som  <span class="ot">&lt;-</span> <span class="fu">sum</span>(a <span class="sc">*</span> m<span class="sc">$</span>b)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>et_s <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(s2 <span class="sc">*</span> <span class="fu">drop</span>(<span class="fu">t</span>(a) <span class="sc">%*%</span> m<span class="sc">$</span>A <span class="sc">%*%</span> a))</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Fisher : rendements constants ET aucun effet du capital humain</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>SCR0 <span class="ot">&lt;-</span> <span class="fu">mco</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, X[, <span class="dv">2</span>] <span class="sc">-</span> X[, <span class="dv">3</span>]), y <span class="sc">-</span> X[, <span class="dv">3</span>])<span class="sc">$</span>SCR</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>F2   <span class="ot">&lt;-</span> ((SCR0 <span class="sc">-</span> m<span class="sc">$</span>SCR) <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">/</span> s2                 <span class="co"># (6.6)</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>R    <span class="ot">&lt;-</span> <span class="fu">rbind</span>(a, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>)); d <span class="ot">&lt;-</span> R <span class="sc">%*%</span> m<span class="sc">$</span>b <span class="sc">-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>Fw   <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">t</span>(d) <span class="sc">%*%</span> <span class="fu">solve</span>(s2 <span class="sc">*</span> R <span class="sc">%*%</span> m<span class="sc">$</span>A <span class="sc">%*%</span> <span class="fu">t</span>(R), d)) <span class="sc">/</span> <span class="dv">2</span>        <span class="co"># (6.7)</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>v  <span class="ot">&lt;-</span> p<span class="sc">$</span>iso <span class="sc">!=</span> <span class="st">"VEN"</span>; sv <span class="ot">&lt;-</span> <span class="fu">mco</span>(X[v, ], y[v])     <span class="co"># sans le Venezuela</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">humain =</span> m<span class="sc">$</span>b[<span class="dv">4</span>], <span class="at">et =</span> m<span class="sc">$</span>et[<span class="dv">4</span>], <span class="at">t =</span> t_cl, <span class="at">p_valeur =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="sc">-</span><span class="fu">abs</span>(t_cl), nu),</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>         <span class="at">critique =</span> crit, <span class="at">ic_bas =</span> m<span class="sc">$</span>b[<span class="dv">4</span>] <span class="sc">-</span> crit <span class="sc">*</span> m<span class="sc">$</span>et[<span class="dv">4</span>], <span class="at">ic_haut =</span> m<span class="sc">$</span>b[<span class="dv">4</span>] <span class="sc">+</span> crit <span class="sc">*</span> m<span class="sc">$</span>et[<span class="dv">4</span>],</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>         <span class="at">t_robuste =</span> t_rb, <span class="at">p_robuste =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="sc">-</span><span class="fu">abs</span>(t_rb), nu),</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>         <span class="at">somme =</span> som, <span class="at">et_somme =</span> et_s, <span class="at">p_somme =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="sc">-</span><span class="fu">abs</span>(som <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> et_s, nu),</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>         <span class="at">F_scr =</span> F2, <span class="at">F_wald =</span> Fw, <span class="at">p_F =</span> <span class="fu">pf</span>(F2, <span class="dv">2</span>, nu, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>         <span class="at">humain_sans_ven =</span> sv<span class="sc">$</span>b[<span class="dv">4</span>], <span class="at">et_sans_ven =</span> sv<span class="sc">$</span>et[<span class="dv">4</span>])</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">names</span>(res), res), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie R
+</div>
+<pre class="sortie"><code>humain           0.4232014963
+et               0.1747657351
+t                2.42153587
+p_valeur         0.01673504027
+critique         1.97705372
+ic_bas           0.07768024972
+ic_haut          0.7687227429
+t_robuste        1.6063672
+p_robuste        0.1104464376
+somme            1.000015345
+et_somme         0.02035606039
+p_somme          0.9993996085
+F_scr            2.932282934
+F_wald           2.932282934
+p_F              0.05655568066
+humain_sans_ven  0.6468405969
+et_sans_ven      0.1459678241</code></pre>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Python : inference.py
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inférence, équations (6.4) à (6.11), NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/production_2019.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>                  dtype<span class="op">=</span><span class="va">None</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.log(p[<span class="st">"pib"</span>])</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.column_stack([np.ones(<span class="bu">len</span>(y)), np.log(p[<span class="st">"capital"</span>]), np.log(p[<span class="st">"emploi"</span>]),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>                     np.log(p[<span class="st">"capital_humain"</span>])])</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>n, k <span class="op">=</span> X.shape</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>nu <span class="op">=</span> n <span class="op">-</span> k</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> queue(f, q, nu, N<span class="op">=</span><span class="dv">4000</span>):                      <span class="co"># P(F &gt; f), équation (6.9)</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> aire(a):                                  <span class="co"># méthode de Simpson</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> np.linspace(a, np.pi <span class="op">/</span> <span class="dv">2</span>, N <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        g <span class="op">=</span> np.sin(t)<span class="op">**</span>(q <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> np.<span class="bu">abs</span>(np.cos(t))<span class="op">**</span>(nu <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (t[<span class="dv">1</span>] <span class="op">-</span> t[<span class="dv">0</span>]) <span class="op">/</span> <span class="dv">3</span> <span class="op">*</span> (g[<span class="dv">0</span>] <span class="op">+</span> g[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> g[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>:<span class="dv">2</span>].<span class="bu">sum</span>() <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> g[<span class="dv">2</span>:<span class="op">-</span><span class="dv">1</span>:<span class="dv">2</span>].<span class="bu">sum</span>())</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> aire(np.arctan(np.sqrt(q <span class="op">*</span> f <span class="op">/</span> nu))) <span class="op">/</span> aire(<span class="fl">0.0</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> critique(alpha, nu):                          <span class="co"># seuil bilatéral, par dichotomie</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    a, b <span class="op">=</span> <span class="fl">0.0</span>, <span class="fl">1000.0</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">80</span>):</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        c <span class="op">=</span> (a <span class="op">+</span> b) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>        a, b <span class="op">=</span> (c, b) <span class="cf">if</span> queue(c <span class="op">*</span> c, <span class="dv">1</span>, nu) <span class="op">&gt;</span> alpha <span class="cf">else</span> (a, c)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (a <span class="op">+</span> b) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mco(X, y):</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> np.linalg.inv(X.T <span class="op">@</span> X)</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> A <span class="op">@</span> X.T <span class="op">@</span> y</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    e <span class="op">=</span> y <span class="op">-</span> X <span class="op">@</span> b</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> A, b, e, e <span class="op">@</span> e, np.sqrt(e <span class="op">@</span> e <span class="op">/</span> (X.shape[<span class="dv">0</span>] <span class="op">-</span> X.shape[<span class="dv">1</span>]) <span class="op">*</span> np.diag(A))</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>A, b, e, SCR, et <span class="op">=</span> mco(X, y)</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>s2 <span class="op">=</span> SCR <span class="op">/</span> nu</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>HC1 <span class="op">=</span> n <span class="op">/</span> nu <span class="op">*</span> A <span class="op">@</span> (X.T <span class="op">*</span> e<span class="op">**</span><span class="dv">2</span>) <span class="op">@</span> X <span class="op">@</span> A</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Student : le capital humain a-t-il un effet ?</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>t_cl <span class="op">=</span> b[<span class="dv">3</span>] <span class="op">/</span> et[<span class="dv">3</span>]                               <span class="co"># (6.4)</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>t_rb <span class="op">=</span> b[<span class="dv">3</span>] <span class="op">/</span> np.sqrt(HC1[<span class="dv">3</span>, <span class="dv">3</span>])                  <span class="co"># (6.11)</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>crit <span class="op">=</span> critique(<span class="fl">0.05</span>, nu)</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Rendements constants : capital + emploi = 1</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>])</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>som, et_s <span class="op">=</span> a <span class="op">@</span> b, np.sqrt(s2 <span class="op">*</span> a <span class="op">@</span> A <span class="op">@</span> a)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="co"># Fisher : rendements constants ET aucun effet du capital humain</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>SCR0 <span class="op">=</span> mco(np.column_stack([np.ones(n), X[:, <span class="dv">1</span>] <span class="op">-</span> X[:, <span class="dv">2</span>]]), y <span class="op">-</span> X[:, <span class="dv">2</span>])[<span class="dv">3</span>]</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>F2 <span class="op">=</span> ((SCR0 <span class="op">-</span> SCR) <span class="op">/</span> <span class="dv">2</span>) <span class="op">/</span> s2                      <span class="co"># (6.6)</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> np.array([a, [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>]])</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> R <span class="op">@</span> b <span class="op">-</span> np.array([<span class="dv">1</span>, <span class="dv">0</span>])</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>Fw <span class="op">=</span> d <span class="op">@</span> np.linalg.solve(s2 <span class="op">*</span> R <span class="op">@</span> A <span class="op">@</span> R.T, d) <span class="op">/</span> <span class="dv">2</span> <span class="co"># (6.7)</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> p[<span class="st">"iso"</span>] <span class="op">!=</span> <span class="st">"VEN"</span>                             <span class="co"># sans le Venezuela</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>sv <span class="op">=</span> mco(X[v], y[v])</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> {<span class="st">"humain"</span>: b[<span class="dv">3</span>], <span class="st">"et"</span>: et[<span class="dv">3</span>], <span class="st">"t"</span>: t_cl, <span class="st">"p_valeur"</span>: queue(t_cl<span class="op">**</span><span class="dv">2</span>, <span class="dv">1</span>, nu),</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>       <span class="st">"critique"</span>: crit, <span class="st">"ic_bas"</span>: b[<span class="dv">3</span>] <span class="op">-</span> crit <span class="op">*</span> et[<span class="dv">3</span>], <span class="st">"ic_haut"</span>: b[<span class="dv">3</span>] <span class="op">+</span> crit <span class="op">*</span> et[<span class="dv">3</span>],</span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>       <span class="st">"t_robuste"</span>: t_rb, <span class="st">"p_robuste"</span>: queue(t_rb<span class="op">**</span><span class="dv">2</span>, <span class="dv">1</span>, nu),</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>       <span class="st">"somme"</span>: som, <span class="st">"et_somme"</span>: et_s, <span class="st">"p_somme"</span>: queue(((som <span class="op">-</span> <span class="dv">1</span>) <span class="op">/</span> et_s)<span class="op">**</span><span class="dv">2</span>, <span class="dv">1</span>, nu),</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>       <span class="st">"F_scr"</span>: F2, <span class="st">"F_wald"</span>: Fw, <span class="st">"p_F"</span>: queue(F2, <span class="dv">2</span>, nu),</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>       <span class="st">"humain_sans_ven"</span>: sv[<span class="dv">1</span>][<span class="dv">3</span>], <span class="st">"et_sans_ven"</span>: sv[<span class="dv">4</span>][<span class="dv">3</span>]}</span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, val <span class="kw">in</span> res.items():</span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:&lt;16}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Python
+</div>
+<pre class="sortie"><code>humain           0.4232014963
+et               0.1747657351
+t                2.42153587
+p_valeur         0.01673504027
+critique         1.97705372
+ic_bas           0.07768024972
+ic_haut          0.7687227429
+t_robuste        1.6063672
+p_robuste        0.1104464376
+somme            1.000015345
+et_somme         0.02035606039
+p_somme          0.9993996085
+F_scr            2.932282934
+F_wald           2.932282934
+p_F              0.05655568066
+humain_sans_ven  0.6468405969
+et_sans_ven      0.1459678241</code></pre>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Julia : inference.jl
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inférence, équations (6.4) à (6.11), bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>p, nom <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/production_2019.csv"</span>, <span class="ch">','</span>, header <span class="op">=</span> <span class="cn">true</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">col</span>(c) <span class="op">=</span> p[<span class="op">:</span>, <span class="fu">findfirst</span>(<span class="op">==</span>(c), <span class="fu">vec</span>(nom))]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">lg</span>(c) <span class="op">=</span> <span class="fu">log</span>.(<span class="fu">Float64</span>.(<span class="fu">col</span>(c)))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> <span class="fu">lg</span>(<span class="st">"pib"</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> [<span class="fu">ones</span>(<span class="fu">length</span>(y)) <span class="fu">lg</span>(<span class="st">"capital"</span>) <span class="fu">lg</span>(<span class="st">"emploi"</span>) <span class="fu">lg</span>(<span class="st">"capital_humain"</span>)]</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>n, k <span class="op">=</span> <span class="fu">size</span>(X); nu <span class="op">=</span> n <span class="op">-</span> k</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">queue</span>(f, q, nu; N <span class="op">=</span> <span class="fl">4000</span>)                <span class="co"># P(F &gt; f), équation (6.9)</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">function</span> <span class="fu">aire</span>(a)                              <span class="co"># méthode de Simpson</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> <span class="fu">range</span>(a, <span class="cn">pi</span> <span class="op">/</span> <span class="fl">2</span>, length <span class="op">=</span> N <span class="op">+</span> <span class="fl">1</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        g <span class="op">=</span> <span class="fu">sin</span>.(t)<span class="op">.^</span>(q <span class="op">-</span> <span class="fl">1</span>) <span class="op">.*</span> <span class="fu">abs</span>.(<span class="fu">cos</span>.(t))<span class="op">.^</span>(nu <span class="op">-</span> <span class="fl">1</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        <span class="fu">step</span>(t) <span class="op">/</span> <span class="fl">3</span> <span class="op">*</span> (g[<span class="fl">1</span>] <span class="op">+</span> g[<span class="kw">end</span>] <span class="op">+</span> <span class="fl">4</span><span class="fu">sum</span>(g[<span class="fl">2</span><span class="op">:</span><span class="fl">2</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">1</span>]) <span class="op">+</span> <span class="fl">2</span><span class="fu">sum</span>(g[<span class="fl">3</span><span class="op">:</span><span class="fl">2</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">2</span>]))</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aire</span>(<span class="fu">atan</span>(<span class="fu">sqrt</span>(q <span class="op">*</span> f <span class="op">/</span> nu))) <span class="op">/</span> <span class="fu">aire</span>(<span class="fl">0.0</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">critique</span>(alpha, nu)                      <span class="co"># seuil bilatéral, par dichotomie</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    a, b <span class="op">=</span> <span class="fl">0.0</span>, <span class="fl">1000.0</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">80</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        c <span class="op">=</span> (a <span class="op">+</span> b) <span class="op">/</span> <span class="fl">2</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        <span class="fu">queue</span>(c<span class="op">^</span><span class="fl">2</span>, <span class="fl">1</span>, nu) <span class="op">&gt;</span> alpha ? (a <span class="op">=</span> c) <span class="op">:</span> (b <span class="op">=</span> c)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    (a <span class="op">+</span> b) <span class="op">/</span> <span class="fl">2</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">mco</span>(X, y)</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> <span class="fu">inv</span>(X<span class="op">'</span>X); b <span class="op">=</span> A <span class="op">*</span> (X<span class="op">'</span>y); <span class="cn">e</span> <span class="op">=</span> y <span class="op">-</span> X <span class="op">*</span> b</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    A, b, <span class="cn">e</span>, e<span class="op">'</span>e, <span class="fu">sqrt</span>.(e<span class="op">'</span>e <span class="op">/</span> (<span class="fu">size</span>(X, <span class="fl">1</span>) <span class="op">-</span> <span class="fu">size</span>(X, <span class="fl">2</span>)) <span class="op">.*</span> <span class="fu">diag</span>(A))</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>A, b, <span class="cn">e</span>, SCR, et <span class="op">=</span> <span class="fu">mco</span>(X, y)</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>s2 <span class="op">=</span> SCR <span class="op">/</span> nu</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>HC1 <span class="op">=</span> n <span class="op">/</span> nu <span class="op">*</span> A <span class="op">*</span> (X<span class="op">'</span> <span class="op">*</span> <span class="fu">Diagonal</span>(<span class="cn">e</span><span class="op">.^</span><span class="fl">2</span>) <span class="op">*</span> X) <span class="op">*</span> A</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Student : le capital humain a-t-il un effet ?</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>t_cl <span class="op">=</span> b[<span class="fl">4</span>] <span class="op">/</span> et[<span class="fl">4</span>]                               <span class="co"># (6.4)</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>t_rb <span class="op">=</span> b[<span class="fl">4</span>] <span class="op">/</span> <span class="fu">sqrt</span>(HC1[<span class="fl">4</span>, <span class="fl">4</span>])                     <span class="co"># (6.11)</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>crit <span class="op">=</span> <span class="fu">critique</span>(<span class="fl">0.05</span>, nu)</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Rendements constants : capital + emploi = 1</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> [<span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>]</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>som, et_s <span class="op">=</span> a<span class="op">'</span>b, <span class="fu">sqrt</span>(s2 <span class="op">*</span> a<span class="op">'</span> <span class="op">*</span> A <span class="op">*</span> a)</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a><span class="co"># Fisher : rendements constants ET aucun effet du capital humain</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>SCR0 <span class="op">=</span> <span class="fu">mco</span>([<span class="fu">ones</span>(n) X[<span class="op">:</span>, <span class="fl">2</span>] <span class="op">-</span> X[<span class="op">:</span>, <span class="fl">3</span>]], y <span class="op">-</span> X[<span class="op">:</span>, <span class="fl">3</span>])[<span class="fl">4</span>]</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>F2 <span class="op">=</span> ((SCR0 <span class="op">-</span> SCR) <span class="op">/</span> <span class="fl">2</span>) <span class="op">/</span> s2                      <span class="co"># (6.6)</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> [a<span class="op">'</span>; [<span class="fl">0</span> <span class="fl">0</span> <span class="fl">0</span> <span class="fl">1</span>]]</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> R <span class="op">*</span> b <span class="op">-</span> [<span class="fl">1</span>, <span class="fl">0</span>]</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>Fw <span class="op">=</span> d<span class="op">'</span> <span class="op">*</span> ((s2 <span class="op">*</span> R <span class="op">*</span> A <span class="op">*</span> R<span class="op">'</span>) <span class="op">\</span> d) <span class="op">/</span> <span class="fl">2</span>             <span class="co"># (6.7)</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> <span class="fu">String</span>.(<span class="fu">col</span>(<span class="st">"iso"</span>)) <span class="op">.!=</span> <span class="st">"VEN"</span>                 <span class="co"># sans le Venezuela</span></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>sv <span class="op">=</span> <span class="fu">mco</span>(X[v, <span class="op">:</span>], y[v])</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> [<span class="st">"humain"</span> <span class="op">=&gt;</span> b[<span class="fl">4</span>], <span class="st">"et"</span> <span class="op">=&gt;</span> et[<span class="fl">4</span>], <span class="st">"t"</span> <span class="op">=&gt;</span> t_cl, <span class="st">"p_valeur"</span> <span class="op">=&gt;</span> <span class="fu">queue</span>(t_cl<span class="op">^</span><span class="fl">2</span>, <span class="fl">1</span>, nu),</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>       <span class="st">"critique"</span> <span class="op">=&gt;</span> crit, <span class="st">"ic_bas"</span> <span class="op">=&gt;</span> b[<span class="fl">4</span>] <span class="op">-</span> crit <span class="op">*</span> et[<span class="fl">4</span>], <span class="st">"ic_haut"</span> <span class="op">=&gt;</span> b[<span class="fl">4</span>] <span class="op">+</span> crit <span class="op">*</span> et[<span class="fl">4</span>],</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>       <span class="st">"t_robuste"</span> <span class="op">=&gt;</span> t_rb, <span class="st">"p_robuste"</span> <span class="op">=&gt;</span> <span class="fu">queue</span>(t_rb<span class="op">^</span><span class="fl">2</span>, <span class="fl">1</span>, nu),</span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>       <span class="st">"somme"</span> <span class="op">=&gt;</span> som, <span class="st">"et_somme"</span> <span class="op">=&gt;</span> et_s, <span class="st">"p_somme"</span> <span class="op">=&gt;</span> <span class="fu">queue</span>(((som <span class="op">-</span> <span class="fl">1</span>) <span class="op">/</span> et_s)<span class="op">^</span><span class="fl">2</span>, <span class="fl">1</span>, nu),</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>       <span class="st">"F_scr"</span> <span class="op">=&gt;</span> F2, <span class="st">"F_wald"</span> <span class="op">=&gt;</span> Fw, <span class="st">"p_F"</span> <span class="op">=&gt;</span> <span class="fu">queue</span>(F2, <span class="fl">2</span>, nu),</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>       <span class="st">"humain_sans_ven"</span> <span class="op">=&gt;</span> sv[<span class="fl">2</span>][<span class="fl">4</span>], <span class="st">"et_sans_ven"</span> <span class="op">=&gt;</span> sv[<span class="fl">5</span>][<span class="fl">4</span>]]</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (c, val) <span class="kw">in</span> res</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@printf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, c, val)</span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Julia
+</div>
+<pre class="sortie"><code>humain           0.4232014963
+et               0.1747657351
+t                2.42153587
+p_valeur         0.01673504027
+critique         1.97705372
+ic_bas           0.07768024972
+ic_haut          0.7687227429
+t_robuste        1.6063672
+p_robuste        0.1104464376
+somme            1.000015345
+et_somme         0.02035606039
+p_somme          0.9993996085
+F_scr            2.932282934
+F_wald           2.932282934
+p_F              0.05655568066
+humain_sans_ven  0.6468405969
+et_sans_ven      0.1459678241</code></pre>
+</div>
+</div>
+</div>
+</div>
+<p>Les p-valeurs de R et celles de la formule (6.9) ont les mêmes dix chiffres. <code>F_scr</code> et <code>F_wald</code> sont égales, comme l’annonce le théorème.</p>
+</section>
+<section id="sec-06-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-interpretation">L’interprétation économique</h2>
+<section id="le-capital-humain-a-t-il-un-effet-propre" class="level3">
+<h3 class="anchored" data-anchor-id="le-capital-humain-a-t-il-un-effet-propre">Le capital humain a-t-il un effet propre ?</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Un même coefficient, deux conclusions</caption>
+<colgroup>
+<col style="width: 36%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 12%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Calcul</th>
+<th style="text-align: right;">Coefficient</th>
+<th style="text-align: right;">Écart-type</th>
+<th style="text-align: right;">stat. <span class="math inline">\(t\)</span></th>
+<th style="text-align: right;">p-valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">écart-type classique</td>
+<td style="text-align: right;">0,423</td>
+<td style="text-align: right;">0,175</td>
+<td style="text-align: right;">2,42</td>
+<td style="text-align: right;">0,017</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">écart-type robuste HC1</td>
+<td style="text-align: right;">0,423</td>
+<td style="text-align: right;">0,263</td>
+<td style="text-align: right;">1,61</td>
+<td style="text-align: right;">0,110</td>
+</tr>
+</tbody>
+</table></div>
+<p>Avec l’écart-type classique, on rejette l’absence d’effet au seuil de 5&nbsp;%. Avec l’écart-type robuste, on ne la rejette pas. <strong>Le coefficient n’a pas changé ; seule la mesure de son incertitude a changé.</strong> Si l’on doute de H3, c’est la seconde ligne qu’il faut croire.</p>
+<p>Et si l’on retire le Venezuela, dont le résidu est très grand, le coefficient monte à 0,647 et l’intervalle classique s’éloigne nettement de zéro.</p>
+<div id="fig-intervalles" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Trois segments horizontaux. Le premier et le troisième sont à droite de zéro. Le deuxième, robuste, contient zéro.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-intervalles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/intervalles.svg" class="img-fluid figure-img" style="width:86.0%" alt="Trois segments horizontaux. Le premier et le troisième sont à droite de zéro. Le deuxième, robuste, contient zéro.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-intervalles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Trois intervalles à 95&nbsp;% pour le même effet. Une seule observation et le choix de l’écart-type suffisent à changer la conclusion.
+</figcaption>
+</figure>
+</div>
+<p>Il ne faut pas choisir la ligne qui arrange. Un travail honnête présente les trois, et conclut que ces données ne permettent pas de trancher solidement.</p>
+</section>
+<section id="les-rendements-sont-ils-constants" class="level3">
+<h3 class="anchored" data-anchor-id="les-rendements-sont-ils-constants">Les rendements sont-ils constants ?</h3>
+<p>La somme des deux élasticités est <span class="math inline">\(0{,}728 + 0{,}272 = 1{,}000\)</span>, avec un écart-type de 0,020. La p-valeur est 0,999. Les données sont donc compatibles avec des rendements constants.</p>
+<p>Elles ne les <em>prouvent</em> pas. L’intervalle à 95&nbsp;% de la somme va de 0,96 à 1,04&nbsp;: des rendements légèrement croissants ou décroissants sont tout aussi compatibles. Et une p-valeur proche de 1 n’est pas plus probante qu’une p-valeur de 0,5&nbsp;: si <span class="math inline">\(H_0\)</span> est vraie, toutes les p-valeurs sont également probables.</p>
+</section>
+<section id="les-deux-hypothèses-ensemble" class="level3">
+<h3 class="anchored" data-anchor-id="les-deux-hypothèses-ensemble">Les deux hypothèses ensemble</h3>
+<p>Le test joint donne <span class="math inline">\(F = 2{,}93\)</span> et <span class="math inline">\(p = 0{,}057\)</span>. Au seuil de 5&nbsp;%, on ne rejette pas l’idée que les rendements soient constants <em>et</em> que le capital humain soit sans effet, alors que le test de Student rejetait la seconde affirmation seule. Il n’y a pas de contradiction&nbsp;: les deux tests ne posent pas la même question. <strong>On choisit la question avant de regarder les résultats.</strong></p>
+</section>
+</section>
+<section id="sec-06-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-limites">Les limites</h2>
+<ol type="1">
+<li><strong>La p-valeur n’est pas la probabilité que <span class="math inline">\(H_0\)</span> soit vraie.</strong> Elle est calculée <em>en supposant</em> <span class="math inline">\(H_0\)</span> vraie. L’Association américaine de statistique l’a rappelé dans une déclaration restée célèbre <span class="citation" data-cites="wasserstein2016">(<a href="#ref-wasserstein2016" role="doc-biblioref">Wasserstein &amp; Lazar, 2016</a>)</span>.</li>
+<li><strong>Significatif ne veut pas dire important.</strong> Avec un très grand échantillon, un effet minuscule devient significatif. On regarde d’abord la taille de l’effet, avec ses unités.</li>
+<li><strong>Tout repose sur le modèle.</strong> Si H2 est fausse, l’intervalle est centré au mauvais endroit, et sa précision est trompeuse.</li>
+<li><strong>Chercher longtemps, c’est trouver.</strong> Avec vingt tests indépendants au seuil de 5&nbsp;% et aucun effet réel, on a 64&nbsp;% de chances d’en trouver au moins un «&nbsp;significatif&nbsp;».</li>
+<li><strong>Les 144 pays ne sont pas un tirage au hasard.</strong> Ce sont presque tous les pays pour lesquels les données existent. L’incertitude mesurée ici est celle du modèle, pas celle d’un sondage.</li>
+</ol>
+</section>
+<section id="sec-06-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-exercices">Exercices</h2>
+<div id="exr-tiers" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application)</strong></span> Dans la régression des 144 pays, l’élasticité du capital est 0,728 et son écart-type classique 0,0375. Tester <span class="math inline">\(H_0 : \beta_1 = 1/3\)</span>, valeur souvent retenue pour la part du capital, puis donner l’intervalle à 95&nbsp;%. Le seuil de Student à 140 degrés de liberté est 1,977.</p>
+</div>
+<div id="exr-global" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application)</strong></span> Une régression avec <span class="math inline">\(n = 30\)</span> observations et <span class="math inline">\(k = 4\)</span> colonnes a un <span class="math inline">\(R^2\)</span> de 0,5. Calculer la statistique de Fisher du test global. Le seuil à 5&nbsp;% de la loi <span class="math inline">\(F_{3,26}\)</span> est 2,98. Conclure.</p>
+</div>
+<div id="exr-vrai-faux" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: vrai ou faux ?)</strong></span> On a obtenu <span class="math inline">\(p = 0{,}03\)</span> pour <span class="math inline">\(H_0 : \beta_j = 0\)</span>. (a) La probabilité que <span class="math inline">\(\beta_j\)</span> soit nul est de 3&nbsp;%. (b) L’intervalle à 95&nbsp;% ne contient pas zéro. (c) L’effet est important. (d) Si l’on refait l’étude, on trouvera <span class="math inline">\(p &lt; 0{,}05\)</span> avec une probabilité de 97&nbsp;%.</p>
+</div>
+<div id="exr-fcarre" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé)</strong></span> Démontrer que <span class="math inline">\(F = t^2\)</span> pour le test d’un seul coefficient nul, à partir de (6.6) et du théorème de Frisch-Waugh-Lovell.</p>
+</div>
+<div id="exr-multiples" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: beaucoup de tests)</strong></span> On effectue <span class="math inline">\(m\)</span> tests indépendants au seuil <span class="math inline">\(\alpha\)</span>, et toutes les hypothèses nulles sont vraies. Quelle est la probabilité d’en rejeter au moins une ? Montrer que le seuil <span class="math inline">\(\alpha/m\)</span> ramène cette probabilité sous <span class="math inline">\(\alpha\)</span>, même si les tests ne sont pas indépendants. Quel en est le prix ?</p>
+</div>
+</section>
+<section id="sec-06-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-corriges">Corrigés</h2>
+<p><strong><a href="#exr-tiers" class="quarto-xref">Exercice&nbsp;1</a>.</strong> <span class="math inline">\(t = (0{,}728 - 0{,}333)/0{,}0375 \approx 10{,}5\)</span>, bien au-delà de 1,977&nbsp;: on rejette <span class="math inline">\(H_0\)</span>. L’intervalle est <span class="math inline">\(0{,}728 \pm 1{,}977 \times 0{,}0375\)</span>, soit <span class="math inline">\([0{,}654\ ;\ 0{,}802]\)</span>. Ce rejet ne dit pas que la théorie est fausse. Il peut aussi signaler que le capital est corrélé à des variables absentes du modèle.</p>
+<p><strong><a href="#exr-global" class="quarto-xref">Exercice&nbsp;2</a>.</strong> <span class="math inline">\(F = \dfrac{0{,}5/3}{0{,}5/26} = \dfrac{26}{3} \approx 8{,}67\)</span>. Comme <span class="math inline">\(8{,}67 &gt; 2{,}98\)</span>, on rejette l’hypothèse que les trois variables sont toutes sans effet. On ne sait pas encore laquelle, ou lesquelles, comptent.</p>
+<p><strong><a href="#exr-vrai-faux" class="quarto-xref">Exercice&nbsp;3</a>.</strong> (a) <strong>Faux.</strong> La p-valeur est calculée en supposant <span class="math inline">\(\beta_j = 0\)</span> ; elle ne donne pas la probabilité de cette hypothèse. (b) <strong>Vrai.</strong> Comme <span class="math inline">\(p &lt; 0{,}05\)</span>, la valeur zéro est rejetée, donc elle est hors de l’intervalle à 95&nbsp;%. (c) <strong>Faux</strong> en général&nbsp;: tout dépend de la taille du coefficient et de ses unités. (d) <strong>Faux.</strong> Si le vrai effet était exactement égal à l’effet estimé, on retrouverait <span class="math inline">\(p &lt; 0{,}05\)</span> avec une probabilité proche de 58&nbsp;% seulement, dans un grand échantillon.</p>
+<p><strong><a href="#exr-fcarre" class="quarto-xref">Exercice&nbsp;4</a>.</strong> D’après le chapitre 4, enlever <span class="math inline">\(x_j\)</span> augmente la somme des carrés des résidus de <span class="math inline">\(\hat\beta_j^2\,\hat r_j'\hat r_j\)</span>, où <span class="math inline">\(\hat r_j\)</span> est le résidu de <span class="math inline">\(x_j\)</span> sur les autres variables. Donc <span class="math inline">\(F = \hat\beta_j^2\,\hat r_j'\hat r_j/s^2\)</span>. Or l’écart-type estimé de <span class="math inline">\(\hat\beta_j\)</span> est <span class="math inline">\(s/\sqrt{\hat r_j'\hat r_j}\)</span>, d’après (4.6). On reconnaît <span class="math inline">\(F = [\hat\beta_j/\operatorname{et}(\hat\beta_j)]^2 = t^2\)</span>.</p>
+<p><strong><a href="#exr-multiples" class="quarto-xref">Exercice&nbsp;5</a>.</strong> Chaque test ne rejette pas avec une probabilité <span class="math inline">\(1 - \alpha\)</span>. Avec des tests indépendants, la probabilité d’au moins un rejet est <span class="math inline">\(1 - (1 - \alpha)^m\)</span> ; pour <span class="math inline">\(m = 20\)</span> et <span class="math inline">\(\alpha = 0{,}05\)</span>, elle vaut 0,64. Avec le seuil <span class="math inline">\(\alpha/m\)</span>, la probabilité d’une réunion est au plus la somme des probabilités&nbsp;: <span class="math inline">\(m \times \alpha/m = \alpha\)</span>. Aucune indépendance n’est utilisée. C’est la correction de Bonferroni. Son prix est une perte de puissance&nbsp;: on manque plus souvent des effets réels.</p>
+</section>
+<section id="sec-06-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir, et sous quelle condition</caption>
+<colgroup>
+<col style="width: 42%">
+<col style="width: 36%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Un test compare un écart à sa précision</td>
+<td style="text-align: left;"><span class="math inline">\(t = (\hat\beta_j - \beta_j^0)/\operatorname{et}(\hat\beta_j)\)</span></td>
+<td style="text-align: left;">H1 à H4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">L’intervalle contient les valeurs non rejetées</td>
+<td style="text-align: left;"><span class="math inline">\(\hat\beta_j \pm c\,\operatorname{et}(\hat\beta_j)\)</span></td>
+<td style="text-align: left;">H1 à H4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fisher mesure le coût des contraintes</td>
+<td style="text-align: left;"><span class="math inline">\(F = \frac{(\text{SCR}_0 - \text{SCR})/q}{\text{SCR}/(n-k)}\)</span></td>
+<td style="text-align: left;">H1 à H4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Une seule contrainte</td>
+<td style="text-align: left;"><span class="math inline">\(F = t^2\)</span></td>
+<td style="text-align: left;">H1 à H4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Si la variance n’est pas constante</td>
+<td style="text-align: left;">écart-type robuste</td>
+<td style="text-align: left;">H1, H2, <span class="math inline">\(n\)</span> grand</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-06-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-figure">À manipuler</h2>
+<section id="calculateur-de-student" class="level3">
+<h3 class="anchored" data-anchor-id="calculateur-de-student">Calculateur de Student</h3>
+<figure class="demo figure" id="demo-student" data-demo="student"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Entrez vos propres nombres, avec une virgule ou un point. Au départ : l'effet du capital humain dans 144 pays, avec l'écart-type classique. Remplacez 0,175 par 0,263, l'écart-type robuste, et regardez la conclusion changer. La statistique est tracée au bord du cadre si elle dépasse 6.</figcaption></figure>
+</section>
+<section id="calculateur-de-fisher" class="level3">
+<h3 class="anchored" data-anchor-id="calculateur-de-fisher">Calculateur de Fisher</h3>
+<figure class="demo figure" id="demo-fisher" data-demo="fisher"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.</figcaption></figure>
+</section>
+<section id="cent-intervalles-de-confiance" class="level3">
+<h3 class="anchored" data-anchor-id="cent-intervalles-de-confiance">Cent intervalles de confiance</h3>
+<figure class="demo figure" id="demo-couverture" data-demo="couverture"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-feenstra2015" class="csl-entry" role="listitem">
+Feenstra, R. C., Inklaar, R., &amp; Timmer, M. P. (2015). The next generation of the <span>Penn World Table</span>. <em>American Economic Review</em>, <em>105</em>(10), 3150‑3182. <a href="https://doi.org/10.1257/aer.20130954">https://doi.org/10.1257/aer.20130954</a>
+</div>
+<div id="ref-student1908" class="csl-entry" role="listitem">
+Student. (1908). The probable error of a mean. <em>Biometrika</em>, <em>6</em>(1), 1‑25. <a href="https://doi.org/10.2307/2331554">https://doi.org/10.2307/2331554</a>
+</div>
+<div id="ref-wasserstein2016" class="csl-entry" role="listitem">
+Wasserstein, R. L., &amp; Lazar, N. A. (2016). The <span>ASA</span> statement on p-values: Context, process, and purpose. <em>The American Statistician</em>, <em>70</em>(2), 129‑133. <a href="https://doi.org/10.1080/00031305.2016.1154108">https://doi.org/10.1080/00031305.2016.1154108</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="05-gauss-markov.html"><span>Chapitre précédent</span>Hypothèses et théorème de Gauss-Markov</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Licence en cours de choix&nbsp;: d’ici là, tous droits réservés. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Conditions et licences des composants</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

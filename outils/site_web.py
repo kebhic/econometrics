@@ -122,8 +122,11 @@ LEG = {
     "gradient": "Descente de gradient sur f(t) = (t − 2)², depuis t = −2,5. Un pas trop petit avance lentement, un pas supérieur à 1 diverge.",
     "ar1": "Série simulée de 200 dates, y(t) = φ y(t − 1) + e(t). Les chocs e(t) sont les mêmes pour toutes les valeurs de φ ; seule la mémoire change.",
     "regles": "Simulation sur les revenus des 235 ménages d'Engel. À chaque tirage, on fabrique de nouvelles dépenses avec une vraie pente de 0,485 et des erreurs normales de même variance, puis on applique les trois règles. Toutes visent juste en moyenne ; la première se disperse le moins.",
+    "student": "Entrez vos propres nombres, avec une virgule ou un point. Au départ : l'effet du capital humain dans 144 pays, avec l'écart-type classique. Remplacez 0,175 par 0,263, l'écart-type robuste, et regardez la conclusion changer. La statistique est tracée au bord du cadre si elle dépasse 6.",
+    "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
+    "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -259,10 +262,14 @@ def lecture():
                       + "".join(f'<li><a href="{E(u)}">carnet {E(a)}</a></li>' for a, u in R.get(f"{vol}-CAR-{k:02d}", {"liens": {}})["liens"].items()) + "</ul></div>")
             t += f"\n{{{{< include ../../manuels/{dos}/chapitres/_{stem}.qmd >}}}}\n\n"
             if "figure" in x:
-                t += f"## À manipuler {{#sec-{k:02d}-figure}}\n\n" + brut(figure_demo(x["figure"], LEG[x["figure"]]) + SCRIPTS.format("../../")) + "\n"
+                L = x["figure"] if isinstance(x["figure"], list) else [x["figure"]]
+                t += f"## À manipuler {{#sec-{k:02d}-figure}}\n\n"
+                for q in L:
+                    t += (f"### {R[NOM_DEMO[q]]['titre']}\n\n" if len(L) > 1 else "") + brut(figure_demo(q, LEG[q])) + "\n"
+                t += brut(SCRIPTS.format("../../")) + "\n"
             voisins = "".join(f'<a class="{c}" href="{pathlib.Path(pub[vol, n]).name}"><span>{a}</span>{E(v["chapitres"][n-1])}</a>' if n in faits else ""
                               for n, a, c in ((k - 1, "Chapitre précédent", "avant"), (k + 1, "Chapitre suivant", "apres")))
-            t += "## Références {.unnumbered}\n\n::: {#refs}\n:::\n\n" + brut(f'<nav class="voisins" aria-label="Chapitres voisins">{voisins}<a class="tout" href="index.html">Sommaire du volume</a></nav>')
+            t += "## Références {.unnumbered}\n\n::: {#refs}\n:::\n\n" + brut(f'<nav class="voisins" aria-label="Chapitres voisins">{voisins}<a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>')
             ecrire(f"lecture/{dos}/{stem}.qmd", t)
         n, N2 = len(faits), len(v["chapitres"])
         t = f'---\npagetitle: "{v["titre"]} | ECONOMETRICS"\ntoc: false\nsidebar: false\nbody-classes: volume\n---\n\n{NOTE}\n'

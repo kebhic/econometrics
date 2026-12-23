@@ -1,0 +1,320 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- dire ce que l'hypothèse de normalité ajoute, et quand on peut s'en passer ;
+- construire et démontrer le test de Student et le test de Fisher ;
+- calculer à la main une statistique, une p-valeur et un intervalle de confiance ;
+- traduire une hypothèse économique en contrainte sur les coefficients ;
+- lire une p-valeur sans lui faire dire ce qu'elle ne dit pas.
+:::
+
+## Le problème économique {#sec-06-probleme}
+
+Au chapitre 4, le coefficient du capital humain valait 0,42 : à capital égal, un pays dont l'indice est supérieur de 1 % produit 0,42 % de plus. Mais ce nombre vient d'un échantillon. **Et si le vrai coefficient était nul ?** L'écart à zéro pourrait être dû au hasard.
+
+Une seconde question vient de la théorie de la production. Si l'on double le capital *et* le travail, la production double-t-elle ? Ce sont les *rendements d'échelle constants*. Cette idée se traduit par une égalité entre coefficients. Les données sont-elles compatibles avec elle ?
+
+Ces deux questions ont la même forme : une hypothèse précise, un échantillon, une décision à prendre avec un risque d'erreur connu.
+
+## Le modèle {#sec-06-modele}
+
+C'est le modèle général $y = X\beta + u$, avec $n$ observations et $k$ colonnes. On étudie la production $Q$ de 144 pays, avec le capital $K$, l'emploi $L$ et l'indice de capital humain $h$ :
+
+$$
+\ln Q_i = \beta_0 + \beta_1\ln K_i + \beta_2\ln L_i + \beta_3\ln h_i + u_i .
+\tag{6.1}
+$$
+
+Une **hypothèse nulle** (*null hypothesis*), notée $H_0$, est une affirmation sur $\beta$. Elle s'écrit souvent comme $q$ égalités linéaires, $R\beta = r$, où $R$ est une matrice $q \times k$ de rang $q$.
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Question économique | Hypothèse nulle | matrice $R$ | cible $r$ |
+|:----|:---|:---|:--|
+| Le capital humain est-il sans effet ? | $\beta_3 = 0$ | $(0\ \ 0\ \ 0\ \ 1)$ | $0$ |
+| Les rendements sont-ils constants ? | $\beta_1 + \beta_2 = 1$ | $(0\ \ 1\ \ 1\ \ 0)$ | $1$ |
+| Les deux à la fois ? | les deux égalités | $\begin{pmatrix} 0 & 1 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix}$ | $\begin{pmatrix} 1 \\ 0 \end{pmatrix}$ |
+
+: De la question à la contrainte {tbl-colwidths="[37,22,29,12]"}
+
+## Les hypothèses {#sec-06-hypotheses}
+
+Pour connaître la *loi* des estimateurs, et pas seulement leur variance, on ajoute une hypothèse aux trois précédentes :
+
+$$
+\text{H4} :\quad u \mid X \sim \mathcal N(0,\ \sigma^2 I_n) .
+\tag{6.2}
+$$
+
+| Hypothèses | Ce que l'on obtient | Valable |
+|:---|:-----|:---|
+| H1, H2, H3 | variance exacte de $\hat\beta$ | pour tout $n$ |
+| H1, H2, H3, H4 | lois **exactes** de Student et de Fisher | pour tout $n > k$ |
+| H1, H2, sans H3 ni H4 | lois **approchées**, avec une variance robuste | pour $n$ grand |
+
+: Ce que chaque groupe d'hypothèses permet {tbl-colwidths="[28,46,26]"}
+
+H4 compte surtout pour les petits échantillons. Quand $n$ est grand, le théorème central limite rend $\hat\beta$ approximativement normal, même si les erreurs ne le sont pas, à condition que les observations soient indépendantes et qu'aucune ne domine les autres. La théorie de ces approximations est dans le volume B-ASY.
+
+## La méthode : comparer un écart à sa précision {#sec-06-methode}
+
+### Trois résultats
+
+::: {#thm-lois}
+## Les lois exactes
+
+Sous H1 à H4, à $X$ donné :
+
+(a) $\hat\beta \sim \mathcal N\big(\beta,\ \sigma^2(X'X)^{-1}\big)$ ;
+
+(b) $(n-k)\,s^2/\sigma^2 \sim \chi^2_{n-k}$ ;
+
+(c) $\hat\beta$ et $s^2$ sont indépendants.
+:::
+
+::: {.proof}
+**(a)** $\hat\beta = \beta + (X'X)^{-1}X'u$ est une transformation linéaire d'un vecteur normal. Sa moyenne et sa variance sont connues depuis le chapitre 5.
+**(b)** Les résidus sont $\hat e = Mu$, où $M$ est le projecteur du chapitre 2, de rang $n - k$. Soit $N$ une matrice $n \times (n-k)$ dont les colonnes forment une base orthonormée de l'espace sur lequel $M$ projette : $M = NN'$ et $N'N = I_{n-k}$. Alors $\hat e'\hat e = u'NN'u = \lVert N'u\rVert^2$. Le vecteur $N'u$ est normal, de variance $\sigma^2N'N = \sigma^2I_{n-k}$. Donc $\hat e'\hat e/\sigma^2$ est la somme des carrés de $n - k$ variables normales centrées réduites indépendantes.
+**(c)** La covariance entre $\hat\beta - \beta$ et $N'u$ est $\sigma^2(X'X)^{-1}X'N$. Elle est nulle, car $X'M = 0$ entraîne $X'N = X'MN = 0$. Deux vecteurs conjointement normaux et non corrélés sont indépendants, et $s^2$ ne dépend que de $N'u$.
+:::
+
+Le point (b) donne un sens précis aux **degrés de liberté** : c'est la dimension de l'espace où vivent les résidus.
+
+### Le test de Student
+
+Soit $\operatorname{et}(\hat\beta_j) = s\sqrt{[(X'X)^{-1}]_{jj}}$ l'écart-type estimé. Le théorème entraîne
+
+$$
+T_j = \frac{\hat\beta_j - \beta_j}{\operatorname{et}(\hat\beta_j)} \sim t_{n-k} .
+\tag{6.3}
+$$
+
+En effet, $T_j$ est le rapport d'une variable normale centrée réduite et de la racine d'un $\chi^2_{n-k}$ indépendant, divisé par ses degrés de liberté : c'est la définition de la loi que @student1908 a étudiée. Ses queues sont plus épaisses que celles de la loi normale, parce que $\sigma$ est estimé.
+
+Pour tester $H_0 : \beta_j = \beta_j^0$, on calcule
+
+$$
+t = \frac{\hat\beta_j - \beta_j^0}{\operatorname{et}(\hat\beta_j)} .
+\tag{6.4}
+$$
+
+**On mesure l'écart à l'hypothèse en nombre d'écarts-types.** La **p-valeur** (*p-value*) est la probabilité, si $H_0$ et toutes les hypothèses du modèle sont vraies, d'obtenir une statistique au moins aussi éloignée de zéro : $p = \mathbb P(|t_{n-k}| \geq |t|)$. On rejette $H_0$ au seuil $\alpha$ si $p \leq \alpha$.
+
+![La loi de Student à deux degrés de liberté et la loi normale. Pour garder 5 % dans les deux queues, il faut aller jusqu'à 4,30 au lieu de 1,96.](../../commun/figures/student){#fig-student fig-alt="Deux courbes en cloche centrées sur zéro. La courbe de Student est plus basse au centre et plus haute dans les queues." width=86%}
+
+### L'intervalle de confiance
+
+Soit $c$ le seuil tel que $\mathbb P(|t_{n-k}| \leq c) = 1 - \alpha$. L'intervalle
+
+$$
+\big[\ \hat\beta_j - c\,\operatorname{et}(\hat\beta_j)\ ;\ \hat\beta_j + c\,\operatorname{et}(\hat\beta_j)\ \big]
+\tag{6.5}
+$$
+
+contient la vraie valeur avec une probabilité $1 - \alpha$, *avant* de voir les données. C'est l'intervalle qui change d'un échantillon à l'autre, pas le paramètre. Il contient exactement les valeurs $\beta_j^0$ que le test ne rejette pas. **Il dit donc plus que le test** : il montre toutes les valeurs compatibles avec les données.
+
+### Le test de Fisher
+
+Pour tester $q$ égalités à la fois, on estime le modèle deux fois : librement, puis en imposant $R\beta = r$. Les contraintes ne peuvent qu'augmenter la somme des carrés des résidus, de $\text{SCR}$ à $\text{SCR}_0$. La question est : *de combien ?*
+
+::: {#thm-fisher}
+## Test de Fisher
+
+Sous H1 à H4 et si $R\beta = r$,
+
+$$
+F = \frac{(\text{SCR}_0 - \text{SCR})/q}{\text{SCR}/(n-k)} \sim F_{q,\,n-k} .
+\tag{6.6}
+$$
+
+Cette statistique s'écrit aussi, sans estimer le modèle contraint,
+
+$$
+F = \frac1q\,(R\hat\beta - r)'\,\big[\,s^2R(X'X)^{-1}R'\,\big]^{-1}(R\hat\beta - r) .
+\tag{6.7}
+$$
+:::
+
+::: {.proof}
+**Les deux formules sont égales.** Pour tout $b$, le chapitre 2 donne $S(b) = \text{SCR} + (\hat\beta - b)'X'X(\hat\beta - b)$. Donc $\text{SCR}_0 - \text{SCR}$ est le minimum de $(\hat\beta - b)'X'X(\hat\beta - b)$ sous la contrainte $Rb = r$. Posons $v = \hat\beta - b$, $\delta = R\hat\beta - r$ et $Q = R(X'X)^{-1}R'$. On minimise $v'X'Xv$ sous $Rv = \delta$. Le vecteur $v_0 = (X'X)^{-1}R'Q^{-1}\delta$ vérifie la contrainte. Tout autre s'écrit $v_0 + w$, avec $Rw = 0$ ; le double produit $2v_0'X'Xw = 2\delta'Q^{-1}Rw$ est nul, donc $v_0$ donne le minimum. Il vaut $v_0'X'Xv_0 = \delta'Q^{-1}\delta$, d'où (6.7).
+**La loi.** Si $R\beta = r$, alors $\delta \sim \mathcal N(0, \sigma^2Q)$, donc $\delta'Q^{-1}\delta/\sigma^2 \sim \chi^2_q$. Ce terme ne dépend que de $\hat\beta$ : il est indépendant de $s^2$. Le rapport de deux $\chi^2$ indépendants, divisés chacun par leurs degrés de liberté, suit une loi de Fisher.
+:::
+
+Deux cas sont à connaître. Avec une seule contrainte, $F = t^2$. Et pour tester que **tous** les coefficients sauf la constante sont nuls, le modèle contraint n'a que la constante, donc $\text{SCR}_0 = \text{SCT}$ et
+
+$$
+F = \frac{R^2/(k-1)}{(1 - R^2)/(n-k)} .
+\tag{6.8}
+$$
+
+### D'où viennent les p-valeurs ?
+
+Aucune table n'est nécessaire. Avec un changement de variable, la probabilité cherchée est un rapport de deux aires :
+
+$$
+\mathbb P(F_{q,\nu} > f) = \frac{\displaystyle\int_{\theta_f}^{\pi/2}\sin^{q-1}\theta\,\cos^{\nu-1}\theta\;d\theta}{\displaystyle\int_{0}^{\pi/2}\sin^{q-1}\theta\,\cos^{\nu-1}\theta\;d\theta} , \qquad \theta_f = \arctan\sqrt{\frac{q f}{\nu}} .
+\tag{6.9}
+$$
+
+La p-valeur bilatérale de Student est le cas $q = 1$, avec $f = t^2$. Pour deux degrés de liberté, l'intégrale se calcule exactement :
+
+$$
+\mathbb P(|t_2| > t) = 1 - \frac{t}{\sqrt{t^2 + 2}} , \qquad \mathbb P(F_{2,2} > f) = \frac{1}{1 + f} .
+\tag{6.10}
+$$
+
+### Quand H3 est douteuse
+
+On remplace $s^2(X'X)^{-1}$ par la variance robuste HC1 du chapitre 2, dans (6.4) comme dans (6.7) :
+
+$$
+t_{\text{robuste}} = \frac{\hat\beta_j - \beta_j^0}{\sqrt{[\widehat{\mathbb V}_{\mathrm{HC1}}]_{jj}}} .
+\tag{6.11}
+$$
+
+La loi de cette statistique n'est connue qu'approximativement, pour $n$ grand.
+
+## Le calcul à la main {#sec-06-main}
+
+Reprenons les cinq magasins du chapitre 4, **construits pour l'exercice** : les ventes $y$, le prix $x_1$ et la publicité $x_2$. On avait $n = 5$, $k = 3$ et
+
+$$
+\hat\beta = \begin{pmatrix} 5 \\ -1 \\ 2 \end{pmatrix}, \qquad s^2 = 5 , \qquad
+(X'X)^{-1} = \frac{1}{200}\begin{pmatrix} 270 & -110 & 50 \\ -110 & 70 & -50 \\ 50 & -50 & 50 \end{pmatrix} .
+$$
+
+**Étape 1. L'écart-type de la publicité.** $\operatorname{et}(\hat\beta_2) = \sqrt{5 \times 50/200} = \sqrt{1{,}25} \approx 1{,}118$.
+
+**Étape 2. La statistique.** Pour $H_0 : \beta_2 = 0$, $t = 2/1{,}118 \approx 1{,}789$, et $t^2 = 4/1{,}25 = 3{,}2$.
+
+**Étape 3. La p-valeur.** Il reste $5 - 3 = 2$ degrés de liberté. La formule (6.10) donne
+$$
+p = 1 - \sqrt{\frac{3{,}2}{5{,}2}} \approx 1 - 0{,}784 = 0{,}216 .
+$$
+On ne rejette pas $H_0$ au seuil de 5 %.
+
+**Étape 4. L'intervalle.** Le seuil $c$ vérifie $c/\sqrt{c^2 + 2} = 0{,}95$, donc $c^2 = 2 \times 0{,}9025/0{,}0975 \approx 18{,}51$ et $c \approx 4{,}303$. L'intervalle à 95 % est $2 \pm 4{,}303 \times 1{,}118$, soit $[-2{,}81\ ;\ 6{,}81]$.
+
+**Étape 5. La même chose avec Fisher.** Le modèle sans publicité est la régression courte du chapitre 4. Sa somme des carrés des résidus est $36 - 10^2/10 = 26$, contre 10 pour le modèle complet. Donc
+$$
+F = \frac{(26 - 10)/1}{10/2} = 3{,}2 = t^2 .
+$$
+
+**Étape 6. Les deux coefficients à la fois.** Pour $H_0 : \beta_1 = \beta_2 = 0$, $\text{SCR}_0 = \text{SCT} = 36$, donc $F = \frac{(36 - 10)/2}{10/2} = 2{,}6$ et $p = 1/(1 + 2{,}6) \approx 0{,}278$.
+
+**Lecture.** Le modèle explique 72 % de la dispersion des ventes, et pourtant rien n'est significatif. Cinq observations ne suffisent pas. L'intervalle le dit clairement : l'effet de la publicité peut être négatif, nul ou très fort. **Ne pas rejeter $H_0$ n'est pas démontrer $H_0$.**
+
+## La vérification dans trois langages {#sec-06-codes}
+
+Le modèle (6.1) est estimé sur les **144 pays** du chapitre 4 [@feenstra2015]. R possède les fonctions de répartition de Student et de Fisher. Python et Julia les recalculent ici avec la formule (6.9) et la méthode de Simpson, sans aucune bibliothèque statistique.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="inference.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="inference.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="inference.jl"}
+:::
+:::
+
+Les p-valeurs de R et celles de la formule (6.9) ont les mêmes dix chiffres. `F_scr` et `F_wald` sont égales, comme l'annonce le théorème.
+
+## L'interprétation économique {#sec-06-interpretation}
+
+### Le capital humain a-t-il un effet propre ?
+
+| Calcul | Coefficient | Écart-type | stat. $t$ | p-valeur |
+|:----|--:|--:|--:|--:|
+| écart-type classique | 0,423 | 0,175 | 2,42 | 0,017 |
+| écart-type robuste HC1 | 0,423 | 0,263 | 1,61 | 0,110 |
+
+: Un même coefficient, deux conclusions {tbl-colwidths="[36,17,17,12,18]"}
+
+Avec l'écart-type classique, on rejette l'absence d'effet au seuil de 5 %. Avec l'écart-type robuste, on ne la rejette pas. **Le coefficient n'a pas changé ; seule la mesure de son incertitude a changé.** Si l'on doute de H3, c'est la seconde ligne qu'il faut croire.
+
+Et si l'on retire le Venezuela, dont le résidu est très grand, le coefficient monte à 0,647 et l'intervalle classique s'éloigne nettement de zéro.
+
+![Trois intervalles à 95 % pour le même effet. Une seule observation et le choix de l'écart-type suffisent à changer la conclusion.](../../commun/figures/intervalles){#fig-intervalles fig-alt="Trois segments horizontaux. Le premier et le troisième sont à droite de zéro. Le deuxième, robuste, contient zéro." width=86%}
+
+Il ne faut pas choisir la ligne qui arrange. Un travail honnête présente les trois, et conclut que ces données ne permettent pas de trancher solidement.
+
+### Les rendements sont-ils constants ?
+
+La somme des deux élasticités est $0{,}728 + 0{,}272 = 1{,}000$, avec un écart-type de 0,020. La p-valeur est 0,999. Les données sont donc compatibles avec des rendements constants.
+
+Elles ne les *prouvent* pas. L'intervalle à 95 % de la somme va de 0,96 à 1,04 : des rendements légèrement croissants ou décroissants sont tout aussi compatibles. Et une p-valeur proche de 1 n'est pas plus probante qu'une p-valeur de 0,5 : si $H_0$ est vraie, toutes les p-valeurs sont également probables.
+
+### Les deux hypothèses ensemble
+
+Le test joint donne $F = 2{,}93$ et $p = 0{,}057$. Au seuil de 5 %, on ne rejette pas l'idée que les rendements soient constants *et* que le capital humain soit sans effet, alors que le test de Student rejetait la seconde affirmation seule. Il n'y a pas de contradiction : les deux tests ne posent pas la même question. **On choisit la question avant de regarder les résultats.**
+
+## Les limites {#sec-06-limites}
+
+1. **La p-valeur n'est pas la probabilité que $H_0$ soit vraie.** Elle est calculée *en supposant* $H_0$ vraie. L'Association américaine de statistique l'a rappelé dans une déclaration restée célèbre [@wasserstein2016].
+2. **Significatif ne veut pas dire important.** Avec un très grand échantillon, un effet minuscule devient significatif. On regarde d'abord la taille de l'effet, avec ses unités.
+3. **Tout repose sur le modèle.** Si H2 est fausse, l'intervalle est centré au mauvais endroit, et sa précision est trompeuse.
+4. **Chercher longtemps, c'est trouver.** Avec vingt tests indépendants au seuil de 5 % et aucun effet réel, on a 64 % de chances d'en trouver au moins un « significatif ».
+5. **Les 144 pays ne sont pas un tirage au hasard.** Ce sont presque tous les pays pour lesquels les données existent. L'incertitude mesurée ici est celle du modèle, pas celle d'un sondage.
+
+## Exercices {#sec-06-exercices}
+
+::: {#exr-tiers}
+## Application
+
+Dans la régression des 144 pays, l'élasticité du capital est 0,728 et son écart-type classique 0,0375. Tester $H_0 : \beta_1 = 1/3$, valeur souvent retenue pour la part du capital, puis donner l'intervalle à 95 %. Le seuil de Student à 140 degrés de liberté est 1,977.
+:::
+
+::: {#exr-global}
+## Application
+
+Une régression avec $n = 30$ observations et $k = 4$ colonnes a un $R^2$ de 0,5. Calculer la statistique de Fisher du test global. Le seuil à 5 % de la loi $F_{3,26}$ est 2,98. Conclure.
+:::
+
+::: {#exr-vrai-faux}
+## Application : vrai ou faux ?
+
+On a obtenu $p = 0{,}03$ pour $H_0 : \beta_j = 0$. (a) La probabilité que $\beta_j$ soit nul est de 3 %. (b) L'intervalle à 95 % ne contient pas zéro. (c) L'effet est important. (d) Si l'on refait l'étude, on trouvera $p < 0{,}05$ avec une probabilité de 97 %.
+:::
+
+::: {#exr-fcarre}
+## Avancé
+
+Démontrer que $F = t^2$ pour le test d'un seul coefficient nul, à partir de (6.6) et du théorème de Frisch-Waugh-Lovell.
+:::
+
+::: {#exr-multiples}
+## Avancé : beaucoup de tests
+
+On effectue $m$ tests indépendants au seuil $\alpha$, et toutes les hypothèses nulles sont vraies. Quelle est la probabilité d'en rejeter au moins une ? Montrer que le seuil $\alpha/m$ ramène cette probabilité sous $\alpha$, même si les tests ne sont pas indépendants. Quel en est le prix ?
+:::
+
+## Corrigés {#sec-06-corriges}
+
+**@Exr-tiers.** $t = (0{,}728 - 0{,}333)/0{,}0375 \approx 10{,}5$, bien au-delà de 1,977 : on rejette $H_0$. L'intervalle est $0{,}728 \pm 1{,}977 \times 0{,}0375$, soit $[0{,}654\ ;\ 0{,}802]$. Ce rejet ne dit pas que la théorie est fausse. Il peut aussi signaler que le capital est corrélé à des variables absentes du modèle.
+
+**@Exr-global.** $F = \dfrac{0{,}5/3}{0{,}5/26} = \dfrac{26}{3} \approx 8{,}67$. Comme $8{,}67 > 2{,}98$, on rejette l'hypothèse que les trois variables sont toutes sans effet. On ne sait pas encore laquelle, ou lesquelles, comptent.
+
+**@Exr-vrai-faux.** (a) **Faux.** La p-valeur est calculée en supposant $\beta_j = 0$ ; elle ne donne pas la probabilité de cette hypothèse. (b) **Vrai.** Comme $p < 0{,}05$, la valeur zéro est rejetée, donc elle est hors de l'intervalle à 95 %. (c) **Faux** en général : tout dépend de la taille du coefficient et de ses unités. (d) **Faux.** Si le vrai effet était exactement égal à l'effet estimé, on retrouverait $p < 0{,}05$ avec une probabilité proche de 58 % seulement, dans un grand échantillon.
+
+**@Exr-fcarre.** D'après le chapitre 4, enlever $x_j$ augmente la somme des carrés des résidus de $\hat\beta_j^2\,\hat r_j'\hat r_j$, où $\hat r_j$ est le résidu de $x_j$ sur les autres variables. Donc $F = \hat\beta_j^2\,\hat r_j'\hat r_j/s^2$. Or l'écart-type estimé de $\hat\beta_j$ est $s/\sqrt{\hat r_j'\hat r_j}$, d'après (4.6). On reconnaît $F = [\hat\beta_j/\operatorname{et}(\hat\beta_j)]^2 = t^2$.
+
+**@Exr-multiples.** Chaque test ne rejette pas avec une probabilité $1 - \alpha$. Avec des tests indépendants, la probabilité d'au moins un rejet est $1 - (1 - \alpha)^m$ ; pour $m = 20$ et $\alpha = 0{,}05$, elle vaut 0,64. Avec le seuil $\alpha/m$, la probabilité d'une réunion est au plus la somme des probabilités : $m \times \alpha/m = \alpha$. Aucune indépendance n'est utilisée. C'est la correction de Bonferroni. Son prix est une perte de puissance : on manque plus souvent des effets réels.
+
+## Synthèse {#sec-06-synthese}
+
+| Idée | Écriture | Condition |
+|:----|:----|:--|
+| Un test compare un écart à sa précision | $t = (\hat\beta_j - \beta_j^0)/\operatorname{et}(\hat\beta_j)$ | H1 à H4 |
+| L'intervalle contient les valeurs non rejetées | $\hat\beta_j \pm c\,\operatorname{et}(\hat\beta_j)$ | H1 à H4 |
+| Fisher mesure le coût des contraintes | $F = \frac{(\text{SCR}_0 - \text{SCR})/q}{\text{SCR}/(n-k)}$ | H1 à H4 |
+| Une seule contrainte | $F = t^2$ | H1 à H4 |
+| Si la variance n'est pas constante | écart-type robuste | H1, H2, $n$ grand |
+
+: Ce qu'il faut retenir, et sous quelle condition {tbl-colwidths="[42,36,22]"}

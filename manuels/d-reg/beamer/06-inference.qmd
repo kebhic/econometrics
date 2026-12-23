@@ -1,0 +1,128 @@
+---
+title: "Tests et intervalles de confiance"
+subtitle: "D-REG, chapitre 6, Licence 3"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## Une question simple
+
+À capital égal, 1 % d'éducation en plus va avec 0,42 % de production en plus.
+
+Mais ce nombre vient d'un échantillon.
+
+\cle{Et si le vrai effet était nul ?\\ Est-ce l'effet du hasard ?}
+
+## L'idée du test
+
+On suppose que l'effet est nul. C'est l'**hypothèse nulle** (l'idée que l'on met à l'épreuve).
+
+Puis on demande : mes données sont-elles surprenantes ?
+
+$$t = \frac{\text{ce que je trouve} - \text{ce que je suppose}}{\text{mon imprécision}} = \frac{\hat\beta - \beta^0}{\operatorname{et}(\hat\beta)}$$
+
+\cle{On mesure l'écart en nombre d'écarts-types.}
+
+## La loi de Student
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[color=texte]
+\begin{axis}[width=12cm,height=5.2cm,xmin=-6,xmax=6,ymin=0,ymax=.43,axis y line=none,axis x line=bottom,axis line style={discret},xtick={-4.303,0,4.303},xticklabels={$-4{,}3$,$0$,$4{,}3$},ticklabel style={font=\small,color=texte}]
+\addplot[discret,dashed,line width=1.1pt,domain=-6:6,samples=100]{exp(-x^2/2)/sqrt(2*pi)};
+\addplot[accent,line width=1.6pt,domain=-6:6,samples=100]{1/(2*sqrt(2))*(1+x^2/2)^(-1.5)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+```
+
+Avec peu de données, les queues sont **épaisses**.
+
+Il faut un plus grand écart pour être convaincu.
+
+## La p-valeur
+
+La **p-valeur** répond à une seule question :
+
+\cle{Si l'effet est nul, quelle est la probabilité\\ de trouver un écart au moins aussi grand ?}
+
+- Petite p-valeur : les données sont surprenantes.
+- Grande p-valeur : rien de surprenant.
+
+Ce n'est **pas** la probabilité que l'effet soit nul.
+
+## L'intervalle de confiance
+
+$$\hat\beta \;\pm\; c \times \operatorname{et}(\hat\beta)$$
+
+Il donne les valeurs que le test ne rejette pas.
+
+À 95 %, la méthode réussit 95 fois sur 100.
+
+\cle{L'intervalle en dit plus que le test.}
+
+## À la main : cinq magasins
+
+La publicité a un effet de 2. L'écart-type est 1,118.
+
+$$t = \frac{2}{1{,}118} = 1{,}789 \qquad\qquad p = 1 - \sqrt{\frac{3{,}2}{5{,}2}} = 0{,}216$$
+
+L'intervalle va de $-2{,}81$ à $6{,}81$.
+
+\cle{On ne rejette pas l'absence d'effet.\\ Cinq magasins, c'est trop peu.}
+
+## Le test de Fisher
+
+On estime deux modèles : un modèle libre, un modèle avec des contraintes.
+
+$$F = \frac{(\text{SCR}_0 - \text{SCR})/q}{\text{SCR}/(n-k)}$$
+
+SCR est la somme des carrés des résidus.
+
+\cle{Si les contraintes coûtent cher,\\ on les rejette.}
+
+## Sur données réelles : 144 pays
+
+L'effet de l'éducation, à capital et emploi égaux :
+
+| Écart-type utilisé | $t$ | p-valeur |
+|:--|--:|--:|
+| classique : 0,175 | 2,42 | 0,017 |
+| robuste : 0,263 | 1,61 | 0,110 |
+
+\cle{Même effet, deux conclusions.\\ L'écart-type compte autant que le coefficient.}
+
+## Les rendements sont-ils constants ?
+
+On teste : élasticité du capital + élasticité de l'emploi = 1.
+
+La somme estimée est 1,000. La p-valeur est 0,999.
+
+L'intervalle va de 0,96 à 1,04.
+
+\cle{Les données sont compatibles avec cette idée.\\ Elles ne la prouvent pas.}
+
+## Trois pièges
+
+- **Significatif** ne veut pas dire **important**.
+- **Non rejeté** ne veut pas dire **vrai**.
+- Avec vingt tests, le hasard en réussit souvent un.
+
+\cle{On choisit la question avant de regarder.}
+
+## Ce qu'il faut retenir
+
+- Un test compare un écart à sa précision.
+- L'intervalle montre les valeurs compatibles avec les données.
+- Si la dispersion change, on prend l'écart-type robuste.
+
+\cle{Donnez toujours l'effet, son unité\\ et son intervalle.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Penn World Table 10.01, doi 10.1257/aer.20130954.}

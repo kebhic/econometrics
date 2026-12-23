@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.7.0, 23 décembre 2026
+
+- D-REG, chapitre 6, « Inférence : Student, Fisher, intervalles » : manuel, page web, Beamer clair et sombre, codes et carnets.
+- Site : calculateurs de Student et de Fisher, et simulation de cent intervalles de confiance.
+- Site : les corrigés se déplient à la demande, et chaque exercice mène à son corrigé.
+- Site : libellés anglais des bibliothèques traduits pour les lecteurs d'écran.
+
 ## 0.6.0, 23 décembre 2026
 
 - D-REG, chapitre 5, « Hypothèses et théorème de Gauss-Markov » : manuel, page web, Beamer clair et sombre, codes et carnets.

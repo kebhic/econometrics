@@ -5,7 +5,7 @@
   "use strict";
   const NS = "http://www.w3.org/2000/svg";
   const calme = matchMedia("(prefers-reduced-motion: reduce)");
-  const fr = (x, d) => x.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fr = (x, d) => x.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "\u2212");
   const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
   const txt = (p, x, y, s, a) => { const e = el("text", Object.assign({ x, y }, a || {}), p); e.textContent = s; return e; };
   const chemin = pts => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
@@ -27,6 +27,25 @@
     l.append(s, i); d.appendChild(l);
     return v => { i.value = v; s.textContent = nom + " : " + fr(v, dec); };
   }
+  /* champ numérique : accepte la virgule ou le point */
+  function champ(d, nom, val, f) {
+    const l = document.createElement("label"), s = document.createElement("span"), i = document.createElement("input");
+    l.className = "champ"; s.textContent = nom;
+    Object.assign(i, { type: "text", inputMode: "decimal", value: val, autocomplete: "off" });
+    i.addEventListener("input", () => f(lireNombre(i.value)));
+    l.append(s, i); d.appendChild(l); return lireNombre(val);
+  }
+  const lireNombre = t => { const v = String(t).trim().replace(/\s/g, "").replace(",", ".").replace("\u2212", "-"); return v === "" ? NaN : Number(v); };
+  /* P(F(q, nu) > f) : rapport de deux aires, méthode de Simpson ; Student bilatéral si q = 1 et f = t² */
+  function queue(f, q, nu) {
+    const g = t => Math.pow(Math.sin(t), q - 1) * Math.pow(Math.abs(Math.cos(t)), nu - 1);
+    const aire = (a, b) => { const n = 1200, h = (b - a) / n; let s = g(a) + g(b); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * g(a + i * h); return s * h / 3; };
+    const fin = Math.min(Math.PI / 2, 12 / Math.sqrt(nu)), a = Math.atan(Math.sqrt(q * f / nu));
+    return a >= fin ? 0 : Math.min(1, aire(a, fin) / aire(0, fin));
+  }
+  function critique(alpha, q, nu) { let a = 0, b = 1e5; for (let i = 0; i < 70; i++) { const c = (a + b) / 2; if (queue(c, q, nu) > alpha) a = c; else b = c; } return (a + b) / 2; }
+  const pv = p => p < 0.0001 ? "p < 0,0001" : "p = " + fr(p, 4);
+
   function bouton(d, nom, f) {
     const b = document.createElement("button"); b.type = "button"; b.className = "bouton second"; b.textContent = nom;
     b.addEventListener("click", f); d.appendChild(b); return b;
@@ -168,6 +187,83 @@
         o.textContent = `${N.toLocaleString("fr-FR")} échantillons. ` + REGLES.map(([nom], r) => `${nom} : moyenne ${fr(sm[r] / N, 3)}, écart-type ${fr(Math.sqrt(Math.max(0, sq[r] / N - (sm[r] / N) ** 2)), 3)}`).join(" ; ") + ".";
       }
       vide(); tire(200); trace();
+    },
+
+    /* calculateur de Student : t, p-valeur bilatérale, intervalle */
+    student(fig) {
+      const W = 560, H = 250, b = 32, M = 6, px = t => (t + M) / (2 * M) * W;
+      const svg = cadre(fig, W, H, "Densité de la loi de Student ; les deux queues au-delà de la statistique sont colorées");
+      const q1 = el("path", { class: "rejet" }, svg), q2 = el("path", { class: "rejet" }, svg), c = el("path", { class: "courbe" }, svg);
+      el("line", { x1: 0, x2: W, y1: H - b, y2: H - b, class: "axe" }, svg);
+      for (let k = -4; k <= 4; k += 2) txt(svg, px(k), H - b + 20, String(k).replace("-", "\u2212"), { "text-anchor": "middle" });
+      const rep = el("line", { y1: 20, y2: H - b, class: "vrai" }, svg);
+      const d = commandes(fig), v = {};
+      [["b", "Coefficient estimé", "0,423"], ["e", "Écart-type estimé", "0,175"], ["h", "Valeur testée", "0"], ["n", "Degrés de liberté", "140"], ["c", "Confiance (%)", "95"]]
+        .forEach(([k, nom, val]) => { v[k] = champ(d, nom, val, x => { v[k] = x; trace(); }); });
+      const o = sortie(d);
+      function trace() {
+        if (!(v.e > 0 && v.n >= 1 && v.c > 0 && v.c < 100 && isFinite(v.b) && isFinite(v.h))) { o.textContent = "Entrez des nombres : un écart-type positif, au moins 1 degré de liberté, une confiance entre 0 et 100."; return; }
+        const t = (v.b - v.h) / v.e, p = queue(t * t, 1, v.n), k = Math.sqrt(critique(1 - v.c / 100, 1, v.n)), a = Math.min(M, Math.abs(t));
+        const f = x => Math.pow(1 + x * x / v.n, -(v.n + 1) / 2), py = y => H - b - y * (H - b - 14);
+        const arc = (u, w) => Array.from({ length: 81 }, (_, i) => u + (w - u) * i / 80).map(x => [px(x), py(f(x))]);
+        c.setAttribute("d", chemin(arc(-M, 0).concat(arc(0, M))));
+        [[q1, -M, -a], [q2, a, M]].forEach(([g, u, w]) => g.setAttribute("d", chemin([[px(u), py(0)]].concat(arc(u, w), [[px(w), py(0)]])) + "Z"));
+        const m = Math.max(-M, Math.min(M, t)); rep.setAttribute("x1", px(m)); rep.setAttribute("x2", px(m));
+        o.textContent = `t = ${fr(t, 3)} ; ${pv(p)} ; intervalle à ${fr(v.c, v.c % 1 ? 1 : 0)} % : de ${fr(v.b - k * v.e, 3)} à ${fr(v.b + k * v.e, 3)}. ` +
+          (p <= 1 - v.c / 100 ? "La valeur testée est rejetée à ce niveau." : "La valeur testée n'est pas rejetée : ce n'est pas une preuve qu'elle soit vraie.");
+      }
+      trace();
+    },
+
+    /* calculateur de Fisher à partir des sommes de carrés des résidus */
+    fisher(fig) {
+      const W = 560, H = 230, b = 32;
+      const svg = cadre(fig, W, H, "Densité de la loi de Fisher ; la queue au-delà de la statistique est colorée");
+      const q = el("path", { class: "rejet" }, svg), c = el("path", { class: "courbe" }, svg), g = el("g", {}, svg);
+      el("line", { x1: 0, x2: W, y1: H - b, y2: H - b, class: "axe" }, svg);
+      const rep = el("line", { y1: 20, y2: H - b, class: "vrai" }, svg), d = commandes(fig), v = {};
+      [["s0", "SCR du modèle contraint", "26"], ["s1", "SCR du modèle libre", "10"], ["q", "Nombre de contraintes", "1"], ["n", "Degrés de liberté n \u2212 k", "2"]]
+        .forEach(([k, nom, val]) => { v[k] = champ(d, nom, val, x => { v[k] = x; trace(); }); });
+      const o = sortie(d);
+      function trace() {
+        if (!(v.s1 > 0 && v.s0 >= v.s1 && v.q >= 1 && v.n >= 1)) { o.textContent = "La somme des carrés du modèle contraint doit être au moins égale à celle du modèle libre ; les deux derniers nombres valent au moins 1."; return; }
+        const F = (v.s0 - v.s1) / v.q / (v.s1 / v.n), p = queue(F, v.q, v.n), k = critique(0.05, v.q, v.n), M = Math.min(30, Math.max(5, 1.3 * Math.min(F, 25), Math.min(k * 1.2, 25))), px = x => x / M * W;
+        const dens = x => Math.pow(x, v.q / 2 - 1) * Math.pow(1 + v.q * x / v.n, -(v.q + v.n) / 2), X = Array.from({ length: 301 }, (_, i) => v.q > 2 ? M * i / 300 : Math.max(M * i / 300, M / 400));
+        const mode = v.q > 2 ? (v.q - 2) / v.q * v.n / (v.n + 2) : 0.15, top = dens(Math.max(mode, 1e-3)), py = y => H - b - Math.min(1, y / top) * (H - b - 14);
+        c.setAttribute("d", chemin(X.map(x => [px(x), py(dens(x))])));
+        const f0 = Math.min(M, F), Z = Array.from({ length: 101 }, (_, i) => Math.max(M / 400, f0 + (M - f0) * i / 100));
+        q.setAttribute("d", chemin([[px(f0), py(0)]].concat(Z.map(x => [px(x), py(dens(x))]), [[px(M), py(0)]])) + "Z");
+        g.replaceChildren(); for (let i = 0; i <= 4; i++) txt(g, Math.min(W - 14, Math.max(8, px(M * i / 4))), H - b + 20, fr(M * i / 4, 1), { "text-anchor": "middle" });
+        rep.setAttribute("x1", px(f0)); rep.setAttribute("x2", px(f0));
+        o.textContent = `F = ${fr(F, 3)} ; ${pv(p)} ; seuil à 5 % : ${fr(k, 2)}. ` + (p <= 0.05 ? "Les contraintes sont rejetées au seuil de 5 %." : "Les contraintes ne sont pas rejetées au seuil de 5 %.");
+      }
+      trace();
+    },
+
+    /* cent intervalles de confiance pour une moyenne, sigma estimé */
+    couverture(fig) {
+      const W = 560, H = 330, N = 100, b = 28, L = 2.2, px = v => (v + L) / (2 * L) * W;
+      const svg = cadre(fig, W, H, "Cent intervalles de confiance ; ceux qui manquent la vraie valeur sont en rouge");
+      const G = el("g", { class: "segments" }, svg); el("line", { x1: px(0), x2: px(0), y1: 6, y2: H - b, class: "vrai" }, svg);
+      txt(svg, px(0), H - 6, "vraie valeur", { "text-anchor": "middle" });
+      const d = commandes(fig); let conf = 95, n = 10, g = 20261223, total = 0, bons = 0;
+      const u = () => { g = (Math.imul(g, 1664525) + 1013904223) >>> 0; return (g + 0.5) / 4294967296; };
+      const zero = () => { total = 0; bons = 0; };
+      curseur(d, "Confiance (%)", 50, 99, 1, 95, 0, v => { conf = v; zero(); tire(); });
+      curseur(d, "Observations par échantillon", 3, 60, 1, 10, 0, v => { n = v; zero(); tire(); });
+      bouton(d, "Tirer cent autres échantillons", () => tire());
+      const o = sortie(d);
+      function tire() {
+        const k = Math.sqrt(critique(1 - conf / 100, 1, n - 1)); let ok = 0; G.replaceChildren();
+        for (let i = 0; i < N; i++) {
+          const x = Array.from({ length: n }, () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u())), m = x.reduce((s, t) => s + t, 0) / n;
+          const h = k * Math.sqrt(x.reduce((s, t) => s + (t - m) ** 2, 0) / (n - 1) / n), dedans = Math.abs(m) <= h; if (dedans) ok++;
+          const y = 8 + i * (H - b - 12) / N; el("line", { x1: Math.max(0, px(m - h)).toFixed(1), x2: Math.min(W, px(m + h)).toFixed(1), y1: y.toFixed(1), y2: y.toFixed(1), class: dedans ? "dedans" : "dehors" }, G);
+        }
+        total += N; bons += ok;
+        o.textContent = `${ok} intervalles sur 100 contiennent la vraie valeur. Depuis le début : ${fr(100 * bons / total, 1)} % sur ${total.toLocaleString("fr-FR")}, pour ${conf} % attendus.`;
+      }
+      tire();
     }
   };
   document.querySelectorAll("figure.demo").forEach(f => { if (DEMOS[f.dataset.demo]) { try { DEMOS[f.dataset.demo](f); f.classList.add("prete"); } catch (x) { console.error(x); } } });

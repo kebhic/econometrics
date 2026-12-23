@@ -72,6 +72,12 @@ def main():
         vus = [i for i in re.findall(rf"\{{#sec-{f.name[1:3]}-([a-z]+)", f.read_text(encoding="utf-8")) if i in SECTIONS]
         if vus != SECTIONS:
             err.append(f"{f.parent.parent.name}/{f.name} : sections {vus}, attendu {SECTIONS}")
+        L = f.read_text(encoding="utf-8").split("\n")   # un en-tête fait d'un seul symbole est muet pour un lecteur d'écran
+        for x, y in zip(L, L[1:]):
+            if x.startswith("|") and re.fullmatch(r"\|[\s:|-]+\|", y):
+                muets = [c.strip() for c in x.strip("|").split("|") if not re.sub(r"\$[^$]*\$", "", c).strip()]
+                if muets:
+                    err.append(f"{f.name} : en-tête de tableau sans mot {muets}")
 
     # les sorties enregistrées des langages concordent
     for dos in racine.glob("manuels/*/code/sorties"):
