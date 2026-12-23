@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Deux groupes suivent-ils la même relation, ou chacun la sienne ?">
+
+<title>Variables indicatrices et interactions – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-07-probleme" id="toc-sec-07-probleme" class="nav-link active" data-scroll-target="#sec-07-probleme">Le problème économique</a></li>
+  <li><a href="#sec-07-modele" id="toc-sec-07-modele" class="nav-link" data-scroll-target="#sec-07-modele">Le modèle</a></li>
+  <li><a href="#sec-07-hypotheses" id="toc-sec-07-hypotheses" class="nav-link" data-scroll-target="#sec-07-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-07-methode" id="toc-sec-07-methode" class="nav-link" data-scroll-target="#sec-07-methode">La méthode&nbsp;: des moyennes, puis des droites</a>
+  <ul class="collapse">
+  <li><a href="#une-indicatrice-compare-des-moyennes" id="toc-une-indicatrice-compare-des-moyennes" class="nav-link" data-scroll-target="#une-indicatrice-compare-des-moyennes">Une indicatrice compare des moyennes</a></li>
+  <li><a href="#des-droites-parallèles-puis-libres" id="toc-des-droites-parallèles-puis-libres" class="nav-link" data-scroll-target="#des-droites-parallèles-puis-libres">Des droites parallèles, puis libres</a></li>
+  <li><a href="#un-modèle-avec-interaction-ou-deux-régressions" id="toc-un-modèle-avec-interaction-ou-deux-régressions" class="nav-link" data-scroll-target="#un-modèle-avec-interaction-ou-deux-régressions">Un modèle avec interaction, ou deux régressions ?</a></li>
+  <li><a href="#quand-y-est-un-logarithme" id="toc-quand-y-est-un-logarithme" class="nav-link" data-scroll-target="#quand-y-est-un-logarithme">Quand <span class="math inline">\(y\)</span> est un logarithme</a></li>
+  </ul></li>
+  <li><a href="#sec-07-main" id="toc-sec-07-main" class="nav-link" data-scroll-target="#sec-07-main">Le calcul à la main</a></li>
+  <li><a href="#sec-07-codes" id="toc-sec-07-codes" class="nav-link" data-scroll-target="#sec-07-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-07-interpretation" id="toc-sec-07-interpretation" class="nav-link" data-scroll-target="#sec-07-interpretation">L’interprétation économique</a></li>
+  <li><a href="#sec-07-limites" id="toc-sec-07-limites" class="nav-link" data-scroll-target="#sec-07-limites">Les limites</a></li>
+  <li><a href="#sec-07-exercices" id="toc-sec-07-exercices" class="nav-link" data-scroll-target="#sec-07-exercices">Exercices</a></li>
+  <li><a href="#sec-07-corriges" id="toc-sec-07-corriges" class="nav-link" data-scroll-target="#sec-07-corriges">Corrigés</a></li>
+  <li><a href="#sec-07-synthese" id="toc-sec-07-synthese" class="nav-link" data-scroll-target="#sec-07-synthese">Synthèse</a></li>
+  <li><a href="#sec-07-quiz" id="toc-sec-07-quiz" class="nav-link" data-scroll-target="#sec-07-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-07-figure" id="toc-sec-07-figure" class="nav-link" data-scroll-target="#sec-07-figure">À manipuler</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Variables indicatrices et interactions</h1>
+<p class="subtitle lead"><a href="../../lecture/d-reg/index.html">Le modèle linéaire</a>, chapitre 7 sur 8. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    Deux groupes suivent-ils la même relation, ou chacun la sienne ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-REG-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-REG-BEA-07-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-REG-BEA-07-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/07-indicatrices-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/07-indicatrices-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-reg/carnets/07-indicatrices-julia.ipynb">carnet Julia</a></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>faire entrer une catégorie (région, sexe, secteur) dans une régression ;</li>
+<li>éviter le piège des indicatrices et choisir une catégorie de référence ;</li>
+<li>distinguer un écart de niveau et un écart de pente ;</li>
+<li>tester si deux groupes suivent la même droite ;</li>
+<li>lire un coefficient d’interaction sans se tromper.</li>
+</ul>
+</div>
+<section id="sec-07-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-probleme">Le problème économique</h2>
+<p>En 2019, un travailleur produit en moyenne beaucoup moins en Afrique que dans le reste du monde. Deux explications s’opposent. Peut-être que <strong>la relation entre capital et production est différente</strong>&nbsp;: à équipement égal, on y produirait moins. Ou peut-être que la relation est <strong>la même partout</strong>, et que les pays africains ont simplement moins de capital par travailleur.</p>
+<p>Les conséquences ne sont pas les mêmes. Dans le premier cas, il faut chercher ce qui distingue ces économies. Dans le second, l’écart renvoie d’abord à l’investissement.</p>
+<p>Pour trancher, il faut faire entrer «&nbsp;Afrique&nbsp;» dans une équation. Or ce n’est pas un nombre.</p>
+</section>
+<section id="sec-07-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-modele">Le modèle</h2>
+<p>On construit une <strong>variable indicatrice</strong> (<em>dummy variable</em>), qui vaut 1 si l’observation appartient au groupe et 0 sinon&nbsp;:</p>
+<p><span class="math display">\[
+D_i = \begin{cases} 1 &amp; \text{si le pays } i \text{ est en Afrique,} \\ 0 &amp; \text{sinon.} \end{cases}
+\tag{7.1}
+\]</span></p>
+<p>On note <span class="math inline">\(y_i\)</span> le logarithme de la production par travailleur et <span class="math inline">\(x_i\)</span> celui du capital par travailleur. Trois modèles, du plus simple au plus riche, répondent à trois questions.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Trois modèles pour deux groupes</caption>
+<colgroup>
+<col style="width: 22%">
+<col style="width: 44%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modèle</th>
+<th style="text-align: left;">Équation</th>
+<th style="text-align: left;">Question posée</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">comparaison brute</td>
+<td style="text-align: left;"><span class="math inline">\(y_i = \beta_0 + \delta D_i + u_i\)</span></td>
+<td style="text-align: left;">les moyennes diffèrent-elles ?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">droites parallèles</td>
+<td style="text-align: left;"><span class="math inline">\(y_i = \beta_0 + \beta_1x_i + \delta D_i + u_i\)</span></td>
+<td style="text-align: left;">y a-t-il un écart à capital égal ?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">droites libres</td>
+<td style="text-align: left;"><span class="math inline">\(y_i = \beta_0 + \beta_1x_i + \delta_0D_i + \delta_1D_ix_i + u_i\)</span></td>
+<td style="text-align: left;">la relation elle-même change-t-elle ?</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le dernier modèle, le produit <span class="math inline">\(D_ix_i\)</span> est un <strong>terme d’interaction</strong> (<em>interaction term</em>). Pour six observations, trois hors du groupe puis trois dans le groupe, la matrice est</p>
+<p><span class="math display">\[
+X = \begin{pmatrix}
+1 &amp; x_1 &amp; 0 &amp; 0 \\
+1 &amp; x_2 &amp; 0 &amp; 0 \\
+1 &amp; x_3 &amp; 0 &amp; 0 \\
+1 &amp; x_4 &amp; 1 &amp; x_4 \\
+1 &amp; x_5 &amp; 1 &amp; x_5 \\
+1 &amp; x_6 &amp; 1 &amp; x_6
+\end{pmatrix}
+\qquad
+\begin{array}{l}
+\text{colonne 1 : la constante} \\
+\text{colonne 2 : } x \\
+\text{colonne 3 : l'indicatrice } D \\
+\text{colonne 4 : l'interaction } D x
+\end{array}
+\]</span></p>
+</section>
+<section id="sec-07-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-hypotheses">Les hypothèses</h2>
+<p>Rien ne change dans H1 à H4&nbsp;: une indicatrice est une variable explicative comme une autre. Deux points demandent de l’attention.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Ce que les groupes ajoutent aux hypothèses</caption>
+<colgroup>
+<col style="width: 16%">
+<col style="width: 84%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hypothèse</th>
+<th style="text-align: left;">Ce qu’il faut vérifier</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>H1</strong></td>
+<td style="text-align: left;">les indicatrices ne doivent pas être liées exactement à la constante (piège ci-dessous) ; chaque groupe doit contenir assez d’observations</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>H2</strong></td>
+<td style="text-align: left;">les groupes ne doivent pas différer, en moyenne, par des facteurs restés dans <span class="math inline">\(u\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>H3</strong></td>
+<td style="text-align: left;">la variance des erreurs doit être la même dans les deux groupes ; sinon, on utilise des écarts-types robustes</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Le piège des indicatrices</strong> (<em>dummy variable trap</em>). Si l’on met une indicatrice pour l’Afrique, une autre pour le reste du monde <em>et</em> une constante, alors les deux indicatrices ont pour somme la colonne de 1. Les colonnes de <span class="math inline">\(X\)</span> sont liées, H1 est fausse, et <span class="math inline">\(X'X\)</span> n’est pas inversible. Avec <span class="math inline">\(m\)</span> catégories et une constante, on met donc <span class="math inline">\(m - 1\)</span> indicatrices. La catégorie omise est la <strong>référence</strong>. <span class="citation" data-cites="suits1957">Suits (<a href="#ref-suits1957" role="doc-biblioref">1957</a>)</span> a décrit ce problème et ses solutions.</p>
+</section>
+<section id="sec-07-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-methode">La méthode&nbsp;: des moyennes, puis des droites</h2>
+<section id="une-indicatrice-compare-des-moyennes" class="level3">
+<h3 class="anchored" data-anchor-id="une-indicatrice-compare-des-moyennes">Une indicatrice compare des moyennes</h3>
+<div id="prp-moyennes" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Régression sur des indicatrices)</strong></span> On régresse <span class="math inline">\(y\)</span> sur une constante et les indicatrices <span class="math inline">\(D_2, \dots, D_m\)</span> de <span class="math inline">\(m\)</span> catégories non vides, la première servant de référence. Alors</p>
+<p><span class="math display">\[
+\hat\beta_0 = \bar y_1 , \qquad \hat\delta_g = \bar y_g - \bar y_1 \quad (g = 2, \dots, m) ,
+\tag{7.2}
+\]</span></p>
+<p>où <span class="math inline">\(\bar y_g\)</span> est la moyenne de <span class="math inline">\(y\)</span> dans la catégorie <span class="math inline">\(g\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Les colonnes <span class="math inline">\(\mathbf 1, D_2, \dots, D_m\)</span> engendrent le même espace que les <span class="math inline">\(m\)</span> indicatrices <span class="math inline">\(D_1, \dots, D_m\)</span>, puisque <span class="math inline">\(\mathbf 1 = D_1 + \dots + D_m\)</span>. La projection <span class="math inline">\(\hat y\)</span> est donc la même (chapitre 2). Avec les <span class="math inline">\(m\)</span> indicatrices sans constante, <span class="math inline">\(X'X\)</span> est diagonale, d’éléments <span class="math inline">\(n_1, \dots, n_m\)</span>, et <span class="math inline">\(X'y\)</span> contient les sommes de chaque catégorie. Les coefficients sont donc les moyennes <span class="math inline">\(\bar y_g\)</span>, et <span class="math inline">\(\hat y_i = \bar y_g\)</span> pour tout <span class="math inline">\(i\)</span> de la catégorie <span class="math inline">\(g\)</span>. Dans l’écriture avec constante, <span class="math inline">\(\hat\beta_0 = \bar y_1\)</span> et <span class="math inline">\(\hat\beta_0 + \hat\delta_g = \bar y_g\)</span>.</p>
+</div>
+<p><strong>Changer de référence change les coefficients, pas le modèle.</strong> Les valeurs ajustées, les résidus et le <span class="math inline">\(R^2\)</span> sont les mêmes. Seuls changent les écarts que l’on affiche.</p>
+<p>Pour tester si la catégorie compte, on teste <strong>toutes</strong> les indicatrices ensemble, par un test de Fisher à <span class="math inline">\(m - 1\)</span> contraintes. Tester chaque coefficient séparément dépend de la référence choisie.</p>
+</section>
+<section id="des-droites-parallèles-puis-libres" class="level3">
+<h3 class="anchored" data-anchor-id="des-droites-parallèles-puis-libres">Des droites parallèles, puis libres</h3>
+<p>Dans le modèle additif</p>
+<p><span class="math display">\[
+y_i = \beta_0 + \beta_1x_i + \delta D_i + u_i ,
+\tag{7.3}
+\]</span></p>
+<p>les deux groupes ont la même pente <span class="math inline">\(\beta_1\)</span>, et <span class="math inline">\(\delta\)</span> est l’écart vertical entre les deux droites. Il est le même pour toutes les valeurs de <span class="math inline">\(x\)</span>. Dans le modèle avec interaction</p>
+<p><span class="math display">\[
+y_i = \beta_0 + \beta_1x_i + \delta_0D_i + \delta_1D_ix_i + u_i ,
+\tag{7.4}
+\]</span></p>
+<p>chaque groupe a sa droite&nbsp;:</p>
+<div class="defile"><table class="caption-top table">
+<caption>Lire les quatre coefficients du modèle avec interaction</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Groupe</th>
+<th style="text-align: left;">Ordonnée à l’origine</th>
+<th style="text-align: left;">Pente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">référence, <span class="math inline">\(D = 0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\beta_0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\beta_1\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">groupe étudié, <span class="math inline">\(D = 1\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\beta_0 + \delta_0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\beta_1 + \delta_1\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>L’écart entre les groupes dépend maintenant de <span class="math inline">\(x\)</span>&nbsp;:</p>
+<p><span class="math display">\[
+\text{écart}(x) = \delta_0 + \delta_1x .
+\tag{7.5}
+\]</span></p>
+<p><strong>Le coefficient <span class="math inline">\(\delta_0\)</span> n’est donc pas «&nbsp;l’écart entre les groupes&nbsp;».</strong> C’est l’écart en <span class="math inline">\(x = 0\)</span>, un point souvent situé hors des données. Il faut calculer l’écart en des valeurs de <span class="math inline">\(x\)</span> qui ont un sens, avec sa variance&nbsp;:</p>
+<p><span class="math display">\[
+\widehat{\mathbb V}\big(\hat\delta_0 + \hat\delta_1x\big) = \widehat{\mathbb V}(\hat\delta_0) + x^2\,\widehat{\mathbb V}(\hat\delta_1) + 2x\,\widehat{\operatorname{Cov}}(\hat\delta_0, \hat\delta_1) .
+\tag{7.6}
+\]</span></p>
+<p>Cette règle est souvent oubliée, même dans des articles publiés ; <span class="citation" data-cites="brambor2006">Brambor et al. (<a href="#ref-brambor2006" role="doc-biblioref">2006</a>)</span> l’ont montré pour la science politique.</p>
+</section>
+<section id="un-modèle-avec-interaction-ou-deux-régressions" class="level3">
+<h3 class="anchored" data-anchor-id="un-modèle-avec-interaction-ou-deux-régressions">Un modèle avec interaction, ou deux régressions ?</h3>
+<div id="prp-separees" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Interaction complète et régressions séparées)</strong></span> Le modèle (7.4) donne les mêmes droites que deux régressions séparées, une par groupe. Sa somme des carrés des résidus est la somme des deux.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Le critère se partage entre les groupes&nbsp;: <span class="math display">\[
+S(b) = \sum_{D_i = 0}(y_i - b_0 - b_1x_i)^2 + \sum_{D_i = 1}\big(y_i - (b_0 + d_0) - (b_1 + d_1)x_i\big)^2 .
+\]</span> Quand <span class="math inline">\((b_0, b_1, d_0, d_1)\)</span> parcourt <span class="math inline">\(\mathbb R^4\)</span>, le couple <span class="math inline">\((b_0, b_1)\)</span> et le couple <span class="math inline">\((b_0 + d_0, b_1 + d_1)\)</span> prennent toutes les valeurs, indépendamment l’un de l’autre. On minimise donc chaque somme séparément.</p>
+</div>
+<p>L’avantage du modèle commun est qu’il permet de <strong>tester</strong> la différence. L’hypothèse «&nbsp;les deux groupes suivent la même droite&nbsp;» s’écrit <span class="math inline">\(\delta_0 = \delta_1 = 0\)</span>. C’est le <strong>test de Chow</strong> <span class="citation" data-cites="chow1960">(<a href="#ref-chow1960" role="doc-biblioref">Chow, 1960</a>)</span>, un test de Fisher à deux contraintes&nbsp;:</p>
+<p><span class="math display">\[
+F = \frac{(\text{SCR}_{\text{une droite}} - \text{SCR}_{\text{deux droites}})/2}{\text{SCR}_{\text{deux droites}}/(n - 4)} \sim F_{2,\,n-4} .
+\tag{7.7}
+\]</span></p>
+<p>Il suppose la même variance des erreurs dans les deux groupes.</p>
+</section>
+<section id="quand-y-est-un-logarithme" class="level3">
+<h3 class="anchored" data-anchor-id="quand-y-est-un-logarithme">Quand <span class="math inline">\(y\)</span> est un logarithme</h3>
+<p>Si <span class="math inline">\(y = \ln q\)</span>, passer de <span class="math inline">\(D = 0\)</span> à <span class="math inline">\(D = 1\)</span> multiplie <span class="math inline">\(q\)</span> par <span class="math inline">\(e^{\delta}\)</span>. L’écart en pourcentage est donc</p>
+<p><span class="math display">\[
+100\,(e^{\delta} - 1) ,
+\tag{7.8}
+\]</span></p>
+<p>et non <span class="math inline">\(100\,\delta\)</span>. Les deux nombres sont proches si <span class="math inline">\(\delta\)</span> est petit, très différents sinon. <span class="citation" data-cites="halvorsen1980">Halvorsen &amp; Palmquist (<a href="#ref-halvorsen1980" role="doc-biblioref">1980</a>)</span> ont signalé cette erreur dans une note de deux pages.</p>
+</section>
+</section>
+<section id="sec-07-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-main">Le calcul à la main</h2>
+<p>Six ouvriers, <strong>construits pour l’exercice</strong>&nbsp;: trois n’ont pas suivi de formation (<span class="math inline">\(D = 0\)</span>), trois l’ont suivie (<span class="math inline">\(D = 1\)</span>). On note <span class="math inline">\(x\)</span> l’expérience, en années, et <span class="math inline">\(y\)</span> le nombre de pièces par heure.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Les données de l’exercice</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Groupe</th>
+<th style="text-align: left;">expérience <span class="math inline">\(x\)</span></th>
+<th style="text-align: left;">production <span class="math inline">\(y\)</span></th>
+<th style="text-align: right;">moyenne <span class="math inline">\(\bar y\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">non formés</td>
+<td style="text-align: left;">1, 2, 3</td>
+<td style="text-align: left;">2, 4, 3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">formés</td>
+<td style="text-align: left;">1, 2, 3</td>
+<td style="text-align: left;">4, 5, 9</td>
+<td style="text-align: right;">6</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Étape 1. La comparaison brute.</strong> D’après (7.2), <span class="math inline">\(\hat\beta_0 = 3\)</span> et <span class="math inline">\(\hat\delta = 6 - 3 = 3\)</span>. Les ouvriers formés produisent 3 pièces de plus par heure.</p>
+<p><strong>Étape 2. Les droites libres.</strong> On fait une régression par groupe. Dans chacun, <span class="math inline">\(\bar x = 2\)</span> et <span class="math inline">\(S_{xx} = 2\)</span>.</p>
+<ul>
+<li>Non formés&nbsp;: <span class="math inline">\(S_{xy} = (-1)(-1) + 0 + (1)(0) = 1\)</span>, donc la pente est 0,5 et l’ordonnée à l’origine <span class="math inline">\(3 - 0{,}5 \times 2 = 2\)</span>.</li>
+<li>Formés&nbsp;: <span class="math inline">\(S_{xy} = (-1)(-2) + 0 + (1)(3) = 5\)</span>, donc la pente est 2,5 et l’ordonnée à l’origine <span class="math inline">\(6 - 2{,}5 \times 2 = 1\)</span>.</li>
+</ul>
+<p>Les coefficients du modèle avec interaction s’en déduisent&nbsp;: <span class="math display">\[
+\hat\beta_0 = 2 , \qquad \hat\beta_1 = 0{,}5 , \qquad \hat\delta_0 = 1 - 2 = -1 , \qquad \hat\delta_1 = 2{,}5 - 0{,}5 = 2 .
+\]</span></p>
+<p><strong>Étape 3. Lire l’écart.</strong> <span class="math inline">\(\hat\delta_0 = -1\)</span> ne signifie pas que la formation fait perdre une pièce par heure. C’est l’écart pour un ouvrier <em>sans expérience</em>, et il n’y en a pas dans les données. D’après (7.5), l’écart est <span class="math inline">\(-1 + 2x\)</span>&nbsp;: 1 pièce après un an, 3 après deux ans, 5 après trois ans. <strong>La formation rapporte davantage aux ouvriers expérimentés.</strong></p>
+<div id="fig-formation" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Deux groupes de trois points. La droite des ouvriers formés est beaucoup plus raide que celle des non formés. Les deux droites en pointillé sont parallèles.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-formation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/formation.svg" class="img-fluid figure-img" style="width:78.0%" alt="Deux groupes de trois points. La droite des ouvriers formés est beaucoup plus raide que celle des non formés. Les deux droites en pointillé sont parallèles.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-formation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Les six ouvriers. En trait plein, une droite par groupe ; en pointillé, deux droites de même pente.
+</figcaption>
+</figure>
+</div>
+<p><strong>Étape 4. Les droites parallèles.</strong> La pente commune utilise les écarts <em>à l’intérieur</em> de chaque groupe&nbsp;: <span class="math inline">\(\hat\beta_1 = (1 + 5)/(2 + 2) = 1{,}5\)</span>. L’écart vertical est <span class="math inline">\(\hat\delta = 3\)</span>, comme dans la comparaison brute, car les deux groupes ont la même expérience moyenne.</p>
+<p><strong>Étape 5. Les sommes de carrés.</strong> Les résidus du modèle libre sont <span class="math inline">\((-0{,}5;\ 1;\ -0{,}5)\)</span> et <span class="math inline">\((0{,}5;\ -1;\ 0{,}5)\)</span>. Donc <span class="math inline">\(\text{SCR} = 1{,}5 + 1{,}5 = 3\)</span>, avec <span class="math inline">\(6 - 4 = 2\)</span> degrés de liberté. Le modèle à droites parallèles a une SCR de 7, et une seule droite pour tous donne 20,5.</p>
+<p><strong>Étape 6. Les tests.</strong> On utilise les p-valeurs exactes du chapitre 6, valables pour deux degrés de liberté.</p>
+<ul>
+<li>Les pentes sont-elles égales ? <span class="math inline">\(F = \dfrac{(7 - 3)/1}{3/2} \approx 2{,}67\)</span> et <span class="math inline">\(p = 1 - \sqrt{\dfrac{2{,}67}{4{,}67}} \approx 0{,}24\)</span>.</li>
+<li>Une seule droite suffit-elle (test de Chow) ? <span class="math inline">\(F = \dfrac{(20{,}5 - 3)/2}{3/2} \approx 5{,}83\)</span> et <span class="math inline">\(p = \dfrac{1}{1 + 5{,}83} \approx 0{,}15\)</span>.</li>
+</ul>
+<p><strong>Lecture.</strong> Le dessin est frappant, mais six ouvriers ne suffisent pas pour conclure.</p>
+</section>
+<section id="sec-07-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-codes">La vérification dans trois langages</h2>
+<p>On compare maintenant 41 pays d’Afrique et 103 autres pays en 2019 <span class="citation" data-cites="feenstra2015">(<a href="#ref-feenstra2015" role="doc-biblioref">Feenstra et al., 2015</a>)</span>. Les continents suivent la classification statistique des Nations unies. Les p-valeurs de Python et de Julia utilisent la formule du chapitre 6.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<div class="etiquette">
+R : indicatrices.R
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Variables indicatrices et interactions, équations (7.2) à (7.8), R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/continents_2019.csv"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">log</span>(p<span class="sc">$</span>pib <span class="sc">/</span> p<span class="sc">$</span>emploi)                        <span class="co"># production par travailleur</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">log</span>(p<span class="sc">$</span>capital <span class="sc">/</span> p<span class="sc">$</span>emploi)                    <span class="co"># capital par travailleur</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>D <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(p<span class="sc">$</span>continent <span class="sc">==</span> <span class="st">"Afrique"</span>)         <span class="co"># (7.1)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">length</span>(y)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>mco <span class="ot">&lt;-</span> <span class="cf">function</span>(X, y) {</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X)); b <span class="ot">&lt;-</span> <span class="fu">drop</span>(A <span class="sc">%*%</span> <span class="fu">crossprod</span>(X, y)); e <span class="ot">&lt;-</span> <span class="fu">drop</span>(y <span class="sc">-</span> X <span class="sc">%*%</span> b)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  nu <span class="ot">&lt;-</span> <span class="fu">nrow</span>(X) <span class="sc">-</span> <span class="fu">ncol</span>(X)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">b =</span> b, <span class="at">V =</span> <span class="fu">sum</span>(e<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> nu <span class="sc">*</span> A, <span class="at">SCR =</span> <span class="fu">sum</span>(e<span class="sc">^</span><span class="dv">2</span>), <span class="at">nu =</span> nu)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>brut  <span class="ot">&lt;-</span> <span class="fu">mco</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, D), y)                      <span class="co"># (7.2)</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>net   <span class="ot">&lt;-</span> <span class="fu">mco</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, x, D), y)                   <span class="co"># (7.3)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>libre <span class="ot">&lt;-</span> <span class="fu">mco</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, x, D, D <span class="sc">*</span> x), y)            <span class="co"># (7.4)</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>une   <span class="ot">&lt;-</span> <span class="fu">mco</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, x), y)                      <span class="co"># une seule droite</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>af    <span class="ot">&lt;-</span> <span class="fu">mco</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, x)[D <span class="sc">==</span> <span class="dv">1</span>, ], y[D <span class="sc">==</span> <span class="dv">1</span>])    <span class="co"># Afrique seule</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>m    <span class="ot">&lt;-</span> <span class="fu">mean</span>(x[D <span class="sc">==</span> <span class="dv">1</span>])                           <span class="co"># écart au capital moyen de l'Afrique</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>g    <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, m)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>ec   <span class="ot">&lt;-</span> <span class="fu">sum</span>(g <span class="sc">*</span> libre<span class="sc">$</span>b)                          <span class="co"># (7.5)</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>et_e <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">drop</span>(<span class="fu">t</span>(g) <span class="sc">%*%</span> libre<span class="sc">$</span>V <span class="sc">%*%</span> g))        <span class="co"># (7.6)</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>chow <span class="ot">&lt;-</span> ((une<span class="sc">$</span>SCR <span class="sc">-</span> libre<span class="sc">$</span>SCR) <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">/</span> (libre<span class="sc">$</span>SCR <span class="sc">/</span> libre<span class="sc">$</span>nu)        <span class="co"># (7.7)</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>C  <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"Amérique"</span>, <span class="st">"Asie"</span>, <span class="st">"Europe"</span>, <span class="st">"Océanie"</span>), <span class="cf">function</span>(c) p<span class="sc">$</span>continent <span class="sc">==</span> c)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>ct <span class="ot">&lt;-</span> <span class="fu">mco</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, C), y)                         <span class="co"># (7.2), référence : Afrique</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>Fc <span class="ot">&lt;-</span> ((<span class="fu">sum</span>((y <span class="sc">-</span> <span class="fu">mean</span>(y))<span class="sc">^</span><span class="dv">2</span>) <span class="sc">-</span> ct<span class="sc">$</span>SCR) <span class="sc">/</span> <span class="dv">4</span>) <span class="sc">/</span> (ct<span class="sc">$</span>SCR <span class="sc">/</span> ct<span class="sc">$</span>nu)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">moy_autres =</span> brut<span class="sc">$</span>b[[<span class="dv">1</span>]], <span class="at">moy_afrique =</span> <span class="fu">mean</span>(y[D <span class="sc">==</span> <span class="dv">1</span>]),</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>         <span class="at">ecart_brut =</span> brut<span class="sc">$</span>b[[<span class="dv">2</span>]], <span class="at">et_brut =</span> <span class="fu">sqrt</span>(brut<span class="sc">$</span>V[<span class="dv">2</span>, <span class="dv">2</span>]),</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>         <span class="at">pourcent =</span> <span class="dv">100</span> <span class="sc">*</span> (<span class="fu">exp</span>(brut<span class="sc">$</span>b[[<span class="dv">2</span>]]) <span class="sc">-</span> <span class="dv">1</span>), <span class="co"># (7.8)</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>         <span class="at">ecart_net =</span> net<span class="sc">$</span>b[[<span class="dv">3</span>]], <span class="at">et_net =</span> <span class="fu">sqrt</span>(net<span class="sc">$</span>V[<span class="dv">3</span>, <span class="dv">3</span>]),</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>         <span class="at">p_net =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="sc">-</span><span class="fu">abs</span>(net<span class="sc">$</span>b[[<span class="dv">3</span>]] <span class="sc">/</span> <span class="fu">sqrt</span>(net<span class="sc">$</span>V[<span class="dv">3</span>, <span class="dv">3</span>])), net<span class="sc">$</span>nu),</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>         <span class="at">delta0 =</span> libre<span class="sc">$</span>b[[<span class="dv">3</span>]], <span class="at">delta1 =</span> libre<span class="sc">$</span>b[[<span class="dv">4</span>]],</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>         <span class="at">pente_afrique =</span> libre<span class="sc">$</span>b[[<span class="dv">2</span>]] <span class="sc">+</span> libre<span class="sc">$</span>b[[<span class="dv">4</span>]], <span class="at">pente_separee =</span> af<span class="sc">$</span>b[[<span class="dv">2</span>]],</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>         <span class="at">ecart_moyen =</span> ec, <span class="at">et_ecart =</span> et_e,</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>         <span class="at">F_chow =</span> chow, <span class="at">p_chow =</span> <span class="fu">pf</span>(chow, <span class="dv">2</span>, libre<span class="sc">$</span>nu, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>         <span class="at">europe =</span> ct<span class="sc">$</span>b[[<span class="dv">4</span>]], <span class="at">F_continents =</span> Fc)</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">names</span>(res), res), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie R
+</div>
+<pre class="sortie"><code>moy_autres       3.815422978
+moy_afrique      2.323328074
+ecart_brut       -1.492094904
+et_brut          0.1702767951
+pourcent         -77.50989842
+ecart_net        0.08207765766
+et_net           0.09575084131
+p_net            0.3927887579
+delta0           0.467693327
+delta1           -0.09613912005
+pente_afrique    0.7526746119
+pente_separee    0.7526746119
+ecart_moyen      0.1477290242
+et_ecart         0.1058698071
+F_chow           1.392613577
+p_chow           0.2518448778
+europe           2.00911777
+F_continents     28.7845731</code></pre>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Python : indicatrices.py
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Variables indicatrices et interactions, équations (7.2) à (7.8), NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/continents_2019.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>                  dtype<span class="op">=</span><span class="va">None</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.log(p[<span class="st">"pib"</span>] <span class="op">/</span> p[<span class="st">"emploi"</span>])                <span class="co"># production par travailleur</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.log(p[<span class="st">"capital"</span>] <span class="op">/</span> p[<span class="st">"emploi"</span>])            <span class="co"># capital par travailleur</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> (p[<span class="st">"continent"</span>] <span class="op">==</span> <span class="st">"Afrique"</span>).astype(<span class="bu">float</span>)   <span class="co"># (7.1)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>n, un <span class="op">=</span> <span class="bu">len</span>(y), np.ones(<span class="bu">len</span>(y))</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mco(cols, y):</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> np.column_stack(cols)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> np.linalg.inv(X.T <span class="op">@</span> X)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> A <span class="op">@</span> X.T <span class="op">@</span> y</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    e <span class="op">=</span> y <span class="op">-</span> X <span class="op">@</span> b</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    nu <span class="op">=</span> <span class="bu">len</span>(y) <span class="op">-</span> X.shape[<span class="dv">1</span>]</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> b, e <span class="op">@</span> e <span class="op">/</span> nu <span class="op">*</span> A, e <span class="op">@</span> e, nu</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> queue(f, q, nu, N<span class="op">=</span><span class="dv">4000</span>):                      <span class="co"># P(F &gt; f), chapitre 6</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> aire(a):</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> np.linspace(a, np.pi <span class="op">/</span> <span class="dv">2</span>, N <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        g <span class="op">=</span> np.sin(t)<span class="op">**</span>(q <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> np.<span class="bu">abs</span>(np.cos(t))<span class="op">**</span>(nu <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (t[<span class="dv">1</span>] <span class="op">-</span> t[<span class="dv">0</span>]) <span class="op">/</span> <span class="dv">3</span> <span class="op">*</span> (g[<span class="dv">0</span>] <span class="op">+</span> g[<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> g[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>:<span class="dv">2</span>].<span class="bu">sum</span>() <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> g[<span class="dv">2</span>:<span class="op">-</span><span class="dv">1</span>:<span class="dv">2</span>].<span class="bu">sum</span>())</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> aire(np.arctan(np.sqrt(q <span class="op">*</span> f <span class="op">/</span> nu))) <span class="op">/</span> aire(<span class="fl">0.0</span>)</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>b_b, V_b, _, _ <span class="op">=</span> mco([un, D], y)                  <span class="co"># (7.2)</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>b_n, V_n, _, nu_n <span class="op">=</span> mco([un, x, D], y)            <span class="co"># (7.3)</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>b_l, V_l, SCR, nu <span class="op">=</span> mco([un, x, D, D <span class="op">*</span> x], y)     <span class="co"># (7.4)</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>SCR0 <span class="op">=</span> mco([un, x], y)[<span class="dv">2</span>]                         <span class="co"># une seule droite</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> D <span class="op">==</span> <span class="dv">1</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>b_a <span class="op">=</span> mco([un[a], x[a]], y[a])[<span class="dv">0</span>]                 <span class="co"># Afrique seule</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, x[a].mean()])              <span class="co"># écart au capital moyen de l'Afrique</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>ec, et_e <span class="op">=</span> g <span class="op">@</span> b_l, np.sqrt(g <span class="op">@</span> V_l <span class="op">@</span> g)          <span class="co"># (7.5) et (7.6)</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>chow <span class="op">=</span> ((SCR0 <span class="op">-</span> SCR) <span class="op">/</span> <span class="dv">2</span>) <span class="op">/</span> (SCR <span class="op">/</span> nu)            <span class="co"># (7.7)</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> [(p[<span class="st">"continent"</span>] <span class="op">==</span> c).astype(<span class="bu">float</span>) <span class="cf">for</span> c <span class="kw">in</span> (<span class="st">"Amérique"</span>, <span class="st">"Asie"</span>, <span class="st">"Europe"</span>, <span class="st">"Océanie"</span>)]</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>b_c, _, SCR_c, nu_c <span class="op">=</span> mco([un, <span class="op">*</span>C], y)            <span class="co"># (7.2), référence : Afrique</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>Fc <span class="op">=</span> ((np.<span class="bu">sum</span>((y <span class="op">-</span> y.mean())<span class="op">**</span><span class="dv">2</span>) <span class="op">-</span> SCR_c) <span class="op">/</span> <span class="dv">4</span>) <span class="op">/</span> (SCR_c <span class="op">/</span> nu_c)</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>et_n <span class="op">=</span> np.sqrt(V_n[<span class="dv">2</span>, <span class="dv">2</span>])</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> {<span class="st">"moy_autres"</span>: b_b[<span class="dv">0</span>], <span class="st">"moy_afrique"</span>: y[a].mean(),</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>       <span class="st">"ecart_brut"</span>: b_b[<span class="dv">1</span>], <span class="st">"et_brut"</span>: np.sqrt(V_b[<span class="dv">1</span>, <span class="dv">1</span>]),</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>       <span class="st">"pourcent"</span>: <span class="dv">100</span> <span class="op">*</span> (np.exp(b_b[<span class="dv">1</span>]) <span class="op">-</span> <span class="dv">1</span>),    <span class="co"># (7.8)</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>       <span class="st">"ecart_net"</span>: b_n[<span class="dv">2</span>], <span class="st">"et_net"</span>: et_n, <span class="st">"p_net"</span>: queue((b_n[<span class="dv">2</span>] <span class="op">/</span> et_n)<span class="op">**</span><span class="dv">2</span>, <span class="dv">1</span>, nu_n),</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>       <span class="st">"delta0"</span>: b_l[<span class="dv">2</span>], <span class="st">"delta1"</span>: b_l[<span class="dv">3</span>],</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>       <span class="st">"pente_afrique"</span>: b_l[<span class="dv">1</span>] <span class="op">+</span> b_l[<span class="dv">3</span>], <span class="st">"pente_separee"</span>: b_a[<span class="dv">1</span>],</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>       <span class="st">"ecart_moyen"</span>: ec, <span class="st">"et_ecart"</span>: et_e,</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>       <span class="st">"F_chow"</span>: chow, <span class="st">"p_chow"</span>: queue(chow, <span class="dv">2</span>, nu),</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>       <span class="st">"europe"</span>: b_c[<span class="dv">3</span>], <span class="st">"F_continents"</span>: Fc}</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, val <span class="kw">in</span> res.items():</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:&lt;16}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Python
+</div>
+<pre class="sortie"><code>moy_autres       3.815422978
+moy_afrique      2.323328074
+ecart_brut       -1.492094904
+et_brut          0.1702767951
+pourcent         -77.50989842
+ecart_net        0.08207765766
+et_net           0.09575084131
+p_net            0.3927887579
+delta0           0.467693327
+delta1           -0.09613912005
+pente_afrique    0.7526746119
+pente_separee    0.7526746119
+ecart_moyen      0.1477290242
+et_ecart         0.1058698071
+F_chow           1.392613577
+p_chow           0.2518448778
+europe           2.00911777
+F_continents     28.7845731</code></pre>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Julia : indicatrices.jl
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Variables indicatrices et interactions, équations (7.2) à (7.8), bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">Statistics</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>p, nom <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/continents_2019.csv"</span>, <span class="ch">','</span>, header <span class="op">=</span> <span class="cn">true</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">col</span>(c) <span class="op">=</span> p[<span class="op">:</span>, <span class="fu">findfirst</span>(<span class="op">==</span>(c), <span class="fu">vec</span>(nom))]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="fu">Float64</span>.(<span class="fu">col</span>(<span class="st">"emploi"</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> <span class="fu">log</span>.(<span class="fu">Float64</span>.(<span class="fu">col</span>(<span class="st">"pib"</span>)) <span class="op">./</span> L)               <span class="co"># production par travailleur</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="fu">log</span>.(<span class="fu">Float64</span>.(<span class="fu">col</span>(<span class="st">"capital"</span>)) <span class="op">./</span> L)           <span class="co"># capital par travailleur</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>continent <span class="op">=</span> <span class="fu">String</span>.(<span class="fu">col</span>(<span class="st">"continent"</span>))</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> <span class="fu">Float64</span>.(continent <span class="op">.==</span> <span class="st">"Afrique"</span>)             <span class="co"># (7.1)</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>n, un <span class="op">=</span> <span class="fu">length</span>(y), <span class="fu">ones</span>(<span class="fu">length</span>(y))</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">mco</span>(X, y)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> <span class="fu">inv</span>(X<span class="op">'</span>X); b <span class="op">=</span> A <span class="op">*</span> (X<span class="op">'</span>y); <span class="cn">e</span> <span class="op">=</span> y <span class="op">-</span> X <span class="op">*</span> b</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    nu <span class="op">=</span> <span class="fu">size</span>(X, <span class="fl">1</span>) <span class="op">-</span> <span class="fu">size</span>(X, <span class="fl">2</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    b, e<span class="op">'</span>e <span class="op">/</span> nu <span class="op">*</span> A, e<span class="op">'</span>e, nu</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">queue</span>(f, q, nu; N <span class="op">=</span> <span class="fl">4000</span>)                <span class="co"># P(F &gt; f), chapitre 6</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">function</span> <span class="fu">aire</span>(a)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> <span class="fu">range</span>(a, <span class="cn">pi</span> <span class="op">/</span> <span class="fl">2</span>, length <span class="op">=</span> N <span class="op">+</span> <span class="fl">1</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        g <span class="op">=</span> <span class="fu">sin</span>.(t)<span class="op">.^</span>(q <span class="op">-</span> <span class="fl">1</span>) <span class="op">.*</span> <span class="fu">abs</span>.(<span class="fu">cos</span>.(t))<span class="op">.^</span>(nu <span class="op">-</span> <span class="fl">1</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        <span class="fu">step</span>(t) <span class="op">/</span> <span class="fl">3</span> <span class="op">*</span> (g[<span class="fl">1</span>] <span class="op">+</span> g[<span class="kw">end</span>] <span class="op">+</span> <span class="fl">4</span><span class="fu">sum</span>(g[<span class="fl">2</span><span class="op">:</span><span class="fl">2</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">1</span>]) <span class="op">+</span> <span class="fl">2</span><span class="fu">sum</span>(g[<span class="fl">3</span><span class="op">:</span><span class="fl">2</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">2</span>]))</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aire</span>(<span class="fu">atan</span>(<span class="fu">sqrt</span>(q <span class="op">*</span> f <span class="op">/</span> nu))) <span class="op">/</span> <span class="fu">aire</span>(<span class="fl">0.0</span>)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>b_b, V_b, _, _    <span class="op">=</span> <span class="fu">mco</span>([un D], y)                <span class="co"># (7.2)</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>b_n, V_n, _, nu_n <span class="op">=</span> <span class="fu">mco</span>([un x D], y)              <span class="co"># (7.3)</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>b_l, V_l, SCR, nu <span class="op">=</span> <span class="fu">mco</span>([un x D D <span class="op">.*</span> x], y)       <span class="co"># (7.4)</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>SCR0 <span class="op">=</span> <span class="fu">mco</span>([un x], y)[<span class="fl">3</span>]                          <span class="co"># une seule droite</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> D <span class="op">.==</span> <span class="fl">1</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>b_a <span class="op">=</span> <span class="fu">mco</span>([un x][a, <span class="op">:</span>], y[a])[<span class="fl">1</span>]                  <span class="co"># Afrique seule</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> [<span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fu">mean</span>(x[a])]                         <span class="co"># écart au capital moyen de l'Afrique</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>ec, et_e <span class="op">=</span> g<span class="op">'</span>b_l, <span class="fu">sqrt</span>(g<span class="op">'</span> <span class="op">*</span> V_l <span class="op">*</span> g)              <span class="co"># (7.5) et (7.6)</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>chow <span class="op">=</span> ((SCR0 <span class="op">-</span> SCR) <span class="op">/</span> <span class="fl">2</span>) <span class="op">/</span> (SCR <span class="op">/</span> nu)            <span class="co"># (7.7)</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> <span class="fu">Float64</span>.(continent <span class="op">.==</span> [<span class="st">"Amérique"</span> <span class="st">"Asie"</span> <span class="st">"Europe"</span> <span class="st">"Océanie"</span>])</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>b_c, _, SCR_c, nu_c <span class="op">=</span> <span class="fu">mco</span>([un C], y)              <span class="co"># (7.2), référence : Afrique</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>Fc <span class="op">=</span> ((<span class="fu">sum</span>(abs2, y <span class="op">.-</span> <span class="fu">mean</span>(y)) <span class="op">-</span> SCR_c) <span class="op">/</span> <span class="fl">4</span>) <span class="op">/</span> (SCR_c <span class="op">/</span> nu_c)</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>et_n <span class="op">=</span> <span class="fu">sqrt</span>(V_n[<span class="fl">3</span>, <span class="fl">3</span>])</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> [<span class="st">"moy_autres"</span> <span class="op">=&gt;</span> b_b[<span class="fl">1</span>], <span class="st">"moy_afrique"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(y[a]),</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>       <span class="st">"ecart_brut"</span> <span class="op">=&gt;</span> b_b[<span class="fl">2</span>], <span class="st">"et_brut"</span> <span class="op">=&gt;</span> <span class="fu">sqrt</span>(V_b[<span class="fl">2</span>, <span class="fl">2</span>]),</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>       <span class="st">"pourcent"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> (<span class="fu">exp</span>(b_b[<span class="fl">2</span>]) <span class="op">-</span> <span class="fl">1</span>),     <span class="co"># (7.8)</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>       <span class="st">"ecart_net"</span> <span class="op">=&gt;</span> b_n[<span class="fl">3</span>], <span class="st">"et_net"</span> <span class="op">=&gt;</span> et_n, <span class="st">"p_net"</span> <span class="op">=&gt;</span> <span class="fu">queue</span>((b_n[<span class="fl">3</span>] <span class="op">/</span> et_n)<span class="op">^</span><span class="fl">2</span>, <span class="fl">1</span>, nu_n),</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>       <span class="st">"delta0"</span> <span class="op">=&gt;</span> b_l[<span class="fl">3</span>], <span class="st">"delta1"</span> <span class="op">=&gt;</span> b_l[<span class="fl">4</span>],</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>       <span class="st">"pente_afrique"</span> <span class="op">=&gt;</span> b_l[<span class="fl">2</span>] <span class="op">+</span> b_l[<span class="fl">4</span>], <span class="st">"pente_separee"</span> <span class="op">=&gt;</span> b_a[<span class="fl">2</span>],</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>       <span class="st">"ecart_moyen"</span> <span class="op">=&gt;</span> ec, <span class="st">"et_ecart"</span> <span class="op">=&gt;</span> et_e,</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>       <span class="st">"F_chow"</span> <span class="op">=&gt;</span> chow, <span class="st">"p_chow"</span> <span class="op">=&gt;</span> <span class="fu">queue</span>(chow, <span class="fl">2</span>, nu),</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>       <span class="st">"europe"</span> <span class="op">=&gt;</span> b_c[<span class="fl">4</span>], <span class="st">"F_continents"</span> <span class="op">=&gt;</span> Fc]</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (c, val) <span class="kw">in</span> res</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@printf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, c, val)</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Julia
+</div>
+<pre class="sortie"><code>moy_autres       3.815422978
+moy_afrique      2.323328074
+ecart_brut       -1.492094904
+et_brut          0.1702767951
+pourcent         -77.50989842
+ecart_net        0.08207765766
+et_net           0.09575084131
+p_net            0.3927887579
+delta0           0.467693327
+delta1           -0.09613912005
+pente_afrique    0.7526746119
+pente_separee    0.7526746119
+ecart_moyen      0.1477290242
+et_ecart         0.1058698071
+F_chow           1.392613577
+p_chow           0.2518448778
+europe           2.00911777
+F_continents     28.7845731</code></pre>
+</div>
+</div>
+</div>
+</div>
+<p><code>pente_afrique</code>, calculée avec l’interaction, et <code>pente_separee</code>, calculée sur les seuls pays africains, sont le même nombre, comme l’annonce la proposition.</p>
+</section>
+<section id="sec-07-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-interpretation">L’interprétation économique</h2>
+<div class="defile"><table class="caption-top table">
+<caption>L’écart de production par travailleur, en logarithmes</caption>
+<colgroup>
+<col style="width: 42%">
+<col style="width: 38%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modèle</th>
+<th style="text-align: right;">Écart, Afrique moins reste du monde</th>
+<th style="text-align: right;">Écart-type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">comparaison brute</td>
+<td style="text-align: right;">−1,49</td>
+<td style="text-align: right;">0,17</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">à capital par travailleur égal</td>
+<td style="text-align: right;">0,08</td>
+<td style="text-align: right;">0,10</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>L’écart brut est immense.</strong> <span class="math inline">\(e^{-1{,}49} - 1 = -0{,}775\)</span>&nbsp;: la production par travailleur est en moyenne inférieure de <strong>78&nbsp;%</strong>, au sens de la moyenne géométrique. Lire directement <span class="math inline">\(-149\ \%\)</span> n’aurait aucun sens.</li>
+<li><strong>À capital égal, il disparaît.</strong> L’écart devient légèrement positif, environ 8&nbsp;%, et n’est pas distinguable de zéro (<span class="math inline">\(p = 0{,}39\)</span>).</li>
+<li><strong>La relation est-elle la même ?</strong> Le test de Chow donne <span class="math inline">\(F = 1{,}39\)</span> et <span class="math inline">\(p = 0{,}25\)</span>. On ne rejette pas l’hypothèse d’une seule droite pour tous les pays.</li>
+</ul>
+<div id="fig-afrique" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Nuage de 144 pays. Les pays d'Afrique sont en bas à gauche, les autres en haut à droite. Deux droites presque superposées.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-afrique-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/afrique.svg" class="img-fluid figure-img" style="width:92.0%" alt="Nuage de 144 pays. Les pays d'Afrique sont en bas à gauche, les autres en haut à droite. Deux droites presque superposées.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-afrique-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Production et capital par travailleur dans 144 pays. Les deux droites sont presque confondues ; ce sont les positions le long de la droite qui diffèrent.
+</figcaption>
+</figure>
+</div>
+<p><strong>Les données sont donc compatibles avec la seconde explication.</strong> Rien n’indique que les pays africains suivent une autre droite ; ce qui les distingue nettement, c’est leur position, plus bas le long de la droite. L’Algérie, avec le capital par travailleur le plus élevé des 41 pays, se trouve d’ailleurs au milieu des autres pays du monde.</p>
+<p>Le modèle avec interaction demande plus de soin. On y lit <span class="math inline">\(\hat\delta_0 = 0{,}47\)</span> et <span class="math inline">\(\hat\delta_1 = -0{,}10\)</span>. Le premier nombre est l’écart pour <span class="math inline">\(\ln(\text{capital}) = 0\)</span>, soit 1 000 dollars par travailleur&nbsp;: aucun pays n’est aussi peu équipé. Au capital moyen des pays africains, l’écart est de 0,15, avec un écart-type de 0,11.</p>
+<p>Enfin, avec cinq continents au lieu de deux groupes, le test joint des quatre indicatrices donne <span class="math inline">\(F = 28{,}8\)</span>&nbsp;: les moyennes brutes diffèrent très nettement d’un continent à l’autre.</p>
+</section>
+<section id="sec-07-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-limites">Les limites</h2>
+<ol type="1">
+<li><strong>Un continent n’est pas une cause.</strong> L’indicatrice résume tout ce qui distingue les groupes&nbsp;: histoire, institutions, géographie, prix. Elle signale un écart à expliquer ; elle ne l’explique pas.</li>
+<li><strong>La question se déplace.</strong> Dire que l’écart suit le capital ne dit pas pourquoi le capital est plus faible. De plus, le capital dépend lui-même de la production&nbsp;: H2 est discutable.</li>
+<li><strong>Un groupe cache ses différences.</strong> Les 41 pays africains sont très divers. Une moyenne de groupe ne décrit aucun d’eux.</li>
+<li><strong>Ne pas rejeter n’est pas prouver.</strong> Le test de Chow ne démontre pas que les deux droites sont identiques. Il dit que ces données ne permettent pas de les distinguer.</li>
+<li><strong>On ne code pas une catégorie par 1, 2, 3.</strong> Une variable «&nbsp;continent&nbsp;» numérotée supposerait que l’écart entre 1 et 2 est le même qu’entre 2 et 3. Cela n’a pas de sens.</li>
+</ol>
+</section>
+<section id="sec-07-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-exercices">Exercices</h2>
+<div id="exr-reference" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application)</strong></span> Dans l’exemple des ouvriers, on prend les formés comme référence, avec l’indicatrice <span class="math inline">\(D^* = 1 - D\)</span>. Donner les quatre coefficients du modèle avec interaction. Que devient la SCR ?</p>
+</div>
+<div id="exr-pourcent" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application)</strong></span> Dans une régression du logarithme du salaire, le coefficient d’une indicatrice est 0,05, puis 0,40, puis <span class="math inline">\(-0{,}70\)</span>. Calculer l’écart exact en pourcentage dans chaque cas, et le comparer à <span class="math inline">\(100\,\delta\)</span>.</p>
+</div>
+<div id="exr-centrer" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application)</strong></span> Toujours avec les ouvriers, on remplace <span class="math inline">\(x\)</span> par <span class="math inline">\(x - 2\)</span> dans le modèle avec interaction. Que deviennent <span class="math inline">\(\hat\delta_0\)</span> et <span class="math inline">\(\hat\delta_1\)</span> ? Pourquoi ce changement rend-il les résultats plus faciles à lire ? Calculer l’écart-type estimé du nouveau <span class="math inline">\(\hat\delta_0\)</span>.</p>
+</div>
+<div id="exr-double" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé&nbsp;: la double différence)</strong></span> Un programme est lancé dans une région A, pas dans une région B. Le revenu moyen passe de 11 à 16 dans la région A, et de 10 à 12 dans la région B. On régresse le revenu sur une indicatrice de la région A, une indicatrice de la période «&nbsp;après&nbsp;», et leur produit. Donner les quatre coefficients. Que mesure l’interaction, et sous quelle condition est-ce l’effet du programme ?</p>
+</div>
+<div id="exr-intra" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: l’estimateur intra-groupe)</strong></span> Dans le modèle <span class="math inline">\(y_i = \beta_1x_i + \sum_g \alpha_gD_{ig} + u_i\)</span>, avec une indicatrice par groupe et sans constante, montrer avec le théorème de Frisch-Waugh-Lovell que <span class="math inline">\(\hat\beta_1\)</span> est la pente de la régression des écarts aux moyennes de groupe. Vérifier avec les ouvriers.</p>
+</div>
+</section>
+<section id="sec-07-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-corriges">Corrigés</h2>
+<p><strong><a href="#exr-reference" class="quarto-xref">Exercice&nbsp;1</a>.</strong> La référence est maintenant la droite des formés&nbsp;: <span class="math inline">\(\hat\beta_0^* = 1\)</span> et <span class="math inline">\(\hat\beta_1^* = 2{,}5\)</span>. Les écarts changent de signe&nbsp;: <span class="math inline">\(\hat\delta_0^* = 1\)</span> et <span class="math inline">\(\hat\delta_1^* = -2\)</span>. Les droites sont les mêmes, donc la SCR reste égale à 3.</p>
+<p><strong><a href="#exr-pourcent" class="quarto-xref">Exercice&nbsp;2</a>.</strong> <span class="math inline">\(e^{0{,}05} - 1 \approx 5{,}1\ \%\)</span>, proche de 5&nbsp;%. <span class="math inline">\(e^{0{,}40} - 1 \approx 49{,}2\ \%\)</span>, et non 40&nbsp;%. <span class="math inline">\(e^{-0{,}70} - 1 \approx -50{,}3\ \%\)</span>, et non <span class="math inline">\(-70\ \%\)</span>. L’approximation n’est bonne que pour de petits coefficients.</p>
+<p><strong><a href="#exr-centrer" class="quarto-xref">Exercice&nbsp;3</a>.</strong> La pente ne change pas&nbsp;: <span class="math inline">\(\hat\delta_1 = 2\)</span>. Le nouveau <span class="math inline">\(\hat\delta_0\)</span> est l’écart en <span class="math inline">\(x = 2\)</span>, soit <span class="math inline">\(-1 + 2 \times 2 = 3\)</span>. On lit donc directement l’écart pour un ouvrier d’expérience moyenne. En ce point, cet écart est la différence des deux moyennes de groupe. Sa variance estimée est <span class="math inline">\(s^2(1/3 + 1/3) = 1{,}5 \times 2/3 = 1\)</span>, donc son écart-type est 1, contre 2,65 pour l’écart en <span class="math inline">\(x = 0\)</span>.</p>
+<p><strong><a href="#exr-double" class="quarto-xref">Exercice&nbsp;4</a>.</strong> La constante est le revenu de B avant&nbsp;: 10. L’indicatrice de A a pour coefficient <span class="math inline">\(11 - 10 = 1\)</span>, celle de la période <span class="math inline">\(12 - 10 = 2\)</span>. L’interaction est <span class="math inline">\((16 - 11) - (12 - 10) = 3\)</span>&nbsp;: c’est la <strong>double différence</strong> (<em>difference in differences</em>). Elle mesure l’effet du programme si, sans lui, le revenu de A aurait augmenté autant que celui de B. Cette condition de tendances parallèles ne se vérifie pas avec ces quatre nombres. Elle est étudiée dans le volume H-CAU.</p>
+<p><strong><a href="#exr-intra" class="quarto-xref">Exercice&nbsp;5</a>.</strong> On applique le théorème avec <span class="math inline">\(X_1 = (D_1 \cdots D_m)\)</span>. Le projecteur <span class="math inline">\(M_1\)</span> retire à chaque variable sa projection sur les indicatrices, c’est-à-dire sa moyenne de groupe, d’après (7.2). Donc <span class="math inline">\(\hat\beta_1 = \sum(x_i - \bar x_{g(i)})(y_i - \bar y_{g(i)})/\sum(x_i - \bar x_{g(i)})^2\)</span>. Pour les ouvriers, on trouve <span class="math inline">\((1 + 5)/(2 + 2) = 1{,}5\)</span>, la pente commune de l’étape 4. C’est l’estimateur à effets fixes des données de panel (volume E-STA).</p>
+</section>
+<section id="sec-07-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir, et sous quelle condition</caption>
+<colgroup>
+<col style="width: 42%">
+<col style="width: 36%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Une indicatrice compare des moyennes</td>
+<td style="text-align: left;"><span class="math inline">\(\hat\delta_g = \bar y_g - \bar y_1\)</span></td>
+<td style="text-align: left;">catégories non vides</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Une catégorie sert de référence</td>
+<td style="text-align: left;"><span class="math inline">\(m - 1\)</span> indicatrices et une constante</td>
+<td style="text-align: left;">H1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">L’interaction change la pente</td>
+<td style="text-align: left;"><span class="math inline">\(\text{écart}(x) = \delta_0 + \delta_1x\)</span></td>
+<td style="text-align: left;">modèle (7.4)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Une seule droite pour tous ?</td>
+<td style="text-align: left;">test de Chow</td>
+<td style="text-align: left;">H1 à H4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Avec un logarithme</td>
+<td style="text-align: left;"><span class="math inline">\(100(e^\delta - 1)\)</span>&nbsp;%</td>
+<td style="text-align: left;"><span class="math inline">\(y = \ln q\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-07-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="3"><legend>1. Une variable a cinq catégories et le modèle a une constante. Combien faut-il d'indicatrices&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Cinq</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Une seule, codée de 1 à 5</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Quatre</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Un modèle contient les termes <span class="math inline">\(\delta_0D\)</span> et <span class="math inline">\(\delta_1Dx\)</span>. Que mesure <span class="math inline">\(\delta_0\)</span>&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>L'écart entre les groupes en <span class="math inline">\(x = 0\)</span></span></label><label><input type="radio" name="quiz-2" value="2"> <span>L'écart moyen entre les groupes</span></label><label><input type="radio" name="quiz-2" value="3"> <span>L'écart entre les deux pentes</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>3. On change la catégorie de référence. Qu'est-ce qui change&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Les valeurs ajustées et le <span class="math inline">\(R^2\)</span></span></label><label><input type="radio" name="quiz-3" value="2"> <span>Les coefficients affichés, pas les valeurs ajustées</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Rien du tout</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>4. Pour <span class="math inline">\(y = \ln q\)</span>, une indicatrice a un coefficient de <span class="math inline">\(-1{,}49\)</span>. Quel est l'écart sur <span class="math inline">\(q\)</span>&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Environ <span class="math inline">\(-149\)</span>&nbsp;%</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Environ <span class="math inline">\(-15\)</span>&nbsp;%</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Environ <span class="math inline">\(-78\)</span>&nbsp;%</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Quatre.</strong> <span class="pourquoi">Avec cinq indicatrices et une constante, les colonnes seraient liées&nbsp;: c'est le piège des indicatrices.</span></li><li><strong>L'écart entre les groupes en <span class="math inline">\(x = 0\)</span>.</strong> <span class="pourquoi">L'écart dépend de <span class="math inline">\(x\)</span>&nbsp;: il vaut <span class="math inline">\(\delta_0 + \delta_1x\)</span>.</span></li><li><strong>Les coefficients affichés, pas les valeurs ajustées.</strong> <span class="pourquoi">L'espace des colonnes est le même&nbsp;: seule la façon de décrire les écarts change.</span></li><li><strong>Environ <span class="math inline">\(-78\)</span>&nbsp;%.</strong> <span class="pourquoi">Il faut calculer <span class="math inline">\(e^{-1{,}49} - 1\)</span>. Une production ne peut pas baisser de plus de 100&nbsp;%.</span></li></ol></details></form>
+</section>
+<section id="sec-07-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-07-figure">À manipuler</h2>
+<figure class="demo figure" id="demo-groupes" data-demo="groupes"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>144 pays en 2019, Penn World Table 10.01. En ambre, les 41 pays d'Afrique. Choisissez un modèle : une seule droite, deux droites parallèles, ou deux droites libres. La somme des carrés des résidus diminue toujours quand le modèle s'enrichit ; la question est de savoir si elle diminue assez.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-brambor2006" class="csl-entry" role="listitem">
+Brambor, T., Clark, W. R., &amp; Golder, M. (2006). Understanding interaction models: Improving empirical analyses. <em>Political Analysis</em>, <em>14</em>(1), 63‑82. <a href="https://doi.org/10.1093/pan/mpi014">https://doi.org/10.1093/pan/mpi014</a>
+</div>
+<div id="ref-chow1960" class="csl-entry" role="listitem">
+Chow, G. C. (1960). Tests of equality between sets of coefficients in two linear regressions. <em>Econometrica</em>, <em>28</em>(3), 591‑605. <a href="https://doi.org/10.2307/1910133">https://doi.org/10.2307/1910133</a>
+</div>
+<div id="ref-feenstra2015" class="csl-entry" role="listitem">
+Feenstra, R. C., Inklaar, R., &amp; Timmer, M. P. (2015). The next generation of the <span>Penn World Table</span>. <em>American Economic Review</em>, <em>105</em>(10), 3150‑3182. <a href="https://doi.org/10.1257/aer.20130954">https://doi.org/10.1257/aer.20130954</a>
+</div>
+<div id="ref-halvorsen1980" class="csl-entry" role="listitem">
+Halvorsen, R., &amp; Palmquist, R. (1980). The interpretation of dummy variables in semilogarithmic equations. <em>American Economic Review</em>, <em>70</em>(3), 474‑475. <a href="https://econbiz.de/Record/the-interpretation-of-dummy-variables-in-semilogarithmic-equations-halvorsen-robert/10005563414">https://econbiz.de/Record/the-interpretation-of-dummy-variables-in-semilogarithmic-equations-halvorsen-robert/10005563414</a>
+</div>
+<div id="ref-suits1957" class="csl-entry" role="listitem">
+Suits, D. B. (1957). Use of dummy variables in regression equations. <em>Journal of the American Statistical Association</em>, <em>52</em>(280), 548‑551. <a href="https://doi.org/10.1080/01621459.1957.10501412">https://doi.org/10.1080/01621459.1957.10501412</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="06-inference.html"><span>Chapitre précédent</span>Inférence : Student, Fisher, intervalles</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Licence en cours de choix&nbsp;: d’ici là, tous droits réservés. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Conditions et licences des composants</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

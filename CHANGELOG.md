@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.8.0, 23 décembre 2026
+
+- D-REG, chapitre 7, « Variables indicatrices et interactions » : manuel, page web, Beamer clair et sombre, codes et carnets.
+- Données : production, capital et emploi de 144 pays, avec leur continent.
+- Site : un quiz de quatre questions à la fin de chacun des sept chapitres, écrit dans `registre/quiz.toml`.
+- Figure interactive « Une droite ou deux ? », sur 144 pays.
+
 ## 0.7.0, 23 décembre 2026
 
 - D-REG, chapitre 6, « Inférence : Student, Fisher, intervalles » : manuel, page web, Beamer clair et sombre, codes et carnets.

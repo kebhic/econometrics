@@ -1,0 +1,128 @@
+---
+title: "Variables indicatrices et interactions"
+subtitle: "D-REG, chapitre 7, Licence 3"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## Une question simple
+
+Un travailleur produit moins en Afrique qu'ailleurs.
+
+Deux explications sont possibles :
+
+- la relation est différente ;
+- la relation est la même, mais il y a moins de capital.
+
+\cle{Comment choisir entre les deux ?}
+
+## Transformer une catégorie en nombre
+
+Une **variable indicatrice** (une variable qui vaut 0 ou 1) :
+
+$$D_i = \begin{cases} 1 & \text{si le pays est en Afrique} \\ 0 & \text{sinon} \end{cases}$$
+
+\cle{Une question oui ou non devient un nombre.}
+
+## Une indicatrice compare deux moyennes
+
+$$y_i = \beta_0 + \delta D_i + u_i$$
+
+- $\hat\beta_0$ est la moyenne du groupe 0.
+- $\hat\delta$ est l'écart entre les deux moyennes.
+
+\cle{Avec cinq catégories, on met quatre indicatrices.\\ La cinquième est la référence.}
+
+## Deux droites
+
+$$y_i = \beta_0 + \beta_1x_i + \delta_0D_i + \delta_1D_ix_i + u_i$$
+
+| Groupe | départ | pente |
+|:--|:-:|:-:|
+| $D = 0$ | $\beta_0$ | $\beta_1$ |
+| $D = 1$ | $\beta_0 + \delta_0$ | $\beta_1 + \delta_1$ |
+
+Le produit $D \times x$ s'appelle une **interaction**.
+
+\cle{Il permet à la pente de changer.}
+
+## À la main : six ouvriers
+
+L'expérience est $x$. La production est $y$.
+
+| Groupe | $x$ | $y$ | droite |
+|:--|:--|:--|:--|
+| non formés | 1, 2, 3 | 2, 4, 3 | $2 + 0{,}5\,x$ |
+| formés | 1, 2, 3 | 4, 5, 9 | $1 + 2{,}5\,x$ |
+
+L'écart est $-1 + 2x$.
+
+\cle{Un an : 1 pièce. Deux ans : 3 pièces.\\ Trois ans : 5 pièces.}
+
+## Attention au coefficient $\delta_0$
+
+Dans cet exemple, $\hat\delta_0 = -1$.
+
+Est-ce que la formation fait perdre une pièce ? **Non.**
+
+C'est l'écart pour un ouvrier sans expérience. Il n'y en a pas.
+
+\cle{Avec une interaction,\\ on calcule l'écart pour un $x$ qui a un sens.}
+
+## Sur données réelles : 144 pays
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[color=texte]
+\begin{axis}[width=12.4cm,height=5.9cm,xlabel={ln(capital par travailleur)},ylabel={ln(production)},xmin=.6,xmax=7.2,ymin=-.6,ymax=5.8,
+axis lines=left,axis line style={discret},tick style={discret},ticklabel style={font=\scriptsize,color=texte},label style={font=\small,color=texte}]
+\addplot[only marks,mark=*,mark size=1.2pt,color=accent,opacity=.55] coordinates {(5.34,3.52)(6.64,4.70)(5.04,3.86)(4.57,3.81)(6.12,4.66)(6.36,4.66)(6.44,4.67)(3.73,2.45)(4.84,3.78)(6.31,4.64)(4.04,2.64)(3.61,2.88)(4.91,3.49)(5.40,3.30)(6.75,4.94)(6.08,4.57)(6.33,4.86)(5.50,4.00)(4.82,3.23)(4.58,3.51)(4.57,3.73)(6.28,4.35)(5.95,4.29)(6.08,4.56)(6.21,4.65)(5.02,3.63)(4.87,3.16)(6.35,4.55)(5.70,4.20)(6.14,4.54)(4.46,3.69)(6.37,4.64)(6.06,4.51)(6.30,4.22)(4.09,2.96)(6.38,4.66)(4.04,2.63)(5.68,4.08)(3.53,1.36)(5.67,4.10)(4.91,3.17)(4.23,2.91)(6.68,5.39)(5.58,3.79)(4.86,3.96)(6.12,4.55)(5.61,4.36)(6.51,4.57)(4.76,3.01)(4.97,3.80)(5.83,4.28)(4.77,4.08)(3.42,2.69)(3.09,2.14)(5.98,4.39)(5.95,4.67)(3.96,2.71)(4.60,3.54)(5.53,4.18)(6.24,4.80)(6.15,4.14)(6.28,5.04)(4.19,3.29)(5.72,4.01)(5.24,3.77)(5.61,4.37)(3.60,2.53)(4.79,3.32)(5.38,3.99)(3.85,2.52)(6.14,4.61)(6.35,4.91)(3.06,1.89)(5.49,4.38)(3.28,2.85)(5.58,4.19)(4.44,3.16)(4.13,3.07)(5.18,4.32)(6.27,4.19)(4.39,3.25)(6.64,5.01)(5.28,4.13)(5.51,4.05)(6.18,4.85)(6.28,4.84)(4.06,2.86)(5.21,3.73)(5.64,4.12)(6.07,4.22)(6.17,4.66)(4.43,3.26)(4.78,3.46)(4.83,2.61)(4.79,4.17)(5.84,4.38)(5.78,4.56)(5.98,3.56)(5.27,3.77)(6.08,4.87)(2.85,-0.49)(3.66,2.66)(4.57,2.24)};
+\addplot[only marks,mark=square*,mark size=1.3pt,color=vif,opacity=.8] coordinates {(4.36,2.60)(1.25,0.60)(2.97,2.19)(2.49,1.82)(5.25,3.72)(2.76,0.93)(3.49,2.85)(3.12,2.21)(2.37,1.26)(4.23,2.50)(5.31,3.80)(4.11,3.81)(2.38,1.66)(5.22,3.92)(3.42,2.51)(2.79,2.11)(3.00,2.19)(2.52,1.18)(3.69,2.17)(4.83,3.23)(1.89,1.09)(2.45,2.06)(2.33,1.22)(4.45,2.94)(5.08,3.94)(1.03,1.01)(4.62,3.46)(2.62,1.16)(3.71,2.61)(2.24,1.70)(3.34,2.87)(3.22,2.16)(1.82,1.76)(4.52,3.37)(2.67,1.74)(4.47,3.57)(2.81,1.73)(2.44,1.79)(5.02,3.67)(4.00,2.39)(2.16,1.79)};
+\addplot[accent,line width=1.4pt,domain=2.8:6.8,samples=2]{-0.64937+0.84881*x};
+\addplot[vif,line width=1.4pt,domain=1:5.4,samples=2]{-0.18168+0.75267*x};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+```
+
+En rouge, les pays d'Afrique. Les deux droites sont presque les mêmes.
+
+## Ce que disent les nombres
+
+| | écart de l'Afrique |
+|:--|--:|
+| comparaison brute | −78 % |
+| à capital égal | environ +8 %, non significatif |
+
+Le test de Chow demande : une seule droite suffit-elle ?
+
+Ici $F = 1{,}39$ et $p = 0{,}25$. On ne rejette pas.
+
+\cle{Rien n'indique une autre droite.\\ La différence nette est le capital.}
+
+## Avec un logarithme
+
+Le coefficient brut est $-1{,}49$.
+
+On ne lit pas « moins 149 % ».
+
+$$100\,(e^{-1{,}49} - 1) \approx -78\ \%$$
+
+\cle{Pour un grand coefficient,\\ on calcule toujours l'exponentielle.}
+
+## Ce qu'il faut retenir
+
+- Une indicatrice compare des **niveaux**.
+- Une interaction compare des **pentes**.
+- Une catégorie sert toujours de **référence**.
+
+\cle{Un continent n'est pas une cause.\\ L'indicatrice montre un écart à expliquer.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Penn World Table 10.01, doi 10.1257/aer.20130954.}

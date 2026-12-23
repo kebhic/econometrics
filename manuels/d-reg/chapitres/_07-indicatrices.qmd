@@ -1,0 +1,319 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- faire entrer une catégorie (région, sexe, secteur) dans une régression ;
+- éviter le piège des indicatrices et choisir une catégorie de référence ;
+- distinguer un écart de niveau et un écart de pente ;
+- tester si deux groupes suivent la même droite ;
+- lire un coefficient d'interaction sans se tromper.
+:::
+
+## Le problème économique {#sec-07-probleme}
+
+En 2019, un travailleur produit en moyenne beaucoup moins en Afrique que dans le reste du monde. Deux explications s'opposent. Peut-être que **la relation entre capital et production est différente** : à équipement égal, on y produirait moins. Ou peut-être que la relation est **la même partout**, et que les pays africains ont simplement moins de capital par travailleur.
+
+Les conséquences ne sont pas les mêmes. Dans le premier cas, il faut chercher ce qui distingue ces économies. Dans le second, l'écart renvoie d'abord à l'investissement.
+
+Pour trancher, il faut faire entrer « Afrique » dans une équation. Or ce n'est pas un nombre.
+
+## Le modèle {#sec-07-modele}
+
+On construit une **variable indicatrice** (*dummy variable*), qui vaut 1 si l'observation appartient au groupe et 0 sinon :
+
+$$
+D_i = \begin{cases} 1 & \text{si le pays } i \text{ est en Afrique,} \\ 0 & \text{sinon.} \end{cases}
+\tag{7.1}
+$$
+
+On note $y_i$ le logarithme de la production par travailleur et $x_i$ celui du capital par travailleur. Trois modèles, du plus simple au plus riche, répondent à trois questions.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Modèle | Équation | Question posée |
+|:---|:------|:-----|
+| comparaison brute | $y_i = \beta_0 + \delta D_i + u_i$ | les moyennes diffèrent-elles ? |
+| droites parallèles | $y_i = \beta_0 + \beta_1x_i + \delta D_i + u_i$ | y a-t-il un écart à capital égal ? |
+| droites libres | $y_i = \beta_0 + \beta_1x_i + \delta_0D_i + \delta_1D_ix_i + u_i$ | la relation elle-même change-t-elle ? |
+
+: Trois modèles pour deux groupes {tbl-colwidths="[22,44,34]"}
+
+Dans le dernier modèle, le produit $D_ix_i$ est un **terme d'interaction** (*interaction term*). Pour six observations, trois hors du groupe puis trois dans le groupe, la matrice est
+
+$$
+X = \begin{pmatrix}
+1 & x_1 & 0 & 0 \\
+1 & x_2 & 0 & 0 \\
+1 & x_3 & 0 & 0 \\
+1 & x_4 & 1 & x_4 \\
+1 & x_5 & 1 & x_5 \\
+1 & x_6 & 1 & x_6
+\end{pmatrix}
+\qquad
+\begin{array}{l}
+\text{colonne 1 : la constante} \\
+\text{colonne 2 : } x \\
+\text{colonne 3 : l'indicatrice } D \\
+\text{colonne 4 : l'interaction } D x
+\end{array}
+$$
+
+## Les hypothèses {#sec-07-hypotheses}
+
+Rien ne change dans H1 à H4 : une indicatrice est une variable explicative comme une autre. Deux points demandent de l'attention.
+
+| Hypothèse | Ce qu'il faut vérifier |
+|:---|:-------|
+| **H1** | les indicatrices ne doivent pas être liées exactement à la constante (piège ci-dessous) ; chaque groupe doit contenir assez d'observations |
+| **H2** | les groupes ne doivent pas différer, en moyenne, par des facteurs restés dans $u$ |
+| **H3** | la variance des erreurs doit être la même dans les deux groupes ; sinon, on utilise des écarts-types robustes |
+
+: Ce que les groupes ajoutent aux hypothèses {tbl-colwidths="[16,84]"}
+
+**Le piège des indicatrices** (*dummy variable trap*). Si l'on met une indicatrice pour l'Afrique, une autre pour le reste du monde *et* une constante, alors les deux indicatrices ont pour somme la colonne de 1. Les colonnes de $X$ sont liées, H1 est fausse, et $X'X$ n'est pas inversible. Avec $m$ catégories et une constante, on met donc $m - 1$ indicatrices. La catégorie omise est la **référence**. @suits1957 a décrit ce problème et ses solutions.
+
+## La méthode : des moyennes, puis des droites {#sec-07-methode}
+
+### Une indicatrice compare des moyennes
+
+::: {#prp-moyennes}
+## Régression sur des indicatrices
+
+On régresse $y$ sur une constante et les indicatrices $D_2, \dots, D_m$ de $m$ catégories non vides, la première servant de référence. Alors
+
+$$
+\hat\beta_0 = \bar y_1 , \qquad \hat\delta_g = \bar y_g - \bar y_1 \quad (g = 2, \dots, m) ,
+\tag{7.2}
+$$
+
+où $\bar y_g$ est la moyenne de $y$ dans la catégorie $g$.
+:::
+
+::: {.proof}
+Les colonnes $\mathbf 1, D_2, \dots, D_m$ engendrent le même espace que les $m$ indicatrices $D_1, \dots, D_m$, puisque $\mathbf 1 = D_1 + \dots + D_m$. La projection $\hat y$ est donc la même (chapitre 2). Avec les $m$ indicatrices sans constante, $X'X$ est diagonale, d'éléments $n_1, \dots, n_m$, et $X'y$ contient les sommes de chaque catégorie. Les coefficients sont donc les moyennes $\bar y_g$, et $\hat y_i = \bar y_g$ pour tout $i$ de la catégorie $g$. Dans l'écriture avec constante, $\hat\beta_0 = \bar y_1$ et $\hat\beta_0 + \hat\delta_g = \bar y_g$.
+:::
+
+**Changer de référence change les coefficients, pas le modèle.** Les valeurs ajustées, les résidus et le $R^2$ sont les mêmes. Seuls changent les écarts que l'on affiche.
+
+Pour tester si la catégorie compte, on teste **toutes** les indicatrices ensemble, par un test de Fisher à $m - 1$ contraintes. Tester chaque coefficient séparément dépend de la référence choisie.
+
+### Des droites parallèles, puis libres
+
+Dans le modèle additif
+
+$$
+y_i = \beta_0 + \beta_1x_i + \delta D_i + u_i ,
+\tag{7.3}
+$$
+
+les deux groupes ont la même pente $\beta_1$, et $\delta$ est l'écart vertical entre les deux droites. Il est le même pour toutes les valeurs de $x$. Dans le modèle avec interaction
+
+$$
+y_i = \beta_0 + \beta_1x_i + \delta_0D_i + \delta_1D_ix_i + u_i ,
+\tag{7.4}
+$$
+
+chaque groupe a sa droite :
+
+| Groupe | Ordonnée à l'origine | Pente |
+|:---|:--|:--|
+| référence, $D = 0$ | $\beta_0$ | $\beta_1$ |
+| groupe étudié, $D = 1$ | $\beta_0 + \delta_0$ | $\beta_1 + \delta_1$ |
+
+: Lire les quatre coefficients du modèle avec interaction
+
+L'écart entre les groupes dépend maintenant de $x$ :
+
+$$
+\text{écart}(x) = \delta_0 + \delta_1x .
+\tag{7.5}
+$$
+
+**Le coefficient $\delta_0$ n'est donc pas « l'écart entre les groupes ».** C'est l'écart en $x = 0$, un point souvent situé hors des données. Il faut calculer l'écart en des valeurs de $x$ qui ont un sens, avec sa variance :
+
+$$
+\widehat{\mathbb V}\big(\hat\delta_0 + \hat\delta_1x\big) = \widehat{\mathbb V}(\hat\delta_0) + x^2\,\widehat{\mathbb V}(\hat\delta_1) + 2x\,\widehat{\operatorname{Cov}}(\hat\delta_0, \hat\delta_1) .
+\tag{7.6}
+$$
+
+Cette règle est souvent oubliée, même dans des articles publiés ; @brambor2006 l'ont montré pour la science politique.
+
+### Un modèle avec interaction, ou deux régressions ?
+
+::: {#prp-separees}
+## Interaction complète et régressions séparées
+
+Le modèle (7.4) donne les mêmes droites que deux régressions séparées, une par groupe. Sa somme des carrés des résidus est la somme des deux.
+:::
+
+::: {.proof}
+Le critère se partage entre les groupes :
+$$
+S(b) = \sum_{D_i = 0}(y_i - b_0 - b_1x_i)^2 + \sum_{D_i = 1}\big(y_i - (b_0 + d_0) - (b_1 + d_1)x_i\big)^2 .
+$$
+Quand $(b_0, b_1, d_0, d_1)$ parcourt $\mathbb R^4$, le couple $(b_0, b_1)$ et le couple $(b_0 + d_0, b_1 + d_1)$ prennent toutes les valeurs, indépendamment l'un de l'autre. On minimise donc chaque somme séparément.
+:::
+
+L'avantage du modèle commun est qu'il permet de **tester** la différence. L'hypothèse « les deux groupes suivent la même droite » s'écrit $\delta_0 = \delta_1 = 0$. C'est le **test de Chow** [@chow1960], un test de Fisher à deux contraintes :
+
+$$
+F = \frac{(\text{SCR}_{\text{une droite}} - \text{SCR}_{\text{deux droites}})/2}{\text{SCR}_{\text{deux droites}}/(n - 4)} \sim F_{2,\,n-4} .
+\tag{7.7}
+$$
+
+Il suppose la même variance des erreurs dans les deux groupes.
+
+### Quand $y$ est un logarithme
+
+Si $y = \ln q$, passer de $D = 0$ à $D = 1$ multiplie $q$ par $e^{\delta}$. L'écart en pourcentage est donc
+
+$$
+100\,(e^{\delta} - 1) ,
+\tag{7.8}
+$$
+
+et non $100\,\delta$. Les deux nombres sont proches si $\delta$ est petit, très différents sinon. @halvorsen1980 ont signalé cette erreur dans une note de deux pages.
+
+## Le calcul à la main {#sec-07-main}
+
+Six ouvriers, **construits pour l'exercice** : trois n'ont pas suivi de formation ($D = 0$), trois l'ont suivie ($D = 1$). On note $x$ l'expérience, en années, et $y$ le nombre de pièces par heure.
+
+| Groupe | expérience $x$ | production $y$ | moyenne $\bar y$ |
+|:---|:--|:--|--:|
+| non formés | 1, 2, 3 | 2, 4, 3 | 3 |
+| formés | 1, 2, 3 | 4, 5, 9 | 6 |
+
+: Les données de l'exercice
+
+**Étape 1. La comparaison brute.** D'après (7.2), $\hat\beta_0 = 3$ et $\hat\delta = 6 - 3 = 3$. Les ouvriers formés produisent 3 pièces de plus par heure.
+
+**Étape 2. Les droites libres.** On fait une régression par groupe. Dans chacun, $\bar x = 2$ et $S_{xx} = 2$.
+
+- Non formés : $S_{xy} = (-1)(-1) + 0 + (1)(0) = 1$, donc la pente est 0,5 et l'ordonnée à l'origine $3 - 0{,}5 \times 2 = 2$.
+- Formés : $S_{xy} = (-1)(-2) + 0 + (1)(3) = 5$, donc la pente est 2,5 et l'ordonnée à l'origine $6 - 2{,}5 \times 2 = 1$.
+
+Les coefficients du modèle avec interaction s'en déduisent :
+$$
+\hat\beta_0 = 2 , \qquad \hat\beta_1 = 0{,}5 , \qquad \hat\delta_0 = 1 - 2 = -1 , \qquad \hat\delta_1 = 2{,}5 - 0{,}5 = 2 .
+$$
+
+**Étape 3. Lire l'écart.** $\hat\delta_0 = -1$ ne signifie pas que la formation fait perdre une pièce par heure. C'est l'écart pour un ouvrier *sans expérience*, et il n'y en a pas dans les données. D'après (7.5), l'écart est $-1 + 2x$ : 1 pièce après un an, 3 après deux ans, 5 après trois ans. **La formation rapporte davantage aux ouvriers expérimentés.**
+
+![Les six ouvriers. En trait plein, une droite par groupe ; en pointillé, deux droites de même pente.](../../commun/figures/formation){#fig-formation fig-alt="Deux groupes de trois points. La droite des ouvriers formés est beaucoup plus raide que celle des non formés. Les deux droites en pointillé sont parallèles." width=78%}
+
+**Étape 4. Les droites parallèles.** La pente commune utilise les écarts *à l'intérieur* de chaque groupe : $\hat\beta_1 = (1 + 5)/(2 + 2) = 1{,}5$. L'écart vertical est $\hat\delta = 3$, comme dans la comparaison brute, car les deux groupes ont la même expérience moyenne.
+
+**Étape 5. Les sommes de carrés.** Les résidus du modèle libre sont $(-0{,}5;\ 1;\ -0{,}5)$ et $(0{,}5;\ -1;\ 0{,}5)$. Donc $\text{SCR} = 1{,}5 + 1{,}5 = 3$, avec $6 - 4 = 2$ degrés de liberté. Le modèle à droites parallèles a une SCR de 7, et une seule droite pour tous donne 20,5.
+
+**Étape 6. Les tests.** On utilise les p-valeurs exactes du chapitre 6, valables pour deux degrés de liberté.
+
+- Les pentes sont-elles égales ? $F = \dfrac{(7 - 3)/1}{3/2} \approx 2{,}67$ et $p = 1 - \sqrt{\dfrac{2{,}67}{4{,}67}} \approx 0{,}24$.
+- Une seule droite suffit-elle (test de Chow) ? $F = \dfrac{(20{,}5 - 3)/2}{3/2} \approx 5{,}83$ et $p = \dfrac{1}{1 + 5{,}83} \approx 0{,}15$.
+
+**Lecture.** Le dessin est frappant, mais six ouvriers ne suffisent pas pour conclure.
+
+## La vérification dans trois langages {#sec-07-codes}
+
+On compare maintenant 41 pays d'Afrique et 103 autres pays en 2019 [@feenstra2015]. Les continents suivent la classification statistique des Nations unies. Les p-valeurs de Python et de Julia utilisent la formule du chapitre 6.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="indicatrices.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="indicatrices.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="indicatrices.jl"}
+:::
+:::
+
+`pente_afrique`, calculée avec l'interaction, et `pente_separee`, calculée sur les seuls pays africains, sont le même nombre, comme l'annonce la proposition.
+
+## L'interprétation économique {#sec-07-interpretation}
+
+| Modèle | Écart, Afrique moins reste du monde | Écart-type |
+|:----|--:|--:|
+| comparaison brute | −1,49 | 0,17 |
+| à capital par travailleur égal | 0,08 | 0,10 |
+
+: L'écart de production par travailleur, en logarithmes {tbl-colwidths="[42,38,20]"}
+
+- **L'écart brut est immense.** $e^{-1{,}49} - 1 = -0{,}775$ : la production par travailleur est en moyenne inférieure de **78 %**, au sens de la moyenne géométrique. Lire directement $-149\ \%$ n'aurait aucun sens.
+- **À capital égal, il disparaît.** L'écart devient légèrement positif, environ 8 %, et n'est pas distinguable de zéro ($p = 0{,}39$).
+- **La relation est-elle la même ?** Le test de Chow donne $F = 1{,}39$ et $p = 0{,}25$. On ne rejette pas l'hypothèse d'une seule droite pour tous les pays.
+
+![Production et capital par travailleur dans 144 pays. Les deux droites sont presque confondues ; ce sont les positions le long de la droite qui diffèrent.](../../commun/figures/afrique){#fig-afrique fig-alt="Nuage de 144 pays. Les pays d'Afrique sont en bas à gauche, les autres en haut à droite. Deux droites presque superposées." width=92%}
+
+**Les données sont donc compatibles avec la seconde explication.** Rien n'indique que les pays africains suivent une autre droite ; ce qui les distingue nettement, c'est leur position, plus bas le long de la droite. L'Algérie, avec le capital par travailleur le plus élevé des 41 pays, se trouve d'ailleurs au milieu des autres pays du monde.
+
+Le modèle avec interaction demande plus de soin. On y lit $\hat\delta_0 = 0{,}47$ et $\hat\delta_1 = -0{,}10$. Le premier nombre est l'écart pour $\ln(\text{capital}) = 0$, soit 1 000 dollars par travailleur : aucun pays n'est aussi peu équipé. Au capital moyen des pays africains, l'écart est de 0,15, avec un écart-type de 0,11.
+
+Enfin, avec cinq continents au lieu de deux groupes, le test joint des quatre indicatrices donne $F = 28{,}8$ : les moyennes brutes diffèrent très nettement d'un continent à l'autre.
+
+## Les limites {#sec-07-limites}
+
+1. **Un continent n'est pas une cause.** L'indicatrice résume tout ce qui distingue les groupes : histoire, institutions, géographie, prix. Elle signale un écart à expliquer ; elle ne l'explique pas.
+2. **La question se déplace.** Dire que l'écart suit le capital ne dit pas pourquoi le capital est plus faible. De plus, le capital dépend lui-même de la production : H2 est discutable.
+3. **Un groupe cache ses différences.** Les 41 pays africains sont très divers. Une moyenne de groupe ne décrit aucun d'eux.
+4. **Ne pas rejeter n'est pas prouver.** Le test de Chow ne démontre pas que les deux droites sont identiques. Il dit que ces données ne permettent pas de les distinguer.
+5. **On ne code pas une catégorie par 1, 2, 3.** Une variable « continent » numérotée supposerait que l'écart entre 1 et 2 est le même qu'entre 2 et 3. Cela n'a pas de sens.
+
+## Exercices {#sec-07-exercices}
+
+::: {#exr-reference}
+## Application
+
+Dans l'exemple des ouvriers, on prend les formés comme référence, avec l'indicatrice $D^* = 1 - D$. Donner les quatre coefficients du modèle avec interaction. Que devient la SCR ?
+:::
+
+::: {#exr-pourcent}
+## Application
+
+Dans une régression du logarithme du salaire, le coefficient d'une indicatrice est 0,05, puis 0,40, puis $-0{,}70$. Calculer l'écart exact en pourcentage dans chaque cas, et le comparer à $100\,\delta$.
+:::
+
+::: {#exr-centrer}
+## Application
+
+Toujours avec les ouvriers, on remplace $x$ par $x - 2$ dans le modèle avec interaction. Que deviennent $\hat\delta_0$ et $\hat\delta_1$ ? Pourquoi ce changement rend-il les résultats plus faciles à lire ? Calculer l'écart-type estimé du nouveau $\hat\delta_0$.
+:::
+
+::: {#exr-double}
+## Avancé : la double différence
+
+Un programme est lancé dans une région A, pas dans une région B. Le revenu moyen passe de 11 à 16 dans la région A, et de 10 à 12 dans la région B. On régresse le revenu sur une indicatrice de la région A, une indicatrice de la période « après », et leur produit. Donner les quatre coefficients. Que mesure l'interaction, et sous quelle condition est-ce l'effet du programme ?
+:::
+
+::: {#exr-intra}
+## Avancé : l'estimateur intra-groupe
+
+Dans le modèle $y_i = \beta_1x_i + \sum_g \alpha_gD_{ig} + u_i$, avec une indicatrice par groupe et sans constante, montrer avec le théorème de Frisch-Waugh-Lovell que $\hat\beta_1$ est la pente de la régression des écarts aux moyennes de groupe. Vérifier avec les ouvriers.
+:::
+
+## Corrigés {#sec-07-corriges}
+
+**@Exr-reference.** La référence est maintenant la droite des formés : $\hat\beta_0^* = 1$ et $\hat\beta_1^* = 2{,}5$. Les écarts changent de signe : $\hat\delta_0^* = 1$ et $\hat\delta_1^* = -2$. Les droites sont les mêmes, donc la SCR reste égale à 3.
+
+**@Exr-pourcent.** $e^{0{,}05} - 1 \approx 5{,}1\ \%$, proche de 5 %. $e^{0{,}40} - 1 \approx 49{,}2\ \%$, et non 40 %. $e^{-0{,}70} - 1 \approx -50{,}3\ \%$, et non $-70\ \%$. L'approximation n'est bonne que pour de petits coefficients.
+
+**@Exr-centrer.** La pente ne change pas : $\hat\delta_1 = 2$. Le nouveau $\hat\delta_0$ est l'écart en $x = 2$, soit $-1 + 2 \times 2 = 3$. On lit donc directement l'écart pour un ouvrier d'expérience moyenne. En ce point, cet écart est la différence des deux moyennes de groupe. Sa variance estimée est $s^2(1/3 + 1/3) = 1{,}5 \times 2/3 = 1$, donc son écart-type est 1, contre 2,65 pour l'écart en $x = 0$.
+
+**@Exr-double.** La constante est le revenu de B avant : 10. L'indicatrice de A a pour coefficient $11 - 10 = 1$, celle de la période $12 - 10 = 2$. L'interaction est $(16 - 11) - (12 - 10) = 3$ : c'est la **double différence** (*difference in differences*). Elle mesure l'effet du programme si, sans lui, le revenu de A aurait augmenté autant que celui de B. Cette condition de tendances parallèles ne se vérifie pas avec ces quatre nombres. Elle est étudiée dans le volume H-CAU.
+
+**@Exr-intra.** On applique le théorème avec $X_1 = (D_1 \cdots D_m)$. Le projecteur $M_1$ retire à chaque variable sa projection sur les indicatrices, c'est-à-dire sa moyenne de groupe, d'après (7.2). Donc $\hat\beta_1 = \sum(x_i - \bar x_{g(i)})(y_i - \bar y_{g(i)})/\sum(x_i - \bar x_{g(i)})^2$. Pour les ouvriers, on trouve $(1 + 5)/(2 + 2) = 1{,}5$, la pente commune de l'étape 4. C'est l'estimateur à effets fixes des données de panel (volume E-STA).
+
+## Synthèse {#sec-07-synthese}
+
+| Idée | Écriture | Condition |
+|:----|:----|:--|
+| Une indicatrice compare des moyennes | $\hat\delta_g = \bar y_g - \bar y_1$ | catégories non vides |
+| Une catégorie sert de référence | $m - 1$ indicatrices et une constante | H1 |
+| L'interaction change la pente | $\text{écart}(x) = \delta_0 + \delta_1x$ | modèle (7.4) |
+| Une seule droite pour tous ? | test de Chow | H1 à H4 |
+| Avec un logarithme | $100(e^\delta - 1)$ % | $y = \ln q$ |
+
+: Ce qu'il faut retenir, et sous quelle condition {tbl-colwidths="[42,36,22]"}

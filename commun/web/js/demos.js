@@ -189,6 +189,33 @@
       vide(); tire(200); trace();
     },
 
+    /* 144 pays, deux groupes, trois modèles emboîtés */
+    groupes(fig) {
+      const P = window.PAYS, W = 560, H = 370, g = 40, b = 44, x0 = 0.6, x1 = 7.2, y0 = -0.8, y1 = 6, px = x => g + (x - x0) / (x1 - x0) * (W - g - 8), py = y => H - b - (y - y0) / (y1 - y0) * (H - b - 10);
+      const svg = cadre(fig, W, H, "Nuage de 144 pays, logarithme du capital par travailleur en abscisse, logarithme de la production par travailleur en ordonnée, avec une ou deux droites");
+      for (let k = 1; k <= 7; k++) { el("line", { x1: px(k), x2: px(k), y1: 10, y2: H - b, class: "grille" }, svg); txt(svg, px(k), H - b + 18, String(k), { "text-anchor": "middle" }); }
+      for (let k = 0; k <= 6; k += 2) { el("line", { x1: g, x2: W - 8, y1: py(k), y2: py(k), class: "grille" }, svg); txt(svg, g - 6, py(k) + 4, String(k), { "text-anchor": "end" }); }
+      txt(svg, W - 8, H - 6, "ln(capital par travailleur)", { "text-anchor": "end" }); txt(svg, g + 6, 22, "ln(production par travailleur)");
+      [0, 1].forEach(a => { const G = el("g", { class: "groupe" + a }, svg); P.filter(p => p[2] === a).forEach(p => el("circle", { cx: px(p[0]).toFixed(1), cy: py(p[1]).toFixed(1), r: a ? 4 : 3.2 }, G)); });
+      const L = [0, 1].map(a => el("line", { class: "d" + a }, svg));
+      const moy = Q => { const n = Q.length, mx = Q.reduce((s, p) => s + p[0], 0) / n, my = Q.reduce((s, p) => s + p[1], 0) / n; let xx = 0, xy = 0, yy = 0; Q.forEach(p => { xx += (p[0] - mx) ** 2; xy += (p[0] - mx) * (p[1] - my); yy += (p[1] - my) ** 2; }); return { mx, my, xx, xy, yy, a: Math.min(...Q.map(p => p[0])), z: Math.max(...Q.map(p => p[0])) }; };
+      const T = moy(P), R = [0, 1].map(a => moy(P.filter(p => p[2] === a))), n = P.length;
+      const scr = [T.yy - T.xy ** 2 / T.xx, R[0].yy + R[1].yy - (R[0].xy + R[1].xy) ** 2 / (R[0].xx + R[1].xx), R[0].yy - R[0].xy ** 2 / R[0].xx + R[1].yy - R[1].xy ** 2 / R[1].xx];
+      const com = (R[0].xy + R[1].xy) / (R[0].xx + R[1].xx), M = [[T.xy / T.xx, T.xy / T.xx], [com, com], [R[0].xy / R[0].xx, R[1].xy / R[1].xx]];
+      const d = commandes(fig), B = ["Une seule droite", "Droites parallèles", "Droites libres"].map((nom, m) => bouton(d, nom, () => trace(m))), o = sortie(d);
+      function trace(m) {
+        B.forEach((q, i) => q.setAttribute("aria-pressed", i === m));
+        L.forEach((l, a) => { const c = m ? R[a] : T, f = x => c.my + M[m][a] * (x - c.mx), u = R[a].a, w = R[a].z; Object.entries({ x1: px(u), x2: px(w), y1: py(f(u)), y2: py(f(w)) }).forEach(([k, v]) => l.setAttribute(k, v)); });
+        const base = `Somme des carrés des résidus : ${fr(scr[m], 2)}. `;
+        if (m === 0) o.textContent = base + `Pente commune : ${fr(M[0][0], 3)}.`;
+        else {
+          const q = m, nu = n - 2 - q, F = (scr[0] - scr[m]) / q / (scr[m] / nu);
+          o.textContent = base + (m === 1 ? `Pente ${fr(com, 3)} ; écart de l'Afrique à capital égal : ${fr(R[1].my - com * R[1].mx - R[0].my + com * R[0].mx, 3)}. ` : `Pentes : ${fr(M[2][1], 3)} en Afrique, ${fr(M[2][0], 3)} ailleurs. `) + `Test contre une seule droite : F = ${fr(F, 2)}, ${pv(queue(F, q, nu))}.`;
+        }
+      }
+      trace(2);
+    },
+
     /* calculateur de Student : t, p-valeur bilatérale, intervalle */
     student(fig) {
       const W = 560, H = 250, b = 32, M = 6, px = t => (t + M) / (2 * M) * W;
