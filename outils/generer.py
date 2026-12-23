@@ -3,7 +3,7 @@
 Ne modifiez pas les fichiers générés (_gen_*.qmd, bibliotheques/, catalogue.qmd, gouvernance/suivi.qmd) :
 modifiez le registre, puis relancez ce script.
 """
-import collections, html, json, math, pathlib, re, tomllib
+import collections, html, json, math, pathlib, tomllib, unicodedata
 
 racine = pathlib.Path(__file__).resolve().parent.parent
 NOTE = "<!-- Fichier généré par outils/generer.py : ne pas modifier à la main. -->\n"
@@ -201,6 +201,14 @@ $("nb").textContent=n+(n>1?" ressources":" ressource");$("vide").hidden=n>0}}
 ```
 ''')
 
+# ---------------------------------------------------------------- glossaire
+G = lire("glossaire")["terme"]
+cle = lambda x: "".join(c for c in unicodedata.normalize("NFD", x.lower()) if not unicodedata.combining(c))
+g = f'---\ntitle: "Glossaire français-anglais"\nsubtitle: "{len(G)} termes. Chacun renvoie au volume qui le traite."\ntoc: false\n---\n\n{NOTE}\n'
+for t in sorted(G, key=lambda t: cle(t["fr"])):
+    g += f"**{t['fr']}** (*{t['en']}*)\n: {t['definition']} [{t['volume']}](bibliotheques/{t['volume'][0].lower()}.qmd#{t['volume'].lower()})\n\n"
+ecrire("glossaire.qmd", g)
+
 # ---------------------------------------------------------------- suivi
 oui = lambda x: "fait" if x else "**à faire**"
 st = collections.Counter(v["statut"] for v in V.values())
@@ -212,7 +220,7 @@ s += f"\n## Ce qui est en cours et ce qui reste\n\n"
 s += tableau(["Statut", "Volumes"], [(k, n) for k, n in st.items()], [60, 40], "Volumes par statut")
 s += f"\nChapitres rédigés dans ce dépôt : **1 sur {total}**. Chapitres validés par un relecteur : **0**.\n\n"
 s += "## Ce qui nécessite une vérification\n\nLes ressources en « Première version » attendent une relecture ligne à ligne par un spécialiste.\n\n"
-s += "## Prochaines étapes\n\n1. Accepter ou amender les décisions DEC-001 à DEC-010.\n2. Choisir la licence.\n3. Sauvegarder les sources des manuels existants dans un dépôt.\n4. Ouvrir le volume pilote D-REG.\n"
+s += (racine / "gouvernance/_etapes.md").read_text(encoding="utf-8")
 ecrire("gouvernance/suivi.qmd", s)
 
 # ---------------------------------------------------------------- figures TikZ

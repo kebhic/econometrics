@@ -1,10 +1,13 @@
 """Contrôle la cohérence des registres. Code de sortie 1 à la première incohérence."""
 import graphlib, pathlib, re, sys, tomllib
 
+from executer_codes import egal, nombres
+
 racine = pathlib.Path(__file__).resolve().parent.parent
 NIVEAUX = ["L1", "L2", "L3", "M1", "M2", "D", "R"]
 STATUTS = {"Planifié", "En préparation", "Première version", "En révision scientifique", "Validé", "Publié", "À actualiser"}
 
+SECTIONS = ["probleme", "modele", "hypotheses", "methode", "main", "codes", "interpretation", "limites", "exercices", "corriges", "synthese"]
 
 def lire(nom):
     with open(racine / "registre" / f"{nom}.toml", "rb") as f:
@@ -59,6 +62,26 @@ def main():
         for c in re.findall(r"(?<![\w.])@([a-z]+\d{4}[a-z]?|github\w+|zenodo|colab)\b", f.read_text(encoding="utf-8")):
             if c not in cles:
                 err.append(f"{f.name} : citation @{c} absente")
+
+    for t in lire("glossaire")["terme"]:
+        if t["volume"] not in V:
+            err.append(f"glossaire : {t['fr']} renvoie à {t['volume']}")
+
+    # plan imposé d'un chapitre : les onze sections, dans l'ordre (le calcul à la main avant le code)
+    for f in racine.glob("manuels/*/chapitres/_*.qmd"):
+        vus = [i for i in re.findall(r"\{#sec-([a-z]+)", f.read_text(encoding="utf-8")) if i in SECTIONS]
+        if vus != SECTIONS:
+            err.append(f"{f.parent.parent.name}/{f.name} : sections {vus}, attendu {SECTIONS}")
+
+    # les sorties enregistrées des langages concordent
+    for dos in racine.glob("manuels/*/code/sorties"):
+        fam = {}
+        for f in dos.glob("*.txt"):
+            fam.setdefault(f.name.split(".")[0], []).append(nombres(f.read_text(encoding="utf-8")))
+        for nom, res in fam.items():
+            for r in res[1:]:
+                if r.keys() != res[0].keys() or not all(egal(r[c], res[0][c]) for c in r):
+                    err.append(f"{dos.parent.parent.name}/{nom} : les sorties enregistrées divergent")
 
     print(f"{len(B)} bibliothèques, {len(V)} volumes, {sum(len(v['chapitres']) for v in V.values())} chapitres, "
           f"{len(M)} modules, {len(R)} ressources, {len(cles)} références")

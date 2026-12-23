@@ -24,6 +24,11 @@ def nombres(texte):
     return r
 
 
+def egal(v, w):
+    """Égalité à TOL près ; une quantité théoriquement nulle se compare à zéro, pas en écart relatif."""
+    return abs(v) < TOL and abs(w) < TOL or math.isclose(v, w, rel_tol=TOL)
+
+
 def main(volume):
     dossier = racine / "manuels" / volume / "code"
     sorties = dossier / "sorties"
@@ -50,9 +55,7 @@ def main(volume):
         for l, val in langs.items():
             for cle, v in ref.items():
                 w = val.get(cle, math.nan)
-                # une quantité théoriquement nulle se compare à zéro, pas en écart relatif
-                ok = abs(v) < TOL and abs(w) < TOL or math.isclose(v, w, rel_tol=TOL)
-                if not ok:
+                if not egal(v, w):
                     print(f"  ÉCART    {nom} {cle} : {ref_l}={v} {l}={w}")
                     echec = True
         print(f"  concordance {nom} : {len(langs)} langages, {len(ref)} quantités, tolérance {TOL:g} ->",

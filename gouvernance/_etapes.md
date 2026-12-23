@@ -1,0 +1,16 @@
+## Où en sont les étapes
+
+| Étape | État |
+|:-----|:------|
+| 0. Conception | achevée ; décisions acceptées le 23 décembre 2026 |
+| 1. Infrastructure | outils, charte éditoriale, glossaire et carnets faits ; sauvegarde des anciennes sources et compilation par une personne extérieure **à faire** |
+| 2. Volume pilote D-REG | un chapitre sur huit en première version |
+
+: Avancement des étapes {tbl-colwidths="[30,70]"}
+
+## Prochaines étapes
+
+1. Choisir la licence.
+2. Sauvegarder les sources des manuels existants dans un dépôt privé.
+3. Faire compiler le dépôt par une personne extérieure, sous Windows.
+4. Relire le chapitre 2 de D-REG, puis rédiger les sept autres.

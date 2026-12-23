@@ -17,8 +17,8 @@ Il faut [Quarto](https://quarto.org) 1.9 ou plus récent. Les PDF demandent auss
 | le site seul | `quarto render` |
 | le site, avec aperçu | `quarto preview` |
 | le manuel spécimen | `cd manuels/d-reg` puis `quarto render --to pdf` |
-| le Beamer clair | `cd manuels/d-reg/beamer` puis `quarto render 02-projection.qmd --profile clair` |
-| le Beamer sombre | même dossier, `--profile sombre` |
+| le Beamer clair | `cd manuels/d-reg/beamer` puis `quarto render 02-projection.qmd --profile clair --output clair.pdf` |
+| le Beamer sombre | même dossier, `--profile sombre --output sombre.pdf` |
 | le dossier fondateur | `cd dossier` puis `quarto render dossier-fondateur.qmd` |
 | tout, avec contrôles | `python outils/construire.py` |
 | les calculs dans les trois langages | `python outils/executer_codes.py d-reg` |
@@ -26,6 +26,14 @@ Il faut [Quarto](https://quarto.org) 1.9 ou plus récent. Les PDF demandent auss
 Les polices Libertinus sont utilisées si elles sont installées ; sinon, les PDF emploient Latin Modern.
 
 Les figures sont des sources TikZ, dans `commun/figures/src/`. Pour en modifier une, compilez-la avec LuaLaTeX depuis ce dossier, puis remplacez le PDF et le SVG dans `commun/figures/`.
+
+## Ouvrir un volume
+
+`python outils/nouveau_volume.py A-ALG 5` crée le dossier du volume A-ALG et prépare son chapitre 5, avec les onze sections imposées par la charte éditoriale.
+
+## Sauvegarder d'anciennes sources
+
+`python outils/sauvegarder_sources.py ORIGINE DESTINATION` montre ce qui serait copié ; ajoutez `--copier` pour le faire. Le résultat est à versionner dans un dépôt privé.
 
 ## Publier
 
