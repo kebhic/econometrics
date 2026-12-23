@@ -1,0 +1,14 @@
+\input{preambule}
+\begin{document}
+\begin{tikzpicture}
+\pgfplotsset{every axis/.append style={height=7.2cm,axis lines=left,tick align=outside,ticklabel style={font=\small},label style={font=\small},title style={font=\small\bfseries},ymajorgrids,grid style={encre!10},/pgf/number format/use comma}}
+\begin{axis}[name=g,width=8.8cm,title={Effet du PIB initial},ylabel={Effet et intervalle à 95 \%},xmin=.5,xmax=4.6,ymin=-.085,ymax=.065,xtick={1,2,3,4},xticklabels={aucun,BIC,double,les 60},xlabel={Contrôles},scaled y ticks=false,ytick={-.08,-.04,0,.04},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+\addplot[encre,line width=.8pt,domain=.5:4.6,samples=2]{0};
+\addplot[only marks,mark=*,mark size=2.6pt,bouteille,error bars/.cd,y dir=both,y explicit,error bar style={line width=1.2pt}] coordinates {(1,.001317) +- (0,.010764) (2,-.03716) +- (0,.025746) (3,-.041886) +- (0,.036432) (4,-.009378) +- (0,.061234)};
+\end{axis}
+\begin{axis}[at={(g.east)},anchor=west,xshift=2cm,width=8.4cm,title={Fausses alarmes dans du bruit pur},ylabel={\% des essais},ybar,bar width=30pt,xmin=.4,xmax=3.6,ymin=0,ymax=80,xtick={1,2,3},xticklabels={meilleure,BIC,deux moitiés},nodes near coords,nodes near coords style={font=\small,color=encre}]
+\addplot[area legend,fill=bouteille,draw=bouteille] coordinates {(1,65)(2,53)(3,3)};
+\draw[draw=cinabre,dashed,line width=1.2pt] (axis cs:.4,5)--(axis cs:3.6,5);\node[cinabre,font=\small,anchor=south east] at (axis cs:3.62,12){5 \% attendus};
+\end{axis}
+\end{tikzpicture}
+\end{document}

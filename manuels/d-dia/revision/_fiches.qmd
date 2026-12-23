@@ -228,3 +228,39 @@ $$
 
 **Réponse.** $h_{ii} = 0{,}1 + 0{,}6 = 0{,}7$. La pente devient $0{,}5 - \frac{6}{60}\times\frac{1}{0{,}3} \approx 0{,}17$.
 :::
+
+## 8. Sélection de modèles et inférence après sélection {#fiche-08}
+
+**La question.** On a essayé beaucoup de modèles avant de garder le dernier. Que valent ses tests ?
+
+**L'idée.** Les tests supposent un modèle fixé d'avance. Chercher, c'est multiplier les fausses alarmes.
+
+$$
+\text{BIC} = n\ln\tfrac{\text{SCR}}{n} + k\ln n \qquad\quad
+\text{au moins une fausse alarme} : \ 1 - 0{,}95^m \qquad\quad
+\text{Bonferroni} : \ \tfrac{\alpha}{m}
+$$
+
+$$
+\text{Holm} : \ p_{(i)} \leq \tfrac{\alpha}{m - i + 1} \qquad\quad
+\text{Benjamini et Hochberg} : \ p_{(j)} \leq \tfrac{j\alpha}{m} \qquad\quad
+\text{lasso} : \ \max(|a| - \lambda, 0)
+$$
+
+**À savoir faire**
+
+- Comparer deux modèles par l'AIC et le BIC.
+- Corriger une liste de p-valeurs de trois façons.
+- Expliquer la double sélection : pour $y$, puis pour $d$.
+
+**L'exemple.** 0,004, 0,011, 0,020, 0,038 et 0,30 : Bonferroni 1, Holm 2, Benjamini et Hochberg 4.
+
+**Ce qu'il faut vérifier.** Combien de modèles a-t-on essayés ? Est-ce écrit ?
+
+**Le piège.** Tester une variable que le critère vient de choisir : la réponse est connue d'avance.
+
+::: {.a-refaire}
+**À refaire sans regarder.** Trois p-valeurs : 0,012, 0,024 et 0,20. Que gardent Bonferroni, Holm, et Benjamini et Hochberg, à 5 % ?
+
+**Réponse.** Bonferroni (seuil 0,0167) : la première. Holm (0,0167, puis 0,025) : les deux premières. Benjamini et Hochberg (0,0167, 0,033, 0,05) : les deux premières.
+:::

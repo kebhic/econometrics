@@ -228,6 +228,42 @@
       trace(2);
     },
 
+    /* recherche : loi exacte du plus grand |t| parmi m tests indépendants sans aucun effet */
+    recherche(fig) {
+      const W = 560, H = 280, b = 40, A = 5, px = v => 14 + v / A * (W - 28), svg = cadre(fig, W, H, "Densité du plus grand t en valeur absolue quand on essaie plusieurs variables inutiles ; la partie au-delà du seuil habituel est colorée");
+      for (let k = 0; k <= A; k++) txt(svg, px(k), H - b + 18, fr(k, 0), { "text-anchor": "middle" }); txt(svg, W - 14, H - 4, "plus grand |t| trouvé", { "text-anchor": "end" });
+      const r = el("path", { class: "rejet" }, svg), c = el("path", { class: "courbe" }, svg); el("line", { x1: 0, x2: W, y1: H - b, y2: H - b, class: "axe" }, svg); const s = el("line", { y1: 14, y2: H - b, class: "vrai" }, svg);
+      const d = commandes(fig); let m = 20, n = 90;
+      curseur(d, "Variables essayées", 1, 100, 1, 20, 0, v => { m = v; trace(); }); curseur(d, "Nombre d'observations", 10, 300, 5, 90, 0, v => { n = v; trace(); });
+      const o = sortie(d);
+      function trace() {
+        const nu = n - 2, t0 = Math.sqrt(critique(0.05, 1, nu)), tb = Math.sqrt(critique(0.05 / m, 1, nu)), F = t => Math.pow(1 - queue(t * t, 1, nu), m), T = Array.from({ length: 101 }, (_, i) => i * A / 100), C = T.map(F), f = T.map((_, i) => i ? (C[i] - C[i - 1]) : 0).map((v, i, a) => (v + (a[i + 1] || 0)) / 2), M = Math.max(...f), py = v => H - b - v / M * (H - b - 16);
+        f[0] = m === 1 ? f[1] : f[0]; c.setAttribute("d", chemin(T.map((t, i) => [px(t), py(f[i])])));
+        const i0 = T.findIndex(t => t >= t0), y0 = f[i0 - 1] + (f[i0] - f[i0 - 1]) * (t0 - T[i0 - 1]) / (T[i0] - T[i0 - 1]);
+        r.setAttribute("d", chemin([[px(t0), py(0)], [px(t0), py(y0)]].concat(T.slice(i0).map((t, i) => [px(t), py(f[i0 + i])]), [[px(A), py(0)]])) + "Z"); s.setAttribute("x1", px(t0)); s.setAttribute("x2", px(t0));
+        o.textContent = `Aucune variable n'a d'effet. Pourtant, ${m > 1 ? `la meilleure des ${m}` : "la variable essayée"} paraît significative à 5\u00a0% (|t| > ${fr(t0, 2)}) avec une probabilité de ${fr(100 * (1 - F(t0)), 0)}\u00a0%. En moyenne, ${fr(0.05 * m, 1)} variable${0.05 * m >= 2 ? "s paraissent significatives" : " paraît significative"}. Le seuil de Bonferroni serait ${fr(tb, 2)}.`;
+      }
+      trace();
+    },
+
+    /* corrections de tests multiples sur les p-valeurs de l'utilisateur */
+    multiples(fig) {
+      const d = commandes(fig), l = document.createElement("label"), s = document.createElement("span"), T = document.createElement("textarea"); l.className = "zone"; s.textContent = "Vos p-valeurs : une par ligne (un nom peut la précéder)";
+      T.rows = 6; T.spellcheck = false; T.value = "A 0,004\nB 0,011\nC 0,020\nD 0,038\nE 0,30"; l.append(s, T); d.appendChild(l); T.addEventListener("input", () => trace());
+      let niveau = champ(d, "Niveau (%)", "5", v => { niveau = v; trace(); }); const o = sortie(d), boite = document.createElement("div"); boite.className = "tableau-diagnostic"; boite.tabIndex = 0; boite.setAttribute("role", "region"); boite.setAttribute("aria-label", "Résultats gardés par chaque méthode"); d.appendChild(boite);
+      function trace() {
+        const L = []; let ignorees = 0; boite.replaceChildren();
+        T.value.split(/\r?\n/).forEach((ligne, i) => { if (!ligne.trim()) return; const c = ligne.trim().split(/[;\s]+/), p = lireNombre(c[c.length - 1]); if (p >= 0 && p <= 1) L.push([c.length > 1 ? c.slice(0, -1).join(" ") : "ligne " + (i + 1), p]); else ignorees++; });
+        const m = L.length, a = niveau / 100, e = 1e-12; if (!m || !(a > 0 && a < 1)) { o.textContent = "Entrez au moins une p-valeur entre 0 et 1, et un niveau entre 0 et 100\u00a0%."; return; }
+        L.sort((u, v) => u[1] - v[1]); let H = 0; while (H < m && L[H][1] <= a / (m - H) + e) H++; let B = 0; L.forEach((u, i) => { if (u[1] <= (i + 1) * a / m + e) B = i + 1; });
+        const brut = L.filter(u => u[1] <= a + e).length, bon = L.filter(u => u[1] <= a / m + e).length, tab = document.createElement("table"), cap = document.createElement("caption"), th = document.createElement("thead"), tb = document.createElement("tbody");
+        const rang = (v, tete) => { const r = document.createElement("tr"); v.forEach((u, i) => { const c = document.createElement(tete || !i ? "th" : "td"); if (tete) c.scope = "col"; else if (!i) c.scope = "row"; c.textContent = u; r.appendChild(c); }); return r; };
+        cap.textContent = "Résultats gardés, de la plus petite p-valeur à la plus grande"; th.appendChild(rang(["Test", "p-valeur", "Bonferroni", "Holm", "Benjamini et Hochberg"], true)); L.slice(0, 200).forEach((u, i) => tb.appendChild(rang([u[0], fr(u[1], u[1] < 0.001 ? 5 : 3), i < bon ? "oui" : "non", i < H ? "oui" : "non", i < B ? "oui" : "non"]))); tab.append(cap, th, tb); boite.appendChild(tab);
+        o.textContent = `${m} test${m > 1 ? "s" : ""}${ignorees ? `, ${ignorees} ligne${ignorees > 1 ? "s ignorées" : " ignorée"}` : ""}. Sans correction, ${brut} résultat${brut > 1 ? "s" : ""} à ${fr(niveau, niveau % 1 ? 1 : 0)}\u00a0%. Après correction : Bonferroni ${bon}, Holm ${H}, Benjamini et Hochberg ${B}.`;
+      }
+      trace();
+    },
+
     /* un point que l'on déplace : levier, résidu studentisé, distance de Cook, droites avec, sans, et résistante */
     levier(fig) {
       const F = [[1, 1.9], [1.6, 1.5], [2.1, 2.4], [2.7, 2], [3.2, 2.9], [3.6, 2.4], [4.1, 3.3], [4.7, 3.1], [5.2, 3.9], [5.8, 3.6], [6.3, 4.4], [6.9, 4.1]], W = 560, H = 360, g = 40, b = 40, px = v => g + v / 15 * (W - g - 10), py = v => H - b - v / 10 * (H - b - 10);

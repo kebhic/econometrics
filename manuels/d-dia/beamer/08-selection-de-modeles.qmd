@@ -1,0 +1,118 @@
+---
+title: "Sélection de modèles et inférence après sélection"
+subtitle: "D-DIA, chapitre 8, Licence 3 et Master 1"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## La question
+
+Les pays pauvres rattrapent-ils les pays riches ?
+
+Nous avons 90 pays. Et 60 variables possibles.
+
+\cle{Quelles variables faut-il choisir ?}
+
+## La tentation
+
+- On essaie vingt modèles.
+- On garde le plus beau.
+- On publie son résultat.
+
+\cle{Que vaut ce résultat ?}
+
+## Une expérience
+
+On remplace la croissance par du hasard pur.
+
+On garde la meilleure des 60 variables.
+
+Elle paraît significative dans 65 % des cas.
+
+\cle{Pourtant, il n'y a rien à trouver.}
+
+## Pourquoi ?
+
+Un test se trompe une fois sur vingt.
+
+$$1 - 0{,}95^{m}$$
+
+Avec dix tests, on arrive déjà à 40 %.
+
+\cle{Plus on cherche, plus on trouve du faux.}
+
+## Corriger
+
+Cinq tests : 0,004 ; 0,011 ; 0,020 ; 0,038 ; 0,30.
+
+| Méthode | résultats gardés |
+|:--|--:|
+| aucune correction | 4 |
+| Bonferroni | 1 |
+| Holm | 2 |
+| Benjamini et Hochberg | 4 |
+
+\cle{Chaque méthode fait une promesse différente.}
+
+## Un critère est un test
+
+L'AIC garde une variable si son $t$ dépasse 1,4.
+
+Le BIC demande un peu plus de 2.
+
+\cle{On ne teste pas une seconde fois ce que l'on a déjà choisi.}
+
+## Le lasso
+
+On fait payer chaque coefficient.
+
+Les petits coefficients deviennent **zéro**.
+
+Avec un prix de 0,3 : 0,8 devient 0,5, et 0,2 devient 0.
+
+\cle{Le lasso choisit et estime en même temps.}
+
+## Choisir deux fois
+
+- On choisit ce qui explique la **croissance**.
+- On choisit ce qui explique le **PIB de départ**.
+- On garde toutes ces variables.
+
+\cle{Ainsi, on n'oublie pas une variable importante.}
+
+## Le résultat
+
+| Contrôles | effet du PIB initial |
+|:--|--:|
+| aucun | $+0{,}001$ |
+| double sélection | $-0{,}042$ |
+| les 60 variables | $-0{,}009$ |
+
+\cle{Entre pays semblables, les plus pauvres ont crû plus vite.}
+
+## Une solution simple
+
+On coupe les données en deux.
+
+On choisit sur la première moitié. On teste sur la seconde.
+
+Fausses alarmes : 3 %.
+
+\cle{Les données qui choisissent ne doivent pas juger.}
+
+## Ce qu'il faut retenir
+
+- On écrit la question avant de regarder les résultats.
+- On dit combien de modèles on a essayés.
+- On corrige, ou on garde des données pour vérifier.
+
+\cle{Un résultat vaut ce que vaut la recherche qui l'a produit.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Barro et Lee (1994), distribuées avec le package R hdm.}

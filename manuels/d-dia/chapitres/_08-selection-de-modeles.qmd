@@ -1,0 +1,340 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- comparer des modèles avec un critère, et dire ce que ce critère fait vraiment ;
+- mesurer combien de faux résultats produit une longue recherche ;
+- corriger des tests multiples ;
+- estimer un effet quand il y a presque autant de variables que d'observations.
+:::
+
+## Le problème économique {#sec-08-probleme}
+
+Les pays pauvres rattrapent-ils les pays riches ? Pour le savoir, on régresse la croissance sur le PIB initial. Mais il faut comparer des pays semblables : même éducation, même stabilité, même ouverture. Quelles variables choisir ? Nous avons **90 pays et 60 variables candidates** [@barro1994].
+
+On peut former plus d'un milliard de milliards de modèles avec 60 variables. @salaimartin1997 en a estimé des millions pour cette question. Le chercheur ordinaire en essaie dix ou vingt, garde le plus beau, et publie son $t$ comme s'il n'avait rien essayé d'autre.
+
+**Que vaut ce $t$ ?** @freedman1983 a fait l'expérience avec des nombres tirés au hasard, sans aucun lien. Après une simple sélection, plusieurs variables semblaient significatives. Tout était faux.
+
+## Le modèle {#sec-08-modele}
+
+$$
+y = \alpha\,d + W\gamma + u ,
+$$
+
+où $d$ est la variable étudiée (le PIB initial, en logarithme) et $W$ contient $p$ variables candidates. On distingue deux questions, que l'on confond souvent :
+
+- **Prévoir** $y$. On veut un bon modèle ; peu importe quelles variables y entrent.
+- **Estimer** $\alpha$. On veut un effet et un écart-type auxquels on peut se fier.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $p$ | nombre de variables candidates |
+| $\text{SCR}$ | somme des carrés des résidus |
+| $k$ | nombre de coefficients du modèle |
+| $m$ | nombre de tests effectués |
+| $p_{(1)} \leq \dots \leq p_{(m)}$ | p-valeurs rangées de la plus petite à la plus grande |
+| $\lambda$ | pénalité du lasso |
+
+: Symboles du chapitre {tbl-colwidths="[30,70]"}
+
+## Les hypothèses {#sec-08-hypotheses}
+
+| Hypothèse | Rôle |
+|:----|:------|
+| modèle fixé **avant** de voir $y$ | condition cachée de tous les tests des chapitres précédents |
+| peu de variables comptent vraiment | nécessaire au lasso : on parle de modèle **parcimonieux** (*sparse*) |
+| les bons contrôles sont dans $W$ | aucune sélection ne retrouve une variable absente (chapitre 6) |
+
+: Ce que demande la méthode {tbl-colwidths="[38,62]"}
+
+## La méthode {#sec-08-methode}
+
+### Comparer deux modèles
+
+Ajouter une variable fait toujours baisser la SCR. Il faut donc un prix. Les deux critères les plus utilisés sont ceux d'Akaike [@akaike1974] et de Schwarz [@schwarz1978] ; on garde le modèle qui a la **plus petite** valeur :
+
+$$
+\text{AIC} = n\ln\frac{\text{SCR}}{n} + 2k , \qquad \text{BIC} = n\ln\frac{\text{SCR}}{n} + k\ln n .
+\tag{8.1}
+$$
+
+L'AIC vise une bonne prévision. Le BIC est plus sévère dès que $n \geq 8$, car alors $\ln n > 2$.
+
+::: {#prp-seuil}
+## Un critère est un test déguisé
+
+Ajouter une variable à un modèle fait baisser le critère si et seulement si la statistique $t$ de cette variable vérifie
+
+$$
+|t| > \sqrt{\nu\,\big(e^{c/n} - 1\big)} , \qquad c = 2 \text{ pour l'AIC} , \quad c = \ln n \text{ pour le BIC} ,
+\tag{8.2}
+$$
+
+où $\nu$ est le nombre de degrés de liberté du grand modèle.
+:::
+
+::: {.proof}
+Notons $\text{SCR}_0$ et $\text{SCR}_1$ les sommes sans et avec la variable. Le critère baisse si $n\ln(\text{SCR}_1/\text{SCR}_0) + c < 0$, soit $\text{SCR}_0/\text{SCR}_1 > e^{c/n}$. Pour une seule contrainte, $t^2 = \frac{\text{SCR}_0 - \text{SCR}_1}{\text{SCR}_1/\nu}$, donc $\text{SCR}_0/\text{SCR}_1 = 1 + t^2/\nu$.
+:::
+
+Avec $n = 90$ et $\nu = 86$, les seuils sont **1,39** pour l'AIC et **2,10** pour le BIC. La conséquence est importante. Au moment où il ajoute une variable, le BIC exige un $t$ supérieur à 2,10. Tester ensuite si leur $t$ dépasse 1,99 n'a **aucun sens** : la réponse est connue d'avance.
+
+### Combien de fausses découvertes ?
+
+Un test à 5 % se trompe une fois sur vingt quand il n'y a rien. Si l'on fait $m$ tests indépendants, la probabilité de trouver **au moins un** faux résultat est
+
+$$
+1 - (1 - 0{,}05)^m .
+\tag{8.3}
+$$
+
+Elle vaut 40 % pour dix tests, et 95 % pour soixante.
+
+::: {#prp-bonferroni}
+## Bonferroni
+
+Si l'on rejette seulement les hypothèses dont la p-valeur est inférieure à $\alpha/m$, la probabilité d'au moins une fausse alarme ne dépasse pas $\alpha$, que les tests soient indépendants ou non.
+:::
+
+::: {.proof}
+Une p-valeur est inférieure à $\alpha/m$ avec une probabilité d'au plus $\alpha/m$ quand l'hypothèse est vraie. La probabilité qu'au moins un événement se produise est au plus la somme de leurs probabilités, donc au plus $m \times \alpha/m = \alpha$.
+:::
+
+@holm1979 fait mieux, sans hypothèse de plus. On range les p-valeurs, et l'on s'arrête à la première qui échoue :
+
+$$
+\text{rejeter } p_{(1)}, p_{(2)}, \dots \text{ tant que } \ p_{(i)} \leq \frac{\alpha}{m - i + 1} .
+\tag{8.4}
+$$
+
+Quand on explore beaucoup d'hypothèses, on peut accepter quelques erreurs, si leur **proportion** reste faible. @benjamini1995 contrôlent la part moyenne de fausses découvertes parmi les résultats annoncés :
+
+$$
+\text{rejeter } p_{(1)}, \dots, p_{(j)} , \quad \text{où } j \text{ est le plus grand rang tel que } \ p_{(j)} \leq \frac{j\,\alpha}{m} .
+\tag{8.5}
+$$
+
+Leur garantie suppose des tests indépendants, ou liés de façon positive.
+
+### Le lasso
+
+Avec 60 variables, on ne peut pas essayer tous les modèles. Le **lasso** [@tibshirani1996] estime et choisit en même temps, en faisant payer la taille des coefficients :
+
+$$
+\min_b\ \frac{1}{2n}\sum_{i=1}^n(y_i - x_i'b)^2 + \lambda\sum_{j=1}^p|b_j| ,
+\tag{8.6}
+$$
+
+pour des variables centrées et réduites. Cette pénalité a un coin en zéro, et beaucoup de coefficients deviennent **exactement nuls**.
+
+::: {#prp-seuillage}
+## Le lasso avec une seule variable
+
+Si $x$ est centrée et réduite et si $a = \frac1n\sum x_iy_i$ est la pente des moindres carrés, la solution de (8.6) est
+
+$$
+b = \operatorname{signe}(a)\,\max(|a| - \lambda,\ 0) .
+\tag{8.7}
+$$
+:::
+
+::: {.proof}
+À une constante près, la fonction vaut $\frac12b^2 - ab + \lambda|b|$. Pour $b > 0$, sa dérivée est $b - a + \lambda$ : elle s'annule en $b = a - \lambda$, qui n'est positif que si $a > \lambda$. Pour $b < 0$, on trouve $b = a + \lambda$ si $a < -\lambda$. Si $|a| \leq \lambda$, la fonction augmente des deux côtés de 0 : le minimum est en 0.
+:::
+
+Avec plusieurs variables, on applique (8.7) à chacune, à tour de rôle, sur les résidus des autres, jusqu'à ce que rien ne bouge. Les coefficients gardés sont tirés vers zéro. On refait donc ensuite des moindres carrés ordinaires (MCO) avec les variables choisies.
+
+Pour la pénalité, on prend une valeur qui dépasse le bruit que 60 variables inutiles peuvent produire :
+
+$$
+\lambda = 1{,}1\,\hat\sigma\,\frac{1}{\sqrt n}\,\Phi^{-1}\Big(1 - \frac{0{,}1}{2p\ln n}\Big) .
+\tag{8.8}
+$$
+
+### Choisir deux fois
+
+Voici le piège. On veut estimer $\alpha$, et l'on choisit les contrôles qui expliquent bien $y$. Une variable qui explique **un peu** $y$, mais **beaucoup** $d$, est écartée. D'après le chapitre 6, son absence crée pourtant un biais $\gamma\delta$, qui n'est pas petit si $\delta$ est grand.
+
+@belloni2014 proposent la **double sélection** :
+
+1. choisir par lasso les variables qui expliquent $y$ ;
+2. choisir par lasso les variables qui expliquent $d$ ;
+3. régresser $y$ sur $d$ et sur **toutes** les variables choisies à l'une ou l'autre étape.
+
+$$
+\hat\alpha \pm t_{0{,}975}\ \widehat{\text{se}}(\hat\alpha) , \qquad \text{avec un écart-type robuste (chapitre 2)} .
+\tag{8.9}
+$$
+
+Si peu de variables comptent, cet intervalle est valable dans un grand échantillon, **malgré la sélection**. Une variable oubliée doit alors avoir échoué deux fois : elle est faiblement liée à $y$ et à $d$, et le produit $\gamma\delta$ est très petit.
+
+### Couper l'échantillon en deux
+
+Il existe une solution plus simple, toujours valable quand les observations sont indépendantes. On choisit le modèle sur une moitié des données. On teste sur **l'autre moitié**, qui n'a pas servi au choix. Pour elle, le modèle est bien fixé d'avance. Le prix à payer est une précision plus faible.
+
+## Le calcul à la main {#sec-08-main}
+
+Les nombres sont **construits pour l'exercice**.
+
+**Étape 1. AIC contre BIC.** Avec $n = 20$, un modèle à $k = 2$ coefficients a une SCR de 100. On ajoute une variable : la SCR tombe à 88.
+
+$$
+20\ln\frac{88}{100} = -2{,}56 , \qquad
+\Delta\text{AIC} = -2{,}56 + 2 = -0{,}56 , \qquad
+\Delta\text{BIC} = -2{,}56 + 3{,}00 = +0{,}44 .
+$$
+
+L'AIC garde la variable, le BIC la refuse. Sa statistique vaut $t = \sqrt{\frac{100 - 88}{88/17}} = 1{,}52$ : elle n'est pas significative à 5 %.
+
+**Étape 2. Cinq tests.** Les p-valeurs rangées sont 0,004, 0,011, 0,020, 0,038 et 0,30.
+
+| Rang | p-valeur | Bonferroni | Holm | Benjamini et Hochberg |
+|--:|--:|--:|--:|--:|
+| 1 | 0,004 | 0,010 oui | 0,0100 oui | 0,01 oui |
+| 2 | 0,011 | 0,010 non | 0,0125 oui | 0,02 oui |
+| 3 | 0,020 | 0,010 non | 0,0167 non, arrêt | 0,03 oui |
+| 4 | 0,038 | 0,010 non | | 0,04 oui |
+| 5 | 0,300 | 0,010 non | | 0,05 non |
+
+: Les seuils des trois méthodes, pour 5 % {tbl-colwidths="[10,16,22,26,26]"}
+
+Sans correction, on annonce quatre résultats. Bonferroni en garde un, Holm deux, Benjamini et Hochberg quatre. Les trois méthodes ne promettent pas la même chose.
+
+**Étape 3. Le lasso.** Deux variables non corrélées ont pour pentes 0,8 et 0,2. Avec $\lambda = 0{,}3$, l'équation (8.7) donne $0{,}8 - 0{,}3 = 0{,}5$ et **0**. La seconde variable sort du modèle.
+
+## La vérification dans trois langages {#sec-08-codes}
+
+Les données de @barro1994 sont distribuées avec le package `hdm` de R [@chernozhukov2016]. On estime l'effet du PIB initial de cinq façons. On fait ensuite une expérience : on remplace la croissance par du bruit pur, 500 fois, et l'on cherche parmi les 60 vraies variables.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="selection.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="selection.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="selection.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-08-interpretation}
+
+### Les pays pauvres rattrapent-ils les riches ?
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Contrôles | Nombre | Effet du PIB initial | Écart-type |
+|:------|--:|--:|--:|
+| aucun | 0 | $+0{,}001$ | 0,005 |
+| lasso sur la croissance seule | 0 | $+0{,}001$ | 0,005 |
+| pas à pas, BIC | 4 | $-0{,}037$ | 0,013 |
+| double sélection | 7 | $-0{,}042$ | 0,018 |
+| toutes les variables | 60 | $-0{,}009$ | 0,030 |
+
+: Effet du logarithme du PIB de 1965 sur la croissance, 90 pays ; écarts-types HC3, sauf le dernier, classique {tbl-colwidths="[40,14,26,20]"}
+
+- **Sans contrôle, rien.** Les pays pauvres ne croissent pas plus vite en général.
+- **Avec tout, rien non plus.** Soixante contrôles pour 90 pays laissent trop peu d'information : l'écart-type est multiplié par près de six. C'est la multicolinéarité du chapitre 1.
+- **Un seul lasso, un piège.** Aucune variable n'explique assez la croissance pour être choisie. On retombe sur le premier résultat.
+- **La double sélection change la réponse.** Sept variables expliquent bien le PIB initial : l'espérance de vie, les droits de douane, l'éducation ou la part des plus de 65 ans. En les contrôlant, l'effet est de $-0{,}042$, avec $t = -2{,}3$. **À caractéristiques comparables, un pays plus pauvre en 1965 a crû plus vite.** On parle de convergence conditionnelle.
+
+L'effet du BIC paraît plus précis encore. Mais son écart-type fait comme si les quatre variables avaient été choisies d'avance. On ne peut pas s'y fier.
+
+![À gauche : l'effet du PIB initial et son intervalle à 95 %, selon la façon de choisir les contrôles. À droite : la part de fausses alarmes quand la croissance est remplacée par du bruit pur ; un bon test ne devrait pas dépasser 5 %.](../../commun/figures/selection){#fig-selection fig-alt="À gauche, quatre intervalles : celui sans contrôle entoure zéro, ceux du BIC et de la double sélection sont négatifs, celui avec toutes les variables est très large. À droite, trois barres : 65 % pour la meilleure variable, 53 % pour le BIC, 3 % quand on coupe l'échantillon." width=100%}
+
+### Que trouve-t-on dans du bruit ?
+
+Dans les 500 essais, il n'y a **rien à trouver**. Voici pourtant ce que l'on annonce :
+
+- si l'on garde la meilleure des 60 variables, elle est « significative à 5 % » dans **65 %** des cas ;
+- si l'on choisit un modèle par le BIC, il contient au moins une variable significative dans **53 %** des cas ;
+- si l'on choisit sur une moitié des pays et que l'on teste sur l'autre, on se trompe dans **3 %** des cas, ce qui est compatible avec les 5 % prévus.
+
+Ces taux sont un peu plus faibles que les 95 % de (8.3), car les 60 variables se ressemblent : elles ne forment pas 60 tests indépendants.
+
+### Combien de vrais résultats ?
+
+Ajoutons chaque variable, seule, au PIB initial. Seize des 60 p-valeurs sont inférieures à 5 %. Même s'il n'y avait rien, on en attendrait environ trois. Bonferroni et Holm en gardent **deux**, Benjamini et Hochberg **trois**.
+
+### Une bonne pratique
+
+1. Écrire la question et le modèle principal **avant** de regarder les résultats.
+2. Dire **combien** de modèles on a essayés, et montrer comment la réponse change.
+3. Corriger quand on fait beaucoup de tests.
+4. Garder une partie des données pour vérifier, quand on en a assez.
+
+## Les limites {#sec-08-limites}
+
+1. **La double sélection suppose la parcimonie.** Si trente variables comptent un peu chacune, elle échoue.
+2. **Elle ne protège pas des mauvais contrôles.** L'espérance de vie de 1965 peut être une conséquence de la richesse passée. Le raisonnement économique reste nécessaire.
+3. **La pénalité compte.** Une autre valeur de $\lambda$ garde d'autres variables. Il faut la fixer par une règle, pas en regardant le résultat.
+4. **Il n'y a pas de formule magique après une sélection libre.** @leeb2005 montrent que la loi d'un estimateur après sélection peut être très loin de celle que l'on suppose, même dans un grand échantillon.
+5. **Quatre-vingt-dix pays restent quatre-vingt-dix pays.** Les données s'arrêtent en 1985. Elles servent ici à comprendre une méthode, pas à conclure sur la convergence aujourd'hui.
+
+## Exercices {#sec-08-exercices}
+
+::: {#exr-vingt}
+## Application
+
+Un étudiant essaie 20 variables sans effet, indépendantes, à 5 %. Quelle est la probabilité qu'au moins une paraisse significative ? Combien en attend-on en moyenne ? Quel est le seuil de Bonferroni ?
+:::
+
+::: {#exr-aic}
+## Application : l'AIC est indulgent
+
+Montrer à partir de (8.2) que, dans un grand échantillon, le seuil de l'AIC tend vers $\sqrt2$. Quelle proportion de variables inutiles garde-t-il ?
+:::
+
+::: {#exr-corriger}
+## Application
+
+On obtient six p-valeurs : 0,001, 0,009, 0,012, 0,020, 0,041 et 0,60. Quels résultats gardent Bonferroni, Holm, et Benjamini et Hochberg, au niveau de 5 % ?
+:::
+
+::: {#exr-vainqueur}
+## Avancé : la malédiction du vainqueur
+
+Une statistique suit une loi normale de moyenne 1 et de variance 1 : l'effet existe, mais il est mal mesuré. On ne publie que si elle dépasse 1,96. Calculer la valeur moyenne des résultats publiés. On rappelle que $\mathbb E(Z \mid Z > a) = \frac{\varphi(a)}{1 - \Phi(a)}$, et que $\varphi(0{,}96) = 0{,}252$, $\Phi(0{,}96) = 0{,}831$.
+:::
+
+::: {#exr-double}
+## Avancé : pourquoi deux fois ?
+
+Le vrai modèle est $y = \alpha d + \gamma w + u$. Les variables sont réduites, et $w$ est liée à $d$ avec une corrélation de 0,8. Avec $\gamma = 0{,}1$, le lasso sur $y$ écarte $w$. Calculer le biais sur $\alpha$. Quelle étape de la double sélection l'évite ?
+:::
+
+## Corrigés {#sec-08-corriges}
+
+**@Exr-vingt.** $1 - 0{,}95^{20} \approx 0{,}64$. En moyenne, $20 \times 0{,}05 = 1$ variable paraît significative. Le seuil de Bonferroni est $0{,}05/20 = 0{,}0025$.
+
+**@Exr-aic.** Quand $n$ est grand, $e^{2/n} - 1 \approx 2/n$ et $\nu/n \to 1$. Le seuil tend donc vers $\sqrt2 \approx 1{,}41$. Une variable inutile a une statistique à peu près normale, qui dépasse 1,41 en valeur absolue avec une probabilité de 0,16. L'AIC garde donc environ une variable inutile sur six.
+
+**@Exr-corriger.** Bonferroni : seuil $0{,}05/6 = 0{,}0083$, un seul résultat (0,001). Holm : 0,001 passe ($\leq 0{,}0083$), 0,009 passe ($\leq 0{,}0100$), 0,012 passe ($\leq 0{,}0125$), 0,020 échoue ($> 0{,}0167$) : trois résultats. Benjamini et Hochberg : les seuils sont 0,0083, 0,0167, 0,025, 0,033, 0,0417 et 0,05. Le plus grand rang qui passe est le cinquième, car $0{,}041 \leq 0{,}0417$ : cinq résultats.
+
+**@Exr-vainqueur.** On écrit la statistique $1 + Z$. Elle dépasse 1,96 si $Z > 0{,}96$. La moyenne publiée est $1 + \frac{0{,}252}{1 - 0{,}831} \approx 2{,}5$. Les résultats publiés exagèrent l'effet d'un facteur 2,5, alors que chaque chercheur a été honnête. C'est le tri qui crée le biais.
+
+**@Exr-double.** Le biais est $\gamma\delta$, où $\delta = 0{,}8$ est la pente de $w$ sur $d$ : $0{,}1 \times 0{,}8 = 0{,}08$. Il ne diminue pas avec $n$ tant que $w$ est écartée. La deuxième étape l'évite : $w$ explique très bien $d$, donc le lasso sur $d$ la choisit.
+
+## Synthèse {#sec-08-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| Un critère est un test | seuil 1,41 (AIC), $\sqrt{\ln n}$ (BIC) | ne pas retester ce que l'on a choisi |
+| Beaucoup de tests | $1 - 0{,}95^m$ | corriger, et dire combien |
+| Corriger | Bonferroni, Holm, (8.5) | trois promesses différentes |
+| Choisir parmi beaucoup | lasso | des coefficients exactement nuls |
+| Estimer un effet | double sélection | choisir pour $y$ **et** pour $d$ |
+| Vérifier | autre moitié des données | simple et sûr |
+
+: Ce qu'il faut retenir {tbl-colwidths="[28,36,36]"}
+
+Ce chapitre termine le volume. Une même idée le traverse : **un écart-type n'est juste que si l'on a bien décrit la façon dont les données sont nées, et la façon dont on les a regardées.**

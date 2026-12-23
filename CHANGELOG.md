@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.17.0, 23 décembre 2026
+
+- D-DIA, chapitre 8, « Sélection de modèles et inférence après sélection », sur la croissance de 90 pays : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- **Le volume D-DIA est complet en première version** : huit chapitres, en attente de relecture.
+- Nouveau jeu de données : croissance et 61 variables explicatives (Barro et Lee, 1994).
+- Outil « Corriger vos tests multiples » et figure interactive « Chercher longtemps, trouver du faux ».
+
 ## 0.16.0, 23 décembre 2026
 
 - D-DIA, chapitre 7, « Observations influentes et estimation robuste », sur la consommation de 175 pays : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

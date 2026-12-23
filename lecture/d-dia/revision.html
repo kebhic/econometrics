@@ -469,6 +469,7 @@ window.Quarto = {
   <li><a href="#fiche-05" id="toc-fiche-05" class="nav-link" data-scroll-target="#fiche-05">5. Inférence par grappes</a></li>
   <li><a href="#fiche-06" id="toc-fiche-06" class="nav-link" data-scroll-target="#fiche-06">6. Variables omises et erreurs de mesure</a></li>
   <li><a href="#fiche-07" id="toc-fiche-07" class="nav-link" data-scroll-target="#fiche-07">7. Observations influentes et estimation robuste</a></li>
+  <li><a href="#fiche-08" id="toc-fiche-08" class="nav-link" data-scroll-target="#fiche-08">8. Sélection de modèles et inférence après sélection</a></li>
   </ul>
 </nav>
     </div>
@@ -672,6 +673,34 @@ D_i = \frac{\hat e_i^2}{k\,s^2}\cdot\frac{h_{ii}}{(1 - h_{ii})^2}
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Dans une régression simple, <span class="math inline">\(n = 10\)</span>, <span class="math inline">\(x_i - \bar x = 6\)</span>, <span class="math inline">\(S_{xx} = 60\)</span>, <span class="math inline">\(\hat e_i = 1\)</span>, pente estimée 0,5. Calculer le levier, puis la pente sans ce point.</p>
 <p><strong>Réponse.</strong> <span class="math inline">\(h_{ii} = 0{,}1 + 0{,}6 = 0{,}7\)</span>. La pente devient <span class="math inline">\(0{,}5 - \frac{6}{60}\times\frac{1}{0{,}3} \approx 0{,}17\)</span>.</p>
+</div>
+</section>
+<section id="fiche-08" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-08">8. Sélection de modèles et inférence après sélection</h2>
+<p><strong>La question.</strong> On a essayé beaucoup de modèles avant de garder le dernier. Que valent ses tests ?</p>
+<p><strong>L’idée.</strong> Les tests supposent un modèle fixé d’avance. Chercher, c’est multiplier les fausses alarmes.</p>
+<p><span class="math display">\[
+\text{BIC} = n\ln\tfrac{\text{SCR}}{n} + k\ln n \qquad\quad
+\text{au moins une fausse alarme} : \ 1 - 0{,}95^m \qquad\quad
+\text{Bonferroni} : \ \tfrac{\alpha}{m}
+\]</span></p>
+<p><span class="math display">\[
+\text{Holm} : \ p_{(i)} \leq \tfrac{\alpha}{m - i + 1} \qquad\quad
+\text{Benjamini et Hochberg} : \ p_{(j)} \leq \tfrac{j\alpha}{m} \qquad\quad
+\text{lasso} : \ \max(|a| - \lambda, 0)
+\]</span></p>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Comparer deux modèles par l’AIC et le BIC.</li>
+<li>Corriger une liste de p-valeurs de trois façons.</li>
+<li>Expliquer la double sélection&nbsp;: pour <span class="math inline">\(y\)</span>, puis pour <span class="math inline">\(d\)</span>.</li>
+</ul>
+<p><strong>L’exemple.</strong> 0,004, 0,011, 0,020, 0,038 et 0,30&nbsp;: Bonferroni 1, Holm 2, Benjamini et Hochberg 4.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> Combien de modèles a-t-on essayés ? Est-ce écrit ?</p>
+<p><strong>Le piège.</strong> Tester une variable que le critère vient de choisir&nbsp;: la réponse est connue d’avance.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> Trois p-valeurs&nbsp;: 0,012, 0,024 et 0,20. Que gardent Bonferroni, Holm, et Benjamini et Hochberg, à 5&nbsp;% ?</p>
+<p><strong>Réponse.</strong> Bonferroni (seuil 0,0167)&nbsp;: la première. Holm (0,0167, puis 0,025)&nbsp;: les deux premières. Benjamini et Hochberg (0,0167, 0,033, 0,05)&nbsp;: les deux premières.</p>
 </div>
 
 

@@ -1,0 +1,64 @@
+---
+title: "Sélection de modèles et inférence après sélection"
+subtitle: "[Diagnostics, moindres carrés généralisés et inférence robuste](index.qmd), chapitre 8 sur 8. Première version, en attente de relecture."
+description: "Que valent nos tests quand on a essayé beaucoup de modèles avant de garder le dernier ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-DIA-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-DIA-BEA-08-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-DIA-BEA-08-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/08-selection-de-modeles-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/08-selection-de-modeles-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-dia/carnets/08-selection-de-modeles-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-08">fiche de révision</a></li></ul></div>
+```
+
+{{< include ../../manuels/d-dia/chapitres/_08-selection-de-modeles.qmd >}}
+
+## Vérifiez vos acquis {#sec-08-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. On teste dix variables inutiles et indépendantes, à 5 %. Quelle est la probabilité d'en trouver au moins une « significative » ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Environ 5 %</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Environ 40 %</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Exactement 50 %</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Le BIC a choisi quatre variables. On constate que leurs <span class="math inline">\(t\)</span> dépassent tous 2. Que peut-on en conclure ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Rien de plus : le BIC ne garde que ces variables-là</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Les quatre effets sont démontrés</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Le modèle est le vrai modèle</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Pourquoi choisir aussi les variables qui expliquent <span class="math inline">\(d\)</span>, et pas seulement celles qui expliquent <span class="math inline">\(y\)</span> ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Pour augmenter le <span class="math inline">\(R^2\)</span></span></label><label><input type="radio" name="quiz-3" value="2"> <span>Pour avoir plus de variables que d'observations</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Pour ne pas oublier une variable très liée à <span class="math inline">\(d\)</span>, dont l'absence crée un biais</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>4. Quelle pratique donne un test auquel on peut se fier ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Choisir le modèle sur une moitié des données et tester sur l'autre</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Choisir et tester sur les mêmes données</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Garder le modèle qui a le plus grand <span class="math inline">\(R^2\)</span></span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Environ 40 %.</strong> <span class="pourquoi"><span class="math inline">\(1 - 0{,}95^{10} \approx 0{,}40\)</span>.</span></li><li><strong>Rien de plus : le BIC ne garde que ces variables-là.</strong> <span class="pourquoi">Le critère est un test déguisé, dont le seuil dépasse déjà 2. La réponse était connue d'avance.</span></li><li><strong>Pour ne pas oublier une variable très liée à <span class="math inline">\(d\)</span>, dont l'absence crée un biais.</strong> <span class="pourquoi">Le biais est <span class="math inline">\(\gamma\delta\)</span>. Une variable peu liée à <span class="math inline">\(y\)</span> mais très liée à <span class="math inline">\(d\)</span> peut suffire.</span></li><li><strong>Choisir le modèle sur une moitié des données et tester sur l'autre.</strong> <span class="pourquoi">Pour la seconde moitié, le modèle est fixé d'avance : le test retrouve son sens.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-08-figure}
+
+### Chercher longtemps, trouver du faux
+
+```{=html}
+<figure class="demo" id="demo-recherche" data-demo="recherche"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>On essaie plusieurs variables sans aucun effet, et l'on garde celle qui a le plus grand t. La courbe donne la loi exacte de ce plus grand t, pour des essais indépendants. En rouge, la probabilité d'annoncer un effet qui n'existe pas. Commencez avec une seule variable, puis augmentez.</figcaption></figure>
+```
+
+### Corriger vos tests multiples
+
+```{=html}
+<figure class="demo" id="demo-multiples" data-demo="multiples"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Collez les p-valeurs de votre tableau de résultats : toutes, y compris celles qui ne sont pas significatives. Bonferroni et Holm limitent le risque d'une seule fausse alarme ; Benjamini et Hochberg limitent la part moyenne de fausses découvertes. Le calcul se fait dans votre navigateur : rien n'est envoyé ni enregistré.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Sélection de modèles et inférence après sélection. Dans <cite>Diagnostics, moindres carrés généralisés et inférence robuste</cite> (D-DIA, chapitre 8, version 0.8.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-dia/08-selection-de-modeles.html">https://kebhic.github.io/econometrics/lecture/d-dia/08-selection-de-modeles.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_ddia_08,
+  author    = {Kebieche, Hicham},
+  title     = {Sélection de modèles et inférence après sélection},
+  booktitle = {Diagnostics, moindres carrés généralisés et inférence robuste},
+  chapter   = {8},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.8.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-dia/08-selection-de-modeles.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="07-observations-influentes.html"><span>Chapitre précédent</span>Observations influentes et estimation robuste</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+```
