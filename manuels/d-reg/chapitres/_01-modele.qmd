@@ -1,0 +1,516 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- distinguer quatre questions : prédire, estimer, identifier, inférer ;
+- passer d'une relation économique à un modèle économétrique ;
+- démontrer que l'espérance conditionnelle est la meilleure prévision possible ;
+- calculer à la main des moyennes conditionnelles et décomposer une variance ;
+- dire pourquoi une différence de moyennes n'est pas toujours un effet.
+:::
+
+## Le problème économique {#sec-probleme}
+
+En 2008, le recensement algérien relève un taux d'analphabétisme de 11,6 % à Alger et de 35,5 % à Djelfa [@ons2008]. Un ministère veut agir. Il peut poser au moins quatre questions, et elles n'appellent pas la même réponse.
+
+| Verbe | Question du ministère | Ce que l'on cherche | Ce qui peut tromper |
+|:--|:------|:------|:------|
+| **Prédire** | Quel taux attendre dans une wilaya dont on connaît la zone ? | une valeur proche de $y$ | un modèle trop fidèle à l'échantillon |
+| **Estimer** | De combien le taux diffère-t-il entre deux zones ? | la valeur d'un paramètre | une mauvaise mesure, un mauvais échantillon |
+| **Identifier** | De combien un programme ferait-il baisser le taux ? | un effet, toutes choses égales par ailleurs | une cause cachée |
+| **Inférer** | Cet écart peut-il venir du hasard ? | une incertitude | une dépendance ignorée |
+
+: Quatre questions, quatre exigences {tbl-colwidths="[13,34,28,25]"}
+
+Une même équation peut servir à ces quatre fins, mais elle n'offre pas les mêmes garanties dans chaque cas. Un modèle qui prédit bien peut donner une idée fausse de l'effet d'une politique [@mullainathan2017].
+
+::: {#def-econometrie}
+## Économétrie
+
+L'*économétrie* (*econometrics*) est l'ensemble des méthodes qui, à partir de données et d'hypothèses explicites, permettent de prédire une grandeur économique, d'estimer une relation entre des grandeurs, d'identifier un effet et de mesurer l'incertitude de ces résultats.
+:::
+
+Les mots importants sont « hypothèses explicites ». Les données seules ne disent jamais ce qu'elles mesurent. En 1927, Working montre que des points observés de prix et de quantités peuvent dessiner la courbe de demande, la courbe d'offre, ou ni l'une ni l'autre [@working1927]. Le calcul est pourtant le même dans les trois cas. Vingt ans plus tard, Koopmans résume ce danger dans le titre d'un article : « Measurement without theory » [@koopmans1947].
+
+![De la question à la réponse. La critique peut ramener au modèle : une étude n'est presque jamais linéaire.](../../commun/figures/boucle){#fig-boucle width=92%}
+
+## Le modèle {#sec-modele}
+
+### De la relation économique au modèle
+
+La théorie économique propose souvent une relation exacte. Une grandeur $y$ dépend d'une grandeur $x$ :
+
+$$
+y = f(x) .
+\tag{1.1}
+$$
+
+Aucune donnée ne vérifie une telle égalité. Deux wilayas de même urbanisation n'ont pas le même taux d'analphabétisme. Il manque l'histoire scolaire, l'âge de la population, le relief, les migrations, et une part d'accident. On ajoute donc un terme qui recueille tout ce que $x$ ne dit pas :
+
+$$
+y = m(x) + u .
+\tag{1.2}
+$$
+
+L'ajout de $u$ paraît modeste. Il change tout : $y$ devient une *variable aléatoire*, et l'on peut parler de sa loi, de sa moyenne et de sa variance. C'est la proposition centrale de @haavelmo1944, qui a donné à la discipline son cadre probabiliste.
+
+::: {#def-modele}
+## Modèle économétrique
+
+Un *modèle économétrique* est la donnée de trois éléments : une variable à expliquer $y$ et des variables explicatives $x$ ; une relation entre elles, connue à un paramètre ou à une fonction près ; des hypothèses sur la loi de ce qui n'est pas observé.
+:::
+
+Retirez le troisième élément : il reste une équation, avec laquelle on peut calculer mais non conclure.
+
+| Symbole | Nom | Dans l'exemple |
+|:--|:------|:-------|
+| $y$ | variable expliquée (*dependent variable*) | taux d'analphabétisme d'une wilaya, en % |
+| $x$ | variable explicative (*regressor*) | sa zone, ou son taux d'urbanisation |
+| $m(x)$ | partie expliquée | taux moyen des wilayas de même $x$ |
+| $u$ | terme d'erreur (*error term*) | écart de la wilaya à cette moyenne |
+| $i = 1, \dots, n$ | indice de l'observation | une wilaya ; $n = 48$ |
+
+: Les éléments du modèle (1.2) {tbl-colwidths="[17,38,45]"}
+
+### Que choisir pour $m(x)$ ?
+
+L'équation (1.2) ne dit encore rien, car toute fonction $m$ convient si l'on prend $u = y - m(x)$. Il faut une définition. Celle de l'économétrie est la suivante.
+
+::: {#def-esperance}
+## Espérance conditionnelle
+
+Soit $y$ une variable d'espérance finie. L'*espérance conditionnelle* (*conditional expectation*) de $y$ sachant $x$ est la fonction de $x$ qui donne la moyenne de $y$ parmi les observations de même $x$ :
+
+$$
+m(x) = \mathbb E(y \mid x) .
+\tag{1.3}
+$$
+
+Si $y$ est discrète, $m(x) = \sum_y y \; \mathbb P(y \mid x)$. Si $y$ a une densité conditionnelle, $m(x) = \int y\, f(y \mid x)\, dy$.
+:::
+
+Ici, $m(\text{Nord})$ est la moyenne des taux des wilayas du Nord. On parle aussi de *fonction de régression* : dans son sens premier, une régression n'est pas une droite, c'est une moyenne qui varie avec $x$.
+
+### Les données
+
+Le modèle décrit une loi ; les données en sont des réalisations. Leur structure décide des méthodes possibles.
+
+| Structure | Une observation est | Exemple | Volume |
+|:---|:------|:------|:---|
+| Coupe transversale (*cross-section*) | un individu $i$, à une date | 48 wilayas en 2008 | D |
+| Série temporelle (*time series*) | une date $t$, pour un individu | l'inflation en Algérie, mois par mois | F |
+| Panel (*panel data*) | un individu $i$ à une date $t$ | 48 wilayas à trois recensements | E |
+
+: Trois structures de données {tbl-colwidths="[28,26,33,13]"}
+
+On distingue aussi les données *expérimentales*, où le chercheur fixe $x$ au hasard, et les données *d'observation*, où $x$ résulte des choix des agents et de l'histoire. Les secondes dominent en économie. C'est la principale raison d'être de l'économétrie.
+
+## Les hypothèses {#sec-hypotheses}
+
+| | Hypothèse | Sert à |
+|:--|:--------|:------|
+| **H1** | $\mathbb E(y^2) < \infty$ | donner un sens aux moyennes et aux variances |
+| **H2** | les couples $(x_i, y_i)$ sont tirés de façon indépendante dans une même loi | apprendre cette loi à partir de l'échantillon |
+| **H3** | le traitement $d$ est indépendant des résultats potentiels | lire une différence de moyennes comme un effet |
+
+: Trois hypothèses, trois usages {tbl-colwidths="[8,55,37]"}
+
+H1 suffit pour *décrire* : les théorèmes de la section suivante ne demandent rien d'autre. H2 permet d'*estimer* et d'*inférer*. H3 permet de conclure sur une *cause* ; ses termes sont définis plus loin.
+
+Remarquez ce qui n'est pas une hypothèse. Que $u$ soit de moyenne nulle quel que soit $x$ ne se suppose pas : cela résulte du choix (1.3), comme le montre le théorème qui suit.
+
+## La méthode : l'espérance conditionnelle {#sec-methode}
+
+### Toute variable se décompose
+
+::: {#thm-decomposition}
+## Décomposition
+
+Sous H1, posons $m(x) = \mathbb E(y \mid x)$ et $u = y - m(x)$. Alors
+
+$$
+y = m(x) + u , \qquad \mathbb E(u \mid x) = 0 ,
+\tag{1.4}
+$$
+
+et, pour toute fonction $h$ telle que $\mathbb E\big(h(x)^2\big) < \infty$,
+
+$$
+\mathbb E\big(h(x)\,u\big) = 0 .
+\tag{1.5}
+$$
+:::
+
+::: {.proof}
+La première égalité est la définition de $u$. Pour la deuxième, $m(x)$ est connu dès que $x$ l'est, donc
+$$
+\mathbb E(u \mid x) = \mathbb E(y \mid x) - m(x) = 0 .
+$$
+Pour la troisième, on conditionne d'abord par $x$, puis on prend la moyenne sur $x$ (loi des espérances itérées) :
+$$
+\mathbb E\big(h(x)u\big) = \mathbb E\big(\mathbb E(h(x)u \mid x)\big) = \mathbb E\big(h(x)\,\mathbb E(u \mid x)\big) = 0 .
+$$
+L'espérance de $h(x)u$ existe d'après l'inégalité de Cauchy-Schwarz, car $h(x)$ et $u$ ont un moment d'ordre deux fini.
+:::
+
+Avec $h(x) = 1$, on trouve $\mathbb E(u) = 0$. Avec $h(x) = x$, on trouve $\operatorname{Cov}(x, u) = 0$. **L'erreur ainsi définie n'est corrélée à aucune fonction de $x$.** C'est une propriété de construction ; elle ne prouve pas que $x$ agit sur $y$.
+
+### C'est la meilleure prévision
+
+::: {#thm-prevision}
+## Meilleure prévision
+
+Sous H1, parmi toutes les fonctions $g$ telles que $\mathbb E\big(g(x)^2\big) < \infty$, l'espérance conditionnelle minimise l'erreur quadratique moyenne. Plus précisément,
+
+$$
+\mathbb E\big[(y - g(x))^2\big] = \mathbb E(u^2) + \mathbb E\big[(m(x) - g(x))^2\big] .
+\tag{1.6}
+$$
+:::
+
+::: {.proof}
+On écrit $y - g(x) = u + \big(m(x) - g(x)\big)$ et l'on élève au carré :
+$$
+(y - g(x))^2 = u^2 + 2\,u\,\big(m(x) - g(x)\big) + \big(m(x) - g(x)\big)^2 .
+$$
+Le terme du milieu est $2\,h(x)\,u$ avec $h = m - g$, une fonction de $x$ : son espérance est nulle d'après (1.5). Il reste (1.6). Le premier terme ne dépend pas de $g$ ; le second est positif, et nul si et seulement si $g(x) = m(x)$ avec probabilité 1.
+:::
+
+L'équation (1.6) sépare deux sources d'erreur. $\mathbb E(u^2)$ est *irréductible* : aucune méthode, même la plus moderne, ne la supprime sans information nouvelle. $\mathbb E[(m-g)^2]$ est *réductible* : c'est elle que l'on combat en choisissant un meilleur modèle.
+
+On reconnaît la géométrie du [chapitre 2](02-projection.qmd). Le résidu est orthogonal à l'espace où l'on cherche ; ici l'espace contient toutes les fonctions de $x$, et non les seules combinaisons de deux vecteurs.
+
+### La variance se partage
+
+::: {#prp-variance}
+## Décomposition de la variance
+
+Sous H1,
+
+$$
+\mathbb V(y) = \underbrace{\mathbb V\big(m(x)\big)}_{\text{entre les groupes}} + \underbrace{\mathbb E\big(\mathbb V(y \mid x)\big)}_{\text{dans les groupes}} .
+\tag{1.7}
+$$
+:::
+
+::: {.proof}
+D'après (1.4), $y = m(x) + u$. D'après (1.5) avec $h = m$, $\operatorname{Cov}(m(x), u) = 0$. Donc $\mathbb V(y) = \mathbb V(m(x)) + \mathbb V(u)$. Enfin $\mathbb E(u) = 0$, donc $\mathbb V(u) = \mathbb E(u^2) = \mathbb E\big(\mathbb E(u^2 \mid x)\big) = \mathbb E\big(\mathbb V(y \mid x)\big)$.
+:::
+
+Le rapport $\mathbb V(m(x)) / \mathbb V(y)$, compris entre 0 et 1, est la part de la variance de $y$ que $x$ explique, au sens statistique du mot.
+
+### Et la droite ?
+
+Estimer une fonction $m$ quelconque demande beaucoup de données. On se contente souvent d'une droite. Le résultat suivant dit exactement ce que l'on obtient alors.
+
+::: {#prp-lineaire}
+## Meilleure approximation linéaire
+
+Supposons H1, $\mathbb E(x^2) < \infty$ et $\mathbb V(x) > 0$. Les nombres qui minimisent $\mathbb E\big[(y - b_0 - b_1 x)^2\big]$ sont
+
+$$
+\beta_1 = \frac{\operatorname{Cov}(x, y)}{\mathbb V(x)} , \qquad \beta_0 = \mathbb E(y) - \beta_1 \mathbb E(x) .
+\tag{1.8}
+$$
+
+Ce sont aussi ceux qui minimisent
+
+$$
+\mathbb E\big[(m(x) - b_0 - b_1 x)^2\big] .
+\tag{1.9}
+$$
+
+Si $m$ est affine, alors $m(x) = \beta_0 + \beta_1 x$.
+:::
+
+::: {.proof}
+Notons $\tilde x = x - \mathbb E(x)$, $\tilde y = y - \mathbb E(y)$ et $c = \mathbb E(y) - b_0 - b_1\mathbb E(x)$. Alors $y - b_0 - b_1 x = \tilde y - b_1 \tilde x + c$, et comme $\tilde x$ et $\tilde y$ sont centrées,
+$$
+\mathbb E\big[(y - b_0 - b_1 x)^2\big] = \mathbb V(y) - 2 b_1 \operatorname{Cov}(x,y) + b_1^2\, \mathbb V(x) + c^2 .
+$$
+Le terme $c^2$ est minimal pour $c = 0$, ce qui donne $b_0$ en fonction de $b_1$. Le reste est un trinôme en $b_1$, de coefficient dominant $\mathbb V(x) > 0$, minimal en $b_1 = \operatorname{Cov}(x,y)/\mathbb V(x)$. C'est (1.8).
+
+Pour (1.9), on applique (1.6) avec $g(x) = b_0 + b_1 x$ : les deux critères ne diffèrent que de la constante $\mathbb E(u^2)$, donc ils ont le même minimum. Enfin, si $m$ est affine, le critère (1.9) peut atteindre zéro, et la solution est $m$ elle-même.
+:::
+
+Une régression linéaire garde donc un sens même quand la vraie relation est courbe : elle estime la droite la plus proche de l'espérance conditionnelle. Elle peut en revanche en être une mauvaise image.
+
+### D'une différence à un effet
+
+Venons à la question « identifier ». Une commune suit un programme d'alphabétisation ($d_i = 1$) ou non ($d_i = 0$).
+
+::: {#def-potentiels}
+## Résultats potentiels
+
+Pour chaque unité $i$, $y_i(1)$ est le résultat qu'elle aurait avec le traitement, $y_i(0)$ celui qu'elle aurait sans. L'*effet* du traitement sur $i$ est $y_i(1) - y_i(0)$. On n'observe que
+
+$$
+y_i = d_i\, y_i(1) + (1 - d_i)\, y_i(0) .
+\tag{1.10}
+$$
+:::
+
+Ce langage a été développé par @rubin1974. @holland1986 appelle « problème fondamental de l'inférence causale » le fait qu'on ne voie jamais les deux résultats d'une même unité. On compare donc des unités différentes, et voici ce que cette comparaison mesure.
+
+::: {#prp-selection}
+## Effet et biais de sélection
+
+Si les espérances existent, la différence des moyennes observées vaut
+
+$$
+\underbrace{\mathbb E(y \mid d{=}1) - \mathbb E(y \mid d{=}0)}_{\text{différence observée}}
+= \underbrace{\mathbb E\big(y(1) - y(0) \mid d{=}1\big)}_{\text{effet moyen sur les traités}}
++ \underbrace{\mathbb E\big(y(0) \mid d{=}1\big) - \mathbb E\big(y(0) \mid d{=}0\big)}_{\text{biais de sélection}} .
+\tag{1.11}
+$$
+
+Sous H3, le biais de sélection est nul.
+:::
+
+::: {.proof}
+D'après (1.10), la différence observée est $\mathbb E(y(1) \mid d{=}1) - \mathbb E(y(0) \mid d{=}0)$. On ajoute et on retranche $\mathbb E(y(0) \mid d{=}1)$, puis on regroupe. Sous H3, $y(0)$ est indépendant de $d$, donc $\mathbb E(y(0) \mid d{=}1) = \mathbb E(y(0) \mid d{=}0)$.
+:::
+
+Le biais de sélection compare les deux groupes *en l'absence* de traitement. Un tirage au sort du traitement assure H3. Avec des données d'observation, H3 doit être défendue par des arguments, et non par un calcul : c'est tout l'enjeu du choix d'une stratégie empirique [@angrist2010].
+
+### Estimer des moyennes conditionnelles
+
+Supposons que $x$ prenne $G$ valeurs, les *groupes*. L'estimateur naturel de $m(g)$ est la moyenne $\bar y_g$ du groupe $g$. L'écriture matricielle montre qu'il s'agit déjà d'une régression. Soit $D$ la matrice $n \times G$ des *indicatrices* : $D_{ig} = 1$ si $i$ est dans le groupe $g$, et 0 sinon. Le modèle s'écrit
+
+$$
+\begin{pmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{pmatrix}
+= \begin{pmatrix} D_{11} & \cdots & D_{1G} \\ D_{21} & \cdots & D_{2G} \\ \vdots & & \vdots \\ D_{n1} & \cdots & D_{nG} \end{pmatrix}
+\begin{pmatrix} \mu_1 \\ \vdots \\ \mu_G \end{pmatrix}
++ \begin{pmatrix} u_1 \\ u_2 \\ \vdots \\ u_n \end{pmatrix}
+\qquad\text{soit}\qquad y = D\mu + u .
+\tag{1.12}
+$$
+
+Chaque ligne de $D$ contient un seul 1. Donc $D'D$ est diagonale, avec les effectifs $n_g$ sur la diagonale, et $D'y$ contient les sommes par groupe :
+
+$$
+\hat\mu = (D'D)^{-1}D'y
+= \begin{pmatrix} 1/n_1 & & \\ & \ddots & \\ & & 1/n_G \end{pmatrix}
+\begin{pmatrix} \sum_{i \in 1} y_i \\ \vdots \\ \sum_{i \in G} y_i \end{pmatrix}
+= \begin{pmatrix} \bar y_1 \\ \vdots \\ \bar y_G \end{pmatrix} .
+\tag{1.13}
+$$
+
+Les écarts $\hat e = y - D\hat\mu$ vérifient alors
+
+$$
+D'\hat e = 0 ,
+\tag{1.14}
+$$
+
+ce qui est la version empirique de (1.5) : dans chaque groupe, les écarts se compensent. La version empirique de (1.7) est
+
+$$
+\underbrace{\sum_{i} (y_i - \bar y)^2}_{\text{SCT}} = \underbrace{\sum_{g} n_g (\bar y_g - \bar y)^2}_{\text{SCE, entre}} + \underbrace{\sum_{i} \hat e_i^{\,2}}_{\text{SCI, dans}} .
+\tag{1.15}
+$$
+
+Quant à la droite, on remplace dans (1.8) les moments par leurs équivalents dans l'échantillon :
+
+$$
+\hat\beta_1 = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sum (x_i - \bar x)^2} , \qquad \hat\beta_0 = \bar y - \hat\beta_1 \bar x .
+\tag{1.16}
+$$
+
+## Le calcul à la main {#sec-main}
+
+### Huit communes, trois zones
+
+Voici huit communes. Leurs taux d'analphabétisme sont **construits pour l'exercice**.
+
+| Commune | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| Zone | A | A | A | B | B | C | C | C |
+| Taux $y_i$ (%) | 20 | 24 | 28 | 14 | 18 | 10 | 12 | 14 |
+
+: Huit communes, données construites {tbl-colwidths="[28,9,9,9,9,9,9,9,9]"}
+
+**Étape 1. Les matrices.**
+
+$$
+D = \begin{pmatrix} 1&0&0 \\ 1&0&0 \\ 1&0&0 \\ 0&1&0 \\ 0&1&0 \\ 0&0&1 \\ 0&0&1 \\ 0&0&1 \end{pmatrix}, \qquad
+y = \begin{pmatrix} 20 \\ 24 \\ 28 \\ 14 \\ 18 \\ 10 \\ 12 \\ 14 \end{pmatrix}, \qquad
+D'D = \begin{pmatrix} 3&0&0 \\ 0&2&0 \\ 0&0&3 \end{pmatrix}, \qquad
+D'y = \begin{pmatrix} 72 \\ 32 \\ 36 \end{pmatrix} .
+$$
+
+**Étape 2. Les moyennes conditionnelles**, par (1.13) :
+
+$$
+\hat\mu = \begin{pmatrix} 72/3 \\ 32/2 \\ 36/3 \end{pmatrix} = \begin{pmatrix} 24 \\ 16 \\ 12 \end{pmatrix} .
+$$
+
+La moyenne générale est $\bar y = 140/8 = 17{,}5$. C'est aussi la moyenne des $\bar y_g$ pondérée par les effectifs : $(3 \times 24 + 2 \times 16 + 3 \times 12)/8 = 17{,}5$.
+
+**Étape 3. Les écarts et leur contrôle.**
+
+$$
+\hat e = (-4,\ 0,\ 4,\ -2,\ 2,\ -2,\ 0,\ 2)' .
+$$
+
+Les sommes par zone sont $-4+0+4 = 0$, $-2+2 = 0$ et $-2+0+2 = 0$ : l'équation (1.14) est vérifiée.
+
+**Étape 4. La décomposition (1.15).**
+
+$$
+\text{SCI} = 16+0+16+4+4+4+0+4 = 48 ,
+$$
+$$
+\text{SCE} = 3\,(24-17{,}5)^2 + 2\,(16-17{,}5)^2 + 3\,(12-17{,}5)^2 = 126{,}75 + 4{,}5 + 90{,}75 = 222 .
+$$
+
+Le calcul direct donne $\text{SCT} = \sum (y_i - 17{,}5)^2 = 270$, et l'on a bien $270 = 222 + 48$. La zone explique $222/270 \approx 82\ \%$ de la dispersion.
+
+**Étape 5. La meilleure prévision.** Prévoir 17,5 partout coûte une erreur quadratique moyenne de $270/8 = 33{,}75$. Prévoir la moyenne de la zone coûte $48/8 = 6$. L'équation (1.6) explique l'écart : $33{,}75 - 6 = 27{,}75 = 222/8$.
+
+### Un effet négatif qui paraît positif
+
+Un programme d'alphabétisation est offert à deux communes sur quatre, celles qui en ont le plus besoin. Le tableau, **construit**, montre les deux résultats potentiels, ce qu'aucune donnée réelle ne permet.
+
+| Commune | $d_i$ | $y_i(0)$ | $y_i(1)$ | Effet | Observé $y_i$ |
+|:--|--:|--:|--:|--:|--:|
+| 1 | 1 | 30 | 26 | $-4$ | 26 |
+| 2 | 1 | 28 | 24 | $-4$ | 24 |
+| 3 | 0 | 16 | 12 | $-4$ | 16 |
+| 4 | 0 | 14 | 10 | $-4$ | 14 |
+
+: Résultats potentiels de quatre communes, données construites {tbl-colwidths="[20,12,17,17,14,20]"}
+
+Le programme fait baisser le taux de 4 points partout. Pourtant la différence observée est
+
+$$
+\frac{26+24}{2} - \frac{16+14}{2} = 25 - 15 = +10 .
+$$
+
+L'équation (1.11) donne la clé. L'effet sur les traités est $-4$. Le biais de sélection est $\frac{30+28}{2} - \frac{16+14}{2} = 29 - 15 = 14$. Et $-4 + 14 = 10$. Une lecture naïve conclurait que le programme aggrave l'analphabétisme.
+
+## La vérification dans trois langages {#sec-codes}
+
+On passe aux **données réelles** : les 48 wilayas au recensement de 2008 [@ons2008]. Elles sont regroupées en trois zones. Ce regroupement est celui du cours ; il n'est pas officiel. Chaque script calcule les moyennes par (1.13), contrôle (1.14), décompose la dispersion par (1.15) et trace la droite par (1.16).
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="conditionnelle.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="conditionnelle.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="conditionnelle.jl"}
+:::
+:::
+
+Les trois langages s'accordent sur les dix chiffres affichés, sauf pour `orthogonalite`. Cette ligne mesure (1.14), qui vaut zéro en théorie ; elle ne contient que des erreurs d'arrondi.
+
+## L'interprétation économique {#sec-interpretation}
+
+![Taux d'analphabétisme des 48 wilayas en 2008, par zone. Le trait épais est la moyenne de la zone. Source : ONS, RGPH 2008.](../../commun/figures/zones){#fig-zones width=88%}
+
+**Prédire.** Sans rien savoir d'une wilaya, la meilleure prévision est la moyenne, 23,2 %. Si l'on connaît sa zone, elle devient 22,0 % dans le Nord, 27,8 % dans les Hauts-Plateaux et 19,4 % dans le Sud.
+
+**Décrire l'écart.** Les Hauts-Plateaux dépassent le Nord de $27{,}8 - 22{,}0 = 5{,}8$ points. La zone rend compte de 31,5 % de la dispersion entre wilayas. Les deux tiers restants séparent des wilayas *de la même zone* : dans le Nord, le taux va de 11,6 % à Alger à 31,4 % à Relizane.
+
+**Choisir l'unité.** La moyenne des 48 taux est 23,2 %, mais la moyenne pondérée par la population est 22,3 %. La première décrit la wilaya moyenne, la seconde l'habitant moyen. Aucune n'est fausse ; il faut dire laquelle on donne.
+
+**Mesurer une pente.** La droite sur les 48 wilayas a pour pente $-0{,}196$ : 10 points d'urbanisation en plus s'accompagnent de 2 points d'analphabétisme en moins, en moyenne.
+
+![Urbanisation et analphabétisme en 2008. Trait plein : droite sur les 48 wilayas. Tirets : droites calculées dans chaque zone.](../../commun/figures/urbanisation){#fig-urbanisation width=100%}
+
+**Changer de question, changer de réponse.** À l'intérieur des zones, la pente est de $-0{,}281$ dans le Nord et de $-0{,}108$ dans le Sud. Dans les Hauts-Plateaux elle est *positive*, $+0{,}138$, mais elle ne repose que sur 14 wilayas. Ces nombres ne se contredisent pas : $\mathbb E(y \mid \text{urbanisation})$ et $\mathbb E(y \mid \text{urbanisation}, \text{zone})$ sont deux fonctions différentes, qui répondent à deux questions différentes. Choisir les variables par lesquelles on conditionne est la première décision de l'économètre.
+
+## Les limites {#sec-limites}
+
+1. **Ces écarts ne sont pas des effets.** Rien n'indique que déplacer une wilaya, ou l'urbaniser, changerait son taux. Les zones diffèrent par l'âge de la population, l'histoire de la scolarisation, le revenu. Le biais de sélection de (1.11) n'a aucune raison d'être nul.
+2. **Une wilaya n'est pas une personne.** Une relation entre taux de wilayas peut différer, jusque dans son signe, de la relation entre individus. C'est l'*erreur écologique* (*ecological fallacy*), mise en évidence par @robinson1950. On ne peut donc pas conclure que les citadins sont moins souvent analphabètes à partir de ces seules données.
+3. **Les 48 wilayas ne sont pas un échantillon.** Elles forment tout le pays de 2008. H2 n'est pas vérifiée au sens du tirage au sort. Parler d'incertitude demande alors un autre raisonnement : voir ces taux comme une réalisation parmi d'autres possibles. Il faut l'écrire, et non le laisser entendre.
+4. **Le regroupement est un choix.** Une autre frontière entre Nord et Hauts-Plateaux donnerait d'autres moyennes.
+5. **La moyenne n'est qu'un résumé.** Deux zones de même moyenne peuvent avoir des dispersions très différentes. La régression quantile, dans le volume D-EST, étudie le reste de la distribution.
+
+## Exercices {#sec-exercices}
+
+::: {#exr-verbes}
+## Application
+
+Dire s'il s'agit de prédire, d'estimer, d'identifier ou d'inférer. (a) Une banque veut repérer les emprunteurs qui ne rembourseront pas. (b) Un ministère veut savoir si une hausse des bourses réduit l'abandon scolaire. (c) Un institut veut savoir si l'écart de salaire observé entre deux régions dépasse ce que le hasard du sondage peut produire. (d) Une entreprise veut connaître l'élasticité-prix de sa demande.
+:::
+
+::: {#exr-structure}
+## Application
+
+Donner la structure des données : (a) le PIB de l'Algérie de 1960 à 2019 ; (b) les dépenses de 1 000 ménages en 2023 ; (c) les exportations de 40 pays, chaque année de 2000 à 2020. Combien d'observations y a-t-il dans (c) si rien ne manque ?
+:::
+
+::: {#exr-droite}
+## Application
+
+Dans l'exemple des huit communes, on code la zone par $x = 0$ pour A, $x = 1$ pour B et $x = 2$ pour C. Calculer $\hat\beta_1$ et $\hat\beta_0$ par (1.16). Comparer les valeurs de la droite aux trois moyennes de zone. Quelle est la somme des carrés des résidus de la droite ? Commenter.
+:::
+
+::: {#exr-tirage}
+## Application
+
+Dans l'exemple du programme, le traitement est donné aux communes 1 et 4. Calculer la différence observée et le biais de sélection. Un tirage au sort garantit-il un biais nul dans un échantillon de quatre communes ?
+:::
+
+::: {#exr-mediane}
+## Avancé
+
+On mesure l'erreur par $\mathbb E\,|y - c|$ au lieu de $\mathbb E(y-c)^2$, et $y$ a une densité continue et strictement positive. Montrer que la meilleure constante $c$ est la médiane. Que devient alors la « meilleure prévision » sachant $x$ ?
+:::
+
+::: {#exr-independance}
+## Avancé
+
+Montrer que l'indépendance de $u$ et $x$, jointe à $\mathbb E(u) = 0$, entraîne $\mathbb E(u \mid x) = 0$, qui entraîne à son tour $\operatorname{Cov}(x,u) = 0$. Montrer par deux exemples qu'aucune des réciproques n'est vraie.
+:::
+
+## Corrigés {#sec-corriges}
+
+**@Exr-verbes.** (a) Prédire : seule compte la qualité du classement. (b) Identifier : on demande l'effet d'une décision. (c) Inférer : on compare un écart à son incertitude. (d) Estimer un paramètre ; mais si l'entreprise veut s'en servir pour fixer ses prix, il faut aussi l'identifier, car les prix passés ont pu répondre à la demande.
+
+**@Exr-structure.** (a) Série temporelle, 60 observations annuelles. (b) Coupe transversale. (c) Panel : $40 \times 21 = 840$ observations, car de 2000 à 2020 il y a 21 années.
+
+**@Exr-droite.** Les effectifs sont 3, 2 et 3, donc $\bar x = (0 \times 3 + 1 \times 2 + 2 \times 3)/8 = 1$ et $\sum (x_i - \bar x)^2 = 3 + 0 + 3 = 6$. Au numérateur, seules les zones A et C comptent :
+$$
+\sum (x_i - 1)(y_i - \bar y) = -(72 - 3 \times 17{,}5) + (36 - 3 \times 17{,}5) = -19{,}5 - 16{,}5 = -36 .
+$$
+Donc $\hat\beta_1 = -6$ et $\hat\beta_0 = 17{,}5 + 6 = 23{,}5$. La droite donne 23,5, 17,5 et 11,5, au lieu de 24, 16 et 12. Sa somme des carrés des résidus est
+$$
+48 + 3\,(24 - 23{,}5)^2 + 2\,(16 - 17{,}5)^2 + 3\,(12 - 11{,}5)^2 = 48 + 0{,}75 + 4{,}5 + 0{,}75 = 54 .
+$$
+C'est la version empirique de (1.6) : 48 est irréductible quand on ne connaît que la zone, et 6 est le prix de la forme linéaire.
+
+**@Exr-tirage.** Observé : $\frac{26 + 10}{2} - \frac{28 + 16}{2} = 18 - 22 = -4$. Biais : $\frac{30+14}{2} - \frac{28+16}{2} = 22 - 22 = 0$. La différence observée est ici l'effet exact. Mais c'est une chance : si le sort désigne les communes 1 et 2, le biais est 14. Le tirage au sort annule le biais *en espérance*, sur l'ensemble des tirages possibles, et non dans chaque petit échantillon.
+
+**@Exr-mediane.** Soit $F$ la fonction de répartition de $y$ et $f$ sa densité. On écrit
+$$
+S(c) = \int_{-\infty}^{c} (c - y) f(y)\,dy + \int_{c}^{\infty} (y - c) f(y)\,dy .
+$$
+En dérivant, les termes aux bornes sont nuls, et $S'(c) = F(c) - (1 - F(c)) = 2F(c) - 1$. Cette dérivée est strictement croissante et s'annule quand $F(c) = 1/2$ : le minimum est la médiane. Le même calcul, fait pour chaque $x$, donne la *médiane conditionnelle*. La meilleure prévision dépend donc de la façon dont on compte les erreurs.
+
+**@Exr-independance.** Si $u$ est indépendant de $x$, sa moyenne ne dépend pas de $x$ : $\mathbb E(u \mid x) = \mathbb E(u) = 0$. Si $\mathbb E(u \mid x) = 0$, le théorème de décomposition donne $\mathbb E(u) = 0$ et $\mathbb E(xu) = 0$, donc $\operatorname{Cov}(x,u) = 0$.
+
+*Première réciproque fausse.* Soit $x$ égal à 1 ou 2 avec probabilité 1/2, et $u = x\varepsilon$, où $\varepsilon$ vaut $\pm 1$ avec probabilité 1/2, indépendamment de $x$. Alors $\mathbb E(u \mid x) = x\,\mathbb E(\varepsilon) = 0$, mais $\mathbb V(u \mid x) = x^2$ dépend de $x$ : pas d'indépendance. C'est l'hétéroscédasticité.
+
+*Seconde réciproque fausse.* Soit $x$ égal à $-1$, 0 ou 1 avec probabilité 1/3, et $u = x^2 - 2/3$. Alors $\mathbb E(u) = 0$ et $\mathbb E(xu) = \mathbb E(x^3) - \frac23 \mathbb E(x) = 0$, donc la covariance est nulle. Pourtant $\mathbb E(u \mid x = 0) = -2/3 \neq 0$.
+
+## Synthèse {#sec-synthese}
+
+| Idée | Écriture | Condition |
+|:-----|:----|:--|
+| Toute variable est une moyenne conditionnelle plus une erreur | $y = m(x) + u$, $\mathbb E(u \mid x) = 0$ | H1 |
+| L'espérance conditionnelle est la meilleure prévision | $\mathbb E(y-g)^2 = \mathbb E(u^2) + \mathbb E(m-g)^2$ | H1, erreur au carré |
+| La variance se partage entre et dans les groupes | $\mathbb V(y) = \mathbb V(m) + \mathbb E(\mathbb V(y \mid x))$ | H1 |
+| La droite approche au mieux l'espérance conditionnelle | $\beta_1 = \operatorname{Cov}(x,y)/\mathbb V(x)$ | H1, $0 < \mathbb V(x) < \infty$ |
+| Une différence de moyennes est un effet plus un biais | équation (1.11) | aucune |
+| Le biais de sélection disparaît | $y(0)$ indépendant de $d$ | H3 |
+
+: Ce qu'il faut retenir, et sous quelle condition {tbl-colwidths="[44,36,20]"}
+
+Le chapitre suivant résout en toute généralité le problème posé par (1.16) : trouver la droite, ou le plan, la plus proche des données.

@@ -1,0 +1,102 @@
+---
+title: "Qu'est-ce qu'un modèle économétrique ?"
+subtitle: "D-REG, chapitre 1, Licence 3"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+copier: [../donnees/wilayas_2008.csv, ../../../commun/figures/zones.pdf]
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+---
+
+## Une question de politique
+
+En 2008, le taux d'analphabétisme est de 11,6 % à Alger.
+
+Il est de 35,5 % à Djelfa.
+
+\cle{Que peut-on dire de cet écart ?}
+
+## Quatre questions différentes
+
+- **Prédire** : quel taux attendre ailleurs ?
+- **Estimer** : quel est l'écart entre deux zones ?
+- **Identifier** : quel est l'effet d'un programme ?
+- **Inférer** : l'écart peut-il venir du hasard ?
+
+\cle{Une même équation, quatre exigences.}
+
+## De la théorie au modèle
+
+La théorie écrit une égalité exacte : $y = f(x)$.
+
+Les données ne la respectent jamais.
+
+On ajoute donc un terme d'erreur :
+
+$$y = m(x) + u$$
+
+$m(x)$ est la partie expliquée. $u$ est tout le reste.
+
+## Que choisir pour $m(x)$ ?
+
+On prend la moyenne de $y$ quand $x$ est connu :
+
+$$m(x) = \mathbb E(y \mid x)$$
+
+C'est l'**espérance conditionnelle** (la moyenne par groupe).
+
+\cle{Une régression est d'abord une moyenne qui change avec $x$.}
+
+## C'est la meilleure prévision
+
+Pour toute autre fonction $g$ :
+
+$$\mathbb E\big[(y-g(x))^2\big] = \underbrace{\mathbb E(u^2)}_{\text{impossible à réduire}} + \underbrace{\mathbb E\big[(m(x)-g(x))^2\big]}_{\text{nul si } g = m}$$
+
+\cle{Aucune fonction de $x$ ne fait mieux que $m$.}
+
+## À la main : trois zones
+
+Huit communes, avec des taux construits pour l'exercice.
+
+$$
+D'D = \begin{pmatrix} 3&0&0 \\ 0&2&0 \\ 0&0&3 \end{pmatrix}, \quad
+D'y = \begin{pmatrix} 72 \\ 32 \\ 36 \end{pmatrix}, \quad
+\hat\mu = (D'D)^{-1}D'y = \begin{pmatrix} 24 \\ 16 \\ 12 \end{pmatrix}
+$$
+
+$$\text{SCT} = 270 = \underbrace{222}_{\text{entre zones}} + \underbrace{48}_{\text{dans les zones}}$$
+
+La zone explique 82 % de la dispersion.
+
+## Sur données réelles : 48 wilayas
+
+```{=latex}
+\begin{center}\colorbox{white}{\includegraphics[height=5.3cm]{_figures/zones.pdf}}\end{center}
+```
+
+La zone explique 31,5 % de la dispersion.
+
+## Un effet négatif qui paraît positif
+
+Un programme baisse le taux de 4 points partout.
+
+On l'offre aux communes les plus en difficulté.
+
+$$\underbrace{25 - 15}_{\text{observé : } +10} = \underbrace{-4}_{\text{effet}} + \underbrace{14}_{\text{biais de sélection}}$$
+
+\cle{Comparer deux groupes ne suffit pas.}
+
+## Ce qu'il faut retenir
+
+- Un modèle, c'est une relation **et** des hypothèses.
+- L'espérance conditionnelle est la meilleure prévision.
+- Une différence de moyennes n'est pas toujours un effet.
+
+\cle{Avant de calculer, il faut dire quelle question on pose.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : ONS, recensement de 2008. Les trois zones sont celles du cours.}
