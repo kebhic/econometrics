@@ -388,6 +388,10 @@ window.Quarto = {
  <span class="dropdown-text">Trouver une méthode</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../exercices.html">
+ <span class="dropdown-text">Exercices</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../catalogue.html">
  <span class="dropdown-text">Catalogue</span></a>
   </li>  
@@ -476,6 +480,7 @@ window.Quarto = {
   <li><a href="#fiche-04" id="toc-fiche-04" class="nav-link" data-scroll-target="#fiche-04">4. ARIMA et SARIMA</a></li>
   <li><a href="#fiche-05" id="toc-fiche-05" class="nav-link" data-scroll-target="#fiche-05">5. Racines unitaires et tests ADF, PP, KPSS</a></li>
   <li><a href="#fiche-06" id="toc-fiche-06" class="nav-link" data-scroll-target="#fiche-06">6. Ruptures structurelles et racines unitaires</a></li>
+  <li><a href="#fiche-07" id="toc-fiche-07" class="nav-link" data-scroll-target="#fiche-07">7. Analyse spectrale</a></li>
   </ul>
 </nav>
     </div>
@@ -689,6 +694,53 @@ F(k) = \frac{\text{SCR}_0 - \text{SCR}_1(k)}{\text{SCR}_1(k)/(n - 2)} \qquad\qqu
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Série 1, 3, 5, 7. Calculer <span class="math inline">\(F\)</span> pour une coupure au milieu.</p>
 <p><strong>Réponse.</strong> Moyennes 2 et 6, <span class="insecable"><span class="math inline">\(\text{SCR}_1 = 4\)</span>,</span> baisse <span class="insecable"><span class="math inline">\(\frac{2 \times 2}{4} \times 16 = 16\)</span>,</span> <span class="insecable"><span class="math inline">\(F = 16/(4/2) = 8\)</span>.</span> C’est pourtant une droite&nbsp;: une tendance oubliée imite une rupture.</p>
+</div>
+</section>
+<section id="fiche-07" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-07">7. Analyse spectrale</h2>
+<p><strong>La question.</strong> Quels cycles y a-t-il dans une série, et sont-ils réels ?</p>
+<p><strong>L’idée.</strong> Une série est une somme d’ondes. On mesure la part de la variance qui revient à chacune.</p>
+<p><span class="math display">\[
+I(\omega) = \frac1n\bigg[\Big(\sum_te_t\cos\omega t\Big)^2 + \Big(\sum_te_t\sin\omega t\Big)^2\bigg] \qquad\qquad f_x(\omega) = |H(\omega)|^2f_y(\omega)
+\]</span></p>
+<div class="defile"><table class="caption-top table">
+<colgroup>
+<col style="width: 37%">
+<col style="width: 62%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">une barre est-elle précise ?</td>
+<td style="text-align: left;">non, même avec beaucoup de dates ; on fait une moyenne de barres</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">peut-on séparer deux cycles ?</td>
+<td style="text-align: left;">oui, si l’écart des fréquences dépasse <span class="math inline">\(1/n\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">la plus haute barre est-elle du hasard ?</td>
+<td style="text-align: left;">test de Fisher</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Calculer un périodogramme sur quatre valeurs, et vérifier le partage de la variance.</li>
+<li>Dire combien de temps il faut observer pour séparer deux cycles.</li>
+<li>Trouver les ondes supprimées par une différence saisonnière.</li>
+</ul>
+<p><strong>L’exemple.</strong> Prix à Alger&nbsp;: sans aucune date, la recherche trouve une seconde année de 11,64 mois. C’est l’année lunaire. Mois solaires&nbsp;: 22&nbsp;% de la variance ; les deux calendriers&nbsp;: 40&nbsp;%.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> La série est-elle stationnaire ? Le cycle dépasse-t-il celui d’une marche au hasard filtrée ?</p>
+<p><strong>Le piège.</strong> Prendre pour un cycle économique ce que le filtre a fabriqué. Le filtre de Hodrick et Prescott crée un cycle de sept ans et demi à partir de rien.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> Série 5, 1, 3, 3. Calculer <span class="math inline">\(I\)</span> pour les périodes 4 et 2.</p>
+<p><strong>Réponse.</strong> Écarts <span class="insecable"><span class="math inline">\(2, -2, 0, 0\)</span>.</span> Période 4&nbsp;: <span class="insecable"><span class="math inline">\((4 + 4)/4 = 2\)</span>.</span> Période 2&nbsp;: <span class="insecable"><span class="math inline">\(16/4 = 4\)</span>.</span> Partage&nbsp;: <span class="insecable"><span class="math inline">\(2 \times 2 + 4 = 8\)</span>.</span></p>
 </div>
 
 

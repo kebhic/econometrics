@@ -144,6 +144,8 @@ LEG = {
     "verdict": "Trait plein : la série. Trait épais : sa moyenne ou sa tendance. Les prix et la monnaie sont testés en niveau avec une tendance, le reste avec une constante. Déplacez L : quelles conclusions résistent ? Les seuils sont ceux de L = 5, et L = 3 pour le poisson ; ils bougent un peu pour les grands L.",
     "rupture": "Déplacez la date de coupure, puis demandez la meilleure. Pour la monnaie, combien de dates dépassent le seuil ? Pour les prix, la meilleure date ne suffit pas.",
     "saut": "La série revient toujours vers sa moyenne, mais cette moyenne saute une fois. À partir de quelle taille le test ADF se trompe-t-il ? Et si le saut est près du bord ?",
+    "onde": "Trait épais : l'onde. En bas : toutes les ondes possibles, des lentes aux rapides, repérées par leur période. Comparez 6 mois et 5,82 mois : pourquoi le sommet est-il double ?",
+    "annee": "L'ordinateur ne connaît que les prix. Déplacez la longueur de l'année, puis demandez la meilleure. Zone grise : trop proche de 12 mois.",
     "types": "Recopiez quatre nombres d'une étude dont l'instrument et le traitement valent 0 ou 1. Au départ, le troisième enfant et les semaines de travail des mères. Le calcul suppose qu'il n'y a pas de rebelles.",
     "rebelles": "Les parts et les effets sont inventés : dans une vraie étude, on ne voit pas les rebelles. Donnez aux deux groupes un effet positif, puis augmentez la part des rebelles : l'instrument peut trouver zéro, ou un effet négatif.",
     "gain": "La courbe suit la formule du chapitre, pour deux équations avec une variable explicative chacune. Au départ, les valeurs des deux entreprises. Portez à 1 le lien entre les variables explicatives : le gain disparaît, même quand les erreurs sont très liées.",
@@ -178,7 +180,7 @@ LEG = {
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "choc": "F-UNI-INT-06", "attente": "F-UNI-INT-07", "saison": "F-UNI-INT-08", "ramadan": "F-UNI-INT-09", "puissance": "F-UNI-INT-10", "verdict": "F-UNI-INT-11", "rupture": "F-UNI-INT-12", "saut": "F-UNI-INT-13", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "choc": "F-UNI-INT-06", "attente": "F-UNI-INT-07", "saison": "F-UNI-INT-08", "ramadan": "F-UNI-INT-09", "puissance": "F-UNI-INT-10", "verdict": "F-UNI-INT-11", "rupture": "F-UNI-INT-12", "saut": "F-UNI-INT-13", "onde": "F-UNI-INT-14", "annee": "F-UNI-INT-15", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -540,6 +542,40 @@ def methodes():
     ecrire("methodes.qmd", s)
 
 
+def debut(t, m=120):
+    """Première phrase d'un énoncé, coupée entre deux mots et jamais dans une formule."""
+    t = re.split(r"(?<=[.?:]) (?=[A-ZÀ-Ý$(])", " ".join(t.split()))[0].rstrip(" :.")
+    if len(t) <= m:
+        return t
+    mots = t.split(" ")
+    while len(" ".join(mots)) > m or " ".join(mots).count("$") % 2 or re.search(r"[,;(]$|\b(de|du|la|le|les|et|à|un|une|des|en|sur)$", mots[-1]):
+        mots.pop()
+    return " ".join(mots) + "…"
+
+
+def exercices():
+    """Liste tous les exercices des chapitres publiés, avec un lien vers l'énoncé et un filtre par difficulté."""
+    pub, h, tot = publies(), "", {"Application": 0, "Avancé": 0}
+    for vol in dict.fromkeys(v for v, _ in pub):
+        h += f'## {V[vol]["titre"]} {{#{vol.lower()}}}\n\n'
+        for (v, k), u in pub.items():
+            if v != vol:
+                continue
+            f = next((racine / f"manuels/{vol.lower()}/chapitres").glob(f"_{k:02d}-*.qmd")).read_text(encoding="utf-8")
+            L = re.findall(r"^::: \{#(exr-[\w-]+)\}\n## (Application|Avancé)(?: : (.+))?\n\n(.+(?:\n.+)*)", f, re.M)
+            assert len(L) == len(re.findall(r"^::: \{#exr-", f, re.M)), (vol, k)
+            if L:
+                h += f'::: {{.serie}}\n### {k}. {V[vol]["chapitres"][k - 1]}\n\n'
+                for i, n, t, e in L:
+                    tot[n] += 1
+                    t = t or debut(e)
+                    h += f'- [{t[0].upper() + t[1:]}]({pathlib.Path(u).with_suffix(".qmd")}#{i}) [{n}]{{.{"avance" if n == "Avancé" else "application"}}}\n'
+                h += ":::\n\n"
+    choix = "".join(f'<label><input type="radio" name="niveau" id="f-{i}"{c}> {t}</label>' for i, t, c in (("tous", f"Tous ({sum(tot.values())})", " checked"), ("application", f"Application ({tot['Application']})", ""), ("avance", f"Avancé ({tot['Avancé']})", "")))
+    ecrire("exercices.qmd", '---\ntitle: "Exercices"\nsubtitle: "Tous les exercices des manuels, avec leur corrigé. Cherchez d\'abord, puis ouvrez le corrigé sous l\'énoncé."\nsidebar: false\ntoc: true\ntoc-depth: 2\n---\n\n' + NOTE + "\n:::: {.exercices}\n"
+           + brut(f'<fieldset><legend>Montrer</legend>{choix}</fieldset>') + "\n" + h + "::::\n")
+
+
 def references():
     ecrire("references.qmd", f'---\ntitle: "Références"\nsubtitle: "Toute la bibliographie de la plateforme. Chaque entrée a été contrôlée dans une base indépendante ou sur le site de son éditeur."\nsidebar: false\ntoc: false\nnocite: |\n  @*\n---\n\n{NOTE}\n::: {{#refs}}\n:::\n')
 
@@ -609,7 +645,7 @@ def guide_couleurs():
 
 
 def tout():
-    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); donnees(); algerie(); methodes(); references(); catalogue(); guide_couleurs()
+    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); donnees(); algerie(); methodes(); exercices(); references(); catalogue(); guide_couleurs()
     print(f"interface : {len(S)} sections, {len(R)} fiches, {len(N)} niveaux ; {caches} ménage(s) hors cadre")
 
 

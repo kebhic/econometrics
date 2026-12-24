@@ -1,0 +1,70 @@
+---
+title: "Analyse spectrale"
+subtitle: "[Séries temporelles univariées](index.qmd), chapitre 7 sur 8. Première version, en attente de relecture."
+description: "Peut-on retrouver l'année lunaire dans les prix, sans donner de date ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/F-UNI-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/F-UNI-BEA-07-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/F-UNI-BEA-07-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/07-analyse-spectrale-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/07-analyse-spectrale-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/07-analyse-spectrale-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-07">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../f-uni/02-autocorrelations.html">Autocorrélations</a> <span>(F-UNI, chapitre 2)</span></li><li><a href="../f-uni/04-arima-sarima.html">ARIMA et SARIMA : démarche de Box et Jenkins</a> <span>(F-UNI, chapitre 4)</span></li><li><a href="../f-uni/05-racines-unitaires.html">Racines unitaires et tests ADF, PP, KPSS</a> <span>(F-UNI, chapitre 5)</span></li></ul></div>
+```
+
+{{< include ../../manuels/f-uni/chapitres/_07-analyse-spectrale.qmd >}}
+
+## Vérifiez vos acquis {#sec-07-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. On observe une série pendant 100 mois. Peut-on séparer un cycle de 11,64 mois d'un cycle de 12 mois ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Oui, car 11,64 et 12 sont différents</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Non, il faut environ 33 ans</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Oui, si la série est normale</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. On double le nombre de dates. Que devient la précision d'une seule barre du périodogramme ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Elle reste la même</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Elle double</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Elle est multipliée par 1,4</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Le filtre de Hodrick et Prescott montre un cycle de sept ans dans une série. Que faire d'abord ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Chercher la cause économique de ce cycle</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Augmenter le réglage du filtre</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Comparer avec une marche au hasard filtrée de la même façon</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Une série est corrigée de ses mois solaires. L'effet du Ramadan a-t-il disparu ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Oui, car le Ramadan dure un mois</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Non, car il se déplace dans le calendrier solaire</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Oui, si la série est longue</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Non, il faut environ 33 ans.</strong> <span class="pourquoi">L'écart des fréquences doit dépasser <span class="math inline">\(1/n\)</span>. Ici, il faut 391 mois.</span></li><li><strong>Elle reste la même.</strong> <span class="pourquoi">Chaque nouvelle date ajoute aussi une nouvelle onde. Il faut faire la moyenne de plusieurs barres.</span></li><li><strong>Comparer avec une marche au hasard filtrée de la même façon.</strong> <span class="pourquoi">Le filtre crée un cycle de sept ans et demi, même quand il n'y en a aucun.</span></li><li><strong>Non, car il se déplace dans le calendrier solaire.</strong> <span class="pourquoi">Le Ramadan avance d'environ onze jours chaque année solaire.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-07-figure}
+
+### Une onde dans les prix
+
+```{=html}
+<figure class="demo" id="demo-onde" data-demo="onde"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Trait épais : l'onde. En bas : toutes les ondes possibles, des lentes aux rapides, repérées par leur période. Comparez 6 mois et 5,82 mois : pourquoi le sommet est-il double ?</figcaption></figure>
+```
+
+### À la recherche de l'année lunaire
+
+```{=html}
+<figure class="demo" id="demo-annee" data-demo="annee"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>L'ordinateur ne connaît que les prix. Déplacez la longueur de l'année, puis demandez la meilleure. Zone grise : trop proche de 12 mois.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Analyse spectrale. Dans <cite>Séries temporelles univariées</cite> (F-UNI, chapitre 7, version 0.7.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/f-uni/07-analyse-spectrale.html">https://kebhic.github.io/econometrics/lecture/f-uni/07-analyse-spectrale.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_funi_07,
+  author    = {Kebieche, Hicham},
+  title     = {Analyse spectrale},
+  booktitle = {Séries temporelles univariées},
+  chapter   = {7},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.7.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/f-uni/07-analyse-spectrale.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="06-ruptures-structurelles.html"><span>Chapitre précédent</span>Ruptures structurelles et racines unitaires</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+```

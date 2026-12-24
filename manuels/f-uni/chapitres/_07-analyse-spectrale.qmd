@@ -1,0 +1,417 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- décomposer une série en cycles, lents et rapides ;
+- lire un périodogramme, et tester sa plus haute barre ;
+- dire quels cycles une série courte permet de séparer ;
+- reconnaître un cycle fabriqué par un filtre.
+:::
+
+## Le problème économique {#sec-07-probleme}
+
+En Algérie, la vie économique suit deux calendriers. Les récoltes et la rentrée scolaire suivent l'année **solaire** : 12 mois. Le Ramadan et les fêtes suivent l'année **lunaire** : 354 jours, soit 11,64 mois.
+
+Au chapitre 4, nous connaissions les dates du Ramadan, et nous avons mesuré son effet. Posons maintenant la question à l'envers. **Peut-on retrouver l'année lunaire dans les prix, sans rien dire à l'ordinateur ?** S'il ne reçoit que 275 chiffres, trouvera-t-il 11,64 ?
+
+Jusqu'ici, on comparait une date à la précédente. C'est le point de vue du **temps**. Pour chercher un cycle, il vaut mieux changer de point de vue, et demander : quelle part de l'agitation revient tous les 12 mois ? tous les 6 mois ? C'est le point de vue des **fréquences**.
+
+Ce point de vue a un danger. Certains calculs très courants **créent** des cycles qui n'existent pas. Nous en verrons un à la fin.
+
+## Le modèle {#sec-07-modele}
+
+On écrit la série comme une somme d'ondes. Les dates vont ici de 0 à $n - 1$ :
+
+$$
+y_t = \bar y + \sum_{j}\big(a_j\cos\omega_jt + b_j\sin\omega_jt\big) , \qquad \omega_j = \frac{2\pi j}{n} .
+\tag{7.1}
+$$
+
+L'onde numéro $j$ fait $j$ tours complets pendant la période observée. Elle revient donc tous les $n/j$ mois. Trois mots désignent la même chose :
+
+- la **période** (*period*), en mois : 6 veut dire « tous les six mois » ;
+- la **fréquence** (*frequency*), en tours par mois : $1/6$ ;
+- la **pulsation** $\omega$, en radians par mois : $2\pi/6$.
+
+On ne peut pas voir de cycle plus court que 2 dates, ni plus long que $n$ dates.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $\omega,\ P$ | pulsation ; période, $P = 2\pi/\omega$ |
+| $a_j,\ b_j$ | taille du cosinus et du sinus de l'onde $j$ |
+| $I(\omega)$ | périodogramme : la force de chaque onde dans les données |
+| $f(\omega)$ | densité spectrale : la force moyenne, dans le modèle |
+| $H(\omega)$ | effet d'un filtre sur l'onde de pulsation $\omega$ |
+| $g$ | part de la plus haute barre, test de Fisher |
+| $\lambda$ | réglage du filtre de Hodrick et Prescott |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-07-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| série stationnaire | sinon, la tendance écrase tous les cycles |
+| dates régulières | un mois manquant décale toutes les ondes |
+| cycles de période fixe | un cycle dont la durée change s'étale sur plusieurs barres |
+| échantillon assez long | sinon, deux cycles voisins se confondent |
+
+: Ce que l'on suppose {tbl-colwidths="[36,64]"}
+
+On étudie donc la **hausse** des prix, pas leur niveau : le chapitre 5 a montré que le niveau a une racine unitaire.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## La méthode {#sec-07-methode}
+
+### Le périodogramme
+
+Pour savoir si une onde est présente, on multiplie la série par cette onde, et l'on additionne. Si les deux montent et descendent ensemble, la somme est grande. C'est l'idée de @schuster1898 :
+
+$$
+I(\omega_j) = \frac1n\bigg[\Big(\sum_{t=0}^{n-1}(y_t - \bar y)\cos\omega_jt\Big)^2 + \Big(\sum_{t=0}^{n-1}(y_t - \bar y)\sin\omega_jt\Big)^2\bigg] .
+\tag{7.2}
+$$
+
+::: {#prp-parseval}
+## Le partage de la variance
+
+Si $n$ est impair, l'onde $j$ explique $2I(\omega_j)$ de la somme des carrés, et rien n'est compté deux fois :
+
+$$
+\sum_{t=0}^{n-1}(y_t - \bar y)^2 = 2\sum_{j=1}^{(n-1)/2}I(\omega_j) .
+\tag{7.3}
+$$
+
+Si $n$ est pair, l'onde de période 2 compte une seule fois.
+:::
+
+::: {.proof}
+Les colonnes $\cos\omega_jt$ et $\sin\omega_jt$, pour $j$ de 1 à $(n - 1)/2$, sont orthogonales entre elles et à la constante. Chacune a pour somme des carrés $n/2$. Cela vient de la somme d'une suite géométrique : $\sum_te^{i\omega_jt} = 0$ dès que $j$ n'est pas un multiple de $n$. Il y a $n - 1$ colonnes et la constante : c'est une base. Dans une base orthogonale, la somme des carrés est la somme des parts (D-REG, chapitre 2). La part du cosinus $j$ est $\frac{(\sum(y_t - \bar y)\cos\omega_jt)^2}{n/2}$. On ajoute celle du sinus : on trouve $2I(\omega_j)$.
+:::
+
+Le périodogramme n'est donc rien d'autre qu'une **régression sur des ondes**. Il dit où se trouve la variance.
+
+### Ce que l'on estime : la densité spectrale
+
+Le périodogramme décrit les données. Du côté du modèle, une série stationnaire a une **densité spectrale** (*spectral density*) :
+
+$$
+f(\omega) = \gamma_0 + 2\sum_{l=1}^{\infty}\gamma_l\cos\omega l .
+\tag{7.4}
+$$
+
+Elle contient exactement la même information que les autocovariances du chapitre 2. Certains livres la divisent par $2\pi$. Deux cas à retenir :
+
+- un bruit blanc a $f(\omega) = \sigma^2$ partout. Toutes les ondes ont la même force, comme dans la lumière blanche : c'est l'origine du nom ;
+- à $\omega = 0$, on trouve $f(0) = \gamma_0 + 2\sum\gamma_l$. C'est la **variance de long terme** des chapitres 5 et 6.
+
+::: {#prp-filtre}
+## L'effet d'un filtre
+
+Soit $x_t = \sum_jc_j\,y_{t-j}$, où $y_t$ est stationnaire. Alors
+
+$$
+f_x(\omega) = |H(\omega)|^2f_y(\omega) , \qquad H(\omega) = \sum_jc_j\,e^{-i\omega j} .
+\tag{7.5}
+$$
+:::
+
+::: {.proof}
+$\operatorname{Cov}(x_t, x_{t-l}) = \sum_j\sum_kc_jc_k\,\gamma_{l+k-j}$. On écrit (7.4) sous la forme $f_x(\omega) = \sum_l\operatorname{Cov}(x_t, x_{t-l})e^{-i\omega l}$, où $l$ va de $-\infty$ à $+\infty$. On pose $m = l + k - j$, donc $e^{-i\omega l} = e^{-i\omega m}e^{-i\omega j}e^{i\omega k}$. Les trois sommes se séparent : $\sum_m\gamma_me^{-i\omega m} \times \sum_jc_je^{-i\omega j} \times \sum_kc_ke^{i\omega k} = f_y(\omega)\,H(\omega)\,\overline{H(\omega)}$.
+:::
+
+Un filtre ne mélange pas les ondes : il en renforce certaines, et en affaiblit d'autres. Un AR(1) est un filtre appliqué à un bruit blanc, à l'envers : $f(\omega) = \sigma^2/(1 + \varphi^2 - 2\varphi\cos\omega)$. Si $\varphi > 0$, les ondes lentes dominent. @granger1966 a remarqué que presque toutes les séries économiques ont cette forme.
+
+### Une barre n'est jamais précise
+
+On voudrait estimer $f$ par $I$. Il y a une mauvaise surprise. Pour $n$ grand, le rapport $I(\omega)/f(\omega)$ suit une loi exponentielle de moyenne 1 :
+
+$$
+\mathbb E\,\frac{I(\omega)}{f(\omega)} \to 1 , \qquad \operatorname{sd}\frac{I(\omega)}{f(\omega)} \to 1 .
+\tag{7.6}
+$$
+
+La moyenne est bonne, mais l'écart-type **ne diminue pas** quand $n$ grandit : chaque nouvelle date ajoute aussi une nouvelle onde. Le remède est de faire la moyenne de plusieurs barres voisines. C'est le **lissage** (*smoothing*).
+
+| AR(1), $\varphi = 0{,}7$ ; 1 000 séries | 101 dates | 401 dates | 1 601 dates |
+|:------|--:|--:|--:|
+| écart-type d'une seule barre | 0,98 | 1,02 | 0,97 |
+| nombre de barres dans la moyenne | 11 | 21 | 41 |
+| écart-type de cette moyenne | **0,38** | **0,23** | **0,15** |
+| moyenne, au lieu de 1 | 1,16 | 1,06 | 1,01 |
+
+: Précision relative d'une barre et d'une moyenne de barres {tbl-colwidths="[46,18,18,18]"}
+
+La dernière ligne montre le prix à payer : avec peu de dates, on mélange des ondes trop différentes, et l'estimation est déformée.
+
+### La plus haute barre est-elle due au hasard ?
+
+Dans du bruit pur, il y a toujours une barre plus haute que les autres. C'est le piège du chapitre 6, sous une autre forme. @fisher1929 a donné la loi exacte. Soit $m = (n - 1)/2$ barres, et $g$ la part de la plus haute dans le total. Sous l'hypothèse d'un bruit blanc normal,
+
+$$
+P(g > x) = \sum_{k=1}^{K}(-1)^{k-1}\binom mk(1 - kx)^{m-1} , \qquad K = \text{partie entière de } 1/x .
+\tag{7.7}
+$$
+
+### Quels cycles peut-on séparer ?
+
+Un événement bref qui revient tous les $q$ mois n'est pas une onde simple. Il contient les ondes de période $q$, mais aussi $q/2$, $q/3$, $q/4$, et ainsi de suite : ce sont ses **harmoniques** (*harmonics*). Pour l'année lunaire, $q = 11{,}64$ :
+
+$$
+\frac q1 = 11{,}64 , \quad \frac q2 = 5{,}82 , \quad \frac q3 = 3{,}88 , \quad \frac q4 = 2{,}91 , \quad \frac q5 = 2{,}33 .
+\tag{7.8}
+$$
+
+L'année solaire donne 12, 6, 4, 3 et 2,4. Peut-on distinguer 11,64 de 12 ? La règle est simple. **Deux ondes se séparent si l'une fait au moins un tour de plus que l'autre pendant la période observée.** L'écart des fréquences doit dépasser $1/n$. Ici,
+
+$$
+\frac{j}{11{,}64} - \frac{j}{12} > \frac{1}{275} \quad\Longleftrightarrow\quad j \ge 2 .
+\tag{7.9}
+$$
+
+Avec 23 ans de données, la première harmonique est invisible. Les suivantes sont visibles. C'est donc sur elles qu'il faut chercher. On régresse la hausse sur les douze mois du calendrier, puis on ajoute les ondes de l'année de $q$ mois. Un test de Fisher dit si elles apportent quelque chose. On essaie enfin beaucoup de valeurs de $q$, et l'on garde la meilleure, avec un seuil adapté à cette recherche.
+
+### Un filtre qui fabrique des cycles
+
+Le filtre de @hodrickprescott1997 est très utilisé pour séparer une série en une tendance $\tau_t$ et un « cycle » $c_t = y_t - \tau_t$ :
+
+$$
+\min_{\tau}\ \sum_t(y_t - \tau_t)^2 + \lambda\sum_t\big(\tau_{t+1} - 2\tau_t + \tau_{t-1}\big)^2 .
+\tag{7.10}
+$$
+
+Le premier terme veut une tendance proche des données, le second une tendance lisse. Pour des trimestres, on prend $\lambda = 1\,600$ ; pour des mois, @ravnuhlig2002 conseillent $\lambda = 129\,600$. Loin des bords, l'effet sur l'onde $\omega$ est
+
+$$
+H(\omega) = \frac{16\lambda\sin^4(\omega/2)}{1 + 16\lambda\sin^4(\omega/2)} .
+\tag{7.11}
+$$
+
+Les ondes lentes sont supprimées, les rapides sont gardées. Mais que se passe-t-il si la série est une marche au hasard, qui n'a **aucun** cycle ?
+
+::: {#prp-hp}
+## Le cycle fabriqué
+
+Appliqué à une marche au hasard, le filtre donne un « cycle » dont la densité spectrale a un sommet en
+
+$$
+\sin^4\frac{\omega}{2} = \frac{3}{16\lambda} .
+\tag{7.12}
+$$
+
+La période de ce sommet est de 30 trimestres pour $\lambda = 1\,600$, et de 91 mois pour $\lambda = 129\,600$ : **sept ans et demi**, dans les deux cas.
+:::
+
+::: {.proof}
+La variation d'une marche au hasard est un bruit blanc, et la différence a pour effet $|1 - e^{-i\omega}|^2 = 4\sin^2(\omega/2)$. Avec (7.5), la densité du « cycle » est donc proportionnelle à $H(\omega)^2/\sin^2(\omega/2)$. Soit $u = \sin^2(\omega/2)$ : il faut maximiser $\frac{u^3}{(1 + 16\lambda u^2)^2}$. La dérivée est nulle quand $3(1 + 16\lambda u^2) = 64\lambda u^2$, soit $16\lambda u^2 = 3$. Pour $\lambda = 1\,600$ : $\sin(\omega/2) = 0{,}104$, $\omega = 0{,}2085$ et $2\pi/\omega = 30{,}1$.
+:::
+
+@cogleynason1995 ont donné l'alerte : le cycle trouvé peut venir du filtre, et non de l'économie. @hamilton2018 conseille même de ne jamais utiliser ce filtre.
+
+## Le calcul à la main {#sec-07-main}
+
+Quatre valeurs : 7, 2, 3, 4. La moyenne est 4, et les écarts sont $3, -2, -1, 0$.
+
+**Étape 1. L'onde de période 4.** Le cosinus vaut $1, 0, -1, 0$ et le sinus $0, 1, 0, -1$.
+
+$$
+\sum e_t\cos = 3 + 1 = 4 , \qquad \sum e_t\sin = -2 - 0 = -2 , \qquad I = \frac{4^2 + (-2)^2}{4} = 5 .
+$$
+
+**Étape 2. L'onde de période 2.** Le cosinus vaut $1, -1, 1, -1$. Le sinus est toujours nul.
+
+$$
+\sum e_t\cos = 3 + 2 - 1 - 0 = 4 , \qquad I = \frac{4^2}{4} = 4 .
+$$
+
+**Étape 3. Le partage.** La somme des carrés des écarts est $9 + 4 + 1 + 0 = 14$. Comme $n$ est pair, l'onde de période 2 compte une seule fois : $2 \times 5 + 4 = 14$. Le compte est bon.
+
+| Onde | Force | Part de la variance |
+|:-----|--:|--:|
+| période 4 | $2 \times 5 = 10$ | 71 % |
+| période 2 | 4 | 29 % |
+
+: Où est la variance ? {tbl-colwidths="[34,33,33]"}
+
+**Étape 4. Reconstruire.** Les coefficients sont $a = 4/2 = 2$, $b = -2/2 = -1$, et $4/4 = 1$ pour la période 2. On retrouve bien la première valeur : $4 + 2 + 1 = 7$.
+
+## La vérification dans trois langages {#sec-07-codes}
+
+Le programme refait ce calcul. Puis il cherche les cycles des prix et de la monnaie, essaie 122 longueurs d'année, mesure la précision d'une barre, et montre le cycle fabriqué par le filtre.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="spectre.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="spectre.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="spectre.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-07-interpretation}
+
+### Où est la variance ?
+
+| Période des ondes | Hausse des prix | Croissance de M2 |
+|:------|--:|--:|
+| plus de 18 mois | 8 % | 13 % |
+| de 7 à 18 mois | 12 % | 8 % |
+| de 5 à 7 mois | **26 %** | 13 % |
+| 5 mois et moins | 54 % | 66 % |
+| plus haute barre | 5,98 mois | 2,99 mois |
+| test de Fisher (7.7), probabilité | < 0,001 | 0,16 |
+
+: Partage de la variance de la hausse mensuelle {tbl-colwidths="[44,28,28]"}
+
+Pour la monnaie, la plus haute barre correspond à un trimestre, mais le hasard suffit à l'expliquer. Pour les prix, la plus haute barre est proche de **six mois**, et ce n'est pas du hasard.
+
+Regardons-la de près. La deuxième barre la plus haute est juste à côté : 5,85 mois. Pourquoi deux sommets voisins ? L'année solaire donne 6 mois, et l'année lunaire 5,82.
+
+### L'année lunaire apparaît toute seule
+
+On retire d'abord les douze mois du calendrier. Puis on essaie des années de toutes les longueurs, de 10,6 à 13,4 mois. On évite seulement les longueurs trop proches de 12, qui se confondent avec le calendrier.
+
+| Résultat | Hausse des prix | Croissance de M2 |
+|:------|--:|--:|
+| meilleure longueur d'année | **11,64 mois** | 11,56 mois |
+| son $F$ | **8,72** | 2,50 |
+| seuil à 5 %, avec recherche | 3,46 | 3,46 |
+| probabilité critique simulée | < 0,001 | 0,42 |
+
+: Recherche d'une seconde année, à côté de l'année solaire {tbl-colwidths="[44,28,28]"}
+
+**L'année lunaire dure 11,64 mois. L'ordinateur trouve 11,64 mois.** Il n'a reçu que l'indice des prix. Pour la monnaie, il ne trouve rien.
+
+![À gauche : le périodogramme de la hausse des prix ; les tirets marquent les harmoniques de l'année lunaire. À droite : le test pour chaque longueur d'année ; la bande grise, trop proche de 12 mois, est écartée.](../../commun/figures/spectre){#fig-spectre fig-alt="À gauche, des barres selon le nombre de cycles par an ; deux barres hautes sont voisines, vers 2 cycles et 2,05 cycles par an. À droite, une courbe avec un sommet très net à 11,64 mois, loin au-dessus du seuil de 3,46." width=100%}
+
+Les harmoniques racontent la suite.
+
+| Harmonique lunaire | 1 | 2 | 3 | 4 | 5 |
+|:-----|--:|--:|--:|--:|--:|
+| période, en mois | 11,64 | 5,82 | 3,88 | 2,91 | 2,33 |
+| $F$, après les mois du calendrier | 1,4 | **8,6** | 2,4 | **12,7** | **5,9** |
+
+: Où se voit l'année lunaire ? Seuil à 5 % : 3,0 {tbl-colwidths="[40,12,12,12,12,12]"}
+
+La première harmonique est invisible, comme prévu par (7.9). Les harmoniques rapides sont fortes : l'effet est **bref**. Un mois de fête n'est pas une vague douce.
+
+### Combien pèse chaque calendrier ?
+
+| Ce que l'on met dans la régression | Part de la variance expliquée |
+|:------|--:|
+| les douze mois solaires | 22 % |
+| l'année lunaire seule, cinq harmoniques | 20 % |
+| les mois solaires et le Ramadan | 32 % |
+| les deux calendriers | **40 %** |
+
+: Hausse mensuelle des prix à Alger {tbl-colwidths="[66,34]"}
+
+**L'année lunaire compte autant que l'année solaire.** Corriger les prix de leurs seuls mois solaires, comme on le fait d'habitude, laisse donc la moitié du travail.
+
+L'effet du Ramadan est de 0,90 %, comme au chapitre 4. Il explique une bonne moitié de la part lunaire : on passe de 22 à 32 %, sur les 40 % possibles. Le reste est encore significatif ($F = 3{,}5$). L'Aïd el-Adha, qui tombe un peu plus de deux mois après le Ramadan, est une explication possible. **Nous ne l'avons pas testée.**
+
+### Un faux cycle de sept ans
+
+On applique le filtre (7.10) à l'indice des prix, avec $\lambda = 129\,600$. Puis on l'applique à 500 marches au hasard, sans aucun cycle, dont les pas ont la même taille.
+
+| « Cycle » obtenu | Prix à Alger | 500 marches au hasard |
+|:------|--:|--:|
+| période de la plus haute barre | 55 mois | 92 mois, en moyenne des spectres |
+| écart-type du « cycle » | 1,68 % | **1,84 %** |
+| part des ondes de plus de 3 ans | 69 % | 58 % |
+
+: Le filtre de Hodrick et Prescott {tbl-colwidths="[40,24,36]"}
+
+Le graphique des prix filtrés montre de belles vagues de quatre à cinq ans. On pourrait y voir un « cycle des prix algérien ». Mais des séries **sans aucun cycle** donnent des vagues encore plus grandes. Ces vagues ne prouvent donc rien.
+
+### Que faire en pratique ?
+
+1. **Rendre la série stationnaire**, par une différence plutôt que par un filtre.
+2. **Tracer le périodogramme** en périodes, avec les périodes attendues marquées.
+3. **Tester la plus haute barre** avant de l'expliquer.
+4. **Vérifier l'écart $1/n$** avant de distinguer deux cycles voisins.
+5. **Ajouter le calendrier lunaire** aux séries des pays qui le suivent.
+6. **Comparer tout « cycle » filtré** à celui d'une marche au hasard.
+
+## Les limites {#sec-07-limites}
+
+1. **Un cycle n'est pas une cause.** L'année de 11,64 mois désigne le calendrier lunaire. Elle ne dit pas si la hausse vient de la demande, de l'offre ou des marges.
+2. **60 % de la variance reste inexpliquée**, même avec les deux calendriers.
+3. **L'effet est supposé constant** de 2002 à 2024. Il a pu changer.
+4. **Les dates du Ramadan sont calculées**, à un jour près (chapitre 4). La recherche de la longueur d'année, elle, n'utilise aucune date.
+5. **Le test de Fisher suppose un bruit blanc.** Il rejette dès que la série a une mémoire, même sans vrai cycle.
+6. **L'indice est celui d'Alger.** D'autres villes peuvent réagir autrement.
+
+## Exercices {#sec-07-exercices}
+
+::: {#exr-perio}
+## Application : un périodogramme à la main
+
+La série est 5, 1, 3, 3. Calculer $I$ pour les périodes 4 et 2, et vérifier le partage de la variance.
+:::
+
+::: {#exr-separer}
+## Application : combien d'années faut-il ?
+
+Combien de mois faut-il observer pour séparer les ondes de 11,64 et de 12 mois ? Convertir en années.
+:::
+
+::: {#exr-diff12}
+## Application : la différence saisonnière
+
+L'effet de $y_t - y_{t-12}$ sur l'onde $\omega$ est $|H|^2 = 4\sin^2(6\omega)$. Le calculer pour les périodes 6 et 5,82 mois. Cette différence retire-t-elle aussi l'année lunaire ?
+:::
+
+::: {#exr-longterme}
+## Avancé : le spectre d'un AR(1) en zéro
+
+Calculer $f(0)$ et $\gamma_0$ pour un AR(1), puis leur rapport quand $\varphi = 0{,}5$. Que retrouve-t-on ?
+:::
+
+::: {#exr-somme}
+## Avancé : l'inflation sur douze mois
+
+L'inflation annuelle est la somme de douze hausses mensuelles. Montrer que ce filtre a pour effet $|H|^2 = \frac{\sin^2(6\omega)}{\sin^2(\omega/2)}$. Quelles ondes supprime-t-il ?
+:::
+
+## Corrigés {#sec-07-corriges}
+
+**@Exr-perio.** La moyenne est 3, et les écarts $2, -2, 0, 0$. Période 4 : cosinus $2$, sinus $-2$, donc $I = \frac{4 + 4}{4} = 2$. Période 2 : $2 + 2 = 4$, donc $I = \frac{16}{4} = 4$. Partage : $2 \times 2 + 4 = 8$, et $4 + 4 = 8$. Ici, la période 2 pèse autant que la période 4.
+
+**@Exr-separer.** Il faut $\frac1n < \frac{1}{11{,}643} - \frac{1}{12} = 0{,}00256$, donc $n > 391$ mois, soit environ **33 ans**. C'est aussi le temps que met le Ramadan pour faire le tour des saisons.
+
+**@Exr-diff12.** Période 6 : $6\omega = 2\pi$, donc $|H|^2 = 0$ : l'onde disparaît. Période 5,82 : $6\omega = 6{,}48$ et $4\sin^2(6{,}48) = 0{,}15$. L'onde lunaire est très réduite, mais pas supprimée. Pour les harmoniques plus rapides, elle l'est beaucoup moins. C'est pourquoi le chapitre 4 devait ajouter le Ramadan au modèle.
+
+**@Exr-longterme.** $f(0) = \frac{\sigma^2}{(1 - \varphi)^2}$ et $\gamma_0 = \frac{\sigma^2}{1 - \varphi^2}$. Le rapport est $\frac{1 + \varphi}{1 - \varphi} = 3$. C'est le facteur du chapitre 1 : il faut diviser le nombre d'observations par 3 pour obtenir le nombre d'observations utiles.
+
+**@Exr-somme.** $H(\omega) = \sum_{j=0}^{11}e^{-i\omega j} = \frac{1 - e^{-12i\omega}}{1 - e^{-i\omega}}$. Or $|1 - e^{-i\theta}|^2 = 4\sin^2(\theta/2)$. Le rapport donne le résultat. Il est nul pour les périodes 12, 6, 4, 3, 2,4 et 2 : l'inflation annuelle efface la saison solaire. À $\omega = 0$, il vaut 144 : les ondes lentes sont énormément renforcées.
+
+## Synthèse {#sec-07-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Périodogramme | $I(\omega)$, (7.2) | une régression sur des ondes |
+| Partage de la variance | $2\sum I = \sum(y_t - \bar y)^2$ | dit où est l'agitation |
+| Filtre | $f_x = |H|^2f_y$ | renforce ou affaiblit chaque onde |
+| Séparer deux cycles | écart des fréquences $> 1/n$ | 33 ans pour 12 et 11,64 mois |
+| Prix à Alger | 22 %, puis 40 % | deux calendriers, solaire et lunaire |
+| Filtre HP | sommet à 7 ans et demi | un cycle peut venir du filtre |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,38,36]"}
+
+À la fréquence zéro se cachent les ondes les plus lentes, celles qui durent plus que l'échantillon. Certaines séries en ont beaucoup, sans avoir pour autant de racine unitaire. Le chapitre 8 étudie ces séries à **mémoire longue**.

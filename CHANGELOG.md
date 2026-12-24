@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.32.0, 24 décembre 2026
+
+- F-UNI, chapitre 7, « Analyse spectrale » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. L'année lunaire apparaît dans les prix à Alger, sans donner aucune date au programme.
+- Figures interactives « Une onde dans les prix » et « À la recherche de l'année lunaire ».
+- Site : page « Exercices », qui réunit tous les énoncés des manuels, avec un filtre par difficulté.
+
 ## 0.31.0, 24 décembre 2026
 
 - F-UNI, chapitre 6, « Ruptures structurelles et racines unitaires » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. La croissance de la monnaie a ralenti ; la date de ce changement est donnée avec sa marge.
