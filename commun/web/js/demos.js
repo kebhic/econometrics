@@ -322,6 +322,35 @@
       tirer(1);
     },
 
+    /* choc : effet d'un choc unité dans un AR(2), poids (3.5), et triangle de stationnarité (3.4) */
+    choc(fig) {
+      const W = 560, H = 306, svg = cadre(fig, W, H, "À gauche, le triangle de stationnarité ; à droite, l'effet d'un choc pendant vingt dates"), tx = a => 118 + a * 48, ty = b => 150 - b * 84, g = 268, m = 20, px = j => g + 10 + j / m * (W - g - 26), py = v => 150 - v * 58;
+      el("path", { d: `M${tx(-2)} ${ty(-1)}L${tx(2)} ${ty(-1)}L${tx(0)} ${ty(1)}Z`, class: "zone-hasard" }, svg); el("line", { x1: tx(-2.1), x2: tx(2.1), y1: ty(0), y2: ty(0), class: "axe" }, svg); el("line", { x1: tx(0), x2: tx(0), y1: ty(-1.1), y2: ty(1.15), class: "axe" }, svg);
+      txt(svg, tx(2.1), ty(0) - 8, "φ₁", { "text-anchor": "end" }); txt(svg, tx(0) + 8, ty(1.12) + 4, "φ₂"); txt(svg, tx(0), ty(-1) + 24, "zone stationnaire", { "text-anchor": "middle" }); const P = el("circle", { r: 7, class: "point-est" }, svg);
+      const cp = el("clipPath", { id: "coupe-choc" }, svg); el("rect", { x: g, y: 26, width: W - g - 8, height: 248 }, cp); const Z = el("g", { "clip-path": "url(#coupe-choc)" }, svg); for (const v of [-2, -1, 0, 1, 2]) { el("line", { x1: g, x2: W - 10, y1: py(v), y2: py(v), class: v ? "grille" : "axe" }, svg); txt(svg, g - 6, py(v) + 4, fr(v, 0), { "text-anchor": "end" }); } txt(svg, g, 22, "Effet d'un choc de 1"); txt(svg, W - 10, H - 12, "dates plus tard, de 0 à 20", { "text-anchor": "end" });
+      const V = Array.from({ length: m + 1 }, (_, j) => el("rect", { x: px(j) - 4, width: 8, class: "barre-acf" }, Z)), d = commandes(fig); let a = 0.92, b = -0.23; curseur(d, "Coefficient φ₁", -2, 2, 0.01, a, 2, v => { a = v; trace(); }); curseur(d, "Coefficient φ₂", -1.1, 1.1, 0.01, b, 2, v => { b = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const w = [1, a]; while (w.length <= 400) w.push(a * w[w.length - 1] + b * w[w.length - 2]); const e = 1e-9, ok = a + b < 1 - e && b - a < 1 - e && Math.abs(b) < 1 - e; P.setAttribute("cx", tx(a)); P.setAttribute("cy", ty(b));
+        V.forEach((r, j) => { const v = Math.max(-9, Math.min(9, w[j])); r.setAttribute("y", py(Math.max(v, 0))); r.setAttribute("height", Math.abs(v) * 58); }); let k = 400; while (k > 0 && Math.abs(w[k]) < 0.1) k--; const onde = a * a + 4 * b < -e;
+        o.textContent = ok ? `Stationnaire. Effet après 1 date : ${fr(w[1], 2)} ; après 5 dates : ${fr(w[5], 2)}. ` + (k >= 400 ? "Il faut des centaines de dates pour que l'effet descende sous 10 %." : `L'effet reste sous 10\u00a0% à partir de la date ${k + 1}.`) + (onde ? " Le retour se fait par vagues." : "") : "Hors du triangle : le choc ne s'efface pas. La série n'est pas stationnaire.";
+      }
+      trace();
+    },
+
+    /* attente : prévision du prix du poisson par l'AR(2) estimé sur le logarithme, (3.7) et (3.8) */
+    attente(fig) {
+      const W = 560, H = 310, g = 44, b = 46, m = 10, F1 = 0.9241939374, F2 = -0.2342685706, S = 0.2697526722, M = Math.log(0.7873188), px = h => g + h / m * (W - g - 16), py = v => H - b - Math.min(v, 4) / 4 * (H - b - 38), svg = cadre(fig, W, H, "Prix prévu du poisson pendant dix jours, avec un intervalle à 95 %");
+      for (let v = 0; v <= 4; v++) { el("line", { x1: g, x2: W - 16, y1: py(v), y2: py(v), class: v ? "grille" : "axe" }, svg); txt(svg, g - 6, py(v) + 4, fr(v, 0), { "text-anchor": "end" }); } for (let h = 0; h <= m; h += 2) txt(svg, px(h), H - b + 18, fr(h, 0), { "text-anchor": h === m ? "end" : "middle" });
+      txt(svg, W - 16, H - 9, "jours plus tard", { "text-anchor": "end" }); txt(svg, g, 24, "dollars par livre"); const A = el("path", { class: "aire" }, svg), C = el("path", { class: "courbe" }, svg), P = el("circle", { r: 6, class: "point-est" }, svg), d = commandes(fig); let u = 0.8, v = 1.5, h = 5;
+      curseur(d, "Prix d'hier, en dollars", 0.3, 2, 0.05, u, 2, x => { u = x; trace(); }); curseur(d, "Prix d'aujourd'hui, en dollars", 0.3, 2, 0.05, v, 2, x => { v = x; trace(); }); curseur(d, "Jours d'attente", 1, 10, 1, h, 0, x => { h = x; trace(); }); const o = sortie(d);
+      function trace() {
+        const z = [Math.log(u) - M, Math.log(v) - M], w = [1, F1], s = [0]; while (z.length < m + 2) z.push(F1 * z[z.length - 1] + F2 * z[z.length - 2]); while (w.length < m) w.push(F1 * w[w.length - 1] + F2 * w[w.length - 2]); w.forEach((x, i) => s.push(s[i] + x * x)); const p = (k, q) => Math.exp(M + z[k + 1] + q * 1.96 * S * Math.sqrt(s[k])), K = Array.from({ length: m + 1 }, (_, k) => k);
+        A.setAttribute("d", chemin(K.map(k => [px(k), py(p(k, 1))])) + chemin(K.map(k => [px(k), py(p(k, -1))]).reverse()).replace("M", "L") + "Z"); C.setAttribute("d", chemin(K.map(k => [px(k), py(p(k, 0))]))); P.setAttribute("cx", px(h)); P.setAttribute("cy", py(p(h, 0)));
+        const e = 100 * (p(h, 0) / v - 1); o.textContent = `Dans ${fr(h, 0)} jour${h > 1 ? "s" : ""} : ${fr(p(h, 0), 2)} dollar${p(h, 0) >= 1.995 ? "s" : ""}, soit ${fr(Math.abs(e), 0)}\u00a0% de ${e < 0 ? "moins" : "plus"} qu'aujourd'hui. Intervalle : ${fr(p(h, -1), 2)} à ${fr(p(h, 1), 2)}. ` + (e < -10 ? "Attendre paraît utile, en moyenne." : e > 10 ? "Mieux vaut acheter aujourd'hui, en moyenne." : "Attendre ne change presque rien, en moyenne.");
+      }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
