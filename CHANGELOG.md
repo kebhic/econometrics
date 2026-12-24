@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.33.0, 24 décembre 2026
+
+- **Le volume F-UNI, « Séries temporelles univariées », est complet en première version : huit chapitres.**
+- F-UNI, chapitre 8, « Mémoire longue » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Le réservoir de Hurst, le débit du Nil, et la confusion entre mémoire longue et rupture.
+- Figures interactives « Le réservoir du Nil » et « Entre mémoire courte et mémoire longue ».
+- Site : outil « Examiner votre série » sur la page du volume F-UNI. Le lecteur colle ses données ; les tests des chapitres 5, 6 et 8 sont calculés dans son navigateur.
+
 ## 0.32.0, 24 décembre 2026
 
 - F-UNI, chapitre 7, « Analyse spectrale » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. L'année lunaire apparaît dans les prix à Alger, sans donner aucune date au programme.

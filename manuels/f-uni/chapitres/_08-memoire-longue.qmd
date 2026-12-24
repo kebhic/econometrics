@@ -1,0 +1,373 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- reconnaître une série dont la mémoire s'efface très lentement ;
+- écrire un modèle entre la série stationnaire et la racine unitaire ;
+- estimer la force de cette mémoire, avec sa marge d'erreur ;
+- ne pas confondre mémoire longue et rupture.
+:::
+
+## Le problème économique {#sec-08-probleme}
+
+On veut construire un barrage. Les années de crue, il se remplit. Les années sèches, il se vide. **Quelle taille faut-il lui donner pour fournir chaque année le débit moyen ?**
+
+La question est économique : trop petit, le barrage laisse des années sans eau ; trop grand, il coûte cher pour rien. Elle se posait en Égypte au milieu du XX^e^ siècle. L'ingénieur Hurst avait les débits du Nil, année par année [@hurst1951].
+
+Si les années étaient indépendantes, les bonnes et les mauvaises se compenseraient vite. Un barrage moyen suffirait. Mais Hurst a remarqué autre chose : les années sèches viennent en longues suites, les années humides aussi. **Le réservoir nécessaire est plus de deux fois plus grand que prévu.**
+
+Ce livre a rencontré deux sortes de séries. Dans les unes, un choc s'efface vite (chapitre 3). Dans les autres, il ne s'efface jamais (chapitre 5). Le Nil semble être **entre les deux** : le choc s'efface, mais très lentement. On parle de **mémoire longue** (*long memory*).
+
+## Le modèle {#sec-08-modele}
+
+### La taille du réservoir
+
+Soit $y_t$ le débit de l'année $t$. On retire chaque année le débit moyen $\bar y$. Le contenu du réservoir monte et descend comme la somme des écarts. Sa taille doit couvrir toute l'étendue de cette somme :
+
+$$
+R = \max_{0 \le k \le n}\sum_{t=1}^{k}(y_t - \bar y) - \min_{0 \le k \le n}\sum_{t=1}^{k}(y_t - \bar y) .
+\tag{8.1}
+$$
+
+On la mesure en écarts-types, $R/s$. Quand $n$ est grand,
+
+$$
+\text{années indépendantes : } \ \mathbb E\,\frac Rs \approx \sqrt{\frac{\pi n}{2}} , \qquad\qquad \text{Hurst : } \ \frac Rs \approx \Big(\frac n2\Big)^{H} \ \text{ avec } H > \tfrac12 .
+\tag{8.2}
+$$
+
+L'exposant $H$ mesure la mémoire. Il vaut $1/2$ sans mémoire longue.
+
+### Une différence fractionnaire
+
+Au chapitre 4, on prenait $d = 0$ ou $d = 1$ différence. @grangerjoyeux1980 et @hosking1981 ont l'idée de prendre $d$ **entre les deux**, par exemple 0,4 :
+
+$$
+(1 - L)^dy_t = \varepsilon_t .
+\tag{8.3}
+$$
+
+C'est le modèle ARFIMA(0, $d$, 0), où le F veut dire « fractionnaire ». On peut lui ajouter des parties AR et MA.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $R,\ s$ | étendue des sommes cumulées ; écart-type |
+| $H$ | exposant de Hurst |
+| $d$ | ordre de différence, qui peut être une fraction |
+| $\psi_j$ | effet d'un choc, $j$ dates plus tard |
+| $\Gamma$ | fonction gamma ; $\Gamma(k + 1) = k!$ pour $k$ entier |
+| $m$ | nombre de basses fréquences utilisées pour estimer $d$ |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-08-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| $d < 1/2$ | la série est stationnaire |
+| $d > -1/2$ | le modèle est inversible |
+| moyenne constante | sinon, une rupture imite une mémoire longue |
+| $m$ petit devant $n$ | la mémoire courte ne doit pas se mêler à la longue |
+
+: Ce que l'on suppose {tbl-colwidths="[32,68]"}
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## La méthode {#sec-08-methode}
+
+### Que veut dire une différence de 0,4 ?
+
+On développe $(1 - L)^{-d}$ comme une série entière. La formule du binôme donne des poids qui se calculent de proche en proche :
+
+$$
+y_t = \sum_{j=0}^{\infty}\psi_j\,\varepsilon_{t-j} , \qquad \psi_0 = 1 , \qquad \psi_j = \psi_{j-1}\,\frac{j - 1 + d}{j} .
+\tag{8.4}
+$$
+
+Pour $d = 0{,}4$ : 0,4, puis 0,28, puis 0,224, puis 0,19. La chute est d'abord rapide, puis de plus en plus lente.
+
+::: {#prp-lente}
+## Une mémoire qui s'efface lentement
+
+Si $0 < d < 1/2$, le modèle (8.3) est stationnaire, et
+
+$$
+\rho_l = \rho_{l-1}\,\frac{l - 1 + d}{l - d} , \qquad \rho_l \approx \frac{\Gamma(1 - d)}{\Gamma(d)}\,l^{\,2d-1} .
+\tag{8.5}
+$$
+
+La somme des autocorrélations est infinie.
+:::
+
+::: {.proof}
+**Les poids.** (8.4) donne $\psi_j = \frac{\Gamma(j + d)}{\Gamma(d)\,\Gamma(j + 1)}$, qui se comporte comme $j^{d-1}/\Gamma(d)$. La variance est $\sigma^2\sum\psi_j^2$. Elle est finie si $2(d - 1) < -1$, soit $d < 1/2$.
+
+**Les autocorrélations.** @hosking1981 calcule $\gamma_l = \sigma^2\sum_j\psi_j\psi_{j+l}$, et trouve $\rho_l = \frac{\Gamma(l + d)\,\Gamma(1 - d)}{\Gamma(l + 1 - d)\,\Gamma(d)}$. Le rapport $\rho_l/\rho_{l-1}$ donne la récurrence. Pour $l$ grand, $\Gamma(l + d)/\Gamma(l + 1 - d) \approx l^{\,2d-1}$. Comme $2d - 1 > -1$, la somme de ces termes est infinie.
+:::
+
+| Autocorrélation au retard | 1 | 10 | 50 | 99 |
+|:-----|--:|--:|--:|--:|
+| AR(1) avec $\varphi = 0{,}67$ | 0,67 | 0,02 | 0,00 | 0,00 |
+| mémoire longue, $d = 0{,}4$ | 0,67 | **0,42** | **0,31** | **0,27** |
+
+: Deux séries qui se ressemblent demain, et pas dans dix ans {tbl-colwidths="[44,14,14,14,14]"}
+
+### Le point de vue des fréquences
+
+La formule du filtre (chapitre 7) s'applique directement. La différence simple a pour effet $4\sin^2(\omega/2)$. La puissance $-d$ donne
+
+$$
+f(\omega) = \sigma^2\Big[4\sin^2\frac\omega2\Big]^{-d} \approx \sigma^2\,\omega^{-2d} \quad \text{près de } 0 .
+\tag{8.6}
+$$
+
+La densité est **infinie** à la fréquence zéro : ces séries ont des vagues de toutes les longueurs, y compris des vagues plus longues que l'échantillon.
+
+### Une moyenne très mal connue
+
+::: {#prp-moyenne-longue}
+## La précision de la moyenne
+
+Si $0 < d < 1/2$, la variance de la moyenne de $n$ dates diminue comme
+
+$$
+\operatorname{Var}(\bar y) \approx C\,n^{\,2d-1} , \qquad \text{et non comme } \frac1n .
+\tag{8.7}
+$$
+:::
+
+::: {.proof}
+$\operatorname{Var}(\bar y) = \frac{\gamma_0}{n}\Big[1 + 2\sum_{l=1}^{n-1}\big(1 - \frac ln\big)\rho_l\Big]$ (chapitre 1). Avec (8.5), la somme grandit comme $\sum l^{\,2d-1}$, donc comme $n^{2d}$. On divise par $n$.
+:::
+
+Pour $d = 0{,}4$ et $n = 100$, l'écart-type de la moyenne est **6 fois** plus grand que ne le dit la formule $s/\sqrt n$. Pour diviser cette erreur par 2, il faudrait 1 000 fois plus de données : $2^{1/0{,}1} = 1\,024$.
+
+### Estimer $d$
+
+Prenons le logarithme de (8.6), et remplaçons $f$ par le périodogramme. @gph1983 obtiennent une simple régression, sur les $m$ premières fréquences :
+
+$$
+\log I(\omega_j) = c + d\,\Big[-2\log\Big(2\sin\frac{\omega_j}{2}\Big)\Big] + v_j , \qquad j = 1, \dots, m .
+\tag{8.8}
+$$
+
+@robinson1995 propose un estimateur plus précis, dit de **Whittle local** :
+
+$$
+\hat d = \arg\min_d\ \log\Big(\frac1m\sum_{j=1}^{m}\omega_j^{2d}I(\omega_j)\Big) - \frac{2d}{m}\sum_{j=1}^{m}\log\omega_j , \qquad \text{se}(\hat d) \approx \frac{1}{2\sqrt m} .
+\tag{8.9}
+$$
+
+Il faut choisir $m$. S'il est petit, la marge est grande. S'il est grand, la mémoire courte fausse l'estimation. On prend ici la partie entière de $n^{0{,}6}$, puis de $n^{0{,}7}$, et l'on compare. Le lien avec Hurst est simple :
+
+$$
+H = d + \tfrac12 .
+\tag{8.10}
+$$
+
+### Le piège : une rupture imite une mémoire longue
+
+Le chapitre 6 a montré qu'un saut fabrique de la mémoire. Supposons un bruit blanc de variance $\sigma^2$, avec un saut $\delta$ à la fraction $\tau$. Aux grands échantillons, l'autocorrélation estimée est la même **à tous les retards** courts devant $n$ :
+
+$$
+\rho_l \approx \frac{\tau(1 - \tau)\,\delta^2}{\sigma^2 + \tau(1 - \tau)\,\delta^2} , \qquad l = 1, 2, 3, \dots
+\tag{8.11}
+$$
+
+Une autocorrélation qui ne descend pas ressemble beaucoup à une mémoire longue. @dieboldinoue2001 montrent que la confusion est facile. Pour choisir, on peut comparer les BIC de trois modèles :
+
+$$
+\text{BIC} = -2\log L + p\log n , \qquad p = \begin{cases} 2 & \text{bruit : moyenne, variance} \\ 3 & \text{mémoire longue : } d \text{ en plus} \\ 4 & \text{rupture : une date et une moyenne en plus} \end{cases}
+\tag{8.12}
+$$
+
+## Le calcul à la main {#sec-08-main}
+
+**Un petit réservoir.** Quatre années de débit : 5, 7, 6, 2. La moyenne est 5.
+
+| Année | Débit | Écart à la moyenne | Contenu, somme des écarts |
+|--:|--:|--:|--:|
+| 1 | 5 | 0 | 0 |
+| 2 | 7 | 2 | 2 |
+| 3 | 6 | 1 | **3** |
+| 4 | 2 | $-3$ | 0 |
+
+: Le réservoir, année par année {tbl-colwidths="[16,20,30,34]"}
+
+L'étendue est $R = 3 - 0 = 3$. L'écart-type est $s = \sqrt{14/4} = 1{,}87$, donc $R/s = 1{,}60$. Avec un réservoir de taille 3, on peut livrer 5 chaque année, même la quatrième.
+
+**Les poids de $d = 0{,}4$.** $\psi_1 = 0{,}4$. Puis $\psi_2 = 0{,}4 \times \frac{1{,}4}{2} = 0{,}28$, et $\psi_3 = 0{,}28 \times \frac{2{,}4}{3} = 0{,}224$.
+
+**Les autocorrélations.** $\rho_1 = \frac{0{,}4}{0{,}6} = 0{,}67$, puis $\rho_2 = 0{,}67 \times \frac{1{,}4}{1{,}6} = 0{,}58$. Un AR(1) aurait donné $0{,}67^2 = 0{,}44$.
+
+## La vérification dans trois langages {#sec-08-codes}
+
+Le programme refait ces calculs. Puis il mesure le réservoir du Nil, estime $d$ pour trois séries, avant et après une rupture, compare trois modèles, et montre qui trompe qui.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="memoire.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="memoire.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="memoire.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-08-interpretation}
+
+### Quelle taille pour le barrage ?
+
+On a le débit annuel du Nil à Assouan, de 1871 à 1970, en milliards de mètres cubes. La moyenne est 92, et l'écart-type 17.
+
+| Hypothèse | Étendue en écarts-types | Réservoir, milliards de m³ |
+|:------|--:|--:|
+| années indépendantes, 100 ans | 11,5 | 193 |
+| débits observés, 1871 à 1970 | **29,7** | **500** |
+
+: Réservoir nécessaire pour livrer chaque année le débit moyen {tbl-colwidths="[44,28,28]"}
+
+Il faudrait un réservoir de 500 milliards de mètres cubes : plus de cinq années de débit. C'est **2,6 fois** plus que si les années étaient indépendantes. Sur 5 000 séries sans mémoire, aucune n'arrive à 29,7. L'exposant de Hurst vaut 0,87.
+
+### Mémoire longue, ou rupture ?
+
+L'estimation confirme : $\hat d = 0{,}40$, avec un écart-type de 0,13. Le Nil a donc une mémoire longue. Vraiment ?
+
+Appliquons le chapitre 6. Le plus grand $F$ est énorme : **75,9**. Le nouveau régime commence en **1899**. Le débit moyen passe de 110 à 85 milliards de mètres cubes. @cobb1978 avait déjà étudié ce changement.
+
+| Débit du Nil | $\hat d$, $m = 15$ | $\hat d$, $m = 25$ |
+|:------|--:|--:|
+| une seule moyenne | **0,40** (0,13) | **0,42** (0,10) |
+| deux moyennes, avant et après 1899 | $-0{,}25$ (0,13) | $-0{,}06$ (0,10) |
+
+: La mémoire disparaît avec la rupture ; écart-type entre parenthèses {tbl-colwidths="[48,26,26]"}
+
+**La mémoire longue disparaît.** Le Nil n'a pas, dans ces cent années, de vagues de toutes les longueurs. Il a eu deux régimes : l'un humide, l'autre sec.
+
+![À gauche : le débit du Nil et ses deux moyennes. À droite : ses autocorrélations, avant et après avoir tenu compte de la rupture.](../../commun/figures/memoire){#fig-memoire fig-alt="À gauche, une série annuelle qui descend d'un coup vers 1899, de 110 à 85 milliards de mètres cubes. À droite, deux suites de barres : les premières descendent lentement, de 0,5 à 0,1 en dix retards ; les secondes restent toutes dans la bande du hasard." width=100%}
+
+Le choix change la taille du barrage. Depuis 1899, l'étendue n'est que de 122 milliards de mètres cubes, à condition de livrer 85 au lieu de 92. **Si l'on croit à la mémoire longue, on attend le retour des années humides. Si l'on croit à la rupture, on s'habitue à moins d'eau.**
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### La monnaie et les prix en Algérie
+
+| Série | Bruit | Mémoire longue | Rupture | $\hat d$, puis avec rupture |
+|:-----|--:|--:|--:|--:|
+| Débit du Nil | 1 318,2 | 1 287,7 | **1 270,1** | 0,40 → $-0{,}25$ |
+| Croissance de M2 | 903,1 | 907,3 | **900,6** | 0,39 → 0,29 |
+| Hausse des prix à Alger | **637,0** | 642,4 | 643,1 | 0,09 → 0,03 |
+
+: BIC des trois modèles, le plus petit en gras {tbl-colwidths="[28,15,18,15,24]"}
+
+**Les prix.** Aucune mémoire longue : $\hat d = 0{,}09$, avec un écart-type de 0,09. Une fois les saisons retirées, la hausse d'un mois ne dit presque rien des suivantes.
+
+**La monnaie.** Avec 29 fréquences, $\hat d = 0{,}39$, ce qui paraît net. Mais avec 50 fréquences, on trouve 0,16 : l'estimation n'est pas stable. Le BIC préfère la rupture du chapitre 6. Il préfère même un simple bruit à la mémoire longue. Pourtant, après la rupture, il reste $\hat d = 0{,}29$. **Les données ne tranchent pas complètement** : le ralentissement a pu se faire en plusieurs étapes.
+
+### Qui trompe qui ?
+
+On simule 1 000 séries de 100 dates pour chaque modèle, et l'on applique les deux tests à 5 %.
+
+| Vrai modèle | $\hat d$ moyen | « Mémoire longue » | « Rupture » |
+|:------|--:|--:|--:|
+| bruit blanc | $-0{,}01$ | 11 % | 7 % |
+| mémoire longue, $d = 0{,}4$ | 0,39 | 83 % | **80 %** |
+| une rupture, comme le Nil | 0,57 | **100 %** | 100 % |
+| AR(1), $\varphi = 0{,}5$ | 0,17 | **41 %** | **49 %** |
+
+: Part des séries où chaque test annonce quelque chose {tbl-colwidths="[37,19,24,20]"}
+
+Il faut lire les cases en gras. Une rupture fait **toujours** croire à une mémoire longue. Une mémoire longue fait croire à une rupture huit fois sur dix. Un simple AR(1) trompe les deux tests presque une fois sur deux. **Aucun de ces tests ne suffit, seul, à choisir.**
+
+### Que faire en pratique ?
+
+1. **Tracer la série** : voit-on un saut, ou de longues vagues ?
+2. **Regarder les autocorrélations** jusqu'à un retard éloigné.
+3. **Estimer $d$** avec deux valeurs de $m$. Si les résultats diffèrent, se méfier.
+4. **Chercher une rupture**, puis estimer $d$ de nouveau.
+5. **Comparer les BIC** des deux explications.
+6. **Se demander ce que l'on sait** : une loi, un barrage, un changement de climat ?
+
+## Les limites {#sec-08-limites}
+
+1. **Cent dates sont peu** pour parler de mémoire longue. L'écart-type de $\hat d$ dépasse 0,1.
+2. **Deux explications peuvent être vraies ensemble** : une rupture, et de la mémoire dans chaque régime.
+3. **Le modèle (8.3) n'a pas de mémoire courte.** Un ARFIMA complet ajouterait des parties AR et MA, plus difficiles à estimer.
+4. **La date de 1899 vient des données.** Le coût d'une date dans le BIC, ici un paramètre, est une convention.
+5. **Le calcul du barrage est très simplifié** : ni évaporation, ni crues dangereuses, ni besoins variables.
+6. **Les seuils des simulations** sont ceux des grands échantillons. Avec 100 dates, ils rejettent un peu trop : 11 % et 7 % au lieu de 5 %.
+7. **La nature de la série M2** reste à confirmer, comme au chapitre 6.
+
+## Exercices {#sec-08-exercices}
+
+::: {#exr-reservoir}
+## Application : un réservoir
+
+Cinq années de débit : 3, 1, 2, 6, 8. Calculer $R$, puis $R/s$. À quel moment faut-il de l'eau en réserve ?
+:::
+
+::: {#exr-poidsfrac}
+## Application : les poids d'une demi-mémoire
+
+Pour $d = 0{,}25$, calculer $\psi_1$, $\psi_2$, $\psi_3$, puis $\rho_1$ et $\rho_2$.
+:::
+
+::: {#exr-hurst}
+## Application : de Hurst à $d$
+
+Pour une série de 200 dates, on trouve $R/s = 40$. Calculer $H$ et $d$. La série paraît-elle stationnaire ?
+:::
+
+::: {#exr-spectrezero}
+## Avancé : la mémoire courte n'est pas infinie
+
+Montrer que $f(0)$ est fini pour un AR(1), et infini pour (8.3) avec $d > 0$. Que devient la moyenne de l'échantillon dans chaque cas ?
+:::
+
+::: {#exr-plateau}
+## Avancé : le plateau du Nil
+
+Appliquer (8.11) au Nil, avec $\tau = 0{,}28$ et un saut de 1,96 écart-type du bruit. Comparer aux autocorrélations estimées, qui vont de 0,50 au retard 1 à 0,22 au retard 7.
+:::
+
+## Corrigés {#sec-08-corriges}
+
+**@Exr-reservoir.** La moyenne est 4. Écarts : $-1, -3, -2, 2, 4$. Sommes : $-1, -4, -6, -4, 0$. $R = 0 - (-6) = 6$. $s = \sqrt{34/5} = 2{,}61$ et $R/s = 2{,}30$. Les années sèches viennent d'abord : il faut 6 en réserve **dès le départ**.
+
+**@Exr-poidsfrac.** $\psi_1 = 0{,}25$ ; $\psi_2 = 0{,}25 \times \frac{1{,}25}{2} = 0{,}156$ ; $\psi_3 = 0{,}156 \times \frac{2{,}25}{3} = 0{,}117$. $\rho_1 = \frac{0{,}25}{0{,}75} = 0{,}33$ et $\rho_2 = 0{,}33 \times \frac{1{,}25}{1{,}75} = 0{,}24$.
+
+**@Exr-hurst.** $H = \frac{\log 40}{\log 100} = 0{,}80$, donc $d = 0{,}30$. C'est moins que $1/2$ : la série paraît stationnaire, avec une mémoire longue. Il faut encore chercher une rupture.
+
+**@Exr-spectrezero.** Pour l'AR(1), $f(0) = \sigma^2/(1 - \varphi)^2$, fini si $|\varphi| < 1$. Pour (8.3), $f(\omega) \approx \sigma^2\omega^{-2d}$ tend vers l'infini. Or $n\operatorname{Var}(\bar y) \to f(0)$. Dans le premier cas, l'erreur sur la moyenne diminue comme $1/\sqrt n$. Dans le second, elle diminue plus lentement.
+
+**@Exr-plateau.** $\tau(1 - \tau)\delta^2 = 0{,}2016 \times 3{,}84 = 0{,}774$, donc $\rho = \frac{0{,}774}{1{,}774} = 0{,}44$. L'ordre de grandeur est bon pour les premiers retards. Aux retards plus grands, la formule est trop optimiste, car elle suppose $l$ petit devant $n$.
+
+## Synthèse {#sec-08-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Réservoir de Hurst | $R/s \approx (n/2)^H$ | $H = 1/2$ sans mémoire longue |
+| Différence fractionnaire | $(1 - L)^dy_t = \varepsilon_t$ | entre stationnaire et racine unitaire |
+| Autocorrélations | $l^{\,2d-1}$ | elles s'effacent très lentement |
+| Moyenne | variance en $n^{\,2d-1}$ | bien moins précise que $s/\sqrt n$ |
+| Estimation | basses fréquences, (8.8) et (8.9) | essayer deux valeurs de $m$ |
+| Le piège | $0{,}40 \to -0{,}25$ pour le Nil | une rupture imite une mémoire longue |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,38,36]"}
+
+**Fin du volume.** Vous savez maintenant décrire une série, la modéliser, tester sa tendance, dater ses ruptures, mesurer ses cycles et sa mémoire. Mais chaque série était seule. La monnaie agit-elle sur les prix, et avec quel retard ? Le volume F-MUL étudie **plusieurs séries ensemble**.
