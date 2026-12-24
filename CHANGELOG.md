@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.30.0, 24 décembre 2026
+
+- F-UNI, chapitre 5, « Racines unitaires et tests ADF, PP, KPSS » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Les seuils sont simulés, puis appliqués aux prix, à la monnaie et au poisson.
+- Figures interactives « La force du test de Dickey et Fuller » et « Cinq séries, deux tests ».
+- Site : page « Trouver une méthode », qui réunit les guides de tous les volumes ; guide ajouté au volume D-REG.
+
 ## 0.29.0, 24 décembre 2026
 
 - F-UNI, chapitre 4, « ARIMA et SARIMA : démarche de Box et Jenkins » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Effet du Ramadan sur les prix à Alger, avec test placebo.

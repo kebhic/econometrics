@@ -1,0 +1,414 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- dire ce que change une racine unitaire pour l'économie ;
+- expliquer pourquoi le test de Student ne marche plus ;
+- faire et lire les tests ADF, PP et KPSS ;
+- conclure avec prudence, surtout quand les tests ne sont pas d'accord.
+:::
+
+## Le problème économique {#sec-05-probleme}
+
+En août 2008, les prix à Alger montent de 2,4 % en un seul mois : c'est la plus forte hausse de toute la période. **Que reste-t-il de ce choc en 2024 ?** Deux réponses sont possibles.
+
+- **Les prix reviennent vers leur tendance.** Le choc s'efface en quelques années. L'indice suit une droite, avec des écarts passagers.
+- **Les prix ne reviennent pas.** Le choc est encore là, tout entier. L'indice est une marche au hasard avec dérive.
+
+La différence est grande pour une banque centrale. Dans le premier cas, il suffit d'attendre. Dans le second, le niveau des prix est perdu pour toujours ; on peut seulement ralentir la suite.
+
+Elle est grande aussi pour nous. Au chapitre 4, nous avons différencié l'indice sans le justifier. Or le chapitre 1 a montré que l'œil ne peut pas trancher. Il faut un test. Et ce test réserve une surprise : **les tables habituelles ne sont plus valables.**
+
+## Le modèle {#sec-05-modele}
+
+On part du modèle le plus simple :
+
+$$
+y_t = \varphi\,y_{t-1} + \varepsilon_t , \qquad \text{H}_0 : \varphi = 1 \quad \text{contre} \quad \text{H}_1 : |\varphi| < 1 .
+\tag{5.1}
+$$
+
+Si $\varphi = 1$, le polynôme $1 - \varphi z$ a pour racine $z = 1$ : on dit que la série a une **racine unitaire** (*unit root*). C'est la marche au hasard. En retirant $y_{t-1}$ des deux côtés, on obtient une forme plus commode :
+
+$$
+\Delta y_t = \rho\,y_{t-1} + \varepsilon_t , \qquad \rho = \varphi - 1 , \qquad \text{H}_0 : \rho = 0 \quad \text{contre} \quad \text{H}_1 : \rho < 0 .
+\tag{5.2}
+$$
+
+L'idée se lit bien. Si $\rho < 0$, une valeur haute annonce une baisse : la série est rappelée vers son niveau habituel. Si $\rho = 0$, le niveau d'hier ne dit rien de la variation d'aujourd'hui : il n'y a **aucune force de rappel**.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $\rho = \varphi - 1$ | force de rappel ; nulle s'il y a une racine unitaire |
+| $W(r)$ | mouvement brownien : la limite d'une marche au hasard |
+| $p$ | nombre de variations passées dans le test ADF |
+| $L$ | nombre de retards dans la variance de long terme |
+| $\hat\lambda^2$ | variance de long terme des résidus |
+| $S_t$ | somme cumulée des résidus, de 1 à $t$ |
+| I(0), I(1) | série stationnaire ; série intégrée d'ordre 1 |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-05-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| chocs de moyenne nulle et de variance finie | la marche a une limite connue |
+| mémoire courte des chocs | corrigée par $p$ retards (ADF) ou par $\hat\lambda^2$ (PP, KPSS) |
+| bonne partie fixe : constante, tendance | sinon, la conclusion peut s'inverser |
+| pas de rupture dans la période | sinon, voir le chapitre 6 |
+
+: Ce que l'on suppose {tbl-colwidths="[46,54]"}
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## La méthode {#sec-05-methode}
+
+### Pourquoi Student ne marche plus
+
+On estime $\rho$ par les moindres carrés, et on calcule le $t$ habituel. Rien de nouveau. Mais, sous H0, ce $t$ ne suit ni une loi de Student, ni une loi normale.
+
+::: {#prp-dickey}
+## La loi de Dickey et Fuller
+
+Si $y_t$ est une marche au hasard partie de 0, avec $n$ dates, alors quand $n$ grandit
+
+$$
+n\hat\rho \ \to\ \frac{\frac12\big(W(1)^2 - 1\big)}{\int_0^1W(r)^2\,dr} , \qquad\qquad t \ \to\ \frac{\frac12\big(W(1)^2 - 1\big)}{\sqrt{\int_0^1W(r)^2\,dr}} .
+\tag{5.3}
+$$
+:::
+
+::: {.proof}
+On a $\hat\rho = \frac{\sum y_{t-1}\varepsilon_t}{\sum y_{t-1}^2}$. Partons de $y_t^2 = y_{t-1}^2 + 2y_{t-1}\varepsilon_t + \varepsilon_t^2$. En sommant sur toutes les dates,
+
+$$
+\sum_{t=1}^{n}y_{t-1}\varepsilon_t = \frac12\Big(y_n^2 - \sum_{t=1}^{n}\varepsilon_t^2\Big) .
+\tag{5.4}
+$$
+
+Quand $n$ est grand, une marche au hasard divisée par $\sigma\sqrt n$ ressemble à un mouvement brownien $W$, où $r = t/n$ va de 0 à 1 (théorème de Donsker). Donc $y_n^2/(n\sigma^2) \to W(1)^2$ et $\sum\varepsilon_t^2/(n\sigma^2) \to 1$ : le numérateur divisé par $n\sigma^2$ tend vers $\frac12(W(1)^2 - 1)$. De même, $\sum y_{t-1}^2/(n^2\sigma^2) \to \int W^2$. On fait le rapport ; pour le $t$, on divise par la racine de $\int W^2$.
+:::
+
+Deux conséquences.
+
+- **L'estimateur penche vers le bas.** Il est négatif quand $W(1)^2 < 1$, ce qui arrive dans 68 % des cas. Même sans aucune force de rappel, on croit en voir une deux fois sur trois.
+- **Il faut d'autres seuils.** @dickeyfuller1979 ont étudié cette loi. On peut aussi la **simuler** : c'est ce que fait notre programme.
+
+La loi change encore si l'on ajoute une constante, puis une tendance, car on retire alors de $W$ sa moyenne ou sa droite.
+
+| Régression, seuil à 5 % | 97 dates | 276 dates | loi normale |
+|:------|--:|--:|--:|
+| sans constante | $-1{,}96$ | $-1{,}91$ | $-1{,}64$ |
+| avec constante | $-2{,}92$ | $-2{,}88$ | $-1{,}64$ |
+| avec constante et tendance | $-3{,}47$ | $-3{,}46$ | $-1{,}64$ |
+
+: Seuils simulés avec 5 000 séries {tbl-colwidths="[40,20,20,20]"}
+
+Avec une constante, si l'on gardait le seuil normal, on rejetterait à tort une fois sur deux : 47 %.
+
+### Le test ADF : tenir compte de la mémoire
+
+Les variations ont souvent leur propre mémoire. On ajoute donc des variations passées. C'est le test **augmenté** de Dickey et Fuller (ADF) :
+
+$$
+\Delta y_t = c + \delta\,t + \rho\,y_{t-1} + \beta_1\Delta y_{t-1} + \dots + \beta_p\Delta y_{t-p} + \varepsilon_t .
+\tag{5.5}
+$$
+
+::: {#prp-adf}
+## Un AR quelconque se réécrit ainsi
+
+Tout AR($p + 1$), $\ \varphi(L)y_t = c + \varepsilon_t$, prend la forme (5.5) sans tendance, avec
+
+$$
+\rho = \varphi_1 + \dots + \varphi_{p+1} - 1 , \qquad \beta_j = -(\varphi_{j+1} + \dots + \varphi_{p+1}) .
+\tag{5.6}
+$$
+
+La série a une racine unitaire si et seulement si $\rho = 0$.
+:::
+
+::: {.proof}
+Pour $p = 1$ : $\varphi_1y_{t-1} + \varphi_2y_{t-2} = (\varphi_1 + \varphi_2)y_{t-1} - \varphi_2(y_{t-1} - y_{t-2})$. On retire $y_{t-1}$ des deux côtés. Pour $p$ quelconque, on remplace de même $y_{t-j-1}$ par $y_{t-j} - \Delta y_{t-j}$, en partant du dernier retard. Enfin, $\rho = -\varphi(1)$ : il est nul exactement quand $z = 1$ est racine de $\varphi(z)$.
+:::
+
+@saiddickey1984 ont montré que le même test vaut encore avec une partie MA, si $p$ augmente avec $n$. En pratique, on choisit $p$ par le BIC, puis on vérifie avec un $p$ plus grand.
+
+### Le test PP : corriger au lieu d'ajouter
+
+@phillipsperron1988 gardent la régression simple, sans retards, et corrigent le $t$. Ils utilisent la **variance de long terme** des résidus, la même que Newey et West (D-DIA, chapitre 3) :
+
+$$
+\hat\lambda^2 = \hat\gamma_0 + 2\sum_{l=1}^{L}\Big(1 - \frac{l}{L + 1}\Big)\hat\gamma_l .
+\tag{5.7}
+$$
+
+$$
+Z_t = \sqrt{\frac{\hat\gamma_0}{\hat\lambda^2}}\ t - \frac{(\hat\lambda^2 - \hat\gamma_0)\,n\,\text{se}(\hat\rho)}{2\,\hat\lambda\,s} .
+\tag{5.8}
+$$
+
+Si les résidus n'ont pas de mémoire, $\hat\lambda^2 = \hat\gamma_0$, et l'on retrouve $t$. Les seuils sont ceux de Dickey et Fuller. On prend ici $L$ égal à la partie entière de $4(n/100)^{1/4}$.
+
+### Le test KPSS : renverser la question
+
+ADF et PP supposent la racine unitaire, et cherchent à la rejeter. Ne pas rejeter ne prouve rien : le test manque peut-être de force. @kpss1992 prennent l'hypothèse inverse. La série est la somme d'une tendance, d'une marche au hasard et d'un bruit :
+
+$$
+y_t = \delta\,t + r_t + u_t , \qquad r_t = r_{t-1} + v_t , \qquad \text{H}_0 : \operatorname{Var}(v_t) = 0 \ \text{(stationnaire)} .
+\tag{5.9}
+$$
+
+On retire la constante, ou la droite. Puis on additionne les résidus un à un : $S_t = e_1 + \dots + e_t$.
+
+$$
+\text{KPSS} = \frac{1}{n^2}\,\frac{\sum_{t=1}^{n}S_t^2}{\hat\lambda^2} .
+\tag{5.10}
+$$
+
+Si la série est stationnaire, les écarts se compensent et $S_t$ reste petit. Si elle a une racine unitaire, elle reste longtemps du même côté, et $S_t$ devient énorme. **On rejette la stationnarité quand la statistique est grande.** Avec une constante, sous H0,
+
+$$
+\text{KPSS} \ \to\ \int_0^1V(r)^2\,dr , \qquad V(r) = W(r) - r\,W(1) .
+\tag{5.11}
+$$
+
+Les seuils à 5 %, simulés pour 276 dates, sont 0,44 avec une constante et 0,14 avec une tendance.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Lire les deux tests ensemble
+
+| Résultat des tests | KPSS ne rejette pas | KPSS rejette |
+|:-----|:-----|:-----|
+| **ADF rejette** | stationnaire : I(0) | désaccord : chercher une rupture (chapitre 6) ou une mémoire longue (chapitre 8) |
+| **ADF ne rejette pas** | on ne peut pas conclure | racine unitaire : I(1) |
+
+: Quatre conclusions possibles {tbl-colwidths="[24,32,44]"}
+
+### Pourquoi les régressions fallacieuses
+
+Le chapitre 1 régressait une marche au hasard sur une autre, sans lien, et « trouvait » un effet trois fois sur quatre. On peut maintenant l'expliquer.
+
+::: {#prp-fallacieuse}
+## Le $t$ grandit avec l'échantillon
+
+Soit $y_t$ et $x_t$ deux marches au hasard indépendantes, et $t$ la statistique de Student de la pente. Alors $t/\sqrt n$ tend vers une variable aléatoire qui n'est pas nulle. Donc
+
+$$
+P(|t| > 1{,}96) \ \to\ 1 .
+\tag{5.12}
+$$
+:::
+
+::: {.proof}
+L'idée est dans les ordres de grandeur ; @phillips1986 donne la démonstration complète. Les deux séries sont de taille $\sqrt n$. La pente $\hat\beta$ est un rapport de deux grandeurs semblables : elle ne tend pas vers 0, et reste aléatoire. La variance des résidus est de taille $n$, et $\sum x_t^2$ de taille $n^2$. L'écart-type de $\hat\beta$ est donc de taille $\sqrt{n/n^2} = 1/\sqrt n$. Le rapport $t$ est de taille $\sqrt n$.
+:::
+
+**Avoir plus de données n'aide pas : cela aggrave l'erreur.**
+
+## Le calcul à la main {#sec-05-main}
+
+Reprenons les quatre valeurs du chapitre 3 : 4, 2, 2, 0.
+
+**Étape 1. La régression (5.2)**, sans constante.
+
+| Date | Niveau passé $y_{t-1}$ | Variation $\Delta y_t$ | Produit | Carré du niveau |
+|--:|--:|--:|--:|--:|
+| 2 | 4 | $-2$ | $-8$ | 16 |
+| 3 | 2 | 0 | 0 | 4 |
+| 4 | 2 | $-2$ | $-4$ | 4 |
+| Somme | | | $-\mathbf{12}$ | **24** |
+
+: Le test de Dickey et Fuller sur quatre dates {tbl-colwidths="[14,24,24,16,22]"}
+
+$$
+\hat\rho = \frac{-12}{24} = -0{,}5 .
+$$
+
+**Étape 2. Le $t$.** Les résidus sont $-2 + 2 = 0$, $0 + 1 = 1$ et $-2 + 1 = -1$. Leur variance est $s^2 = 2/2 = 1$. Donc
+
+$$
+\text{se} = \sqrt{\frac{1}{24}} = 0{,}204 , \qquad t = \frac{-0{,}5}{0{,}204} = -2{,}45 .
+$$
+
+C'est plus petit que le seuil d'environ $-1{,}95$ pour un grand échantillon. Mais ce seuil ne vaut rien avec trois observations : on ne conclut pas.
+
+**Étape 3. KPSS**, avec une constante et $L = 0$. La moyenne est 2. Les écarts sont $2, 0, 0, -2$, et leurs sommes cumulées $2, 2, 2, 0$. Alors $\sum S_t^2 = 12$, $\hat\lambda^2 = 8/4 = 2$, et
+
+$$
+\text{KPSS} = \frac{12}{16 \times 2} = 0{,}375 .
+$$
+
+C'est moins que 0,44 : on ne rejette pas la stationnarité non plus. **Quatre dates ne disent rien, dans aucun sens.** C'est la case « on ne peut pas conclure ».
+
+## La vérification dans trois langages {#sec-05-codes}
+
+Le programme simule d'abord les lois de Dickey et Fuller et de KPSS. Puis il teste cinq séries. Enfin, il mesure la force du test, ses erreurs, et les régressions fallacieuses.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="racines.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="racines.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="racines.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-05-interpretation}
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### Cinq séries, trois tests
+
+Les niveaux sont testés avec une tendance, les variations et le poisson avec une constante. Les saisons sont retirées. Entre parenthèses, la probabilité critique, lue dans nos simulations.
+
+| Série | ADF | PP | KPSS | Conclusion |
+|:----|--:|--:|--:|:----|
+| Prix à Alger, niveau | $-2{,}38$ (0,40) | $-2{,}31$ (0,44) | 0,53 (< 0,001) | **I(1)** |
+| Prix à Alger, hausse | $-15{,}96$ (< 0,001) | $-16{,}34$ (< 0,001) | 0,36 (0,09) | **I(0)** |
+| Monnaie M2, niveau | $-1{,}49$ (0,83) | $-1{,}50$ (0,83) | 1,07 (< 0,001) | **I(1)** |
+| Monnaie M2, croissance | $-16{,}25$ (< 0,001) | $-16{,}63$ (< 0,001) | 0,85 (0,003) | **désaccord** |
+| Prix du poisson | $-4{,}14$ (0,002) | $-3{,}87$ (0,004) | 0,34 (0,11) | **I(0)** |
+
+: Cinq séries, en logarithmes {tbl-colwidths="[25,20,20,18,17]"}
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+**Les prix à Alger.** Les trois tests sont d'accord. L'indice a une racine unitaire, et sa hausse n'en a pas. Un choc sur les prix est donc **permanent** : rien, dans ces données, n'indique un retour vers une tendance. La différence simple du chapitre 4 est justifiée.
+
+**Le poisson.** C'est l'inverse. Le prix revient toujours vers son niveau habituel. On avait raison d'utiliser un ARMA, sans différence. C'est logique : on ne stocke pas le poisson frais, et une tempête ne dure pas.
+
+**La monnaie.** Le niveau a une racine unitaire. Mais, pour la croissance, les tests se contredisent. ADF et PP disent : pas de racine unitaire. KPSS dit : pas stationnaire non plus. Avec $L = 12$, il le dit encore (0,59). L'explication la plus simple est que la croissance **moyenne** de la monnaie a changé pendant la période. Ce n'est pas une racine unitaire : c'est une **rupture**. Le chapitre 6 la cherche.
+
+![À gauche : la loi du $t$ de Dickey et Fuller avec constante, simulée, et la loi normale. À droite : la part des séries stationnaires reconnues par le test, avec 97 dates.](../../commun/figures/racines){#fig-racines fig-alt="À gauche, un histogramme centré vers moins 1,5, nettement à gauche de la courbe normale centrée en zéro. À droite, cinq barres : 5 pour cent quand phi vaut 1, puis 11, 31, 84 et 100 pour cent quand phi vaut 0,95, 0,9, 0,8 et 0,6." width=100%}
+
+### La force du test est faible
+
+Le test voit bien une forte force de rappel. Il voit très mal une force faible.
+
+| Vraie valeur de $\varphi$ | 1 | 0,95 | 0,90 | 0,80 | 0,60 |
+|:-----|--:|--:|--:|--:|--:|
+| ADF rejette la racine unitaire | 5 % | 11 % | 31 % | 84 % | 100 % |
+
+: Avec 97 dates et une constante ; 2 000 séries par colonne {tbl-colwidths="[40,12,12,12,12,12]"}
+
+Avec $\varphi = 0{,}95$, la série est stationnaire, mais on ne le voit qu'une fois sur neuf. **Ne pas rejeter ne veut pas dire que la racine unitaire est vraie.** Il faut dire : « les données ne permettent pas de la rejeter ».
+
+### Le test se trompe aussi dans l'autre sens
+
+Prenons une vraie racine unitaire, mais dont les variations suivent un MA(1) avec $\theta = -0{,}8$. Le choc d'un mois est presque annulé le mois suivant.
+
+| 2 000 séries **avec** racine unitaire | Rejets à tort, à 5 % |
+|:------|--:|
+| sans retard, $p = 0$ | **99,6 %** |
+| avec $p = 6$ | 12 % |
+
+: L'effet d'une mémoire négative oubliée {tbl-colwidths="[60,40]"}
+
+@schwert1989 avait donné l'alerte. Sans retards, le test se trompe presque toujours. Avec six retards, il se trompe encore deux fois trop souvent. Il faut donc regarder l'autocorrélation des variations **avant** de choisir $p$.
+
+### Plus de données, plus d'erreurs
+
+| Deux marches sans lien | 50 dates | 200 dates | 800 dates |
+|:------|--:|--:|--:|
+| part de faux effets à 5 % | 67 % | 85 % | 92 % |
+| valeur moyenne de $|t|$ | 4,0 | 8,1 | 16,1 |
+
+: La régression fallacieuse {tbl-colwidths="[46,18,18,18]"}
+
+Quand $n$ est multiplié par 4, le $t$ moyen double : c'est bien $\sqrt n$, comme l'annonce la proposition.
+
+### Que faire en pratique ?
+
+1. **Tracer la série**, et décider : constante seule, ou constante et tendance ?
+2. **Retirer les saisons**, ou ajouter des indicatrices centrées.
+3. **Faire ADF et KPSS ensemble.** PP confirme.
+4. **Changer $p$ et $L$.** Si la conclusion change, le dire.
+5. **Si les tests se contredisent**, chercher une rupture avant de différencier.
+6. **Conclure en mots d'économie** : un choc est-il passager ou permanent ?
+
+## Les limites {#sec-05-limites}
+
+1. **Aucun test ne sépare $\varphi = 1$ de $\varphi = 0{,}99$** avec un échantillon ordinaire. Ce n'est pas un défaut du test : les deux séries se ressemblent trop.
+2. **Une rupture ressemble à une racine unitaire.** Une série stationnaire dont la moyenne a sauté une fois trompe facilement l'ADF (chapitre 6).
+3. **KPSS dépend beaucoup de $L$.** Pour les prix, il vaut 0,53 avec $L = 5$ et 0,27 avec $L = 12$ ; la conclusion ne change pas, mais la marge diminue.
+4. **Nos seuils sont simulés** avec 5 000 séries. Ils portent une erreur d'environ 0,03. Pour un résultat très proche du seuil, il faudrait davantage de tirages.
+5. **Les saisons peuvent aussi avoir des racines unitaires.** Ces tests ne les cherchent pas.
+6. **« Permanent » vaut pour 2002 à 2024.** Le test ne dit rien d'une autre politique monétaire.
+
+## Exercices {#sec-05-exercices}
+
+::: {#exr-dfmain}
+## Application : un test à la main
+
+La série est 2, 3, 1, 2, 0. Calculer $\hat\rho$ et son $t$ dans la régression (5.2), sans constante. Comparer au seuil de $-1{,}95$.
+:::
+
+::: {#exr-lire}
+## Application : lire trois résultats
+
+On a 276 dates. Conclure pour chaque série : (a) avec tendance, ADF $= -2{,}1$ et KPSS $= 0{,}35$ ; (b) avec constante, ADF $= -4{,}2$ et KPSS $= 0{,}20$ ; (c) avec constante, ADF $= -1{,}9$ et KPSS $= 0{,}30$.
+:::
+
+::: {#exr-reecrire}
+## Application : réécrire un AR(2)
+
+Mettre sous la forme (5.5) : (a) $y_t = 1{,}3\,y_{t-1} - 0{,}3\,y_{t-2} + \varepsilon_t$ ; (b) $y_t = 1{,}2\,y_{t-1} - 0{,}3\,y_{t-2} + \varepsilon_t$. Lesquels ont une racine unitaire ?
+:::
+
+::: {#exr-deuxtiers}
+## Avancé : deux fois sur trois
+
+Expliquer, avec l'égalité (5.4), pourquoi $\hat\rho$ est négatif dans environ 68 % des cas quand $\rho = 0$.
+:::
+
+::: {#exr-pont}
+## Avancé : la moyenne de KPSS
+
+Le pont brownien $V(r) = W(r) - r\,W(1)$ a pour variance $r(1 - r)$. Calculer la moyenne de la loi limite (5.11). Comparer au seuil de 0,44.
+:::
+
+## Corrigés {#sec-05-corriges}
+
+**@Exr-dfmain.** Niveaux passés $2, 3, 1, 2$ ; variations $1, -2, 1, -2$. $\sum y_{t-1}\Delta y_t = 2 - 6 + 1 - 4 = -7$ et $\sum y_{t-1}^2 = 18$, donc $\hat\rho = -0{,}39$. La somme des carrés des résidus est $10 - 49/18 = 7{,}28$, donc $s^2 = 7{,}28/3 = 2{,}43$ et $\text{se} = \sqrt{2{,}43/18} = 0{,}37$. $t = -1{,}06$ : on ne rejette pas.
+
+**@Exr-lire.** (a) $-2{,}1 > -3{,}46$ : ADF ne rejette pas ; $0{,}35 > 0{,}14$ : KPSS rejette. Racine unitaire. (b) $-4{,}2 < -2{,}88$ et $0{,}20 < 0{,}44$ : stationnaire. (c) $-1{,}9 > -2{,}88$ et $0{,}30 < 0{,}44$ : aucun test ne rejette. On ne peut pas conclure.
+
+**@Exr-reecrire.** (a) $\rho = 1{,}3 - 0{,}3 - 1 = 0$ et $\beta_1 = 0{,}3$ : $\Delta y_t = 0{,}3\,\Delta y_{t-1} + \varepsilon_t$. Racine unitaire. (b) $\rho = -0{,}1$ et $\beta_1 = 0{,}3$ : $\Delta y_t = -0{,}1\,y_{t-1} + 0{,}3\,\Delta y_{t-1} + \varepsilon_t$. Pas de racine unitaire, mais la force de rappel est faible.
+
+**@Exr-deuxtiers.** Le signe de $\hat\rho$ est celui de $y_n^2 - \sum\varepsilon_t^2$. Or $y_n/(\sigma\sqrt n)$ suit à peu près une loi normale réduite $Z$, et $\sum\varepsilon_t^2$ est proche de $n\sigma^2$. Donc $\hat\rho < 0$ quand $Z^2 < 1$, c'est-à-dire $|Z| < 1$ : probabilité 0,68.
+
+**@Exr-pont.** $\mathbb E\int_0^1V^2 = \int_0^1r(1 - r)\,dr = \frac12 - \frac13 = \frac16 = 0{,}17$. Le seuil à 5 % est presque trois fois plus grand que la moyenne : la loi a une longue queue à droite.
+
+## Synthèse {#sec-05-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Racine unitaire | $\rho = 0$ dans $\Delta y_t = \rho y_{t-1} + \dots$ | aucune force de rappel |
+| Loi de Dickey et Fuller | (5.3) | seuil $-2{,}9$ avec constante, $-3{,}5$ avec tendance |
+| ADF, PP | H0 : racine unitaire | rejeter si $t$ est très négatif |
+| KPSS | H0 : stationnaire | rejeter si la statistique est grande |
+| Régression fallacieuse | $t$ de taille $\sqrt n$ | plus de données aggravent l'erreur |
+| Prix à Alger | I(1) | un choc sur les prix est permanent |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,40,34]"}
+
+La croissance de la monnaie a laissé les tests en désaccord. Une moyenne qui change en cours de route peut l'expliquer. Le chapitre 6 apprend à **dater une rupture**, et à refaire les tests en la tenant pour vraie.

@@ -140,6 +140,8 @@ LEG = {
     "attente": "Le modèle est l'AR(2) estimé dans ce chapitre sur 97 jours de marché à Fulton, en 1991 et 1992. Choisissez les deux derniers prix et le temps d'attente. La zone contient le vrai prix 95 % du temps, si le modèle est juste.",
     "saison": "Barres : la hausse des prix à Alger pour un même mois, chaque année. Courbe : ce que le modèle a appris avant de voir l'année. Les poids sont ramenés à une somme de 1. Cherchez la valeur de λ qui donne la plus petite erreur, puis comparez-la à celle du chapitre, 0,86.",
     "ramadan": "Effet estimé dans ce chapitre sur les prix à Alger de 2002 à 2024, appliqué à d'autres années. Les prix montent quand le mois commence, puis redescendent. Après 2024, c'est une extrapolation. Avancez année par année.",
+    "puissance": "À droite, la zone grisée est la zone de rejet, à 5 %. Partez de φ = 1, puis descendez lentement. Combien de dates faut-il pour voir φ = 0,95 une fois sur deux ?",
+    "verdict": "Trait plein : la série. Trait épais : sa moyenne ou sa tendance. Les prix et la monnaie sont testés en niveau avec une tendance, le reste avec une constante. Déplacez L : quelles conclusions résistent ? Les seuils sont ceux de L = 5, et L = 3 pour le poisson ; ils bougent un peu pour les grands L.",
     "types": "Recopiez quatre nombres d'une étude dont l'instrument et le traitement valent 0 ou 1. Au départ, le troisième enfant et les semaines de travail des mères. Le calcul suppose qu'il n'y a pas de rebelles.",
     "rebelles": "Les parts et les effets sont inventés : dans une vraie étude, on ne voit pas les rebelles. Donnez aux deux groupes un effet positif, puis augmentez la part des rebelles : l'instrument peut trouver zéro, ou un effet négatif.",
     "gain": "La courbe suit la formule du chapitre, pour deux équations avec une variable explicative chacune. Au départ, les valeurs des deux entreprises. Portez à 1 le lien entre les variables explicatives : le gain disparaît, même quand les erreurs sont très liées.",
@@ -174,7 +176,7 @@ LEG = {
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "choc": "F-UNI-INT-06", "attente": "F-UNI-INT-07", "saison": "F-UNI-INT-08", "ramadan": "F-UNI-INT-09", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "choc": "F-UNI-INT-06", "attente": "F-UNI-INT-07", "saison": "F-UNI-INT-08", "ramadan": "F-UNI-INT-09", "puissance": "F-UNI-INT-10", "verdict": "F-UNI-INT-11", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -519,6 +521,23 @@ def algerie():
     ecrire("algerie.qmd", s)
 
 
+def methodes():
+    """Réunit les guides « du problème au chapitre » de tous les volumes commencés, avec un lien vers chaque chapitre publié."""
+    pub = publies()
+    s = f'---\ntitle: "Trouver une méthode"\nsubtitle: "Partez de votre problème ; la table indique ce qu\'il faut faire, et le chapitre à lire."\nsidebar: false\n---\n\n{NOTE}\n'
+    for vol in dict.fromkeys(v for v, _ in pub):
+        f = racine / f"manuels/{vol.lower()}/_guide.qmd"
+        if not f.exists():
+            continue
+        L = [[c.strip() for c in l.strip().strip("|").rsplit("|", 2)] for l in f.read_text(encoding="utf-8").splitlines() if l.startswith("|")]
+        t = [f"| {L[0][0]} | {L[0][1]} | À lire |", "|:------|:-----|:----|"]
+        for a, b, k in L[2:]:
+            u = pub.get((vol, int(k)))
+            t.append(f"| {a} | {b} | " + (f"[{V[vol]['chapitres'][int(k) - 1]}]({pathlib.Path(u).with_suffix('.qmd')})" if u else f"{V[vol]['chapitres'][int(k) - 1]} (prévu)") + " |")
+        s += f"## {V[vol]['titre']} {{#{vol.lower()}}}\n\n" + "\n".join(t) + f'\n\n: Volume {vol} {{tbl-colwidths="[38,34,28]"}}\n\n'
+    ecrire("methodes.qmd", s)
+
+
 def references():
     ecrire("references.qmd", f'---\ntitle: "Références"\nsubtitle: "Toute la bibliographie de la plateforme. Chaque entrée a été contrôlée dans une base indépendante ou sur le site de son éditeur."\nsidebar: false\ntoc: false\nnocite: |\n  @*\n---\n\n{NOTE}\n::: {{#refs}}\n:::\n')
 
@@ -588,7 +607,7 @@ def guide_couleurs():
 
 
 def tout():
-    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); donnees(); algerie(); references(); catalogue(); guide_couleurs()
+    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); donnees(); algerie(); methodes(); references(); catalogue(); guide_couleurs()
     print(f"interface : {len(S)} sections, {len(R)} fiches, {len(N)} niveaux ; {caches} ménage(s) hors cadre")
 
 

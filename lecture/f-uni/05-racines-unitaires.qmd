@@ -1,0 +1,70 @@
+---
+title: "Racines unitaires et tests ADF, PP, KPSS"
+subtitle: "[Séries temporelles univariées](index.qmd), chapitre 5 sur 8. Première version, en attente de relecture."
+description: "Un choc sur les prix s'efface-t-il, ou reste-t-il pour toujours ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/F-UNI-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/F-UNI-BEA-05-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/F-UNI-BEA-05-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/05-racines-unitaires-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/05-racines-unitaires-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/05-racines-unitaires-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-05">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../f-uni/01-processus-stochastiques.html">Processus stochastiques et stationnarité</a> <span>(F-UNI, chapitre 1)</span></li><li><a href="../f-uni/04-arima-sarima.html">ARIMA et SARIMA : démarche de Box et Jenkins</a> <span>(F-UNI, chapitre 4)</span></li><li><a href="../d-dia/03-autocorrelation.html">Autocorrélation et variances HAC</a> <span>(D-DIA, chapitre 3)</span></li></ul></div>
+```
+
+{{< include ../../manuels/f-uni/chapitres/_05-racines-unitaires.qmd >}}
+
+## Vérifiez vos acquis {#sec-05-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Dans un test ADF avec constante, on trouve <span class="math inline">\(-2{,}1\)</span>. Que conclure à 5 % ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>On rejette la racine unitaire, car 2,1 dépasse 1,64</span></label><label><input type="radio" name="quiz-1" value="2"> <span>On ne la rejette pas, car le seuil est environ <span class="math inline">\(-2{,}9\)</span></span></label><label><input type="radio" name="quiz-1" value="3"> <span>La série est stationnaire</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. ADF ne rejette pas, et KPSS ne rejette pas non plus. Que dire ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Les données ne permettent pas de conclure</span></label><label><input type="radio" name="quiz-2" value="2"> <span>La série a une racine unitaire</span></label><label><input type="radio" name="quiz-2" value="3"> <span>La série est stationnaire</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Une série a une racine unitaire. Que devient un choc ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Il s'efface en quelques dates</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Il s'annule à la date suivante</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Il change le niveau pour toujours</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. On régresse une marche au hasard sur une autre, avec 800 dates au lieu de 50. Que se passe-t-il ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Le faux lien disparaît</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Le faux lien paraît encore plus sûr</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Rien ne change</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>On ne la rejette pas, car le seuil est environ <span class="math inline">\(-2{,}9\)</span>.</strong> <span class="pourquoi">Le <span class="math inline">\(t\)</span> suit la loi de Dickey et Fuller, pas la loi normale.</span></li><li><strong>Les données ne permettent pas de conclure.</strong> <span class="pourquoi">Chaque test garde son hypothèse de départ, et ces hypothèses sont contraires.</span></li><li><strong>Il change le niveau pour toujours.</strong> <span class="pourquoi">Sans force de rappel, rien ne ramène la série à son ancien niveau.</span></li><li><strong>Le faux lien paraît encore plus sûr.</strong> <span class="pourquoi">Le <span class="math inline">\(t\)</span> grandit comme <span class="math inline">\(\sqrt n\)</span> : plus de données aggravent l'erreur.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-05-figure}
+
+### La force du test de Dickey et Fuller
+
+```{=html}
+<figure class="demo" id="demo-puissance" data-demo="puissance"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>À droite, la zone grisée est la zone de rejet, à 5 %. Partez de φ = 1, puis descendez lentement. Combien de dates faut-il pour voir φ = 0,95 une fois sur deux ?</figcaption></figure>
+```
+
+### Cinq séries, deux tests
+
+```{=html}
+<figure class="demo" id="demo-verdict" data-demo="verdict"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Trait plein : la série. Trait épais : sa moyenne ou sa tendance. Les prix et la monnaie sont testés en niveau avec une tendance, le reste avec une constante. Déplacez L : quelles conclusions résistent ? Les seuils sont ceux de L = 5, et L = 3 pour le poisson ; ils bougent un peu pour les grands L.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Racines unitaires et tests ADF, PP, KPSS. Dans <cite>Séries temporelles univariées</cite> (F-UNI, chapitre 5, version 0.5.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/f-uni/05-racines-unitaires.html">https://kebhic.github.io/econometrics/lecture/f-uni/05-racines-unitaires.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_funi_05,
+  author    = {Kebieche, Hicham},
+  title     = {Racines unitaires et tests ADF, PP, KPSS},
+  booktitle = {Séries temporelles univariées},
+  chapter   = {5},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.5.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/f-uni/05-racines-unitaires.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="04-arima-sarima.html"><span>Chapitre précédent</span>ARIMA et SARIMA : démarche de Box et Jenkins</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+```
