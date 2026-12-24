@@ -828,9 +828,7 @@ S = \frac{3{,}2}{16{,}16/4} = 0{,}79 .
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="cadre-code">
-<div class="etiquette">
-R : tests.R
-</div>
+<details class="repli" open=""><summary class="etiquette">R : tests.R</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Tests d'exogénéité et de suridentification, équations (5.3) à (5.9), R de base</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/etudes.csv"</span>); m <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/poisson.csv"</span>); ex <span class="ot">&lt;-</span> d<span class="sc">$</span>experience <span class="sc">/</span> <span class="dv">10</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>W <span class="ot">&lt;-</span> <span class="fu">cbind</span>(ex, ex<span class="sc">^</span><span class="dv">2</span>, d<span class="sc">$</span>noir, d<span class="sc">$</span>sud, d<span class="sc">$</span>ville, d<span class="sc">$</span>ville66, <span class="fu">sapply</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">9</span>, <span class="cf">function</span>(r) <span class="fu">as.numeric</span>(d<span class="sc">$</span>region66 <span class="sc">==</span> r)))</span>
@@ -854,9 +852,8 @@ R : tests.R
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>L <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">etude1 =</span> <span class="fu">tests</span>(y, x, d<span class="sc">$</span>universite, W), <span class="at">etude2 =</span> <span class="fu">tests</span>(y, x, <span class="fu">cbind</span>(d<span class="sc">$</span>universite, d<span class="sc">$</span>cycle_court), W), <span class="at">vagues =</span> <span class="fu">tests</span>(q, p, M[, <span class="dv">1</span>]), <span class="at">mer4 =</span> <span class="fu">tests</span>(q, p, M),</span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>          <span class="at">mer4j =</span> <span class="fu">tests</span>(q, p, M, J), <span class="at">mixte =</span> <span class="fu">tests</span>(q, p, <span class="fu">cbind</span>(M[, <span class="dv">1</span>], J)), <span class="at">jours =</span> <span class="fu">tests</span>(q, p, J))</span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="fu">names</span>(L)) <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-13s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste0</span>(n, <span class="st">"_"</span>, <span class="fu">names</span>(L[[n]])), L[[n]]), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie R
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie R (52 lignes)</summary>
 <pre class="sortie"><code>etude1_mco    0.0746932593
 etude1_iv     0.1315038255
 etude1_H      1.167579467
@@ -909,13 +906,12 @@ jours_ecart   -3.539812057
 jours_F       0.2032015832
 jours_S       2.572069955
 jours_SR      2.419965686</code></pre>
+</details>
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <div class="cadre-code">
-<div class="etiquette">
-Python : tests.py
-</div>
+<details class="repli" open=""><summary class="etiquette">Python : tests.py</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Tests d'exogénéité et de suridentification, équations (5.3) à (5.9), NumPy</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -945,9 +941,8 @@ Python : tests.py
 <span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, s <span class="kw">in</span> L.items():</span>
 <span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c, val <span class="kw">in</span> s.items():</span>
 <span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom <span class="op">+</span> <span class="st">'_'</span> <span class="op">+</span> c<span class="sc">:&lt;13}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie Python
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Python (52 lignes)</summary>
 <pre class="sortie"><code>etude1_mco    0.0746932593
 etude1_iv     0.1315038255
 etude1_H      1.167579467
@@ -1000,13 +995,12 @@ jours_ecart   -3.539812057
 jours_F       0.2032015832
 jours_S       2.572069955
 jours_SR      2.419965686</code></pre>
+</details>
 </div>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
 <div class="cadre-code">
-<div class="etiquette">
-Julia : tests.jl
-</div>
+<details class="repli" open=""><summary class="etiquette">Julia : tests.jl</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Tests d'exogénéité et de suridentification, équations (5.3) à (5.9), bibliothèque standard</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1033,9 +1027,8 @@ Julia : tests.jl
 <span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>y, x <span class="op">=</span> <span class="fu">log</span>.(d[<span class="op">:</span>, <span class="fl">1</span>]), d[<span class="op">:</span>, <span class="fl">2</span>]</span>
 <span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="fu">tests</span>(<span class="st">"etude1"</span>, y, x, d[<span class="op">:</span>, <span class="fl">10</span>], W); <span class="fu">tests</span>(<span class="st">"etude2"</span>, y, x, d[<span class="op">:</span>, <span class="fl">10</span><span class="op">:</span><span class="fl">11</span>], W); <span class="fu">tests</span>(<span class="st">"vagues"</span>, q, p, M[<span class="op">:</span>, <span class="fl">1</span>]); <span class="fu">tests</span>(<span class="st">"mer4"</span>, q, p, M)</span>
 <span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="fu">tests</span>(<span class="st">"mer4j"</span>, q, p, M, J); <span class="fu">tests</span>(<span class="st">"mixte"</span>, q, p, [M[<span class="op">:</span>, <span class="fl">1</span>] J]); <span class="fu">tests</span>(<span class="st">"jours"</span>, q, p, J)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie Julia
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Julia (52 lignes)</summary>
 <pre class="sortie"><code>etude1_mco    0.0746932593
 etude1_iv     0.1315038255
 etude1_H      1.167579467
@@ -1088,6 +1081,7 @@ jours_ecart   -3.539812057
 jours_F       0.2032015832
 jours_S       2.572069955
 jours_SR      2.419965686</code></pre>
+</details>
 </div>
 </div>
 </div>
@@ -1355,14 +1349,14 @@ Figure&nbsp;1: À gauche&nbsp;: probabilité que le test signale un problème, q
 </section>
 <section id="citer-ce-chapitre" class="level2">
 <h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
-<div class="citer"><p>Kebieche, H. (2026). Tests d'exogénéité et de suridentification. Dans <cite>Endogénéité et variables instrumentales</cite> (D-END, chapitre 5, version 0.6.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-end/05-tests-exogeneite.html">https://kebhic.github.io/econometrics/lecture/d-end/05-tests-exogeneite.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dend_05,
+<div class="citer"><p>Kebieche, H. (2026). Tests d'exogénéité et de suridentification. Dans <cite>Endogénéité et variables instrumentales</cite> (D-END, chapitre 5, version 0.7.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-end/05-tests-exogeneite.html">https://kebhic.github.io/econometrics/lecture/d-end/05-tests-exogeneite.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dend_05,
   author    = {Kebieche, Hicham},
   title     = {Tests d'exogénéité et de suridentification},
   booktitle = {Endogénéité et variables instrumentales},
   chapter   = {5},
   publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
   year      = {2026},
-  note      = {Version 0.6.0, première version non relue},
+  note      = {Version 0.7.0, première version non relue},
   url       = {https://kebhic.github.io/econometrics/lecture/d-end/05-tests-exogeneite.html}
 }</code></pre></details></div>
 </section>

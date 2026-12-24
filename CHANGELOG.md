@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.24.0, 24 décembre 2026
+
+- D-END, chapitre 7, « Systèmes : SUR et triples moindres carrés » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Nouveau jeu de données : investissement de General Electric et de Westinghouse, 1935 à 1954 (Grunfeld, 1958).
+- Outil « Que gagne-t-on à estimer ensemble ? » et figure interactive « Une dépense publique dans le modèle de Klein ».
+- Sur toutes les pages, le code et les sorties de programme sont repliables ; les longues sorties sont repliées au départ et s'affichent en colonnes sur grand écran.
+
 ## 0.23.0, 24 décembre 2026
 
 - D-END, chapitre 6, « Équations simultanées » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

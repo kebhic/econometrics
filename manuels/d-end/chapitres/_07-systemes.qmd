@@ -1,0 +1,397 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- reconnaître des équations dont les erreurs sont liées ;
+- les estimer ensemble, avec les méthodes SUR et triples moindres carrés ;
+- dire quand cela apporte quelque chose, et quand cela n'apporte rien ;
+- utiliser un petit modèle macroéconomique pour simuler une politique.
+:::
+
+## Le problème économique {#sec-07-probleme}
+
+General Electric et Westinghouse vendent les mêmes produits, dans le même pays. Chaque entreprise a sa propre équation d'investissement. Mais une guerre, une crise ou une innovation les touche **toutes les deux**. Quand l'une investit plus que prévu, l'autre aussi.
+
+Si l'on estime les deux équations séparément, on ignore ce lien. Or il contient de l'information : l'erreur de l'une aide à deviner l'erreur de l'autre.
+
+La même idée vaut pour un modèle macroéconomique : consommation, investissement et salaires reçoivent des chocs communs. Le chapitre 6 estimait les équations une par une. **Peut-on faire mieux en les estimant ensemble ? Et que risque-t-on ?**
+
+## Le modèle {#sec-07-modele}
+
+Pour deux entreprises, observées $n$ années :
+
+$$
+\begin{aligned}
+y_1 &= X_1\beta_1 + u_1 , \\
+y_2 &= X_2\beta_2 + u_2 .
+\end{aligned}
+\tag{7.1}
+$$
+
+On empile les deux équations :
+
+$$
+\underbrace{\begin{pmatrix} y_1 \\ y_2 \end{pmatrix}}_{y} = \underbrace{\begin{pmatrix} X_1 & 0 \\ 0 & X_2 \end{pmatrix}}_{X}\underbrace{\begin{pmatrix} \beta_1 \\ \beta_2 \end{pmatrix}}_{\beta} + \underbrace{\begin{pmatrix} u_1 \\ u_2 \end{pmatrix}}_{u} .
+\tag{7.2}
+$$
+
+Aucune variable d'une équation n'apparaît dans l'autre. Le lien est **caché dans les erreurs**. La même année, elles sont liées ; d'une année à l'autre, elles ne le sont pas :
+
+$$
+\Sigma = \begin{pmatrix} \sigma_{11} & \sigma_{12} \\ \sigma_{12} & \sigma_{22} \end{pmatrix} , \qquad
+\operatorname{Var}(u) = \begin{pmatrix} \sigma_{11}I_n & \sigma_{12}I_n \\ \sigma_{12}I_n & \sigma_{22}I_n \end{pmatrix} = \Sigma \otimes I_n .
+\tag{7.3}
+$$
+
+Le symbole $\otimes$ (produit de Kronecker) dit simplement : chaque nombre de $\Sigma$ multiplie un bloc $I_n$. @zellner1962 a appelé ces équations *seemingly unrelated regressions* (SUR) : des régressions **en apparence** sans rapport.
+
+```{=latex}
+\needspace{17\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $M,\ n$ | nombre d'équations, nombre d'observations par équation |
+| $\Sigma,\ \sigma_{ij}$ | variances et covariances des erreurs d'une même date |
+| $\sigma^{ij}$ | élément $(i, j)$ de $\Sigma^{-1}$ |
+| $\rho$ | corrélation des erreurs de deux équations |
+| $r$ | corrélation des variables explicatives de deux équations |
+| $P_Z$ | projection sur les instruments (chapitre 3) |
+| $LM,\ J$ | tests du lien entre les erreurs, des restrictions du système |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-07-hypotheses}
+
+| Hypothèse | SUR | Triples moindres carrés |
+|:-----|:-----|:-----|
+| variables de droite | exogènes dans **toutes** les équations | certaines sont endogènes |
+| instruments | inutiles | valides dans **toutes** les équations |
+| erreurs d'une même date | liées, matrice $\Sigma$ | liées, matrice $\Sigma$ |
+| erreurs de dates différentes | non liées | non liées |
+| chaque équation | bien écrite | bien écrite et identifiée |
+
+: Ce que chaque méthode suppose {tbl-colwidths="[28,36,36]"}
+
+La dernière ligne est nouvelle, et elle est sévère. Avec une estimation séparée, une erreur dans l'équation 2 n'abîme que l'équation 2. Avec une estimation commune, **elle peut abîmer toutes les autres**.
+
+## La méthode {#sec-07-methode}
+
+### SUR : les moindres carrés généralisés
+
+La variance (7.3) n'est pas $\sigma^2I$. On connaît le remède depuis D-DIA : les moindres carrés généralisés. Comme $(\Sigma \otimes I_n)^{-1} = \Sigma^{-1} \otimes I_n$ :
+
+$$
+\hat\beta_{SUR} = \big[X'(\hat\Sigma^{-1} \otimes I_n)X\big]^{-1}X'(\hat\Sigma^{-1} \otimes I_n)\,y .
+\tag{7.4}
+$$
+
+On ne connaît pas $\Sigma$. On procède en deux temps :
+
+1. estimer chaque équation par les moindres carrés, garder les résidus $\hat u_1, \dots, \hat u_M$, et calculer $\hat\sigma_{ij} = \hat u_i'\hat u_j/n$ ;
+2. calculer (7.4) avec cette matrice.
+
+### Ce que fait la formule
+
+Écrivons les conditions qui définissent l'estimateur. En notant $\tilde u_j = y_j - X_j\hat\beta_j$ les résidus de la seconde étape :
+
+$$
+\sum_{j=1}^{M}\hat\sigma^{ij}\,X_i'\tilde u_j = 0 \qquad \text{pour chaque équation } i .
+\tag{7.5}
+$$
+
+Avec deux équations, $\hat\sigma^{12}/\hat\sigma^{11} = -\hat\sigma_{12}/\hat\sigma_{22}$. La première condition devient
+
+$$
+X_1'\Big[\big(y_1 - \tfrac{\hat\sigma_{12}}{\hat\sigma_{22}}\,\tilde u_2\big) - X_1\hat\beta_1\Big] = 0 .
+\tag{7.6}
+$$
+
+C'est une régression ordinaire, sur une variable **nettoyée**. Dans $y_1$, on a retiré la part de l'erreur que l'autre équation permet de deviner. Il reste moins de bruit.
+
+### Quand cela n'apporte rien
+
+::: {#prp-inutile7}
+## Deux cas où SUR ne change rien
+
+L'estimateur (7.4) est égal aux moindres carrés, équation par équation, si
+
+(a) les résidus ne sont pas corrélés : $\hat\sigma_{ij} = 0$ pour $i \neq j$ ; ou si
+
+(b) toutes les équations ont **les mêmes** variables explicatives.
+:::
+
+::: {.proof}
+Les conditions (7.5) ont une solution unique. Il suffit de vérifier que les moindres carrés, qui donnent $X_j'\hat u_j = 0$ pour chaque $j$, les satisfont. (a) Si $\hat\Sigma$ est diagonale, son inverse aussi : il ne reste que $\hat\sigma^{ii}X_i'\hat u_i = 0$. (b) Si $X_i = X_j$ pour tous $i$ et $j$, alors $X_i'\hat u_j = X_j'\hat u_j = 0$ : tous les termes sont nuls.
+:::
+
+Le cas (b) surprend. Il est pourtant fréquent : les modèles VAR des séries temporelles ont les mêmes variables dans chaque équation, et on les estime par les moindres carrés ordinaires.
+
+### Combien gagne-t-on ?
+
+::: {#prp-gain}
+## Le gain de précision
+
+Avec deux équations, une variable explicative centrée dans chacune, et $\Sigma$ connue,
+
+$$
+\frac{\operatorname{Var}(\hat\beta_{1,SUR})}{\operatorname{Var}(\hat\beta_{1,MCO})} = \frac{1 - \rho^2}{1 - \rho^2r^2} \ \leq\ 1 ,
+\tag{7.7}
+$$
+
+où $r$ est la corrélation entre $x_1$ et $x_2$.
+:::
+
+::: {.proof}
+On choisit les unités pour que $x_i'x_i = 1$ et $\sigma_{ii} = 1$. Alors $x_1'x_2 = r$ et $\operatorname{Var}(\hat\beta_{1,MCO}) = 1$. La matrice à inverser dans (7.4) est
+$$
+\frac{1}{1 - \rho^2}\begin{pmatrix} 1 & -\rho r \\ -\rho r & 1 \end{pmatrix} , \qquad\text{d'inverse}\qquad \frac{1 - \rho^2}{1 - \rho^2r^2}\begin{pmatrix} 1 & \rho r \\ \rho r & 1 \end{pmatrix} .
+$$
+Le premier élément est (7.7).
+:::
+
+**On gagne beaucoup quand les erreurs se ressemblent et que les variables explicatives diffèrent.** Si $r = 1$, le rapport vaut 1 : on retrouve le cas (b).
+
+### Les erreurs sont-elles vraiment liées ?
+
+@breuschpagan1980 proposent un test simple, à partir des corrélations $\hat\rho_{ij}$ des résidus :
+
+$$
+LM = n\sum_{i<j}\hat\rho_{ij}^2 \ \sim\ \chi^2\!\Big(\tfrac{M(M-1)}{2}\Big) \qquad\text{si les erreurs ne sont pas liées.}
+\tag{7.8}
+$$
+
+### Les triples moindres carrés
+
+Dans un système simultané, des variables de droite sont endogènes. @zellnertheil1962 combinent les deux idées : les instruments du chapitre 3, et la matrice $\Sigma$.
+
+1. **Première étape.** Projeter sur les instruments.
+2. **Deuxième étape.** Doubles moindres carrés de chaque équation ; les résidus donnent $\hat\Sigma$.
+3. **Troisième étape.** Estimer toutes les équations ensemble :
+
+$$
+\hat\beta_{3MC} = \big[X'(\hat\Sigma^{-1} \otimes P_Z)X\big]^{-1}X'(\hat\Sigma^{-1} \otimes P_Z)\,y .
+\tag{7.9}
+$$
+
+C'est la formule (7.4), où $P_Z$ remplace $I_n$.
+
+::: {#prp-exact}
+## Quand la troisième étape est inutile
+
+Les triples et les doubles moindres carrés sont égaux si $\hat\Sigma$ est diagonale, ou si **toutes** les équations sont exactement identifiées.
+:::
+
+::: {.proof}
+Les conditions sont $\sum_j\hat\sigma^{ij}X_i'P_Z\tilde u_j = 0$. Le premier cas se traite comme plus haut. Dans le second, chaque équation a autant de coefficients que d'instruments, donc les doubles moindres carrés donnent $Z'\hat u_j = 0$. Alors $P_Z\hat u_j = 0$ pour chaque $j$, et toutes les conditions sont satisfaites.
+:::
+
+Le gain vient donc des équations **suridentifiées**, comme au chapitre 5. Et l'on peut, comme au chapitre 5, tester les restrictions, cette fois pour tout le système :
+
+$$
+J = \tilde u'(\hat\Sigma^{-1} \otimes P_Z)\,\tilde u \ \sim\ \chi^2(\text{instruments} \times M - \text{coefficients}) .
+\tag{7.10}
+$$
+
+### Le modèle I de Klein
+
+@klein1950 décrit l'économie américaine avec trois comportements :
+
+$$
+\begin{aligned}
+\text{consommation :}\quad C_t &= a_0 + a_1P_t + a_2P_{t-1} + a_3(W^p_t + W^g_t) + u_{1t} , \\
+\text{investissement :}\quad I_t &= b_0 + b_1P_t + b_2P_{t-1} + b_3K_{t-1} + u_{2t} , \\
+\text{salaires privés :}\quad W^p_t &= c_0 + c_1Y_t + c_2Y_{t-1} + c_3t + u_{3t} ,
+\end{aligned}
+\tag{7.11}
+$$
+
+et trois identités comptables :
+
+$$
+Y_t = C_t + I_t + G_t , \qquad P_t = Y_t - T_t - W^p_t , \qquad K_t = K_{t-1} + I_t .
+\tag{7.12}
+$$
+
+$P$ désigne les profits, $K$ le capital, $G$ la dépense publique, $T$ les impôts et $W^g$ les salaires publics. Il y a huit instruments : la constante, $G$, $T$, $W^g$, le temps, et les valeurs passées $K_{t-1}$, $P_{t-1}$, $Y_{t-1}$. Chaque équation a quatre coefficients. Elle est donc suridentifiée quatre fois, et le test $J$ a $8 \times 3 - 12 = 12$ degrés de liberté.
+
+## Le calcul à la main {#sec-07-main}
+
+Deux équations, quatre observations, sans constante :
+
+$$
+x_1 = (1, 1, -1, -1), \quad y_1 = (3, 1, -3, -1) , \qquad x_2 = (1, -1, 1, -1), \quad y_2 = (5, -3, -3, 1) .
+$$
+
+**Étape 1. Les moindres carrés.** $\hat\beta_1 = \frac{3 + 1 + 3 + 1}{4} = 2$ et $\hat\beta_2 = \frac{5 + 3 - 3 - 1}{4} = 1$. Les résidus sont $\hat u_1 = (1, -1, -1, 1)$ et $\hat u_2 = (4, -2, -4, 2)$.
+
+**Étape 2. La matrice $\hat\Sigma$.**
+
+$$
+\hat\sigma_{11} = \frac{4}{4} = 1 , \quad \hat\sigma_{22} = \frac{16 + 4 + 16 + 4}{4} = 10 , \quad \hat\sigma_{12} = \frac{4 + 2 + 4 + 2}{4} = 3 , \quad \hat\rho = \frac{3}{\sqrt{10}} = 0{,}95 .
+$$
+
+**Étape 3. On nettoie la première équation.** Ici $x_1'x_2 = 0$, donc on peut utiliser les résidus de l'étape 1 dans (7.6). On retire $\frac{3}{10}\hat u_2 = (1{,}2 ; -0{,}6 ; -1{,}2 ; 0{,}6)$ :
+
+$$
+y_1 - 0{,}3\,\hat u_2 = (1{,}8 ; 1{,}6 ; -1{,}8 ; -1{,}6) , \qquad
+\hat\beta_{1,SUR} = \frac{1{,}8 + 1{,}6 + 1{,}8 + 1{,}6}{4} = 1{,}7 .
+$$
+
+**Étape 4. La seconde équation.** On retire $\frac{3}{1}\hat u_1 = (3, -3, -3, 3)$ : il reste $(2, 0, 0, -2)$, et $\hat\beta_{2,SUR} = \frac{2 + 0 + 0 + 2}{4} = 1$. Rien ne change, car $\hat u_1$ n'est pas lié à $x_2$.
+
+**Étape 5. Le gain.** Avec $r = 0$, la variance est multipliée par $1 - \hat\rho^2 = 1 - 0{,}9 = 0{,}1$, et l'écart-type par $0{,}32$. Avec quatre observations, $\hat\Sigma$ est très mal connue : ce gain serait une illusion. On s'exerce au calcul.
+
+## La vérification dans trois langages {#sec-07-codes}
+
+Une même fonction calcule tout : moindres carrés, SUR, doubles et triples moindres carrés. Les variables sont centrées, ce qui supprime la constante. Les coefficients et les écarts-types sont identiques à ceux du package R systemfit [@systemfit2007].
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="ensemble.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="ensemble.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="ensemble.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-07-interpretation}
+
+### Deux entreprises voisines
+
+Les données sont celles de Grunfeld : vingt années, de 1935 à 1954, en millions de dollars de 1947. C'est l'exemple d'origine de @zellner1962. Plusieurs versions de ces données circulent, parfois avec des erreurs [@kleiberzeileis2010] ; les deux entreprises utilisées ici ne sont pas touchées. L'investissement dépend de la valeur de l'entreprise en bourse et de son capital.
+
+| Coefficient | Moindres carrés | Écart-type | SUR | Écart-type |
+|:-----|--:|--:|--:|--:|
+| General Electric, valeur | 0,027 | 0,0144 | **0,038** | 0,0133 |
+| General Electric, capital | 0,152 | 0,0237 | 0,139 | 0,0230 |
+| Westinghouse, valeur | 0,053 | 0,0145 | 0,058 | 0,0134 |
+| Westinghouse, capital | 0,092 | 0,0517 | 0,064 | 0,0489 |
+
+: Équations d'investissement, 1935 à 1954 {tbl-colwidths="[34,18,15,16,17]"}
+
+- **Les erreurs sont très liées.** Leur corrélation est 0,73. Le test donne $LM = 20 \times 0{,}73^2 = 10{,}6$, bien plus que 3,84.
+- **Le gain est pourtant modeste.** Les écarts-types baissent de 3 à 7 %. La formule (7.7) l'explique : les variables explicatives se ressemblent aussi. Entre les deux entreprises, la corrélation est de 0,69 pour la valeur et de 0,97 pour le capital.
+- **SUR permet une question nouvelle.** Les deux entreprises réagissent-elles de la même façon ? Il faut la covariance entre les deux équations, que l'estimation séparée ne donne pas. Le test de Wald vaut 4,71, pour une limite de 5,99 : on ne détecte pas de différence.
+
+Une réserve : les résidus sont un peu liés d'une année à l'autre (Durbin et Watson : 1,07 et 1,41). Les écarts-types sont donc sans doute trop petits.
+
+### Le modèle de Klein
+
+| Équation, variable | Doubles moindres carrés | Écart-type | Triples moindres carrés | Écart-type |
+|:-----|--:|--:|--:|--:|
+| consommation, profits | 0,017 | 0,118 | 0,125 | 0,108 |
+| consommation, profits passés | 0,216 | 0,107 | 0,163 | 0,100 |
+| consommation, salaires | 0,810 | 0,040 | 0,790 | 0,038 |
+| investissement, profits | 0,150 | 0,173 | $-0{,}013$ | 0,162 |
+| investissement, profits passés | 0,616 | 0,163 | 0,756 | 0,153 |
+| investissement, capital passé | $-0{,}158$ | 0,036 | $-0{,}195$ | 0,033 |
+| salaires privés, production | 0,439 | 0,036 | 0,400 | 0,032 |
+| salaires privés, production passée | 0,147 | 0,039 | 0,181 | 0,034 |
+| salaires privés, temps | 0,130 | 0,029 | 0,150 | 0,028 |
+
+: Modèle I de Klein, États-Unis, 1921 à 1941 {tbl-colwidths="[36,18,14,18,14]"}
+
+- **L'économie raconte une histoire claire.** On consomme environ 80 % des salaires. L'investissement suit les profits **de l'année passée**, et ralentit quand le capital est abondant.
+- **Les erreurs sont liées**, surtout celles de la consommation et des salaires ($-0{,}55$).
+- **Tous les écarts-types baissent**, de 4 à 12 %. Là encore, le gain est modeste.
+- **Le système est rejeté.** Le test (7.10) donne $J = 24{,}3$, pour une limite de 21,0. Au moins une restriction est fausse. Peut-être les valeurs passées sont-elles de mauvais instruments, si les erreurs persistent d'une année à l'autre.
+
+Ce rejet compte. Les triples moindres carrés mélangent les équations. Si l'une est mal écrite, les trois estimations sont touchées.
+
+### Simuler une politique
+
+Le chapitre 6 donnait un seul multiplicateur. Ici, les effets se propagent dans le temps : la dépense augmente les profits, puis l'investissement de l'année suivante, puis le capital, qui freine à son tour. On augmente $G$ de 1, chaque année, sans changer les impôts, et on résout (7.11) et (7.12) année après année.
+
+| Estimation | Production, 1re année | Plus grand effet | Année du plus grand effet |
+|:-----|--:|--:|--:|
+| moindres carrés | 3,66 | 7,81 | 3 |
+| doubles moindres carrés | 1,82 | 5,27 | 4 |
+| triples moindres carrés | 1,62 | 5,23 | 4 |
+
+: Effet d'une dépense publique plus élevée de 1 {tbl-colwidths="[30,22,22,26]"}
+
+**Corriger l'endogénéité change beaucoup la réponse. Passer des doubles aux triples moindres carrés la change peu.** La première année, les moindres carrés annoncent un effet deux fois trop grand. C'est l'erreur du chapitre 6, dans un modèle plus riche.
+
+![À gauche : résidus des deux entreprises, divisés par leur écart-type ; ils montent et descendent souvent ensemble. À droite : effet sur la production d'une dépense publique plus élevée de 1, dans le modèle de Klein.](../../commun/figures/ensemble){#fig-ensemble fig-alt="À gauche, deux courbes de 1935 à 1954, General Electric et Westinghouse, qui montent en 1941 et 1946 à 1948 et baissent en 1949 et 1950. À droite, trois courbes sur vingt ans : moindres carrés, avec un maximum de 7,8 la troisième année ; doubles et triples moindres carrés, presque confondues, avec un maximum de 5,2 la quatrième année ; les trois reviennent vers 2 à 3." width=100%}
+
+Ces chiffres décrivent l'Amérique de l'entre-deux-guerres, avec 21 observations et un modèle que le test rejette. Ils n'ont pas de marge d'erreur ici, alors qu'elle est grande.
+
+### Que faire en pratique ?
+
+1. **Commencer équation par équation.** C'est la référence, et la méthode la plus prudente.
+2. **Regarder les corrélations des résidus**, et faire le test (7.8).
+3. **Se demander si les variables explicatives diffèrent.** Sinon, le gain sera faible ou nul.
+4. **Comparer les deux séries de coefficients.** S'ils sont proches, l'estimation commune est rassurante. S'ils sont éloignés, une équation est sans doute mal écrite.
+5. **Garder l'estimation commune pour les questions communes** : tester une égalité entre équations, ou simuler un système.
+
+## Les limites {#sec-07-limites}
+
+1. **Une équation fausse contamine les autres.** C'est la raison pour laquelle beaucoup de chercheurs préfèrent les doubles moindres carrés, moins précis mais plus robustes.
+2. **$\hat\Sigma$ est estimée.** Avec peu d'années et beaucoup d'équations, elle est mal connue, et les écarts-types de (7.4) sont trop optimistes. Si $M$ dépasse $n$, on ne peut même pas l'inverser.
+3. **Les formules supposent une variance constante** et des erreurs non liées dans le temps. Il existe des versions robustes ; la méthode des moments généralisés, dans le volume D-EST, en donne le cadre.
+4. **Le gain n'est garanti que dans un grand échantillon.** Si les erreurs sont peu liées, estimer $\Sigma$ peut même coûter un peu de précision.
+5. **Un modèle estimé sur le passé simule mal une politique nouvelle** (critique de Lucas, chapitre 6).
+
+## Exercices {#sec-07-exercices}
+
+::: {#exr-nettoyer}
+## Application : nettoyer une équation
+
+Deux équations ont chacune une variable explicative, avec $x_1'x_2 = 0$. Les moindres carrés donnent $\hat\beta_1 = 0{,}8$. On a $\hat\sigma_{12} = 2$ et $\hat\sigma_{22} = 4$. La pente de $\hat u_2$ sur $x_1$ vaut 0,6. Calculer $\hat\beta_{1,SUR}$.
+:::
+
+::: {#exr-quand}
+## Application : est-ce utile ?
+
+Dans chaque cas, l'estimation SUR va-t-elle améliorer la précision ? (a) La demande de pain et la demande d'huile, expliquées par le revenu et l'indice général des prix, les mêmes pour les deux. (b) Les ventes de deux magasins d'une même ville, chacune expliquée par la publicité du magasin. (c) Les récoltes de deux pays très éloignés, chacune expliquée par la pluie locale.
+:::
+
+::: {#exr-breusch}
+## Application : trois équations
+
+Avec $n = 40$, les corrélations des résidus de trois équations sont 0,3, 0,1 et 0,4. Calculer $LM$. Conclure à 5 %. Les limites sont 3,84, 5,99 et 7,81 pour 1, 2 et 3 degrés de liberté.
+:::
+
+::: {#exr-formule7}
+## Avancé : lire la formule du gain
+
+À l'aide de (7.7), calculer le gain sur l'écart-type pour $\rho = 0{,}73$, avec $r = 0$, $r = 0{,}7$ et $r = 0{,}97$. Comparer aux résultats des deux entreprises.
+:::
+
+::: {#exr-var}
+## Avancé : un modèle VAR
+
+Un modèle VAR explique l'inflation et le chômage par les valeurs passées des deux variables. Montrer que l'on peut estimer chaque équation par les moindres carrés sans rien perdre. Que se passe-t-il si l'on retire le chômage passé de l'équation d'inflation ?
+:::
+
+## Corrigés {#sec-07-corriges}
+
+**@Exr-nettoyer.** Comme $x_1'x_2 = 0$, la pente de $\tilde u_2$ sur $x_1$ est la même que celle de $\hat u_2$. D'après (7.6), $\hat\beta_{1,SUR} = 0{,}8 - \frac24 \times 0{,}6 = 0{,}5$.
+
+**@Exr-quand.** (a) Non : les variables explicatives sont les mêmes, c'est le cas (b) de la proposition. (b) Oui, probablement : les deux magasins subissent les mêmes événements, et leurs publicités diffèrent. (c) Presque pas : les erreurs ne sont sans doute pas liées.
+
+**@Exr-breusch.** $LM = 40 \times (0{,}09 + 0{,}01 + 0{,}16) = 10{,}4$. Il y a trois couples d'équations, donc trois degrés de liberté, et la limite est 7,81. On rejette : les erreurs sont liées.
+
+**@Exr-formule7.** $\rho^2 = 0{,}533$. Pour $r = 0$ : $\sqrt{0{,}467} = 0{,}68$, soit 32 % de gain. Pour $r = 0{,}7$ : $\sqrt{0{,}467/0{,}739} = 0{,}80$, soit 20 %. Pour $r = 0{,}97$ : $\sqrt{0{,}467/0{,}499} = 0{,}97$, soit 3 %. Les deux entreprises gagnent de 3 à 7 %. Chaque équation contient deux variables, dont une presque commune : on est plus près du dernier cas.
+
+**@Exr-var.** Les deux équations ont les mêmes variables à droite : c'est le cas (b) de la proposition, donc SUR et moindres carrés coïncident. Si l'on retire une variable d'une équation, les listes ne sont plus les mêmes. L'estimation commune devient alors plus précise, à condition que les erreurs soient liées et que l'exclusion soit juste.
+
+## Synthèse {#sec-07-synthese}
+
+| Question | Outil | À retenir |
+|:-----|:-----|:-----|
+| Les erreurs sont-elles liées ? | $LM = n\sum\hat\rho_{ij}^2$ | un degré de liberté par couple |
+| Variables exogènes | SUR, formule (7.4) | on nettoie chaque équation |
+| Variables endogènes | triples moindres carrés, (7.9) | instruments, puis $\hat\Sigma$ |
+| Le gain | $\frac{1 - \rho^2}{1 - \rho^2r^2}$ | erreurs proches, variables différentes |
+| Gain nul | mêmes variables, ou $\hat\Sigma$ diagonale | inutile de faire compliqué |
+| Le risque | test $J$ | une erreur contamine tout |
+
+: Ce qu'il faut retenir {tbl-colwidths="[30,36,34]"}
+
+Dans tout ce volume, l'effet $\beta$ était **le même pour tout le monde**. C'est rarement vrai : une bourse change la vie de certains étudiants et ne change rien pour d'autres. Le chapitre 8 demande alors **de qui** l'instrument mesure l'effet : c'est l'effet local moyen du traitement.

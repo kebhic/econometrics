@@ -894,9 +894,7 @@ Z'\hat u = Z'y - Z'X(Z'X)^{-1}Z'y = 0 .
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="cadre-code">
-<div class="etiquette">
-R : instrument.R
-</div>
+<details class="repli" open=""><summary class="etiquette">R : instrument.R</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Identification par instruments, équations (2.3) à (2.10), R de base</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/poisson.csv"</span>); n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(d)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">log</span>(d<span class="sc">$</span>quantite); x <span class="ot">&lt;-</span> <span class="fu">log</span>(d<span class="sc">$</span>prix); J <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(d[, <span class="fu">c</span>(<span class="st">"lundi"</span>, <span class="st">"mardi"</span>, <span class="st">"mercredi"</span>, <span class="st">"jeudi"</span>)]); forte <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(d<span class="sc">$</span>vagues <span class="sc">&gt;</span> <span class="fl">4.5</span>)</span>
@@ -916,9 +914,8 @@ R : instrument.R
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>         <span class="at">iv_jours =</span> jours<span class="sc">$</span>b, <span class="at">iv_jours_et =</span> jours<span class="sc">$</span>et, <span class="at">cor_zx =</span> <span class="fu">cor</span>(x, d<span class="sc">$</span>vagues), <span class="at">cor_forte =</span> <span class="fu">cor</span>(x, forte), <span class="at">cor_ze =</span> <span class="fu">round</span>(<span class="fu">cor</span>(d<span class="sc">$</span>vagues, vague<span class="sc">$</span>e), <span class="dv">8</span>) <span class="sc">+</span> <span class="dv">0</span>,</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>         <span class="at">r2_mer_jours =</span> <span class="fu">R2</span>(d<span class="sc">$</span>vagues, J))</span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-14s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">names</span>(res), res), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie R
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie R (26 lignes)</summary>
 <pre class="sortie"><code>jours          97
 forte          47
 mco            -0.4933804443
@@ -945,13 +942,12 @@ cor_zx         0.4746483553
 cor_forte      0.3441691682
 cor_ze         0
 r2_mer_jours   0.02554373933</code></pre>
+</details>
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <div class="cadre-code">
-<div class="etiquette">
-Python : instrument.py
-</div>
+<details class="repli" open=""><summary class="etiquette">Python : instrument.py</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Identification par instruments, équations (2.3) à (2.10), NumPy</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -982,9 +978,8 @@ Python : instrument.py
 <span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>       <span class="st">"r2_mer_jours"</span>: r2(mer, J)}</span>
 <span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, val <span class="kw">in</span> res.items():</span>
 <span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:&lt;14}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie Python
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Python (26 lignes)</summary>
 <pre class="sortie"><code>jours          97
 forte          47
 mco            -0.4933804443
@@ -1011,13 +1006,12 @@ cor_zx         0.4746483553
 cor_forte      0.3441691682
 cor_ze         0
 r2_mer_jours   0.02554373933</code></pre>
+</details>
 </div>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
 <div class="cadre-code">
-<div class="etiquette">
-Julia : instrument.jl
-</div>
+<details class="repli" open=""><summary class="etiquette">Julia : instrument.jl</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Identification par instruments, équations (2.3) à (2.10), bibliothèque standard</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">Statistics</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1042,9 +1036,8 @@ Julia : instrument.jl
 <span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, val) <span class="kw">in</span> res</span>
 <span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@printf</span>(<span class="st">"%-14s %.10g</span><span class="sc">\n</span><span class="st">"</span>, nom, val)</span>
 <span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie Julia
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Julia (26 lignes)</summary>
 <pre class="sortie"><code>jours          97
 forte          47
 mco            -0.4933804443
@@ -1071,6 +1064,7 @@ cor_zx         0.4746483553
 cor_forte      0.3441691682
 cor_ze         0
 r2_mer_jours   0.02554373933</code></pre>
+</details>
 </div>
 </div>
 </div>
@@ -1335,14 +1329,14 @@ Figure&nbsp;1: À gauche&nbsp;: 97 jours de marché. Les deux gros points sont l
 </section>
 <section id="citer-ce-chapitre" class="level2">
 <h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
-<div class="citer"><p>Kebieche, H. (2026). Identification par instruments. Dans <cite>Endogénéité et variables instrumentales</cite> (D-END, chapitre 2, version 0.6.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-end/02-identification-instruments.html">https://kebhic.github.io/econometrics/lecture/d-end/02-identification-instruments.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dend_02,
+<div class="citer"><p>Kebieche, H. (2026). Identification par instruments. Dans <cite>Endogénéité et variables instrumentales</cite> (D-END, chapitre 2, version 0.7.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-end/02-identification-instruments.html">https://kebhic.github.io/econometrics/lecture/d-end/02-identification-instruments.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dend_02,
   author    = {Kebieche, Hicham},
   title     = {Identification par instruments},
   booktitle = {Endogénéité et variables instrumentales},
   chapter   = {2},
   publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
   year      = {2026},
-  note      = {Version 0.6.0, première version non relue},
+  note      = {Version 0.7.0, première version non relue},
   url       = {https://kebhic.github.io/econometrics/lecture/d-end/02-identification-instruments.html}
 }</code></pre></details></div>
 </section>

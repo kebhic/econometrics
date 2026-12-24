@@ -1,0 +1,118 @@
+---
+title: "Systèmes : SUR et triples moindres carrés"
+subtitle: "D-END, chapitre 7, Licence 3 et Master 1"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## Deux entreprises voisines
+
+General Electric et Westinghouse font le même métier.
+
+Une crise touche les deux. Une bonne année aussi.
+
+\cle{Les surprises arrivent ensemble.}
+
+## L'idée
+
+Chaque entreprise a son équation.
+
+L'erreur de l'une aide à deviner l'erreur de l'autre.
+
+\cle{On estime les deux équations ensemble.}
+
+## Le modèle
+
+$$y_1 = X_1\beta_1 + u_1 \qquad\qquad y_2 = X_2\beta_2 + u_2$$
+
+Les variables sont différentes. Les erreurs sont liées.
+
+\cle{En anglais : SUR, « régressions en apparence sans lien ».}
+
+## La recette
+
+- On estime chaque équation.
+- On regarde le lien entre les restes.
+- On nettoie chaque équation, puis on estime encore.
+
+\cle{Il reste moins de bruit.}
+
+## Un calcul
+
+Première pente : 2. L'autre équation a un reste $\hat u_2$.
+
+On retire $0{,}3 \times \hat u_2$.
+
+\cle{La pente devient 1,7.}
+
+## Combien gagne-t-on ?
+
+$$\frac{\text{nouvelle variance}}{\text{ancienne variance}} = \frac{1 - \rho^2}{1 - \rho^2r^2}$$
+
+- $\rho$ : le lien entre les erreurs.
+- $r$ : le lien entre les variables.
+
+\cle{Il faut des erreurs proches et des variables différentes.}
+
+## Nos deux entreprises
+
+Le lien entre les erreurs est fort : 0,73.
+
+Mais les écarts-types baissent seulement de 3 à 7 %.
+
+\cle{Les variables se ressemblent trop.}
+
+## Et si une variable est endogène ?
+
+On ajoute les instruments. Cela fait trois étapes.
+
+- Projeter sur les instruments.
+- Estimer chaque équation.
+- Estimer tout ensemble.
+
+\cle{Ce sont les triples moindres carrés.}
+
+## Le modèle de Klein
+
+Trois comportements, de 1921 à 1941 :
+
+- la consommation,
+- l'investissement,
+- les salaires.
+
+\cle{Un petit modèle de toute l'économie.}
+
+## Une dépense publique de plus
+
+| Méthode | 1re année | au plus haut |
+|:--|--:|--:|
+| moindres carrés | 3,66 | 7,81 |
+| doubles moindres carrés | 1,82 | 5,27 |
+| triples moindres carrés | 1,62 | 5,23 |
+
+\cle{Les instruments changent tout. Le reste change peu.}
+
+## Le danger
+
+Les équations sont mélangées.
+
+Si l'une est fausse, les autres peuvent le devenir aussi.
+
+\cle{Ici, le test rejette le modèle. Il faut le dire.}
+
+## Ce qu'il faut retenir
+
+- On commence équation par équation.
+- On regarde le lien entre les restes.
+- On compare les deux réponses.
+
+\cle{La suite : de qui mesure-t-on l'effet ?}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Grunfeld (1958), package R AER ; Klein (1950), package R systemfit.}

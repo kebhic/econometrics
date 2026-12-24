@@ -29,8 +29,12 @@ function Div(d)
       pandoc.RawBlock("latex", "\\end{cadreentree}\\begin{cadresortie}{Sortie " .. L .. "}"),
       pandoc.CodeBlock(out), pandoc.RawBlock("latex", "\\end{cadresortie}") }
   end
-  return pandoc.Div({
-    pandoc.Div({ pandoc.Plain({ pandoc.Str(L .. " : " .. d.attributes.script) }) }, pandoc.Attr("", { "etiquette" })), entree,
-    pandoc.Div({ pandoc.Plain({ pandoc.Str("Sortie " .. L) }) }, pandoc.Attr("", { "etiquette", "etq-sortie" })), sortie },
-    pandoc.Attr("", { "cadre-code" }))
+  -- Page web : deux blocs repliables. Le code est ouvert ; une sortie de plus de 15 lignes est repliée.
+  local _, sauts = out:gsub("\n", ""); local n = sauts + 1
+  local function repli(classe, ouvert, titre, bloc)
+    return { pandoc.RawBlock("html", '<details class="repli"' .. (ouvert and " open" or "") .. '><summary class="' .. classe .. '">' .. titre .. "</summary>"), bloc, pandoc.RawBlock("html", "</details>") }
+  end
+  local blocs = repli("etiquette", true, L .. " : " .. d.attributes.script, entree)
+  for _, b in ipairs(repli("etiquette etq-sortie", n <= 15, "Sortie " .. L .. (n > 15 and (" (" .. n .. " lignes)") or ""), sortie)) do table.insert(blocs, b) end
+  return pandoc.Div(blocs, pandoc.Attr("", { "cadre-code" }))
 end

@@ -927,9 +927,7 @@ b^* = \beta + (1 - \beta)\,\frac{\sigma_u^2}{\sigma_u^2 + \sigma_D^2} \ &gt;\ \b
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="cadre-code">
-<div class="etiquette">
-R : systeme.R
-</div>
+<details class="repli" open=""><summary class="etiquette">R : systeme.R</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Équations simultanées : marché de Fulton et modèle de consommation, équations (6.3) à (6.12), R de base</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/poisson.csv"</span>); k <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/klein.csv"</span>); q <span class="ot">&lt;-</span> <span class="fu">log</span>(m<span class="sc">$</span>quantite); p <span class="ot">&lt;-</span> <span class="fu">log</span>(m<span class="sc">$</span>prix)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>J <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(m[, <span class="fu">c</span>(<span class="st">"lundi"</span>, <span class="st">"mardi"</span>, <span class="st">"mercredi"</span>, <span class="st">"jeudi"</span>)]); M <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(m[, <span class="fu">c</span>(<span class="st">"vagues"</span>, <span class="st">"vent"</span>, <span class="st">"vagues_avant"</span>, <span class="st">"vent_avant"</span>)])</span>
@@ -965,9 +963,8 @@ R : systeme.R
 <span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>conso <span class="ot">&lt;-</span> <span class="fu">c</span>(s, <span class="at">identite =</span> <span class="fu">round</span>(<span class="fu">max</span>(<span class="fu">abs</span>(Y <span class="sc">-</span> C <span class="sc">-</span> D)), <span class="dv">6</span>), <span class="at">m =</span> mD, <span class="at">mci =</span> mD <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> mD), <span class="at">k_direct =</span> <span class="fu">pente</span>(Y, D, D), <span class="at">DW =</span> <span class="fu">sum</span>(<span class="fu">diff</span>(u)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>(u<span class="sc">^</span><span class="dv">2</span>))</span>
 <span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>i <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">length</span>(C); R<span class="sc">$</span>avant41 <span class="ot">&lt;-</span> <span class="fu">conso</span>(C[i], Y[i], D[i]); R<span class="sc">$</span>variations <span class="ot">&lt;-</span> <span class="fu">conso</span>(<span class="fu">diff</span>(C), <span class="fu">diff</span>(Y), <span class="fu">diff</span>(D))</span>
 <span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="fu">names</span>(R)) <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-18s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste0</span>(n, <span class="st">"_"</span>, <span class="fu">names</span>(R[[n]])), R[[n]]), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie R
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie R (42 lignes)</summary>
 <pre class="sortie"><code>main_mco           1.4
 main_demande       -1
 main_offre         2
@@ -1010,13 +1007,12 @@ variations_mco     0.4988817398
 variations_iv      0.4510638298
 variations_k_mco   1.995536941
 variations_k_iv    1.821705426</code></pre>
+</details>
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <div class="cadre-code">
-<div class="etiquette">
-Python : systeme.py
-</div>
+<details class="repli" open=""><summary class="etiquette">Python : systeme.py</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Équations simultanées : marché de Fulton et modèle de consommation, équations (6.3) à (6.12), NumPy</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1066,9 +1062,8 @@ Python : systeme.py
 <span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, s <span class="kw">in</span> R.items():</span>
 <span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c, val <span class="kw">in</span> s.items():</span>
 <span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom <span class="op">+</span> <span class="st">'_'</span> <span class="op">+</span> c<span class="sc">:&lt;18}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie Python
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Python (42 lignes)</summary>
 <pre class="sortie"><code>main_mco           1.4
 main_demande       -1
 main_offre         2
@@ -1111,13 +1106,12 @@ variations_mco     0.4988817398
 variations_iv      0.4510638298
 variations_k_mco   1.995536941
 variations_k_iv    1.821705426</code></pre>
+</details>
 </div>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
 <div class="cadre-code">
-<div class="etiquette">
-Julia : systeme.jl
-</div>
+<details class="repli" open=""><summary class="etiquette">Julia : systeme.jl</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Équations simultanées : marché de Fulton et modèle de consommation, équations (6.3) à (6.12), bibliothèque standard</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span>, <span class="bu">Statistics</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1155,9 +1149,8 @@ Julia : systeme.jl
 <span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> <span class="fu">conso</span>(C, Y, D); mD <span class="op">=</span> <span class="fu">pente</span>(C, D, D); u <span class="op">=</span> C <span class="op">.-</span> <span class="fu">mean</span>(C) <span class="op">-</span> s[<span class="fl">2</span>][<span class="fl">2</span>] <span class="op">*</span> (Y <span class="op">.-</span> <span class="fu">mean</span>(Y))</span>
 <span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"conso"</span>, [s; [<span class="st">"identite"</span> <span class="op">=&gt;</span> <span class="fu">round</span>(<span class="fu">maximum</span>(<span class="fu">abs</span>.(Y <span class="op">-</span> C <span class="op">-</span> D)), digits <span class="op">=</span> <span class="fl">6</span>), <span class="st">"m"</span> <span class="op">=&gt;</span> mD, <span class="st">"mci"</span> <span class="op">=&gt;</span> mD <span class="op">/</span> (<span class="fl">1</span> <span class="op">+</span> mD), <span class="st">"k_direct"</span> <span class="op">=&gt;</span> <span class="fu">pente</span>(Y, D, D), <span class="st">"DW"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(<span class="fu">diff</span>(u) <span class="op">.^</span> <span class="fl">2</span>) <span class="op">/</span> u<span class="op">'</span>u]])</span>
 <span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"avant41"</span>, <span class="fu">conso</span>(C[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">1</span>], Y[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">1</span>], D[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">1</span>])); <span class="fu">sortir</span>(<span class="st">"variations"</span>, <span class="fu">conso</span>(<span class="fu">diff</span>(C), <span class="fu">diff</span>(Y), <span class="fu">diff</span>(D)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie Julia
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Julia (42 lignes)</summary>
 <pre class="sortie"><code>main_mco           1.4
 main_demande       -1
 main_offre         2
@@ -1200,6 +1193,7 @@ variations_mco     0.4988817398
 variations_iv      0.4510638298
 variations_k_mco   1.995536941
 variations_k_iv    1.821705426</code></pre>
+</details>
 </div>
 </div>
 </div>
@@ -1504,14 +1498,14 @@ Figure&nbsp;1: À gauche&nbsp;: le marché du calcul à la main ; la tempête 
 </section>
 <section id="citer-ce-chapitre" class="level2">
 <h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
-<div class="citer"><p>Kebieche, H. (2026). Équations simultanées. Dans <cite>Endogénéité et variables instrumentales</cite> (D-END, chapitre 6, version 0.6.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-end/06-equations-simultanees.html">https://kebhic.github.io/econometrics/lecture/d-end/06-equations-simultanees.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dend_06,
+<div class="citer"><p>Kebieche, H. (2026). Équations simultanées. Dans <cite>Endogénéité et variables instrumentales</cite> (D-END, chapitre 6, version 0.7.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-end/06-equations-simultanees.html">https://kebhic.github.io/econometrics/lecture/d-end/06-equations-simultanees.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dend_06,
   author    = {Kebieche, Hicham},
   title     = {Équations simultanées},
   booktitle = {Endogénéité et variables instrumentales},
   chapter   = {6},
   publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
   year      = {2026},
-  note      = {Version 0.6.0, première version non relue},
+  note      = {Version 0.7.0, première version non relue},
   url       = {https://kebhic.github.io/econometrics/lecture/d-end/06-equations-simultanees.html}
 }</code></pre></details></div>
 </section>
@@ -1534,7 +1528,7 @@ Koopmans, T. C. (1949). Identification problems in economic model construction. 
 Lucas, R. E. (1976). Econometric policy evaluation: <span>A</span> critique. <em>Carnegie-Rochester Conference Series on Public Policy</em>, <em>1</em>, 19‑46. <a href="https://doi.org/10.1016/S0167-2231(76)80003-6">https://doi.org/10.1016/S0167-2231(76)80003-6</a>
 </div>
 </div>
-<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="05-tests-exogeneite.html"><span>Chapitre précédent</span>Tests d'exogénéité et de suridentification</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="05-tests-exogeneite.html"><span>Chapitre précédent</span>Tests d'exogénéité et de suridentification</a><a class="apres" href="07-systemes.html"><span>Chapitre suivant</span>Systèmes : SUR et triples moindres carrés</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
 
 
 </section>

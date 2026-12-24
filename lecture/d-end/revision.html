@@ -468,6 +468,7 @@ window.Quarto = {
   <li><a href="#fiche-04" id="toc-fiche-04" class="nav-link" data-scroll-target="#fiche-04">4. Instruments faibles et inférence robuste</a></li>
   <li><a href="#fiche-05" id="toc-fiche-05" class="nav-link" data-scroll-target="#fiche-05">5. Tests d’exogénéité et de suridentification</a></li>
   <li><a href="#fiche-06" id="toc-fiche-06" class="nav-link" data-scroll-target="#fiche-06">6. Équations simultanées</a></li>
+  <li><a href="#fiche-07" id="toc-fiche-07" class="nav-link" data-scroll-target="#fiche-07">7. Systèmes&nbsp;: SUR et triples moindres carrés</a></li>
   </ul>
 </nav>
     </div>
@@ -646,6 +647,30 @@ By = \Gamma x + u \ \Longrightarrow\ y = \Pi x + v , \quad \Pi = B^{-1}\Gamma \q
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Demande <span class="insecable"><span class="math inline">\(q = 12 - p + 2f\)</span>,</span> offre <span class="insecable"><span class="math inline">\(q = 3p - 4z\)</span>.</span> Trouver <span class="math inline">\(p\)</span> et <span class="math inline">\(q\)</span> selon <span class="math inline">\(f\)</span> et <span class="insecable"><span class="math inline">\(z\)</span>.</span> Quelle part d’une taxe l’acheteur paie-t-il ?</p>
 <p><strong>Réponse.</strong> <span class="insecable"><span class="math inline">\(4p = 12 + 2f + 4z\)</span>,</span> donc <span class="math inline">\(p = 3 + 0{,}5f + z\)</span> et <span class="insecable"><span class="math inline">\(q = 9 + 1{,}5f - z\)</span>.</span> On vérifie&nbsp;: <span class="math inline">\(1{,}5/0{,}5 = 3\)</span> et <span class="insecable"><span class="math inline">\(-1/1 = -1\)</span>.</span> L’acheteur paie <span class="math inline">\(3/4\)</span> de la taxe.</p>
+</div>
+</section>
+<section id="fiche-07" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-07">7. Systèmes&nbsp;: SUR et triples moindres carrés</h2>
+<p><strong>La question.</strong> Peut-on mieux estimer plusieurs équations en les traitant ensemble ?</p>
+<p><strong>L’idée.</strong> Si les erreurs sont liées, l’erreur d’une équation aide à deviner celle de l’autre. On la retire, et il reste moins de bruit.</p>
+<p><span class="math display">\[
+\hat\beta = \big[X'(\hat\Sigma^{-1} \otimes P)X\big]^{-1}X'(\hat\Sigma^{-1} \otimes P)\,y \qquad P = I : \text{SUR} \qquad P = P_Z : \text{triples moindres carrés}
+\]</span></p>
+<p><span class="math display">\[
+\frac{\operatorname{Var}(SUR)}{\operatorname{Var}(MCO)} = \frac{1 - \rho^2}{1 - \rho^2r^2} \qquad\qquad LM = n\sum_{i&lt;j}\hat\rho_{ij}^2 \sim \chi^2\!\Big(\tfrac{M(M-1)}{2}\Big)
+\]</span></p>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Calculer <span class="math inline">\(\hat\Sigma\)</span> à partir des résidus.</li>
+<li>Tester le lien entre les erreurs.</li>
+<li>Reconnaître les cas où SUR ne change rien&nbsp;: erreurs non liées, ou mêmes variables partout.</li>
+</ul>
+<p><strong>L’exemple.</strong> General Electric et Westinghouse&nbsp;: <span class="math inline">\(\hat\rho = 0{,}73\)</span> et <span class="insecable"><span class="math inline">\(LM = 10{,}6\)</span>,</span> mais les écarts-types baissent seulement de 3 à 7&nbsp;%, car les variables explicatives se ressemblent.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> Les coefficients changent-ils beaucoup ? Si oui, une équation est sans doute mal écrite.</p>
+<p><strong>Le piège.</strong> Croire que l’estimation commune est toujours meilleure&nbsp;: une seule équation fausse contamine les autres.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> Deux équations, <span class="insecable"><span class="math inline">\(n = 50\)</span>,</span> corrélation des résidus 0,4. Les erreurs sont-elles liées ? De combien baisse l’écart-type si <span class="insecable"><span class="math inline">\(r = 0\)</span> ?</span></p>
+<p><strong>Réponse.</strong> <span class="insecable"><span class="math inline">\(LM = 50 \times 0{,}16 = 8 &gt; 3{,}84\)</span>&nbsp;:</span> oui. <span class="insecable"><span class="math inline">\(\sqrt{1 - 0{,}16} = 0{,}92\)</span>&nbsp;:</span> il baisse de 8&nbsp;%.</p>
 </div>
 
 
