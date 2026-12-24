@@ -133,3 +133,32 @@ $$
 
 **Réponse.** $F = 4$, à peine plus que 3,84 : l'intervalle est borné, mais très large. Il reste environ un quart du biais.
 :::
+
+## 5. Tests d'exogénéité et de suridentification {#fiche-05}
+
+**La question.** Avait-on besoin d'un instrument ? Plusieurs instruments se contredisent-ils ?
+
+**L'idée.** On compare des réponses qui devraient être proches. Le premier test compare les moindres carrés et l'instrument. Le second compare les instruments entre eux.
+
+$$
+H = \frac{(\hat\beta - \hat\beta_{MCO})^2}{\hat V(\hat\beta) - \hat V(\hat\beta_{MCO})} \sim \chi^2(1) \qquad\qquad
+S = n\,R^2_{\hat u \text{ sur } Z} \sim \chi^2(\ell - 1)
+$$
+
+**À savoir faire**
+
+- Calculer $H$, ou lire le $t$ robuste de $\hat v$ dans la régression augmentée.
+- Trouver les degrés de liberté du test de Sargan : le nombre d'instruments en trop.
+- Dire ce que le test ne voit pas.
+
+**L'exemple.** Marché de Fulton, jours de la semaine comme instruments : $S = 2{,}57$ pour une limite de 7,81. Le test est réussi, mais l'élasticité vaut $+3{,}05$, ce qui est absurde.
+
+**Ce qu'il faut vérifier.** Les instruments sont-ils de nature différente ? Sont-ils assez forts ?
+
+**Le piège.** Écrire « le test prouve que les instruments sont valides ».
+
+::: {.a-refaire}
+**À refaire sans regarder.** Une variable endogène, trois instruments, $n = 200$. Le $R^2$ de la régression des résidus sur les instruments vaut 0,04. Calculer $S$ et conclure.
+
+**Réponse.** $S = 200 \times 0{,}04 = 8$, avec $3 - 1 = 2$ degrés de liberté. La limite est 5,99 : on rejette. Les instruments se contredisent.
+:::

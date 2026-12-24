@@ -13,5 +13,23 @@ function Inlines(l)
       if a.t == "Str" and a.text:match("«$") then l[i] = pandoc.Str(NB) end
     end
   end
+  if FORMAT:match("html") then   -- une formule et la ponctuation qui la suit restent sur la même ligne
+    local r, i = pandoc.Inlines{}, 1
+    while i <= #l do
+      local bloc = 0
+      if l[i].t == "Math" and l[i].mathtype == "InlineMath" then
+        local b, c = l[i+1], l[i+2]
+        if b and b.t == "Str" and b.text:match("^[%.,;:%)]") then bloc = 1
+        elseif b and c and b.t == "Str" and c.t == "Str" and (b.text == NB or b.text == FINE) and c.text:match("^[;:!%?%%]") then bloc = 2 end
+      end
+      if bloc > 0 then
+        local g = pandoc.Inlines{}
+        for k = 0, bloc do g:insert(l[i+k]) end
+        r:insert(pandoc.Span(g, pandoc.Attr("", {"insecable"})))
+      else r:insert(l[i]) end
+      i = i + bloc + 1
+    end
+    return r
+  end
   return l
 end

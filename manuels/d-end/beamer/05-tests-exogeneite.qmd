@@ -1,0 +1,111 @@
+---
+title: "Tests d'exogénéité et de suridentification"
+subtitle: "D-END, chapitre 5, Licence 3 et Master 1"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## Deux questions
+
+- Avait-on besoin d'un instrument ?
+- Les instruments sont-ils honnêtes ?
+
+\cle{Les tests répondent. Mais seulement en partie.}
+
+## Comparer deux réponses
+
+Les moindres carrés donnent une réponse. L'instrument en donne une autre.
+
+Si $x$ est exogène, elles doivent être proches.
+
+\cle{C'est l'idée de Hausman.}
+
+## Le test de Hausman
+
+$$H = \frac{(\text{écart})^2}{\text{variance 2} - \text{variance 1}}$$
+
+On rejette si $H$ dépasse 3,84.
+
+\cle{On soustrait les variances. On ne les ajoute pas.}
+
+## En pratique
+
+On garde le reste de la première étape, $\hat v$.
+
+On l'ajoute dans la régression. On lit son $t$.
+
+\cle{Un seul coefficient suffit.}
+
+## Les études et le salaire
+
+- Moindres carrés : 0,075.
+- Deux instruments : 0,157.
+- $H = 2{,}92$.
+
+On ne rejette pas.
+
+\cle{Le test dit : je ne sais pas.}
+
+## Plusieurs instruments
+
+Chaque instrument donne sa réponse.
+
+S'ils sont tous bons, les réponses sont proches.
+
+\cle{Le test de Sargan mesure les désaccords.}
+
+## Le test de Sargan
+
+On régresse les résidus sur les instruments.
+
+$$S = n \times R^2$$
+
+Avec deux instruments, la limite est 3,84. Avec quatre, 7,81.
+
+\cle{Avec un seul instrument, il n'y a pas de test.}
+
+## Un calcul
+
+Quatre observations. Deux instruments.
+
+Le premier donne 1. Le second donne 2.
+
+$$S = \frac{3{,}2}{16{,}16/4} = 0{,}79$$
+
+\cle{Pas de désaccord visible.}
+
+## Le marché aux poissons
+
+| Instruments | réponse | Sargan | limite |
+|:--|--:|--:|--:|
+| mer | $-0{,}83$ | 9,06 | 7,81 |
+| mer, avec contrôles | $-0{,}82$ | 4,65 | 7,81 |
+| jours seuls | $+3{,}05$ | 2,57 | 7,81 |
+
+\cle{La dernière réponse est absurde. Le test est réussi.}
+
+## Pourquoi ?
+
+Le test voit seulement les désaccords.
+
+- Deux menteurs d'accord : le test se tait.
+- Un instrument faible : le test se tait aussi.
+
+\cle{Un test réussi n'est pas une preuve.}
+
+## Ce qu'il faut retenir
+
+- On défend d'abord chaque instrument.
+- On publie les deux réponses.
+- On choisit des instruments différents.
+
+\cle{La suite : écrire l'offre et la demande ensemble.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Card (1993) et Graddy (1995), package R wooldridge.}

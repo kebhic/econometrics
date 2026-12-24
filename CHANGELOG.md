@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.22.0, 24 décembre 2026
+
+- D-END, chapitre 5, « Tests d'exogénéité et de suridentification » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Outil « Avait-on besoin d'un instrument ? » et figure interactive « Deux instruments d'accord disent-ils la vérité ? ».
+- Correction typographique sur toutes les pages : une formule et la ponctuation qui la suit restent sur la même ligne.
+
 ## 0.21.0, 24 décembre 2026
 
 - D-END, chapitre 4, « Instruments faibles et inférence robuste » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

@@ -466,6 +466,7 @@ window.Quarto = {
   <li><a href="#fiche-02" id="toc-fiche-02" class="nav-link" data-scroll-target="#fiche-02">2. Identification par instruments</a></li>
   <li><a href="#fiche-03" id="toc-fiche-03" class="nav-link" data-scroll-target="#fiche-03">3. Doubles moindres carrés</a></li>
   <li><a href="#fiche-04" id="toc-fiche-04" class="nav-link" data-scroll-target="#fiche-04">4. Instruments faibles et inférence robuste</a></li>
+  <li><a href="#fiche-05" id="toc-fiche-05" class="nav-link" data-scroll-target="#fiche-05">5. Tests d’exogénéité et de suridentification</a></li>
   </ul>
 </nav>
     </div>
@@ -516,18 +517,18 @@ b^* = \beta + \frac{\operatorname{Cov}(x, u)}{\operatorname{Var}(x)} \qquad\qqua
 <li>Prévoir le sens de l’erreur.</li>
 <li>Imaginer un placebo&nbsp;: un effet qui ne peut pas exister.</li>
 </ul>
-<p><strong>L’exemple.</strong> Une même formation&nbsp;: <span class="math inline">\(+1\,794\)</span> dollars avec un tirage au sort, <span class="math inline">\(-8\,498\)</span> avec une enquête. Le biais de sélection vaut <span class="math inline">\(-10\,292\)</span>.</p>
-<p><strong>Ce qu’il faut vérifier.</strong> Qui décide de la valeur de <span class="math inline">\(x\)</span>, et pourquoi ?</p>
+<p><strong>L’exemple.</strong> Une même formation&nbsp;: <span class="math inline">\(+1\,794\)</span> dollars avec un tirage au sort, <span class="math inline">\(-8\,498\)</span> avec une enquête. Le biais de sélection vaut <span class="insecable"><span class="math inline">\(-10\,292\)</span>.</span></p>
+<p><strong>Ce qu’il faut vérifier.</strong> Qui décide de la valeur de <span class="insecable"><span class="math inline">\(x\)</span>,</span> et pourquoi ?</p>
 <p><strong>Le piège.</strong> Chercher l’endogénéité dans les résidus&nbsp;: leur corrélation avec <span class="math inline">\(x\)</span> est nulle par construction.</p>
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Des bénéficiaires gagnent 20 ; sans l’aide, ils auraient gagné 17 ; les autres gagnent 25. Calculer l’écart observé, l’effet et le biais de sélection.</p>
-<p><strong>Réponse.</strong> Écart&nbsp;: <span class="math inline">\(20 - 25 = -5\)</span>. Effet&nbsp;: <span class="math inline">\(20 - 17 = +3\)</span>. Biais&nbsp;: <span class="math inline">\(17 - 25 = -8\)</span>. On vérifie&nbsp;: <span class="math inline">\(3 - 8 = -5\)</span>.</p>
+<p><strong>Réponse.</strong> Écart&nbsp;: <span class="insecable"><span class="math inline">\(20 - 25 = -5\)</span>.</span> Effet&nbsp;: <span class="insecable"><span class="math inline">\(20 - 17 = +3\)</span>.</span> Biais&nbsp;: <span class="insecable"><span class="math inline">\(17 - 25 = -8\)</span>.</span> On vérifie&nbsp;: <span class="insecable"><span class="math inline">\(3 - 8 = -5\)</span>.</span></p>
 </div>
 </section>
 <section id="fiche-02" class="level2">
 <h2 class="anchored" data-anchor-id="fiche-02">2. Identification par instruments</h2>
 <p><strong>La question.</strong> Comment mesurer un effet quand la variable étudiée est liée à l’erreur ?</p>
-<p><strong>L’idée.</strong> On cherche une cause extérieure qui fait bouger <span class="math inline">\(x\)</span>, et qui n’agit sur <span class="math inline">\(y\)</span> que par ce chemin.</p>
+<p><strong>L’idée.</strong> On cherche une cause extérieure qui fait bouger <span class="insecable"><span class="math inline">\(x\)</span>,</span> et qui n’agit sur <span class="math inline">\(y\)</span> que par ce chemin.</p>
 <p><span class="math display">\[
 \beta = \frac{\operatorname{Cov}(z, y)}{\operatorname{Cov}(z, x)} \qquad\qquad
 \text{deux groupes} : \ \frac{\bar y_1 - \bar y_0}{\bar x_1 - \bar x_0} \qquad\qquad
@@ -543,12 +544,12 @@ b^* = \beta + \frac{\operatorname{Cov}(x, u)}{\operatorname{Var}(x)} \qquad\qqua
 <li>Calculer un rapport de deux écarts.</li>
 <li>Compter les instruments et les variables endogènes.</li>
 </ul>
-<p><strong>L’exemple.</strong> Marché de Fulton&nbsp;: quand la mer est forte, le logarithme du prix monte de 0,277 et celui de la quantité baisse de 0,455. L’élasticité est <span class="math inline">\(-0{,}455/0{,}277 = -1{,}64\)</span>.</p>
+<p><strong>L’exemple.</strong> Marché de Fulton&nbsp;: quand la mer est forte, le logarithme du prix monte de 0,277 et celui de la quantité baisse de 0,455. L’élasticité est <span class="insecable"><span class="math inline">\(-0{,}455/0{,}277 = -1{,}64\)</span>.</span></p>
 <p><strong>Ce qu’il faut vérifier.</strong> L’instrument peut-il agir sur <span class="math inline">\(y\)</span> par un autre chemin ?</p>
 <p><strong>Le piège.</strong> Croire que l’instrument est bon parce qu’il n’est pas corrélé avec les résidus&nbsp;: c’est vrai par construction.</p>
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Une réforme augmente la durée des études de 0,5 an dans certaines régions. Le salaire y monte de 3&nbsp;%. Quel est l’effet d’une année d’études ? Et si la réforme avait aussi amélioré les routes ?</p>
-<p><strong>Réponse.</strong> <span class="math inline">\(3/0{,}5 = 6\)</span>&nbsp;% par année. Si les routes ont aussi augmenté les salaires, l’exclusion ne tient pas&nbsp;: une partie des 3&nbsp;% ne vient pas des études, et 6&nbsp;% est trop élevé.</p>
+<p><strong>Réponse.</strong> <span class="insecable"><span class="math inline">\(3/0{,}5 = 6\)</span>&nbsp;%</span> par année. Si les routes ont aussi augmenté les salaires, l’exclusion ne tient pas&nbsp;: une partie des 3&nbsp;% ne vient pas des études, et 6&nbsp;% est trop élevé.</p>
 </div>
 </section>
 <section id="fiche-03" class="level2">
@@ -563,21 +564,21 @@ b^* = \beta + \frac{\operatorname{Cov}(x, u)}{\operatorname{Var}(x)} \qquad\qqua
 \]</span></p>
 <p><strong>À savoir faire</strong></p>
 <ul>
-<li>Écrire <span class="math inline">\(X\)</span> et <span class="math inline">\(Z\)</span>, avec tous les contrôles dans les deux.</li>
+<li>Écrire <span class="math inline">\(X\)</span> et <span class="insecable"><span class="math inline">\(Z\)</span>,</span> avec tous les contrôles dans les deux.</li>
 <li>Combiner deux estimations selon la force des instruments.</li>
-<li>Calculer les résidus avec la vraie variable <span class="math inline">\(x\)</span>.</li>
+<li>Calculer les résidus avec la vraie variable <span class="insecable"><span class="math inline">\(x\)</span>.</span></li>
 </ul>
 <p><strong>L’exemple.</strong> Rendement d’une année d’études&nbsp;: 0,075 par les moindres carrés, 0,157 avec deux instruments, mais avec un écart-type 14 fois plus grand.</p>
 <p><strong>Ce qu’il faut vérifier.</strong> Tous les contrôles sont-ils dans la première étape ? Tous les instruments sont-ils défendables ?</p>
 <p><strong>Le piège.</strong> Faire deux régressions à la suite et publier l’écart-type de la seconde.</p>
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Deux instruments non corrélés, de même variance, ont des effets sur <span class="math inline">\(x\)</span> de 3 et 1. Seuls, ils donnent 2 et 4. Que donnent les doubles moindres carrés ?</p>
-<p><strong>Réponse.</strong> Poids proportionnels à 9 et 1, soit 0,9 et 0,1. Résultat&nbsp;: <span class="math inline">\(0{,}9 \times 2 + 0{,}1 \times 4 = 2{,}2\)</span>.</p>
+<p><strong>Réponse.</strong> Poids proportionnels à 9 et 1, soit 0,9 et 0,1. Résultat&nbsp;: <span class="insecable"><span class="math inline">\(0{,}9 \times 2 + 0{,}1 \times 4 = 2{,}2\)</span>.</span></p>
 </div>
 </section>
 <section id="fiche-04" class="level2">
 <h2 class="anchored" data-anchor-id="fiche-04">4. Instruments faibles et inférence robuste</h2>
-<p><strong>La question.</strong> Que se passe-t-il quand l’instrument fait à peine bouger <span class="math inline">\(x\)</span> ?</p>
+<p><strong>La question.</strong> Que se passe-t-il quand l’instrument fait à peine bouger <span class="insecable"><span class="math inline">\(x\)</span> ?</span></p>
 <p><strong>L’idée.</strong> L’estimation divise par un petit nombre mal connu. Elle revient vers les moindres carrés, et l’intervalle habituel peut être trop étroit.</p>
 <p><span class="math display">\[
 F = \frac{\hat\pi^2}{\hat V_\pi} \qquad\qquad \text{biais restant} \approx \frac{1}{\mathbb E(F)} \qquad\qquad \mathbb E(F) \approx 1 + \frac{\mu^2}{\ell}
@@ -591,12 +592,34 @@ F = \frac{\hat\pi^2}{\hat V_\pi} \qquad\qquad \text{biais restant} \approx \frac
 <li>Résoudre l’inégalité du second degré pour trouver l’intervalle robuste.</li>
 <li>Reconnaître les trois formes&nbsp;: borné, deux morceaux, droite entière.</li>
 </ul>
-<p><strong>L’exemple.</strong> Rendement des études, avec un établissement à cycle court proche&nbsp;: <span class="math inline">\(F = 2{,}4\)</span>. L’ensemble robuste est <span class="math inline">\(b \leq -0{,}65\)</span> ou <span class="math inline">\(b \geq 0{,}05\)</span>.</p>
+<p><strong>L’exemple.</strong> Rendement des études, avec un établissement à cycle court proche&nbsp;: <span class="insecable"><span class="math inline">\(F = 2{,}4\)</span>.</span> L’ensemble robuste est <span class="math inline">\(b \leq -0{,}65\)</span> ou <span class="insecable"><span class="math inline">\(b \geq 0{,}05\)</span>.</span></p>
 <p><strong>Ce qu’il faut vérifier.</strong> Le <span class="math inline">\(F\)</span> robuste est-il publié ? L’intervalle robuste raconte-t-il la même histoire ?</p>
 <p><strong>Le piège.</strong> Ajouter beaucoup d’instruments douteux&nbsp;: le <span class="math inline">\(F\)</span> baisse et le biais revient.</p>
 <div class="a-refaire">
-<p><strong>À refaire sans regarder.</strong> Un instrument a un effet de 0,2 sur <span class="math inline">\(x\)</span>, d’écart-type 0,1. Calculer <span class="math inline">\(F\)</span>. L’intervalle robuste est-il borné ? Quelle part du biais reste-t-il environ, si <span class="math inline">\(\mathbb E(F)\)</span> vaut cette valeur ?</p>
-<p><strong>Réponse.</strong> <span class="math inline">\(F = 4\)</span>, à peine plus que 3,84&nbsp;: l’intervalle est borné, mais très large. Il reste environ un quart du biais.</p>
+<p><strong>À refaire sans regarder.</strong> Un instrument a un effet de 0,2 sur <span class="insecable"><span class="math inline">\(x\)</span>,</span> d’écart-type 0,1. Calculer <span class="insecable"><span class="math inline">\(F\)</span>.</span> L’intervalle robuste est-il borné ? Quelle part du biais reste-t-il environ, si <span class="math inline">\(\mathbb E(F)\)</span> vaut cette valeur ?</p>
+<p><strong>Réponse.</strong> <span class="insecable"><span class="math inline">\(F = 4\)</span>,</span> à peine plus que 3,84&nbsp;: l’intervalle est borné, mais très large. Il reste environ un quart du biais.</p>
+</div>
+</section>
+<section id="fiche-05" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-05">5. Tests d’exogénéité et de suridentification</h2>
+<p><strong>La question.</strong> Avait-on besoin d’un instrument ? Plusieurs instruments se contredisent-ils ?</p>
+<p><strong>L’idée.</strong> On compare des réponses qui devraient être proches. Le premier test compare les moindres carrés et l’instrument. Le second compare les instruments entre eux.</p>
+<p><span class="math display">\[
+H = \frac{(\hat\beta - \hat\beta_{MCO})^2}{\hat V(\hat\beta) - \hat V(\hat\beta_{MCO})} \sim \chi^2(1) \qquad\qquad
+S = n\,R^2_{\hat u \text{ sur } Z} \sim \chi^2(\ell - 1)
+\]</span></p>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Calculer <span class="insecable"><span class="math inline">\(H\)</span>,</span> ou lire le <span class="math inline">\(t\)</span> robuste de <span class="math inline">\(\hat v\)</span> dans la régression augmentée.</li>
+<li>Trouver les degrés de liberté du test de Sargan&nbsp;: le nombre d’instruments en trop.</li>
+<li>Dire ce que le test ne voit pas.</li>
+</ul>
+<p><strong>L’exemple.</strong> Marché de Fulton, jours de la semaine comme instruments&nbsp;: <span class="math inline">\(S = 2{,}57\)</span> pour une limite de 7,81. Le test est réussi, mais l’élasticité vaut <span class="insecable"><span class="math inline">\(+3{,}05\)</span>,</span> ce qui est absurde.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> Les instruments sont-ils de nature différente ? Sont-ils assez forts ?</p>
+<p><strong>Le piège.</strong> Écrire «&nbsp;le test prouve que les instruments sont valides&nbsp;».</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> Une variable endogène, trois instruments, <span class="insecable"><span class="math inline">\(n = 200\)</span>.</span> Le <span class="math inline">\(R^2\)</span> de la régression des résidus sur les instruments vaut 0,04. Calculer <span class="math inline">\(S\)</span> et conclure.</p>
+<p><strong>Réponse.</strong> <span class="insecable"><span class="math inline">\(S = 200 \times 0{,}04 = 8\)</span>,</span> avec <span class="math inline">\(3 - 1 = 2\)</span> degrés de liberté. La limite est 5,99&nbsp;: on rejette. Les instruments se contredisent.</p>
 </div>
 
 

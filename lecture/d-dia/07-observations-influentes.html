@@ -596,16 +596,16 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="sec-07-probleme">Le problème économique</h2>
 <p>Quand le PIB par habitant augmente de 1&nbsp;000 dollars, de combien augmente la consommation ? Avec 175 pays en 2019, les moindres carrés ordinaires (MCO) répondent&nbsp;: 525 dollars. Retirons le Qatar, l’Irlande et Macao. La réponse devient 621 dollars. <strong>Trois pays sur 175 déplacent la pente de près de 20&nbsp;%.</strong></p>
 <p>Faut-il croire la première réponse ou la seconde ? Avant de choisir, il faut savoir trois choses. Comment repérer ces points ? Pourquoi ont-ils tant de pouvoir ? Que faire ensuite ?</p>
-<p><span class="citation" data-cites="anscombe1973">Anscombe (<a href="#ref-anscombe1973" role="doc-biblioref">1973</a>)</span> a donné un avertissement resté célèbre&nbsp;: quatre jeux de données très différents, avec presque la même droite et le même <span class="math inline">\(R^2\)</span>. Dans l’un d’eux, un seul point décide de tout. <strong>Aucun tableau de résultats ne le montre. Un graphique, si.</strong></p>
+<p><span class="citation" data-cites="anscombe1973">Anscombe (<a href="#ref-anscombe1973" role="doc-biblioref">1973</a>)</span> a donné un avertissement resté célèbre&nbsp;: quatre jeux de données très différents, avec presque la même droite et le même <span class="insecable"><span class="math inline">\(R^2\)</span>.</span> Dans l’un d’eux, un seul point décide de tout. <strong>Aucun tableau de résultats ne le montre. Un graphique, si.</strong></p>
 </section>
 <section id="sec-07-modele" class="level2">
 <h2 class="anchored" data-anchor-id="sec-07-modele">Le modèle</h2>
-<p>On garde le modèle <span class="math inline">\(y = X\beta + u\)</span>, avec <span class="math inline">\(k\)</span> coefficients. Rappelons deux objets du volume D-REG&nbsp;: la matrice de projection et ses éléments diagonaux, les <strong>leviers</strong> (<em>leverages</em>).</p>
+<p>On garde le modèle <span class="insecable"><span class="math inline">\(y = X\beta + u\)</span>,</span> avec <span class="math inline">\(k\)</span> coefficients. Rappelons deux objets du volume D-REG&nbsp;: la matrice de projection et ses éléments diagonaux, les <strong>leviers</strong> (<em>leverages</em>).</p>
 <p><span class="math display">\[
 \hat y = Hy , \qquad H = X(X'X)^{-1}X' , \qquad h_{ii} = x_i'(X'X)^{-1}x_i .
 \tag{7.1}
 \]</span></p>
-<p>Le levier <span class="math inline">\(h_{ii}\)</span> mesure le poids de <span class="math inline">\(y_i\)</span> dans sa propre prévision. Dans une régression simple, <span class="math inline">\(h_{ii} = \frac1n + \frac{(x_i - \bar x)^2}{\sum_j(x_j - \bar x)^2}\)</span>&nbsp;: il est grand quand <span class="math inline">\(x_i\)</span> est loin de la moyenne. Il est compris entre 0 et 1, et la somme des leviers est <span class="math inline">\(k\)</span> <span class="citation" data-cites="hoaglin1978">(<a href="#ref-hoaglin1978" role="doc-biblioref">Hoaglin &amp; Welsch, 1978</a>)</span>.</p>
+<p>Le levier <span class="math inline">\(h_{ii}\)</span> mesure le poids de <span class="math inline">\(y_i\)</span> dans sa propre prévision. Dans une régression simple, <span class="insecable"><span class="math inline">\(h_{ii} = \frac1n + \frac{(x_i - \bar x)^2}{\sum_j(x_j - \bar x)^2}\)</span>&nbsp;:</span> il est grand quand <span class="math inline">\(x_i\)</span> est loin de la moyenne. Il est compris entre 0 et 1, et la somme des leviers est <span class="math inline">\(k\)</span> <span class="citation" data-cites="hoaglin1978">(<a href="#ref-hoaglin1978" role="doc-biblioref">Hoaglin &amp; Welsch, 1978</a>)</span>.</p>
 <div class="defile"><table class="caption-top table">
 <caption>Trois idées à ne pas confondre</caption>
 <colgroup>
@@ -718,14 +718,14 @@ window.Quarto = {
 <section id="retirer-une-observation-sans-tout-recalculer" class="level3">
 <h3 class="anchored" data-anchor-id="retirer-une-observation-sans-tout-recalculer">Retirer une observation sans tout recalculer</h3>
 <div id="prp-retrait" class="theorem proposition">
-<p><span class="theorem-title"><strong>Proposition 1 (La droite sans l’observation <span class="math inline">\(i\)</span>)</strong></span> Si <span class="math inline">\(h_{ii} &lt; 1\)</span>,</p>
+<p><span class="theorem-title"><strong>Proposition 1 (La droite sans l’observation <span class="math inline">\(i\)</span>)</strong></span> Si <span class="insecable"><span class="math inline">\(h_{ii} &lt; 1\)</span>,</span></p>
 <p><span class="math display">\[
 \hat\beta_{(-i)} = \hat\beta - \frac{(X'X)^{-1}x_i\,\hat e_i}{1 - h_{ii}} .
 \tag{7.2}
 \]</span></p>
 </div>
 <div class="proof">
-<p><span class="proof-title"><em>Démonstration</em>. </span>On note <span class="math inline">\(\hat\beta_{(-i)}\)</span> l’estimateur sans <span class="math inline">\(i\)</span>, et <span class="math inline">\(\hat y_i^* = x_i'\hat\beta_{(-i)}\)</span> la prévision de <span class="math inline">\(y_i\)</span> qu’il donne. Remplaçons <span class="math inline">\(y_i\)</span> par <span class="math inline">\(\hat y_i^*\)</span> dans l’échantillon complet. Le point <span class="math inline">\(i\)</span> est alors exactement sur la droite <span class="math inline">\(\hat\beta_{(-i)}\)</span>&nbsp;: cette droite reste la meilleure. Elle s’écrit donc aussi <span class="math inline">\((X'X)^{-1}X'\tilde y\)</span>, où <span class="math inline">\(\tilde y\)</span> ne diffère de <span class="math inline">\(y\)</span> que par sa ligne <span class="math inline">\(i\)</span>. D’où <span class="math inline">\(\hat\beta - \hat\beta_{(-i)} = (X'X)^{-1}x_i(y_i - \hat y_i^*)\)</span>. En multipliant par <span class="math inline">\(x_i'\)</span>&nbsp;: <span class="math inline">\(\hat y_i - \hat y_i^* = h_{ii}(y_i - \hat y_i^*)\)</span>, donc <span class="math inline">\(\hat e_i = (1 - h_{ii})(y_i - \hat y_i^*)\)</span>. On remplace <span class="math inline">\(y_i - \hat y_i^*\)</span> par <span class="math inline">\(\hat e_i/(1 - h_{ii})\)</span>.</p>
+<p><span class="proof-title"><em>Démonstration</em>. </span>On note <span class="math inline">\(\hat\beta_{(-i)}\)</span> l’estimateur sans <span class="insecable"><span class="math inline">\(i\)</span>,</span> et <span class="math inline">\(\hat y_i^* = x_i'\hat\beta_{(-i)}\)</span> la prévision de <span class="math inline">\(y_i\)</span> qu’il donne. Remplaçons <span class="math inline">\(y_i\)</span> par <span class="math inline">\(\hat y_i^*\)</span> dans l’échantillon complet. Le point <span class="math inline">\(i\)</span> est alors exactement sur la droite <span class="insecable"><span class="math inline">\(\hat\beta_{(-i)}\)</span>&nbsp;:</span> cette droite reste la meilleure. Elle s’écrit donc aussi <span class="insecable"><span class="math inline">\((X'X)^{-1}X'\tilde y\)</span>,</span> où <span class="math inline">\(\tilde y\)</span> ne diffère de <span class="math inline">\(y\)</span> que par sa ligne <span class="insecable"><span class="math inline">\(i\)</span>.</span> D’où <span class="insecable"><span class="math inline">\(\hat\beta - \hat\beta_{(-i)} = (X'X)^{-1}x_i(y_i - \hat y_i^*)\)</span>.</span> En multipliant par <span class="insecable"><span class="math inline">\(x_i'\)</span>&nbsp;:</span> <span class="insecable"><span class="math inline">\(\hat y_i - \hat y_i^* = h_{ii}(y_i - \hat y_i^*)\)</span>,</span> donc <span class="insecable"><span class="math inline">\(\hat e_i = (1 - h_{ii})(y_i - \hat y_i^*)\)</span>.</span> On remplace <span class="math inline">\(y_i - \hat y_i^*\)</span> par <span class="insecable"><span class="math inline">\(\hat e_i/(1 - h_{ii})\)</span>.</span></p>
 </div>
 <p>Cette formule dit tout. L’influence est le <strong>produit</strong> du levier et du résidu. Et elle contient un piège&nbsp;: quand <span class="math inline">\(h_{ii}\)</span> est proche de 1, la droite passe presque par le point. <strong>Son résidu est petit, justement parce qu’il est influent.</strong> Regarder les résidus ne suffit donc pas.</p>
 </section>
@@ -742,7 +742,7 @@ t_i = \frac{\hat e_i}{s_{(-i)}\sqrt{1 - h_{ii}}} , \qquad s^2_{(-i)} = \frac{1}{
 D_i = \frac{(\hat\beta - \hat\beta_{(-i)})'X'X(\hat\beta - \hat\beta_{(-i)})}{k\,s^2} = \frac{\hat e_i^2}{k\,s^2}\cdot\frac{h_{ii}}{(1 - h_{ii})^2} .
 \tag{7.4}
 \]</span></p>
-<p>La seconde écriture vient de (7.2). On lit souvent les seuils 1 ou <span class="math inline">\(4/n\)</span>. Ce sont des repères pour savoir <strong>où regarder</strong>, pas des règles de suppression.</p>
+<p>La seconde écriture vient de (7.2). On lit souvent les seuils 1 ou <span class="insecable"><span class="math inline">\(4/n\)</span>.</span> Ce sont des repères pour savoir <strong>où regarder</strong>, pas des règles de suppression.</p>
 </section>
 <section id="une-droite-qui-résiste" class="level3">
 <h3 class="anchored" data-anchor-id="une-droite-qui-résiste">Une droite qui résiste</h3>
@@ -806,23 +806,23 @@ D_i = \frac{(\hat\beta - \hat\beta_{(-i)})'X'X(\hat\beta - \hat\beta_{(-i)})}{k\
 </section>
 <section id="sec-07-main" class="level2">
 <h2 class="anchored" data-anchor-id="sec-07-main">Le calcul à la main</h2>
-<p>Cinq observations, <strong>construites pour l’exercice</strong>. Les quatre premières sont exactement sur la droite <span class="math inline">\(1 + 2x\)</span>. La cinquième est très loin.</p>
+<p>Cinq observations, <strong>construites pour l’exercice</strong>. Les quatre premières sont exactement sur la droite <span class="insecable"><span class="math inline">\(1 + 2x\)</span>.</span> La cinquième est très loin.</p>
 <p><span class="math display">\[
 x = (0,\ 1,\ 2,\ 3,\ 9)' , \qquad y = (1,\ 3,\ 5,\ 7,\ 9)' .
 \]</span></p>
-<p><strong>Étape 1. Les MCO.</strong> <span class="math inline">\(\bar x = 3\)</span>, <span class="math inline">\(\bar y = 5\)</span>, <span class="math inline">\(S_{xx} = 50\)</span> et <span class="math inline">\(S_{xy} = 40\)</span>. La droite est <span class="math inline">\(2{,}6 + 0{,}8x\)</span>. La pente est très loin de 2.</p>
-<p><strong>Étape 2. Les résidus.</strong> <span class="math inline">\((-1{,}6 ;\ -0{,}4 ;\ 0{,}8 ;\ 2 ;\ -0{,}8)\)</span>. Le plus grand est celui du <strong>quatrième</strong> point, qui est pourtant bon. Le cinquième a un petit résidu.</p>
-<p><strong>Étape 3. Les leviers.</strong> <span class="math inline">\(h_{55} = \frac15 + \frac{6^2}{50} = 0{,}92\)</span>. Les autres valent 0,38, 0,28, 0,22 et 0,20. La somme est bien 2.</p>
+<p><strong>Étape 1. Les MCO.</strong> <span class="insecable"><span class="math inline">\(\bar x = 3\)</span>,</span> <span class="insecable"><span class="math inline">\(\bar y = 5\)</span>,</span> <span class="math inline">\(S_{xx} = 50\)</span> et <span class="insecable"><span class="math inline">\(S_{xy} = 40\)</span>.</span> La droite est <span class="insecable"><span class="math inline">\(2{,}6 + 0{,}8x\)</span>.</span> La pente est très loin de 2.</p>
+<p><strong>Étape 2. Les résidus.</strong> <span class="insecable"><span class="math inline">\((-1{,}6 ;\ -0{,}4 ;\ 0{,}8 ;\ 2 ;\ -0{,}8)\)</span>.</span> Le plus grand est celui du <strong>quatrième</strong> point, qui est pourtant bon. Le cinquième a un petit résidu.</p>
+<p><strong>Étape 3. Les leviers.</strong> <span class="insecable"><span class="math inline">\(h_{55} = \frac15 + \frac{6^2}{50} = 0{,}92\)</span>.</span> Les autres valent 0,38, 0,28, 0,22 et 0,20. La somme est bien 2.</p>
 <p><strong>Étape 4. Retirer le cinquième point.</strong> D’après (7.2), la pente devient</p>
 <p><span class="math display">\[
 0{,}8 - \frac{6}{50}\times\frac{-0{,}8}{1 - 0{,}92} = 0{,}8 + 1{,}2 = 2 .
 \]</span></p>
 <p>On retrouve la pente des quatre autres, sans refaire la régression.</p>
-<p><strong>Étape 5. La distance de Cook.</strong> La somme des carrés est 8, donc <span class="math inline">\(s^2 = \frac83\)</span>. Pour le cinquième point,</p>
+<p><strong>Étape 5. La distance de Cook.</strong> La somme des carrés est 8, donc <span class="insecable"><span class="math inline">\(s^2 = \frac83\)</span>.</span> Pour le cinquième point,</p>
 <p><span class="math display">\[
 D_5 = \frac{0{,}64}{2 \times \frac83}\times\frac{0{,}92}{0{,}08^2} = 17{,}25 ,
 \]</span></p>
-<p>contre <span class="math inline">\(D_4 = 0{,}23\)</span>. Le point au petit résidu est 70 fois plus influent.</p>
+<p>contre <span class="insecable"><span class="math inline">\(D_4 = 0{,}23\)</span>.</span> Le point au petit résidu est 70 fois plus influent.</p>
 <p><strong>Étape 6. Theil et Sen.</strong> Il y a dix couples. Les six qui n’utilisent pas le cinquième point ont une pente de 2. Les quatre autres donnent 0,33, 0,57, 0,75 et 0,89. La médiane des dix pentes est <strong>2</strong>&nbsp;: la méthode n’a pas été trompée.</p>
 </section>
 <section id="sec-07-codes" class="level2">
@@ -1110,7 +1110,7 @@ wil_tukey        -0.2018248355</code></pre>
 </tbody>
 </table></div>
 <ul>
-<li><strong>Le Qatar</strong> a un levier de 0,098, pour une moyenne de <span class="math inline">\(2/175 = 0{,}011\)</span>. Son résidu studentisé est <span class="math inline">\(-6{,}8\)</span> et sa distance de Cook vaut 2,0. Sans lui, la pente passe à 0,562.</li>
+<li><strong>Le Qatar</strong> a un levier de 0,098, pour une moyenne de <span class="insecable"><span class="math inline">\(2/175 = 0{,}011\)</span>.</span> Son résidu studentisé est <span class="math inline">\(-6{,}8\)</span> et sa distance de Cook vaut 2,0. Sans lui, la pente passe à 0,562.</li>
 <li><strong>L’Irlande</strong> suit, avec une distance de 1,15.</li>
 <li><strong>L’écart-type HC3 l’annonçait.</strong> Il vaut 0,052, contre 0,019 pour l’écart-type classique. Un tel rapport est un signal&nbsp;: quelques points pèsent très lourd.</li>
 </ul>
@@ -1159,28 +1159,28 @@ Figure&nbsp;1: À gauche, en niveau&nbsp;: le Qatar, l’Irlande et Macao, en ro
 <section id="sec-07-exercices" class="level2">
 <h2 class="anchored" data-anchor-id="sec-07-exercices">Exercices</h2>
 <div id="exr-leviers" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercice 1 (Application)</strong></span> Montrer que dans une régression simple la somme des leviers vaut 2. Que vaut le levier d’un point placé exactement à la moyenne de <span class="math inline">\(x\)</span> ?</p>
+<p><span class="theorem-title"><strong>Exercice 1 (Application)</strong></span> Montrer que dans une régression simple la somme des leviers vaut 2. Que vaut le levier d’un point placé exactement à la moyenne de <span class="insecable"><span class="math inline">\(x\)</span> ?</span></p>
 </div>
 <div id="exr-huber" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercice 2 (Application&nbsp;: une moyenne robuste)</strong></span> On observe 11, 12, 12, 13 et 52. Calculer la moyenne, la médiane et l’échelle (7.8). Partir de la médiane et faire <strong>une</strong> étape de Huber pour estimer la valeur centrale.</p>
 </div>
 <div id="exr-indicatrice" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: une indicatrice pour un seul point)</strong></span> On ajoute au modèle une variable qui vaut 1 pour l’observation <span class="math inline">\(i\)</span> et 0 ailleurs. Expliquer pourquoi les autres coefficients deviennent <span class="math inline">\(\hat\beta_{(-i)}\)</span>. À quoi correspond le coefficient de l’indicatrice ?</p>
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: une indicatrice pour un seul point)</strong></span> On ajoute au modèle une variable qui vaut 1 pour l’observation <span class="math inline">\(i\)</span> et 0 ailleurs. Expliquer pourquoi les autres coefficients deviennent <span class="insecable"><span class="math inline">\(\hat\beta_{(-i)}\)</span>.</span> À quoi correspond le coefficient de l’indicatrice ?</p>
 </div>
 <div id="exr-levier-un" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercice 4 (Application)</strong></span> Montrer que si <span class="math inline">\(h_{ii} = 1\)</span>, la droite passe par le point <span class="math inline">\(i\)</span>, quelle que soit la valeur de <span class="math inline">\(y_i\)</span>. Donner un exemple avec une variable indicatrice.</p>
+<p><span class="theorem-title"><strong>Exercice 4 (Application)</strong></span> Montrer que si <span class="insecable"><span class="math inline">\(h_{ii} = 1\)</span>,</span> la droite passe par le point <span class="insecable"><span class="math inline">\(i\)</span>,</span> quelle que soit la valeur de <span class="insecable"><span class="math inline">\(y_i\)</span>.</span> Donner un exemple avec une variable indicatrice.</p>
 </div>
 <div id="exr-rupture" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: la résistance de Theil et Sen)</strong></span> Une proportion <span class="math inline">\(\varepsilon\)</span> des points est mauvaise, dans un grand échantillon. Quelle proportion des couples ne contient que de bons points ? En déduire que la méthode résiste tant que <span class="math inline">\(\varepsilon &lt; 1 - \frac{1}{\sqrt2} \approx 0{,}29\)</span>.</p>
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: la résistance de Theil et Sen)</strong></span> Une proportion <span class="math inline">\(\varepsilon\)</span> des points est mauvaise, dans un grand échantillon. Quelle proportion des couples ne contient que de bons points ? En déduire que la méthode résiste tant que <span class="insecable"><span class="math inline">\(\varepsilon &lt; 1 - \frac{1}{\sqrt2} \approx 0{,}29\)</span>.</span></p>
 </div>
 </section>
 <section id="sec-07-corriges" class="level2">
 <h2 class="anchored" data-anchor-id="sec-07-corriges">Corrigés</h2>
-<p><strong><a href="#exr-leviers" class="quarto-xref">Exercice&nbsp;1</a>.</strong> <span class="math inline">\(\sum_ih_{ii} = \sum_i\frac1n + \frac{\sum_i(x_i - \bar x)^2}{\sum_j(x_j - \bar x)^2} = 1 + 1 = 2\)</span>. À la moyenne, le levier vaut <span class="math inline">\(\frac1n\)</span>, sa plus petite valeur&nbsp;: ce point peut déplacer la droite vers le haut ou vers le bas, mais pas la faire tourner.</p>
-<p><strong><a href="#exr-huber" class="quarto-xref">Exercice&nbsp;2</a>.</strong> La moyenne est 20, la médiane 12. Les écarts absolus à la médiane sont 1, 0, 0, 1 et 40, de médiane 1, donc <span class="math inline">\(\hat s = \frac{1}{0{,}6745} \approx 1{,}48\)</span>. Les quatre premiers points ont <span class="math inline">\(|u| \leq 0{,}67\)</span>, donc un poids de 1. Pour 52, <span class="math inline">\(u \approx 27\)</span> et le poids est <span class="math inline">\(\frac{1{,}345}{27} \approx 0{,}05\)</span>. La moyenne pondérée est <span class="math inline">\(\frac{48 + 0{,}05 \times 52}{4{,}05} \approx 12{,}5\)</span>. Le point extrême déplaçait la moyenne de 8 unités ; il ne la déplace plus que de 0,5.</p>
-<p><strong><a href="#exr-indicatrice" class="quarto-xref">Exercice&nbsp;3</a>.</strong> L’indicatrice permet d’ajuster parfaitement le point <span class="math inline">\(i\)</span>&nbsp;: son résidu devient nul, quelle que soit la droite. Il ne compte donc plus dans la somme des carrés, et les autres coefficients sont ceux de l’échantillon sans <span class="math inline">\(i\)</span>. Le coefficient de l’indicatrice est l’écart entre <span class="math inline">\(y_i\)</span> et la prévision faite sans lui, <span class="math inline">\(\hat e_i/(1 - h_{ii})\)</span>. Sa statistique <span class="math inline">\(t\)</span> est le résidu studentisé (7.3).</p>
-<p><strong><a href="#exr-levier-un" class="quarto-xref">Exercice&nbsp;4</a>.</strong> <span class="math inline">\(H\)</span> est symétrique et <span class="math inline">\(H^2 = H\)</span>, donc <span class="math inline">\(h_{ii} = \sum_jh_{ij}^2 = h_{ii}^2 + \sum_{j\neq i}h_{ij}^2\)</span>. Si <span class="math inline">\(h_{ii} = 1\)</span>, tous les <span class="math inline">\(h_{ij}\)</span> sont nuls pour <span class="math inline">\(j \neq i\)</span>, et <span class="math inline">\(\hat y_i = \sum_jh_{ij}y_j = y_i\)</span>. C’est le cas quand une indicatrice vaut 1 pour un seul pays&nbsp;: son coefficient ne dépend que de ce pays.</p>
-<p><strong><a href="#exr-rupture" class="quarto-xref">Exercice&nbsp;5</a>.</strong> Dans un grand échantillon, un couple tiré au hasard ne contient que de bons points avec la probabilité <span class="math inline">\((1 - \varepsilon)^2\)</span>. La médiane reste du côté des bonnes pentes tant qu’elles sont majoritaires&nbsp;: <span class="math inline">\((1 - \varepsilon)^2 &gt; \frac12\)</span>, soit <span class="math inline">\(\varepsilon &lt; 1 - \frac{1}{\sqrt2} \approx 0{,}293\)</span>.</p>
+<p><strong><a href="#exr-leviers" class="quarto-xref">Exercice&nbsp;1</a>.</strong> <span class="insecable"><span class="math inline">\(\sum_ih_{ii} = \sum_i\frac1n + \frac{\sum_i(x_i - \bar x)^2}{\sum_j(x_j - \bar x)^2} = 1 + 1 = 2\)</span>.</span> À la moyenne, le levier vaut <span class="insecable"><span class="math inline">\(\frac1n\)</span>,</span> sa plus petite valeur&nbsp;: ce point peut déplacer la droite vers le haut ou vers le bas, mais pas la faire tourner.</p>
+<p><strong><a href="#exr-huber" class="quarto-xref">Exercice&nbsp;2</a>.</strong> La moyenne est 20, la médiane 12. Les écarts absolus à la médiane sont 1, 0, 0, 1 et 40, de médiane 1, donc <span class="insecable"><span class="math inline">\(\hat s = \frac{1}{0{,}6745} \approx 1{,}48\)</span>.</span> Les quatre premiers points ont <span class="insecable"><span class="math inline">\(|u| \leq 0{,}67\)</span>,</span> donc un poids de 1. Pour 52, <span class="math inline">\(u \approx 27\)</span> et le poids est <span class="insecable"><span class="math inline">\(\frac{1{,}345}{27} \approx 0{,}05\)</span>.</span> La moyenne pondérée est <span class="insecable"><span class="math inline">\(\frac{48 + 0{,}05 \times 52}{4{,}05} \approx 12{,}5\)</span>.</span> Le point extrême déplaçait la moyenne de 8 unités ; il ne la déplace plus que de 0,5.</p>
+<p><strong><a href="#exr-indicatrice" class="quarto-xref">Exercice&nbsp;3</a>.</strong> L’indicatrice permet d’ajuster parfaitement le point <span class="insecable"><span class="math inline">\(i\)</span>&nbsp;:</span> son résidu devient nul, quelle que soit la droite. Il ne compte donc plus dans la somme des carrés, et les autres coefficients sont ceux de l’échantillon sans <span class="insecable"><span class="math inline">\(i\)</span>.</span> Le coefficient de l’indicatrice est l’écart entre <span class="math inline">\(y_i\)</span> et la prévision faite sans lui, <span class="insecable"><span class="math inline">\(\hat e_i/(1 - h_{ii})\)</span>.</span> Sa statistique <span class="math inline">\(t\)</span> est le résidu studentisé (7.3).</p>
+<p><strong><a href="#exr-levier-un" class="quarto-xref">Exercice&nbsp;4</a>.</strong> <span class="math inline">\(H\)</span> est symétrique et <span class="insecable"><span class="math inline">\(H^2 = H\)</span>,</span> donc <span class="insecable"><span class="math inline">\(h_{ii} = \sum_jh_{ij}^2 = h_{ii}^2 + \sum_{j\neq i}h_{ij}^2\)</span>.</span> Si <span class="insecable"><span class="math inline">\(h_{ii} = 1\)</span>,</span> tous les <span class="math inline">\(h_{ij}\)</span> sont nuls pour <span class="insecable"><span class="math inline">\(j \neq i\)</span>,</span> et <span class="insecable"><span class="math inline">\(\hat y_i = \sum_jh_{ij}y_j = y_i\)</span>.</span> C’est le cas quand une indicatrice vaut 1 pour un seul pays&nbsp;: son coefficient ne dépend que de ce pays.</p>
+<p><strong><a href="#exr-rupture" class="quarto-xref">Exercice&nbsp;5</a>.</strong> Dans un grand échantillon, un couple tiré au hasard ne contient que de bons points avec la probabilité <span class="insecable"><span class="math inline">\((1 - \varepsilon)^2\)</span>.</span> La médiane reste du côté des bonnes pentes tant qu’elles sont majoritaires&nbsp;: <span class="insecable"><span class="math inline">\((1 - \varepsilon)^2 &gt; \frac12\)</span>,</span> soit <span class="insecable"><span class="math inline">\(\varepsilon &lt; 1 - \frac{1}{\sqrt2} \approx 0{,}293\)</span>.</span></p>
 </section>
 <section id="sec-07-synthese" class="level2">
 <h2 class="anchored" data-anchor-id="sec-07-synthese">Synthèse</h2>

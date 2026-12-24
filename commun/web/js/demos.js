@@ -255,6 +255,38 @@
       trace();
     },
 
+    /* hausman : deux estimations et leurs écarts-types, statistique (5.4) */
+    hausman(fig) {
+      const W = 560, H = 210, L = 150, svg = cadre(fig, W, H, "Les deux estimations avec leurs intervalles à 95 %"), G = el("g", {}, svg), d = commandes(fig), v = {};
+      [["a", "Moindres carrés", "0,0747"], ["sa", "Écart-type (moindres carrés)", "0,0035"], ["b", "Avec instruments", "0,1571"], ["sb", "Écart-type (instruments)", "0,0526"]].forEach(([k, n, x]) => { v[k] = champ(d, n, x, t => { v[k] = t; trace(); }); }); const o = sortie(d), phi = x => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), q = Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x > 0 ? 1 - q : q; }, sg = t => fr(t, Math.min(5, Math.max(0, 3 - Math.ceil(Math.log10(Math.abs(t) || 1)))));
+      function trace() {
+        G.replaceChildren(); const { a, sa, b, sb } = v; if (![a, sa, b, sb].every(isFinite) || sa <= 0 || sb <= 0) { o.textContent = "Entrez quatre nombres ; les deux écarts-types doivent être positifs."; return; }
+        const I = [[a - 1.96 * sa, a + 1.96 * sa, a], [b - 1.96 * sb, b + 1.96 * sb, b]]; let lo = Math.min(0, I[0][0], I[1][0]), hi = Math.max(0, I[0][1], I[1][1]); const m = (hi - lo) * 0.08; lo -= m; hi += m; const px = t => L + (t - lo) / (hi - lo) * (W - L - 16), Y = [50, 110];
+        el("line", { x1: px(0), x2: px(0), y1: 14, y2: 150, class: "axe" }, G); txt(G, px(0), 170, "0", { "text-anchor": "middle" }); txt(G, W - 16, H - 9, "effet estimé", { "text-anchor": "end" });
+        ["moindres carrés", "instruments"].forEach((n, i) => { txt(G, 0, Y[i] + 5, n); el("line", { x1: px(I[i][0]), x2: px(I[i][1]), y1: Y[i], y2: Y[i], class: i ? "droite" : "reference" }, G); el("circle", { cx: px(I[i][2]), cy: Y[i], r: 7, class: i ? "cible" : "point" }, G); });
+        if (sb <= sa) { o.textContent = "L'écart-type avec instruments devrait être plus grand que celui des moindres carrés. Vérifiez que les deux viennent du même échantillon et de la formule simple. Sinon, utilisez la régression augmentée."; return; }
+        const h = (b - a) ** 2 / (sb * sb - sa * sa), p = 2 * (1 - phi(Math.sqrt(h))), r = h > 3.841458820694124;
+        o.textContent = `Écart : ${sg(b - a)}. H = ${fr(h, 2)}, p-valeur ${p < 0.001 ? "inférieure à 0,001" : fr(p, 3)}. ` + (r ? "On rejette l'exogénéité à 5\u00a0% : si les instruments sont valides, les moindres carrés se trompent." : `On ne rejette pas l'exogénéité à 5\u00a0%. Cela ne prouve pas qu'elle est vraie${I[1][0] < 0 && I[1][1] > 0 || sb > 3 * sa ? " : l'estimation avec instruments est peu précise, et le test voit mal" : ""}.`) + " Publiez les deux estimations.";
+      }
+      trace();
+    },
+
+    /* accord : puissance du test de suridentification, deux instruments non corrélés de force 0,5 et de variance 1, erreur de variance 1 */
+    accord(fig) {
+      const W = 560, H = 340, g = 48, b = 52, h0 = 34, px = t => g + (t + 0.3) / 0.6 * (W - g - 16), py = y => H - b - y * (H - b - h0), svg = cadre(fig, W, H, "Probabilité que le test signale un problème selon le défaut du second instrument");
+      for (let k = -3; k <= 3; k++) { el("line", { x1: px(k / 10), x2: px(k / 10), y1: h0, y2: H - b, class: k ? "grille" : "axe" }, svg); txt(svg, px(k / 10), H - b + 18, fr(k / 10, 1), { "text-anchor": k === 3 ? "end" : "middle" }); }
+      [0, 0.25, 0.5, 0.75, 1].forEach(y => { el("line", { x1: g, x2: W - 16, y1: py(y), y2: py(y), class: y ? "grille" : "axe" }, svg); txt(svg, g - 6, py(y) + 4, fr(100 * y, 0), { "text-anchor": "end" }); });
+      txt(svg, g + 4, 20, "probabilité de rejet (%)"); txt(svg, W - 16, H - 9, "défaut du second instrument", { "text-anchor": "end" });
+      const c = el("path", { class: "droite" }, svg), pt = el("circle", { r: 7, class: "cible" }, svg), d = commandes(fig); let a = 0.1, e = 0.1, n = 400;
+      curseur(d, "Défaut du premier instrument", -0.3, 0.3, 0.05, 0.1, 2, v => { a = v; trace(); }); curseur(d, "Défaut du second instrument", -0.3, 0.3, 0.05, 0.1, 2, v => { e = v; trace(); }); curseur(d, "Observations", 100, 2000, 100, 400, 0, v => { n = v; trace(); }); const o = sortie(d);
+      const phi = x => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), q = Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x > 0 ? 1 - q : q; }, P = t => { const l = Math.sqrt(n / 2) * Math.abs(a - t); return phi(l - 1.959964) + phi(-l - 1.959964); };
+      function trace() {
+        let s = ""; for (let k = 0; k <= 240; k++) { const t = -0.3 + 0.6 * k / 240; s += (k ? "L" : "M") + px(t).toFixed(1) + " " + py(P(t)).toFixed(1); } c.setAttribute("d", s); const p = P(e), m = 1 + a + e; pt.setAttribute("cx", px(e)); pt.setAttribute("cy", py(p));
+        o.textContent = `Vrai effet : 1. Le premier instrument vise ${fr(1 + 2 * a, 2)}, le second ${fr(1 + 2 * e, 2)}, la combinaison ${fr(m, 2)}. Le test signale un problème dans ${fr(100 * p, 0)}\u00a0% des études. ` + (a === 0 && e === 0 ? "Les deux instruments sont bons." : a === e ? "Les deux se trompent de la même façon : le test se tait, et le résultat est faux." : Math.abs(m - 1) < 1e-9 ? "Les deux défauts se compensent : la combinaison vise juste, par hasard." : p > 0.8 ? "Le désaccord est visible." : "Le désaccord passe souvent inaperçu.");
+      }
+      trace();
+    },
+
     /* faible : 5 000 tirages de la loi limite (4.5), vrai effet 1 ; couverture des intervalles (4.8) et d'Anderson et Rubin */
     faible(fig) {
       const W = 560, H = 330, b = 52, A = -2, L = 6, K = 60, top = 14, px = v => 14 + (v - A) / L * (W - 28), svg = cadre(fig, W, H, "Répartition des estimations par instrument ; un trait marque la vraie valeur, un autre la valeur visée par les moindres carrés sans instrument utile");

@@ -1,0 +1,345 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- tester si l'instrument était vraiment nécessaire ;
+- tester si plusieurs instruments se contredisent ;
+- expliquer pourquoi un test réussi ne prouve pas que les instruments sont bons ;
+- décider quoi publier.
+:::
+
+## Le problème économique {#sec-05-probleme}
+
+Un instrument coûte cher. Au chapitre 3, il a multiplié l'écart-type du rendement des études par 14. Avant de payer ce prix, on voudrait répondre à deux questions.
+
+1. **Avait-on besoin d'un instrument ?** Si la durée des études n'est pas endogène, les moindres carrés suffisent, et ils sont bien plus précis.
+2. **Les instruments sont-ils honnêtes ?** Le chapitre 2 disait qu'aucun test ne le montre avec un seul instrument. Avec plusieurs, on peut au moins vérifier qu'ils sont **d'accord entre eux**.
+
+Voici un avertissement, pour commencer. Au marché de Fulton, prenons comme instruments du prix les quatre jours de la semaine. Le test de ce chapitre est réussi. L'élasticité de la demande vaut alors **$+3{,}05$** : les gens achèteraient davantage quand le prix monte. C'est absurde. Un test réussi n'est pas un certificat.
+
+## Le modèle {#sec-05-modele}
+
+Comme au chapitre 4, on retire d'abord l'effet des variables de contrôle. Il reste une variable endogène $x$ et $\ell$ instruments :
+
+$$
+y = \beta x + u , \qquad x = Z\pi + v .
+\tag{5.1}
+$$
+
+La première question teste $x$. La seconde teste $Z$ :
+
+$$
+\text{exogénéité de } x : \ \operatorname{Cov}(x, u) = 0 , \qquad\qquad \text{validité de } Z : \ \mathbb E(Z_iu_i) = 0 .
+\tag{5.2}
+$$
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $\hat\beta_{MCO},\ \hat\beta$ | moindres carrés, doubles moindres carrés |
+| $\hat x,\ \hat v$ | partie de $x$ expliquée par les instruments, et le reste |
+| $H$ | statistique de Hausman |
+| $\theta$ | coefficient de $\hat v$ dans la régression augmentée |
+| $\hat u = y - \hat\beta x$ | résidus des doubles moindres carrés |
+| $S$ | statistique de Sargan |
+| $\hat\beta_j$ | estimation avec l'instrument $j$ seul |
+
+: Symboles du chapitre {tbl-colwidths="[26,74]"}
+
+## Les hypothèses {#sec-05-hypotheses}
+
+| Test | Hypothèse testée | Ce qu'il faut admettre sans le tester |
+|:----|:------|:------|
+| Hausman | $x$ est exogène | les instruments sont **valides et assez forts** |
+| Sargan | tous les instruments sont valides | l'effet $\beta$ est le même pour tous, et **au moins un** instrument est valide |
+
+: Chaque test repose sur une hypothèse qu'il ne vérifie pas {tbl-colwidths="[16,34,50]"}
+
+La dernière colonne est la plus importante du chapitre. Les formules simples supposent aussi une variance constante ; on donnera les versions robustes.
+
+## La méthode {#sec-05-methode}
+
+### Le test de Hausman : comparer deux estimations
+
+Si $x$ est exogène, les moindres carrés et les doubles moindres carrés visent **la même valeur**. Leur écart doit être petit. Si $x$ est endogène, seuls les seconds visent juste, et l'écart est grand. Mais grand par rapport à quoi ?
+
+::: {#prp-variance}
+## La variance de l'écart
+
+Si $x$ est exogène et si l'erreur a une variance constante $\sigma^2$, alors, $x$ et $Z$ étant fixés,
+
+$$
+\operatorname{Var}(\hat\beta - \hat\beta_{MCO}) = \operatorname{Var}(\hat\beta) - \operatorname{Var}(\hat\beta_{MCO}) .
+\tag{5.3}
+$$
+:::
+
+::: {.proof}
+On a $\hat\beta_{MCO} = \frac{x'y}{x'x}$ et $\hat\beta = \frac{\hat x'y}{\hat x'\hat x}$. Leur covariance est $\frac{\sigma^2x'\hat x}{(x'x)(\hat x'\hat x)}$. Or $x'\hat x = \hat x'\hat x$, car $x = \hat x + \hat v$ et $\hat x'\hat v = 0$. La covariance vaut donc $\frac{\sigma^2}{x'x} = \operatorname{Var}(\hat\beta_{MCO})$. Il reste à développer $\operatorname{Var}(\hat\beta - \hat\beta_{MCO}) = \operatorname{Var}(\hat\beta) + \operatorname{Var}(\hat\beta_{MCO}) - 2\operatorname{Var}(\hat\beta_{MCO})$.
+:::
+
+On soustrait les variances, on ne les ajoute pas. C'est l'idée de @hausman1978, après @wu1973 :
+
+$$
+H = \frac{(\hat\beta - \hat\beta_{MCO})^2}{\hat V(\hat\beta) - \hat V(\hat\beta_{MCO})} \ \sim\ \chi^2(1) \quad\text{si } x \text{ est exogène.}
+\tag{5.4}
+$$
+
+On rejette l'exogénéité à 5 % si $H > 3{,}84$. Les deux variances doivent utiliser le **même** $\hat\sigma^2$, sinon la différence peut devenir négative.
+
+### La même chose, avec une seule régression
+
+Le chapitre 3 ajoutait $\hat v$ comme variable de contrôle :
+
+$$
+y = \beta x + \theta\,\hat v + \text{erreur} .
+\tag{5.5}
+$$
+
+::: {#prp-augmentee}
+## Tester un coefficient suffit
+
+L'écart entre les deux estimations est proportionnel à $\hat\theta$ :
+
+$$
+\hat\beta_{MCO} - \hat\beta = \hat\theta \times \frac{\hat v'\hat v}{x'x} .
+\tag{5.6}
+$$
+:::
+
+::: {.proof}
+D'après le chapitre 3, le coefficient de $x$ dans (5.5) est $\hat\beta$. L'ajustement est donc $y = \hat\beta x + \hat\theta\hat v + e$, où $e$ est orthogonal à $x$. On multiplie par $x'$ et on divise par $x'x$ : $\hat\beta_{MCO} = \hat\beta + \hat\theta\frac{x'\hat v}{x'x}$. Enfin $x'\hat v = \hat v'\hat v$, car $\hat x'\hat v = 0$.
+:::
+
+Le test devient très simple : **regarder le $t$ de $\hat v$**. On prend un écart-type robuste, et la question de la variance constante disparaît. C'est la version à utiliser en pratique.
+
+### Le test de Sargan : les instruments sont-ils d'accord ?
+
+Avec $\ell$ instruments, chacun donne sa propre estimation. S'ils sont tous valides, elles visent toutes $\beta$. @sargan1958 regarde si les instruments expliquent encore les résidus $\hat u$ :
+
+$$
+S = \frac{\hat u'P_Z\hat u}{\hat u'\hat u/n} = n \times R^2 \ \text{ de la régression de } \hat u \text{ sur } Z .
+\tag{5.7}
+$$
+
+::: {#prp-sargan}
+## La loi du test
+
+Si tous les instruments sont valides et si l'erreur a une variance constante, alors, dans un grand échantillon,
+
+$$
+S \sim \chi^2(\ell - 1) .
+\tag{5.8}
+$$
+:::
+
+::: {.proof}
+On a $\hat u = u - x\frac{\hat x'u}{\hat x'\hat x}$ et $P_Zx = \hat x$, donc $P_Z\hat u = \big(P_Z - \frac{\hat x\hat x'}{\hat x'\hat x}\big)u$. La matrice entre parenthèses est une projection : elle garde l'espace des instruments, de dimension $\ell$, et lui retire la direction $\hat x$. Sa dimension est $\ell - 1$. La somme des carrés d'une erreur normale projetée sur un espace de dimension $\ell - 1$, divisée par $\sigma^2$, suit un $\chi^2(\ell - 1)$. Dans un grand échantillon, la normalité vient du théorème central limite.
+:::
+
+Avec **un seul** instrument, il reste zéro degré de liberté : $S = 0$ toujours. On retrouve l'avertissement du chapitre 2. Avec d'autres variables endogènes, le nombre de degrés de liberté est le nombre d'instruments **en trop**.
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+| Instruments en trop | 1 | 2 | 3 | 4 | 5 |
+|:-----|--:|--:|--:|--:|--:|
+| valeur critique à 5 % | 3,84 | 5,99 | 7,81 | 9,49 | 11,07 |
+
+: Limites du test de Sargan {tbl-colwidths="[40,12,12,12,12,12]"}
+
+Si la variance n'est pas constante, on retire $\hat x$ des $\ell - 1$ derniers instruments. On appelle $R$ la matrice des restes, et on calcule
+
+$$
+S_R = \hat u'R\,\Big(\sum_i\hat u_i^2R_iR_i'\Big)^{-1}R'\hat u \ \sim\ \chi^2(\ell - 1) .
+\tag{5.9}
+$$
+
+La statistique $J$ de @hansen1982, donnée par les logiciels, répond à la même question.
+
+### Ce que le test voit, et ce qu'il ne voit pas
+
+::: {#prp-accord}
+## Le test ne voit que les désaccords
+
+Si les instruments ne sont pas corrélés entre eux dans l'échantillon,
+
+$$
+\hat u'P_Z\hat u = \sum_jA_j\,(\hat\beta_j - \hat\beta)^2 , \qquad A_j = \hat\pi_j^2\,z_j'z_j .
+\tag{5.10}
+$$
+:::
+
+::: {.proof}
+La projection de $\hat u$ sur $z_j$ est $z_j\frac{z_j'\hat u}{z_j'z_j}$, et $z_j'\hat u = z_j'y - \hat\beta z_j'x = (\hat\beta_j - \hat\beta)\,\hat\pi_j\,z_j'z_j$. Les instruments étant orthogonaux, on additionne les carrés : $\sum_j\hat\pi_j^2(\hat\beta_j - \hat\beta)^2z_j'z_j$.
+:::
+
+Cette formule dit tout.
+
+1. **Si toutes les estimations se trompent de la même quantité, $S$ est petit.** Le test est réussi, et le résultat est faux.
+2. **Un instrument faible a un petit poids $A_j$.** Il peut dire n'importe quoi sans que le test réagisse.
+3. **Un rejet ne désigne pas le coupable.** Il dit que les instruments se contredisent, pas lequel ment.
+
+## Le calcul à la main {#sec-05-main}
+
+Reprenons les quatre observations du chapitre 3 : $x = (4, 0, -2, -2)$, $y = (7, -3, -3, -1)$, avec $\hat x = (3, 1, -1, -3)$. On avait $\hat\beta_{MCO} = 1{,}5$ et $\hat\beta = 1{,}2$. Quatre observations ne suffisent pas pour un vrai test ; on s'exerce au calcul.
+
+**Étape 1. La régression augmentée.** $\hat v = x - \hat x = (1, -1, -1, 1)$. Comme $\hat v$ est orthogonal à $\hat x$, le coefficient de $\hat v$ dans la régression de $y$ sur $\hat x$ et $\hat v$ est $\frac{7 + 3 + 3 - 1}{4} = 3$. En remplaçant $\hat x$ par $x - \hat v$, on trouve $\hat\theta = 3 - 1{,}2 = 1{,}8$.
+
+**Étape 2. On vérifie (5.6).** $\hat v'\hat v = 4$ et $x'x = 24$, donc $1{,}8 \times 4/24 = 0{,}3$. C'est bien $1{,}5 - 1{,}2$.
+
+**Étape 3. Le test de Sargan.** Les résidus $\hat u = y - 1{,}2x$ valent 2,2, $-3$, $-0{,}6$ et 1,4. On les régresse sur chaque instrument :
+
+$$
+\frac{z_1'\hat u}{4} = \frac{2{,}2 - 3 + 0{,}6 - 1{,}4}{4} = -0{,}4 , \qquad \frac{z_2'\hat u}{4} = \frac{2{,}2 + 3 - 0{,}6 - 1{,}4}{4} = 0{,}8 .
+$$
+
+Donc $\hat u'P_Z\hat u = 4 \times 0{,}4^2 + 4 \times 0{,}8^2 = 3{,}2$. Avec $\hat u'\hat u = 16{,}16$ :
+
+$$
+S = \frac{3{,}2}{16{,}16/4} = 0{,}79 .
+$$
+
+C'est moins que 3,84 : pas de désaccord visible.
+
+**Étape 4. On vérifie (5.10).** Seuls, les instruments donnaient 1 et 2, avec $A_1 = 4 \times 4 = 16$ et $A_2 = 1 \times 4 = 4$. Alors $16 \times (1 - 1{,}2)^2 + 4 \times (2 - 1{,}2)^2 = 0{,}64 + 2{,}56 = 3{,}2$.
+
+## La vérification dans trois langages {#sec-05-codes}
+
+Le programme applique les deux tests aux études et salaires du chapitre 3, puis à cinq choix d'instruments pour le marché aux poissons.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="tests.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="tests.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="tests.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-05-interpretation}
+
+### Avait-on besoin d'un instrument ?
+
+| Effet étudié, instruments | Moindres carrés | Avec instruments | Hausman $H$ | $t$ robuste de $\hat v$ |
+|:------|--:|--:|--:|--:|
+| études, université proche | 0,075 | 0,132 | 1,17 | $-1{,}10$ |
+| études, université et cycle court | 0,075 | 0,157 | 2,92 | $-1{,}72$ |
+| poisson, vagues | $-0{,}49$ | $-0{,}85$ | 1,06 | 0,90 |
+| poisson, quatre mesures de la mer | $-0{,}49$ | $-0{,}83$ | 1,28 | 1,12 |
+
+: Test de Hausman ; la limite est 3,84 pour H et 1,96 pour t {tbl-colwidths="[34,16,16,16,18]"}
+
+**Aucun test ne rejette l'exogénéité.** Faut-il revenir aux moindres carrés ? Pas si vite.
+
+- L'écart est grand : 0,157 est deux fois plus que 0,075. Mais l'incertitude l'est aussi. Le test dit : **« je ne sais pas »**. Il ne dit pas : « $x$ est exogène ».
+- Pour le poisson, la théorie est claire. Le prix et la quantité se décident ensemble. Un test peu puissant ne renverse pas un bon raisonnement.
+- **Choisir l'estimateur d'après le test est une mauvaise pratique.** @guggenberger2010 montre que l'on fausse ainsi les tests qui suivent. C'est encore le piège du chapitre 8 de D-DIA : décider avec les données, puis faire comme si l'on n'avait rien décidé.
+
+Le plus honnête est de publier **les deux estimations** et le $t$ de $\hat v$. Si l'on calcule $H$ avec les écarts-types d'un article, chacun a son propre $\hat\sigma^2$, et le résultat change un peu : 2,46 au lieu de 2,92 pour la deuxième ligne.
+
+La figure annonce la suite. Le test de Sargan sait repérer un désaccord. Il ne sait pas repérer une erreur commune.
+
+![À gauche : probabilité que le test signale un problème, quand le premier instrument a un défaut de 0,2, selon le défaut du second ; elle est au plus bas quand les deux défauts sont égaux, alors que l'estimation est fausse. À droite : statistique de Sargan rapportée à sa limite, pour les cinq choix d'instruments.](../../commun/figures/tests){#fig-tests fig-alt="À gauche, une courbe en forme de creux : la probabilité de rejet tombe à 5 pour cent quand le défaut du second instrument vaut 0,2, comme celui du premier. À droite, cinq barres horizontales ; deux dépassent la limite, celle des quatre mesures de la mer et celle des vagues avec les jours ; celle des jours seuls est très en dessous." width=100%}
+
+### Les instruments sont-ils d'accord ?
+
+| Instruments | Estimation | $F$ classique | Sargan $S$ | Robuste $S_R$ | Limite |
+|:------|--:|--:|--:|--:|--:|
+| études : université, cycle court | 0,157 | 7,9 | 1,25 | 1,27 | 3,84 |
+| poisson : quatre mesures de la mer | $-0{,}83$ | 9,3 | **9,06** | **8,67** | 7,81 |
+| les mêmes, jours comme contrôles | $-0{,}82$ | 9,4 | 4,65 | 4,67 | 7,81 |
+| vagues et quatre jours | $-0{,}70$ | 6,1 | **15,76** | **17,13** | 9,49 |
+| les quatre jours seuls | $+3{,}05$ | 0,2 | 2,57 | 2,42 | 7,81 |
+
+: Test de suridentification ; en gras, les rejets à 5 % {tbl-colwidths="[32,14,14,14,15,11]"}
+
+Chaque ligne donne une leçon.
+
+- **Ligne 1.** L'université et le cycle court ne se contredisent pas. C'est rassurant, sans plus : les deux instruments sont des **distances**. Si les familles choisissent où elles vivent, ils ont le même défaut, et le test ne le voit pas.
+- **Lignes 2 et 3.** Les quatre mesures de la mer, utilisées au chapitre 3, se contredisent. Dans ce petit échantillon, la mer, et surtout le vent, sont un peu liés au jour de la semaine, et le jour agit sur la demande. En ajoutant les jours **comme contrôles**, le désaccord disparaît, et l'élasticité ne change presque pas. Le test a rendu service : il a montré un contrôle oublié.
+- **Ligne 4.** Les jours agissent directement sur les achats de poisson. Comme instruments, ils sont mauvais. Associés à un bon instrument, ils sont démasqués.
+- **Ligne 5.** Les jours **seuls** réussissent le test, avec une réponse absurde. Ils font à peine bouger le prix ($F = 0{,}2$), leurs poids $A_j$ sont minuscules, et personne ne les contredit.
+
+### Que faire en pratique ?
+
+1. **Défendre chaque instrument** par un raisonnement, avant tout test.
+2. **Donner l'estimation de chaque instrument séparément.** Le lecteur voit lui-même s'ils sont d'accord.
+3. **Choisir des instruments de nature différente.** Une distance et une loi ont peu de chances d'avoir le même défaut. Leur accord veut dire quelque chose.
+4. **Si le test rejette, chercher pourquoi.** Un contrôle oublié ? Un instrument qui agit directement ? Ne pas retirer les instruments un par un jusqu'à ce que le test soit content.
+5. **Si le test ne rejette pas, rester modeste.** Écrire « nous ne détectons pas de désaccord », et non « les instruments sont valides ».
+
+## Les limites {#sec-05-limites}
+
+1. **Le test de Hausman suppose de bons instruments.** Avec un mauvais instrument, il compare deux réponses fausses.
+2. **Les deux tests ont peu de puissance** quand les instruments sont faibles. Ils ne rejettent alors presque rien.
+3. **Un rejet de Sargan a une autre explication possible.** Si l'effet change selon les personnes, deux instruments valides peuvent donner deux réponses différentes, et toutes deux justes (chapitre 8).
+4. **Avec beaucoup d'instruments, le test se dilue.** Un mauvais instrument parmi trente passe facilement inaperçu.
+5. **Les lois en $\chi^2$ valent dans un grand échantillon.** Avec 97 jours, les limites sont approximatives.
+
+## Exercices {#sec-05-exercices}
+
+::: {#exr-hausman}
+## Application : faut-il un instrument ?
+
+Les moindres carrés donnent 0,50, avec un écart-type de 0,10. Avec un instrument, on trouve 0,80, avec un écart-type de 0,20. Calculer $H$. Conclure à 5 %. Que publier ?
+:::
+
+::: {#exr-limite}
+## Application : lire un tableau
+
+Un article a une variable endogène et quatre instruments. Il annonce $S = 9{,}5$ et conclut : « le test confirme nos instruments ». Combien y a-t-il de degrés de liberté ? L'auteur a-t-il raison ?
+:::
+
+::: {#exr-deux}
+## Application : deux instruments d'accord
+
+Pour mesurer l'effet du crédit sur la production, un étudiant utilise la distance à la banque la plus proche et la distance à la ville la plus proche. Il trouve 0,10 et 0,11, et $S = 0{,}3$. Que peut-il conclure ? Quel autre instrument proposer ?
+:::
+
+::: {#exr-poids}
+## Avancé : la formule des désaccords
+
+Deux instruments non corrélés ont $A_1 = 10$ et $A_2 = 40$. Seuls, ils donnent 2 et 1. On a $\hat u'\hat u/n = 5$. Calculer $\hat\beta$, puis $S$. Montrer que, pour deux instruments, $\hat u'P_Z\hat u = \frac{A_1A_2}{A_1 + A_2}(\hat\beta_1 - \hat\beta_2)^2$.
+:::
+
+::: {#exr-un}
+## Avancé : un seul instrument
+
+Montrer que $S = 0$ quand $\ell = 1$. Que vaut alors le test de Hausman ? Est-il encore utilisable ?
+:::
+
+## Corrigés {#sec-05-corriges}
+
+**@Exr-hausman.** $H = \frac{(0{,}80 - 0{,}50)^2}{0{,}04 - 0{,}01} = \frac{0{,}09}{0{,}03} = 3$. C'est moins que 3,84 : on ne rejette pas l'exogénéité. Mais l'écart est important, et le test hésite. On publie les deux estimations.
+
+**@Exr-limite.** Il y a $4 - 1 = 3$ degrés de liberté, et la limite est 7,81. Comme $9{,}5 > 7{,}81$, le test **rejette** : les instruments se contredisent. L'auteur a lu le test à l'envers.
+
+**@Exr-deux.** Les deux instruments sont d'accord, mais ils ont la même nature : les lieux isolés diffèrent par bien d'autres choses, comme les routes ou les marchés. Ils peuvent se tromper ensemble. Un instrument d'un autre type serait plus convaincant : une règle d'attribution du crédit, ou une réforme qui a touché certaines banques seulement.
+
+**@Exr-poids.** $\hat\beta = \frac{10 \times 2 + 40 \times 1}{50} = 1{,}2$. Alors $\hat u'P_Z\hat u = 10 \times 0{,}8^2 + 40 \times 0{,}2^2 = 6{,}4 + 1{,}6 = 8$, et $S = 8/5 = 1{,}6$. En général, $\hat\beta_1 - \hat\beta = \frac{A_2}{A_1 + A_2}(\hat\beta_1 - \hat\beta_2)$ et $\hat\beta_2 - \hat\beta = -\frac{A_1}{A_1 + A_2}(\hat\beta_1 - \hat\beta_2)$. On reporte dans (5.10) : $\frac{A_1A_2^2 + A_2A_1^2}{(A_1 + A_2)^2} = \frac{A_1A_2}{A_1 + A_2}$. Ici, $400/50 = 8$.
+
+**@Exr-un.** Avec un instrument, $z'\hat u = z'y - \hat\beta z'x = 0$ par définition de $\hat\beta = z'y/z'x$. Donc $P_Z\hat u = 0$. Le test de Hausman reste utilisable, car il compare deux estimations différentes. Mais il suppose que l'instrument unique est valide, et rien ne permet de le vérifier.
+
+## Synthèse {#sec-05-synthese}
+
+| Question | Outil | À retenir |
+|:-----|:-----|:-----|
+| $x$ est-il exogène ? | $t$ robuste de $\hat v$ | suppose de bons instruments |
+| Écart entre estimations | $H$, différence des variances | même $\hat\sigma^2$ partout |
+| Les instruments sont-ils d'accord ? | $S = nR^2$ | $\ell - 1$ degrés de liberté |
+| Test réussi | $\hat\beta_j$ proches | pas une preuve de validité |
+| Test échoué | $\hat\beta_j$ éloignés | chercher la cause |
+| À publier | les deux estimations | ne pas laisser le test choisir |
+
+: Ce qu'il faut retenir {tbl-colwidths="[32,32,36]"}
+
+Jusqu'ici, on étudiait une équation à la fois. Mais une offre et une demande forment un **système**. Le chapitre 6 les écrit ensemble : ce sont les **équations simultanées**.
