@@ -255,6 +255,39 @@
       trace();
     },
 
+    /* gain : écart-type de SUR rapporté à celui des moindres carrés, formule (7.7) */
+    gain(fig) {
+      const W = 560, H = 340, g = 48, b = 52, h0 = 34, px = t => g + t * (W - g - 20), py = y => H - b - y * (H - b - h0), svg = cadre(fig, W, H, "Écart-type de l'estimation commune, en pour cent de celui des moindres carrés, selon la corrélation des erreurs");
+      [0, 0.25, 0.5, 0.75, 1].forEach(t => { el("line", { x1: px(t), x2: px(t), y1: h0, y2: H - b, class: t ? "grille" : "axe" }, svg); txt(svg, px(t), H - b + 18, fr(t, 2), { "text-anchor": "middle" }); el("line", { x1: g, x2: W - 20, y1: py(t), y2: py(t), class: t ? "grille" : "axe" }, svg); txt(svg, g - 6, py(t) + 4, fr(100 * t, 0), { "text-anchor": "end" }); });
+      txt(svg, g + 4, 20, "écart-type (100 = moindres carrés)"); txt(svg, W - 20, H - 9, "lien entre les erreurs", { "text-anchor": "end" });
+      const c = el("path", { class: "droite" }, svg), pt = el("circle", { r: 7, class: "cible" }, svg), d = commandes(fig), f = (p, r) => p * r === 1 ? 1 : Math.sqrt((1 - p * p) / (1 - p * p * r * r)); let p = 0.73, r = 0.7;
+      curseur(d, "Lien entre les erreurs", 0, 0.99, 0.01, 0.73, 2, v => { p = v; trace(); }); curseur(d, "Lien entre les variables explicatives", 0, 1, 0.01, 0.7, 2, v => { r = v; trace(); }); const o = sortie(d);
+      function trace() {
+        let s = ""; for (let k = 0; k <= 200; k++) { const t = Math.min(0.9999, k / 200); s += (k ? "L" : "M") + px(t).toFixed(1) + " " + py(f(t, r)).toFixed(1); } c.setAttribute("d", s); const q = f(p, r), e = 100 * (1 - q); pt.setAttribute("cx", px(p)); pt.setAttribute("cy", py(q));
+        o.textContent = `L'écart-type est multiplié par ${fr(q, 2)}, soit ${fr(e, 0)}\u00a0% de moins. C'est comme avoir ${fr(1 / (q * q), 1)} fois plus d'observations. ` + (p === 0 ? "Erreurs non liées : rien à gagner." : r === 1 ? "Mêmes variables partout : rien à gagner, même si les erreurs sont très liées." : e < 10 ? "Le gain est faible." : e < 30 ? "Le gain est utile." : "Le gain est grand.");
+      }
+      trace();
+    },
+
+    /* klein : effet d'une dépense publique plus élevée de 1 dans le modèle (7.11)-(7.12) ; coefficients produits par ensemble.py */
+    klein(fig) {
+      const W = 560, H = 350, g = 40, b = 52, h0 = 34, n = 20, lo = -9, hi = 9, px = t => g + t / 20.5 * (W - g - 14), py = y => H - b - (y - lo) / (hi - lo) * (H - b - h0), svg = cadre(fig, W, H, "Effet année par année d'une dépense publique plus élevée de 1 sur la production");
+      for (let k = 0; k <= 20; k += 5) { el("line", { x1: px(k), x2: px(k), y1: h0, y2: H - b, class: k ? "grille" : "axe" }, svg); if (k) txt(svg, px(k), H - b + 18, fr(k, 0), { "text-anchor": "middle" }); }
+      for (let k = lo; k <= hi; k += 3) { el("line", { x1: g, x2: W - 14, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, g - 6, py(k) + 4, fr(k, 0), { "text-anchor": "end" }); }
+      txt(svg, g + 4, 20, "production supplémentaire"); txt(svg, W - 14, H - 9, "année", { "text-anchor": "end" });
+      const zone = el("rect", { x: px(0.5), y: py(0) - 3, height: 6, class: "aire" }, svg), M = el("path", { class: "reference" }, svg), T = el("path", { class: "droite" }, svg), pt = el("circle", { r: 7, class: "cible" }, svg), d = commandes(fig);
+      const B = { m: [0.192934, 0.089885, 0.796219, 0.479636, 0.333039, -0.111795, 0.439477, 0.14609, 0.130245], t: [0.12489, 0.163144, 0.790081, -0.013079, 0.755724, -0.194848, 0.400492, 0.181291, 0.149674] };
+      function effets(c, D) { // Y = [a2 P + b2 P + b3 K + G + (a3 - a1 - b1) c2 Y₋₁] / [1 - a1 - b1 - (a3 - a1 - b1) c1]
+        let P = 0, Y = 0, K = 0; const R = [], e = c[0] + c[3], h = c[2] - e; for (let i = 0; i < n; i++) { const y = ((c[1] + c[4]) * P + c[5] * K + (i < D ? 1 : 0) + h * c[7] * Y) / (1 - e - h * c[6]), w = c[6] * y + c[7] * Y, p = y - w; K += c[3] * p + c[4] * P + c[5] * K; P = p; Y = y; R.push(y); } return R;
+      }
+      const ch = R => R.map((v, i) => (i ? "L" : "M") + px(i + 1).toFixed(1) + " " + py(v).toFixed(1)).join(""); let D = 20; curseur(d, "Durée de la dépense, en années (20 = permanente)", 1, 20, 1, 20, 0, v => { D = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const m = effets(B.m, D), t = effets(B.t, D), i = t.indexOf(Math.max(...t)), j = m.indexOf(Math.max(...m)), S = R => R.reduce((s, v) => s + v, 0), a = k => k ? `l'année ${k + 1}` : "la première année"; M.setAttribute("d", ch(m)); T.setAttribute("d", ch(t)); pt.setAttribute("cx", px(i + 1)); pt.setAttribute("cy", py(t[i])); zone.setAttribute("width", px(D + 0.5) - px(0.5) > W - 14 - px(0.5) ? W - 14 - px(0.5) : px(D + 0.5) - px(0.5));
+        o.textContent = `Triples moindres carrés : ${fr(t[0], 2)} la première année, au plus ${fr(t[i], 2)} ${a(i)}. Les moindres carrés annoncent ${fr(m[0], 2)}, puis au plus ${fr(m[j], 2)} ${a(j)}. ` + (D < 20 ? `Sur vingt ans, la production augmente en tout de ${fr(S(t), 1)} pour ${fr(D, 0)} dépensé${D > 1 ? "s" : ""}.` : "L'effet monte, puis redescend : le capital accumulé freine l'investissement.");
+      }
+      trace();
+    },
+
     /* taxe : partage d'une taxe ou d'une subvention, formules (6.8) */
     taxe(fig) {
       const W = 560, H = 370, g = 48, b = 50, h0 = 34, A = 36, px = v => g + (v + A) / (2 * A) * (W - g - 16), py = v => H - b - (v + A) / (2 * A) * (H - b - h0), svg = cadre(fig, W, H, "Offre et demande avant et après une taxe, variations en pour cent");

@@ -851,9 +851,7 @@ b = \operatorname{signe}(a)\,\max(|a| - \lambda,\ 0) .
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="cadre-code">
-<div class="etiquette">
-R : selection.R
-</div>
+<details class="repli" open=""><summary class="etiquette">R : selection.R</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Sélection de modèles et inférence après sélection, équations (8.1) à (8.9), R de base</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/croissance.csv"</span>); y <span class="ot">&lt;-</span> d<span class="sc">$</span>croissance; x <span class="ot">&lt;-</span> d<span class="sc">$</span>pib65</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>W <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(d[, <span class="sc">-</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)]); n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(W); p <span class="ot">&lt;-</span> <span class="fu">ncol</span>(W)</span>
@@ -916,9 +914,8 @@ R : selection.R
 <span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>         <span class="at">p_min =</span> P[<span class="dv">1</span>], <span class="at">p_brut =</span> <span class="fu">sum</span>(P <span class="sc">&lt;</span> <span class="fl">0.05</span>), <span class="at">bonferroni =</span> <span class="fu">sum</span>(P <span class="sc">&lt;=</span> <span class="fl">0.05</span> <span class="sc">/</span> p), <span class="at">holm =</span> holm, <span class="at">bh =</span> bh,</span>
 <span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>         <span class="at">bruit_meilleure =</span> f[<span class="dv">1</span>] <span class="sc">/</span> <span class="dv">500</span>, <span class="at">bruit_bic =</span> f[<span class="dv">2</span>] <span class="sc">/</span> <span class="dv">500</span>, <span class="at">bruit_taille =</span> f[<span class="dv">3</span>] <span class="sc">/</span> <span class="dv">500</span>, <span class="at">bruit_moitie =</span> f[<span class="dv">4</span>] <span class="sc">/</span> <span class="dv">500</span>)</span>
 <span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">names</span>(res), res), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie R
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie R (21 lignes)</summary>
 <pre class="sortie"><code>court            0.001316712613
 court_hc3        0.005416047663
 tout             -0.009377988785
@@ -940,13 +937,12 @@ bruit_meilleure  0.648
 bruit_bic        0.53
 bruit_taille     0.826
 bruit_moitie     0.032</code></pre>
+</details>
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <div class="cadre-code">
-<div class="etiquette">
-Python : selection.py
-</div>
+<details class="repli" open=""><summary class="etiquette">Python : selection.py</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Sélection de modèles et inférence après sélection, équations (8.1) à (8.9), NumPy</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1020,9 +1016,8 @@ Python : selection.py
 <span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>       <span class="st">"bruit_meilleure"</span>: f[<span class="dv">0</span>] <span class="op">/</span> <span class="dv">500</span>, <span class="st">"bruit_bic"</span>: f[<span class="dv">1</span>] <span class="op">/</span> <span class="dv">500</span>, <span class="st">"bruit_taille"</span>: f[<span class="dv">2</span>] <span class="op">/</span> <span class="dv">500</span>, <span class="st">"bruit_moitie"</span>: f[<span class="dv">3</span>] <span class="op">/</span> <span class="dv">500</span>}</span>
 <span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, val <span class="kw">in</span> res.items():</span>
 <span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:&lt;16}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie Python
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Python (21 lignes)</summary>
 <pre class="sortie"><code>court            0.001316712613
 court_hc3        0.005416047663
 tout             -0.009377988693
@@ -1044,13 +1039,12 @@ bruit_meilleure  0.648
 bruit_bic        0.53
 bruit_taille     0.826
 bruit_moitie     0.032</code></pre>
+</details>
 </div>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
 <div class="cadre-code">
-<div class="etiquette">
-Julia : selection.jl
-</div>
+<details class="repli" open=""><summary class="etiquette">Julia : selection.jl</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Sélection de modèles et inférence après sélection, équations (8.1) à (8.9), bibliothèque standard</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">Statistics</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1123,9 +1117,8 @@ Julia : selection.jl
 <span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>for (nom, val) <span class="kw">in</span> res</span>
 <span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@printf</span>(<span class="st">"%-16s %.10g</span><span class="sc">\n</span><span class="st">"</span>, nom, val)</span>
 <span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="etiquette etq-sortie">
-Sortie Julia
-</div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Julia (21 lignes)</summary>
 <pre class="sortie"><code>court            0.001316712613
 court_hc3        0.005416047663
 tout             -0.009377988742
@@ -1147,6 +1140,7 @@ bruit_meilleure  0.648
 bruit_bic        0.53
 bruit_taille     0.826
 bruit_moitie     0.032</code></pre>
+</details>
 </div>
 </div>
 </div>
