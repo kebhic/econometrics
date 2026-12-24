@@ -475,6 +475,7 @@ window.Quarto = {
   <li><a href="#fiche-03" id="toc-fiche-03" class="nav-link" data-scroll-target="#fiche-03">3. Modèles ARMA</a></li>
   <li><a href="#fiche-04" id="toc-fiche-04" class="nav-link" data-scroll-target="#fiche-04">4. ARIMA et SARIMA</a></li>
   <li><a href="#fiche-05" id="toc-fiche-05" class="nav-link" data-scroll-target="#fiche-05">5. Racines unitaires et tests ADF, PP, KPSS</a></li>
+  <li><a href="#fiche-06" id="toc-fiche-06" class="nav-link" data-scroll-target="#fiche-06">6. Ruptures structurelles et racines unitaires</a></li>
   </ul>
 </nav>
     </div>
@@ -641,6 +642,53 @@ y_t = c + \sum_{i=1}^{p}\varphi_iy_{t-i} + \varepsilon_t + \sum_{j=1}^{q}\theta_
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Mettre <span class="math inline">\(y_t = 1{,}2\,y_{t-1} - 0{,}3\,y_{t-2} + \varepsilon_t\)</span> sous la forme du test. Y a-t-il une racine unitaire ?</p>
 <p><strong>Réponse.</strong> <span class="math inline">\(\rho = 1{,}2 - 0{,}3 - 1 = -0{,}1\)</span> et <span class="insecable"><span class="math inline">\(\beta_1 = 0{,}3\)</span>.</span> Non, mais la force de rappel est faible.</p>
+</div>
+</section>
+<section id="fiche-06" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-06">6. Ruptures structurelles et racines unitaires</h2>
+<p><strong>La question.</strong> Quand la moyenne d’une série a-t-elle changé ?</p>
+<p><strong>L’idée.</strong> On coupe la série à chaque date possible, et l’on garde la meilleure coupure. Mais le hasard aussi a une meilleure date&nbsp;: il faut un seuil plus élevé.</p>
+<p><span class="math display">\[
+F(k) = \frac{\text{SCR}_0 - \text{SCR}_1(k)}{\text{SCR}_1(k)/(n - 2)} \qquad\qquad \text{SCR}_0 - \text{SCR}_1(k) = \frac{k(n - k)}{n}(\bar y_1 - \bar y_2)^2
+\]</span></p>
+<div class="defile"><table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situation</th>
+<th style="text-align: left;">Statistique</th>
+<th style="text-align: right;">Seuil à 5&nbsp;%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">date connue d’avance</td>
+<td style="text-align: left;"><span class="math inline">\(F(k)\)</span></td>
+<td style="text-align: right;">3,84</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">date cherchée, 15&nbsp;% écartés</td>
+<td style="text-align: left;">plus grand <span class="math inline">\(F\)</span></td>
+<td style="text-align: right;">8,36</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">racine unitaire avec rupture</td>
+<td style="text-align: left;">Zivot et Andrews</td>
+<td style="text-align: right;"><span class="math inline">\(-5{,}11\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Calculer <span class="math inline">\(F\)</span> pour une coupure donnée.</li>
+<li>Choisir le seuil selon la façon dont la date a été obtenue.</li>
+<li>Donner une marge autour de la date.</li>
+</ul>
+<p><strong>L’exemple.</strong> Croissance de M2 en Algérie&nbsp;: 1,15&nbsp;% par mois, puis 0,61&nbsp;%. Plus grand <span class="insecable"><span class="math inline">\(F\)</span>&nbsp;:</span> 13,97, en avril 2012. Mais 90&nbsp;% des dates simulées vont de 2007 à 2015.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> La rupture reste-t-elle avec une variance par régime ? Est-elle loin des bords ?</p>
+<p><strong>Le piège.</strong> Prendre une date pour une cause. Et croire qu’un échantillon plus long donnera une date plus précise.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> Série 1, 3, 5, 7. Calculer <span class="math inline">\(F\)</span> pour une coupure au milieu.</p>
+<p><strong>Réponse.</strong> Moyennes 2 et 6, <span class="insecable"><span class="math inline">\(\text{SCR}_1 = 4\)</span>,</span> baisse <span class="insecable"><span class="math inline">\(\frac{2 \times 2}{4} \times 16 = 16\)</span>,</span> <span class="insecable"><span class="math inline">\(F = 16/(4/2) = 8\)</span>.</span> C’est pourtant une droite&nbsp;: une tendance oubliée imite une rupture.</p>
 </div>
 
 
