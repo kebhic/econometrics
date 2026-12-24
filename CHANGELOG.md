@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.34.0, 25 décembre 2026
+
+- **Ouverture du volume E-STA, « Panels statiques ».**
+- E-STA, chapitre 1, « Structure et décomposition de la variance » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision, sur 144 pays de 1990 à 2019.
+- Figures interactives « L'anatomie d'une variable » et « Une relation, quatre comparaisons ».
+- Site : page « Comparer des pays », avec une adresse à partager pour chaque graphique.
+- Données : les fichiers de 2019 tirés de la Penn World Table ont été comparés ligne à ligne avec la source ; aucune différence.
+
 ## 0.33.0, 24 décembre 2026
 
 - **Le volume F-UNI, « Séries temporelles univariées », est complet en première version : huit chapitres.**

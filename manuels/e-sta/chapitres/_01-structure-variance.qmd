@@ -1,0 +1,360 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- lire un tableau de données de panel, équilibré ou non ;
+- partager la variance entre les individus, les années et le reste ;
+- dire combien d'observations un panel contient vraiment ;
+- expliquer pourquoi deux comparaisons donnent parfois deux signes contraires.
+:::
+
+## Le problème économique {#sec-01-probleme}
+
+Prenons deux personnes. La première est née dans un pays pauvre, la seconde dans un pays riche. Prenons-en deux autres : elles vivent dans le même pays, mais à trente ans d'écart. **Dans quel cas la différence de niveau de vie est-elle la plus grande ?**
+
+On a le revenu par habitant de 144 pays, chaque année de 1990 à 2019. En trente ans, le revenu de l'Algérie est passé de 9 700 à 11 800 dollars. Les années comptent donc. Mais les pays comptent-ils plus que les années ? Et de combien ?
+
+Avec une seule année, on ne voit que des différences entre pays. Avec un seul pays, on ne voit que des années. **Il faut les deux à la fois** : c'est un **panel** (*panel data*), où l'on suit les mêmes individus à plusieurs dates.
+
+Ce premier chapitre n'estime encore aucun effet. Il apprend à regarder. C'est utile, car un panel contient plusieurs comparaisons à la fois, et elles peuvent se contredire.
+
+## Le modèle {#sec-01-modele}
+
+L'observation $y_{it}$ concerne l'**individu** $i$ (un pays, une entreprise, une wilaya) à la **date** $t$. On a $N$ individus et $T$ dates. On écrit
+
+$$
+y_{it} = \mu + \alpha_i + \lambda_t + u_{it} , \qquad i = 1, \dots, N , \quad t = 1, \dots, T .
+\tag{1.1}
+$$
+
+Chaque terme a un sens :
+
+- $\alpha_i$ est propre au pays et ne change pas : sa géographie, son histoire ;
+- $\lambda_t$ est commun à tous les pays une année donnée : une crise mondiale ;
+- $u_{it}$ est le reste : ce qui arrive à un pays, une année.
+
+**Le tableau.** On range un panel en **format long** : une ligne par pays et par année, avec une colonne pour le code du pays et une colonne pour l'année. Ici, $144 \times 30 = 4\,320$ lignes. Si chaque individu a toutes ses dates, le panel est **équilibré** (*balanced*). Sinon, il est non équilibré, et il faut se demander pourquoi des lignes manquent : une entreprise qui disparaît du fichier a peut-être fait faillite.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $N,\ T$ | nombre d'individus ; nombre de dates |
+| $\bar y_{i\cdot}$ | moyenne de l'individu $i$ sur ses dates |
+| $\bar y_{\cdot t}$ | moyenne de la date $t$ sur tous les individus |
+| $\bar y$ | moyenne générale |
+| $\alpha_i,\ \lambda_t$ | effet de l'individu ; effet de la date |
+| $\rho$ | corrélation entre deux dates d'un même individu |
+| $\theta$ | part de la variance de $x$ située entre les individus |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-01-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| mêmes individus à chaque date | sinon, ce sont des coupes répétées, pas un panel |
+| panel équilibré | les trois parts s'additionnent exactement |
+| même définition partout, tout le temps | sinon, on mesure un changement de méthode |
+
+: Ce que l'on suppose {tbl-colwidths="[42,58]"}
+
+Pour décrire, on ne suppose rien sur $u_{it}$. Pour les formules (1.8) à (1.10), on suppose que $\alpha_i$ et $u_{it}$ sont des tirages indépendants, de variances $\sigma_\alpha^2$ et $\sigma_u^2$, et qu'il n'y a pas d'effet d'année.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## La méthode {#sec-01-methode}
+
+### Entre les individus, ou à l'intérieur
+
+::: {#prp-partage}
+## Le partage de la variance
+
+La somme des carrés se partage en deux :
+
+$$
+\underbrace{\sum_{i,t}(y_{it} - \bar y)^2}_{\text{totale}} = \underbrace{T\sum_i(\bar y_{i\cdot} - \bar y)^2}_{\text{inter (between)}} + \underbrace{\sum_{i,t}(y_{it} - \bar y_{i\cdot})^2}_{\text{intra (within)}} .
+\tag{1.2}
+$$
+
+Si le panel est équilibré, la partie intra se partage encore :
+
+$$
+\sum_{i,t}(y_{it} - \bar y_{i\cdot})^2 = N\sum_t(\bar y_{\cdot t} - \bar y)^2 + \sum_{i,t}(y_{it} - \bar y_{i\cdot} - \bar y_{\cdot t} + \bar y)^2 .
+\tag{1.3}
+$$
+:::
+
+::: {.proof}
+On écrit $y_{it} - \bar y = (\bar y_{i\cdot} - \bar y) + (y_{it} - \bar y_{i\cdot})$, et l'on élève au carré. Le double produit est $2\sum_i(\bar y_{i\cdot} - \bar y)\sum_t(y_{it} - \bar y_{i\cdot})$. La dernière somme est nulle, car c'est une somme d'écarts à une moyenne. Pour (1.3), on retire de même la moyenne de chaque date. Dans un panel équilibré, les deux sortes d'écarts sont orthogonales : $\sum_{i,t}(\bar y_{i\cdot} - \bar y)(\bar y_{\cdot t} - \bar y) = \sum_i(\bar y_{i\cdot} - \bar y) \times \sum_t(\bar y_{\cdot t} - \bar y) = 0$.
+:::
+
+L'**inter** compare les pays entre eux. L'**intra** compare chaque pays à lui-même. C'est la distinction la plus importante du volume.
+
+### La même chose avec des matrices
+
+Rangeons les observations individu par individu dans un vecteur $y$ de taille $NT$. Soit $D$ la matrice des indicatrices d'individus, et $\iota_T$ la colonne de $T$ fois le nombre 1. Pour $N = 2$ et $T = 3$ :
+
+$$
+D = \begin{pmatrix} 1 & 0 \\ 1 & 0 \\ 1 & 0 \\ 0 & 1 \\ 0 & 1 \\ 0 & 1 \end{pmatrix} , \qquad
+P = D(D'D)^{-1}D' = \frac13\begin{pmatrix} \iota_3\iota_3' & 0 \\ 0 & \iota_3\iota_3' \end{pmatrix} , \qquad Q = I - P .
+\tag{1.4}
+$$
+
+$Py$ remplace chaque valeur par la moyenne de son individu. $Qy$ donne les écarts à cette moyenne. Ce sont deux projections orthogonales (D-REG, chapitre 2) : $PQ = 0$. L'égalité (1.2) est le théorème de Pythagore.
+
+### Une pente, trois comparaisons
+
+Prenons maintenant deux variables. On peut calculer la pente de $y$ sur $x$ de trois façons : avec toutes les observations, avec les moyennes des pays, ou avec les écarts à ces moyennes.
+
+::: {#prp-pentes}
+## La pente totale est une moyenne
+
+Soit $\theta$ la part inter de la variance de $x$. Alors
+
+$$
+b_{\text{totale}} = \theta\,b_{\text{inter}} + (1 - \theta)\,b_{\text{intra}} ,
+\tag{1.5}
+$$
+
+$$
+\text{avec} \quad b_{\text{inter}} = \frac{\sum_i(\bar x_{i\cdot} - \bar x)(\bar y_{i\cdot} - \bar y)}{\sum_i(\bar x_{i\cdot} - \bar x)^2} , \qquad b_{\text{intra}} = \frac{\sum_{i,t}(x_{it} - \bar x_{i\cdot})(y_{it} - \bar y_{i\cdot})}{\sum_{i,t}(x_{it} - \bar x_{i\cdot})^2} .
+\tag{1.6}
+$$
+:::
+
+::: {.proof}
+Le partage (1.2) vaut aussi pour les produits : $S_{xy} = S_{xy}^{\text{inter}} + S_{xy}^{\text{intra}}$, avec la même démonstration. On divise par $S_{xx}$ :
+$b_{\text{totale}} = \frac{S_{xx}^{\text{inter}}}{S_{xx}}\,\frac{S_{xy}^{\text{inter}}}{S_{xx}^{\text{inter}}} + \frac{S_{xx}^{\text{intra}}}{S_{xx}}\,\frac{S_{xy}^{\text{intra}}}{S_{xx}^{\text{intra}}}$.
+:::
+
+Quand presque toute la variance de $x$ est inter, la pente totale est presque la pente inter. **Le grand nombre de lignes cache alors une simple comparaison entre pays.**
+
+### Un peu d'inter vient du hasard
+
+Une moyenne de $T$ dates garde un peu du bruit de ces dates :
+
+$$
+\operatorname{Var}(\bar y_{i\cdot}) = \sigma_\alpha^2 + \frac{\sigma_u^2}{T} .
+\tag{1.7}
+$$
+
+Même si tous les pays étaient semblables ($\sigma_\alpha^2 = 0$), la part inter serait en moyenne $\frac{N - 1}{NT - 1}$, soit environ $1/T$. Avec deux dates, c'est **la moitié**. On corrige avec les carrés moyens :
+
+$$
+B = \frac{T\sum_i(\bar y_{i\cdot} - \bar y)^2}{N - 1} , \qquad W = \frac{\sum_{i,t}(y_{it} - \bar y_{i\cdot})^2}{N(T - 1)} , \qquad \hat\rho = \frac{\hat\sigma_\alpha^2}{\hat\sigma_\alpha^2 + W} , \qquad \hat\sigma_\alpha^2 = \frac{B - W}{T} .
+\tag{1.8}
+$$
+
+Le nombre $\rho$ est la corrélation entre deux dates d'un même individu (*intraclass correlation*). Pour tester si tous les individus ont la même moyenne, on calcule
+
+$$
+F = \frac BW , \quad \text{comparé à une loi de Fisher à } N - 1 \text{ et } N(T - 1) \text{ degrés de liberté}.
+\tag{1.9}
+$$
+
+### Combien d'observations, vraiment ?
+
+Trente années d'un même pays se ressemblent. Elles n'apportent pas trente informations sur le revenu moyen des pays. Comme pour les grappes (D-DIA, chapitre 5), le nombre d'observations utiles est
+
+$$
+n_u = \frac{NT}{1 + (T - 1)\rho} .
+\tag{1.10}
+$$
+
+Si $\rho = 0$, chaque ligne compte : $n_u = NT$. Si $\rho = 1$, seuls les individus comptent : $n_u = N$.
+
+## Le calcul à la main {#sec-01-main}
+
+Deux pays, trois années.
+
+| Pays | Année | Variable $x$ | Variable $y$ |
+|:--|--:|--:|--:|
+| A | 1 | 1 | 6 |
+| A | 2 | 2 | 5 |
+| A | 3 | 3 | 4 |
+| B | 1 | 5 | 10 |
+| B | 2 | 6 | 9 |
+| B | 3 | 7 | 8 |
+
+: Un très petit panel {tbl-colwidths="[25,25,25,25]"}
+
+**Étape 1. Les moyennes.** Pays A : $\bar x = 2$ et $\bar y = 5$. Pays B : $\bar x = 6$ et $\bar y = 9$. En général : 4 et 7.
+
+**Étape 2. La variance de $y$.** Inter : $3 \times (2^2 + 2^2) = 24$. Intra : $(1 + 0 + 1) + (1 + 0 + 1) = 4$. Total : 28. La part inter est $24/28 = 86$ %.
+
+**Étape 3. Les trois pentes.**
+
+$$
+b_{\text{inter}} = \frac{9 - 5}{6 - 2} = +1 , \qquad b_{\text{intra}} = \frac{(-1)(1) + 0 + (1)(-1) + (-1)(1) + 0 + (1)(-1)}{4} = -1 .
+$$
+
+Pour $x$ aussi, $\theta = 24/28$. Donc
+
+$$
+b_{\text{totale}} = \frac{24}{28} \times 1 + \frac{4}{28} \times (-1) = \frac{20}{28} = 0{,}71 .
+$$
+
+**Dans chaque pays, $y$ baisse quand $x$ monte. Entre les pays, c'est le contraire.** La pente totale est positive. Elle ne décrit pourtant aucun pays.
+
+## La vérification dans trois langages {#sec-01-codes}
+
+Le programme refait ce calcul. Puis il partage la variance de trois variables, calcule les pentes de deux relations, et mesure l'inter produit par le seul hasard.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="variance.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="variance.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="variance.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-01-interpretation}
+
+### Le pays ou l'année ?
+
+| Part de la variance | Revenu par habitant | Taux d'investissement | Niveau des prix |
+|:------|--:|--:|--:|
+| entre les pays | **92 %** | 54 % | 70 % |
+| entre les années | 4 % | 3 % | 13 % |
+| le reste | 4 % | **42 %** | 17 % |
+
+: Trois variables, trois anatomies ; revenu et prix en logarithme {tbl-colwidths="[31,23,24,22]"}
+
+**Le revenu.** Neuf dixièmes de la variance séparent les pays. L'année ne compte que pour 4 %. La réponse à la première question est nette : **le lieu de naissance pèse bien plus que la date.**
+
+**L'investissement.** Presque la moitié de la variance est propre à un pays et à une année. Un pays peut investir beaucoup pendant dix ans, puis s'arrêter.
+
+**Les prix.** Les années pèsent davantage : 13 %. Ces prix sont mesurés en dollars. Quand le dollar monte, tous les pays paraissent moins chers en même temps.
+
+Chacune de ces variables demandera une méthode différente. Un estimateur qui n'utilise que l'intra jette 92 % de la variance du revenu, mais seulement 54 % de celle de l'investissement.
+
+![À gauche : le partage de la variance pour trois variables. À droite : chaque point gris est la moyenne d'un pays ; chaque trait est l'histoire d'un pays, de 1990 à 2019.](../../commun/figures/variance){#fig-variance fig-alt="À gauche, trois barres empilées : revenu, 92 pour cent entre les pays ; investissement, 54 ; prix, 70. À droite, un nuage de points gris sans pente nette, avec sept traits colorés qui montent presque tous vers la droite : dans chaque pays, la population et le revenu augmentent ensemble." width=100%}
+
+### 4 320 lignes, 157 observations
+
+Pour le revenu, $\hat\rho = 0{,}92$ : deux années d'un même pays se ressemblent beaucoup. La formule (1.10) donne $n_u = 157$. **Le tableau a 4 320 lignes, mais il n'apprend guère plus, sur le revenu moyen des pays, que 157 pays observés une seule fois.** Pour l'investissement, on trouve 264.
+
+### Les pays se rapprochent-ils ?
+
+On peut aussi suivre la dispersion entre pays, année par année.
+
+| Année | 1990 | 1995 | 2000 | 2005 | 2010 | 2015 | 2019 |
+|:-----|--:|--:|--:|--:|--:|--:|--:|
+| écart-type | 1,19 | 1,25 | 1,28 | 1,27 | 1,23 | 1,19 | 1,24 |
+
+: Dispersion du logarithme du revenu entre 144 pays {tbl-colwidths="[23,11,11,11,11,11,11,11]"}
+
+La dispersion a monté jusqu'en 2000, puis un peu baissé. En trente ans, les pays ne se sont pas rapprochés. Mais ici, chaque pays compte autant : le Luxembourg pèse comme la Chine. Si chaque **habitant** compte autant, la part inter du revenu tombe à 83 %, car la Chine et l'Inde ont beaucoup changé : sans elles, elle est de 90 %.
+
+### Une question, trois réponses
+
+Un pays plus peuplé est-il plus pauvre ? On régresse le revenu sur la population, en logarithmes.
+
+| Comparaison | Pente | Ce qu'elle dit |
+|:-----|--:|:------|
+| totale | $-0{,}14$ | presque la même chose que l'inter |
+| entre les pays | $-0{,}15$ | un pays 10 % plus peuplé est 1,5 % plus pauvre |
+| dans chaque pays | $\mathbf{+1{,}07}$ | quand la population augmente de 10 %, le revenu augmente de 10,8 % |
+| dans chaque pays, sans les années | $-0{,}02$ | presque rien |
+
+: Population et revenu par habitant {tbl-colwidths="[30,14,56]"}
+
+La pente dans chaque pays est grande et positive. Est-ce un effet de la population ? Non. Dans plus de huit pays sur dix, la population **et** le revenu ont augmenté entre 1990 et 2019. Quand on retire aussi ce qui est commun à toutes les années, la pente disparaît.
+
+**Aucune de ces pentes n'est « la bonne » par nature.** Chacune répond à une question différente, et aucune n'est ici un effet causal.
+
+### Un autre exemple : les pays riches sont-ils plus chers ?
+
+Entre les pays, oui : la pente du niveau des prix sur le revenu est $+0{,}26$. Dans chaque pays, elle est $+0{,}21$. Mais, sans les années, elle devient **négative** : $-0{,}34$. Le Venezuela, où les prix mesurés explosent après 2015, n'explique pas tout : sans lui, on trouve encore $-0{,}23$.
+
+Il y a une raison de se méfier. Le revenu réel est obtenu en **divisant** par les prix. Une erreur sur les prix d'une année fait donc baisser le revenu cette année-là. Elle crée une pente négative à elle seule. L'intra est plus sensible que l'inter à ces erreurs, car elles s'effacent dans une moyenne de trente ans.
+
+### Que faire en pratique ?
+
+1. **Vérifier la clé** : un pays et une année ne donnent qu'une ligne.
+2. **Compter les trous**, et chercher pourquoi ils existent.
+3. **Partager la variance** de chaque variable, avant toute régression.
+4. **Tracer les deux nuages** : les moyennes, puis les écarts.
+5. **Dire quelle comparaison on fait** : entre individus, dans chaque individu, ou les deux.
+
+## Les limites {#sec-01-limites}
+
+1. **Les 144 pays ne sont pas tirés au hasard.** Ce sont ceux qui ont toutes leurs données de 1990 à 2019. Des pays en guerre ou très petits manquent.
+2. **Le revenu est mesuré en parité de pouvoir d'achat** [@feenstra2015]. Pour les pays pauvres surtout, la marge d'erreur est grande.
+3. **L'égalité (1.3) demande un panel équilibré.** Sinon, les moyennes des pays et des années se mélangent, et l'ordre du partage compte.
+4. **L'inter contient tout ce qui distingue les pays**, y compris ce que l'on ne voit pas. C'est le problème des chapitres 2 et 3.
+5. **La formule (1.10) suppose la même corrélation entre toutes les dates.** Deux années voisines se ressemblent pourtant davantage que deux années éloignées (chapitre 6).
+6. **Un partage de variance n'est pas une explication.** Dire que 92 % sont entre les pays ne dit pas pourquoi.
+
+## Exercices {#sec-01-exercices}
+
+::: {#exr-trous}
+## Application : compter les trous
+
+Un fichier contient les 48 wilayas pendant 10 ans, avec 462 lignes. Le panel est-il équilibré ? Combien de lignes manquent ? L'égalité (1.2) reste-t-elle vraie ? Et (1.3) ?
+:::
+
+::: {#exr-partager}
+## Application : partager une variance
+
+Pays A : 2, puis 4. Pays B : 8, puis 10. Calculer les parts entre pays, entre années, et le reste.
+:::
+
+::: {#exr-signe-pente}
+## Application : quand le signe change
+
+Pour une variable, $b_{\text{inter}} = -0{,}2$ et $b_{\text{intra}} = 1$. Calculer la pente totale si $\theta = 0{,}9$. Pour quelle valeur de $\theta$ la pente totale est-elle nulle ?
+:::
+
+::: {#exr-rho}
+## Avancé : de $F$ à $\rho$
+
+Montrer que $\hat\rho = \frac{F - 1}{F - 1 + T}$. Avec $N = 50$, $T = 5$ et $F = 6$, calculer $\hat\rho$ et le nombre d'observations utiles.
+:::
+
+::: {#exr-projections}
+## Avancé : deux projections
+
+Avec les matrices de (1.4), vérifier que $P^2 = P$, $PQ = 0$, et que la trace de $Q$ est $N(T - 1)$. À quoi sert ce dernier nombre ?
+:::
+
+## Corrigés {#sec-01-corriges}
+
+**@Exr-trous.** Un panel équilibré aurait $48 \times 10 = 480$ lignes : il en manque 18. (1.2) reste vraie, si l'on remplace $T\sum_i$ par $\sum_iT_i$, où $T_i$ est le nombre de dates de la wilaya $i$. (1.3) n'est plus exacte.
+
+**@Exr-partager.** Moyenne générale : 6. Somme totale : $16 + 4 + 4 + 16 = 40$. Moyennes des pays : 3 et 9, donc inter : $2 \times (9 + 9) = 36$, soit 90 %. Moyennes des années : 5 et 7, donc $2 \times (1 + 1) = 4$, soit 10 %. Il ne reste rien : les deux pays ont exactement la même évolution.
+
+**@Exr-signe-pente.** $0{,}9 \times (-0{,}2) + 0{,}1 \times 1 = -0{,}08$. La pente totale est nulle si $-0{,}2\,\theta + 1 - \theta = 0$, donc $\theta = 1/1{,}2 = 0{,}83$. Un seul chiffre, « pente nulle », peut cacher deux relations fortes et opposées.
+
+**@Exr-rho.** On divise le haut et le bas de $\hat\rho = \frac{(B - W)/T}{(B - W)/T + W}$ par $W/T$ : $\frac{F - 1}{F - 1 + T}$. Ici, $\hat\rho = 5/10 = 0{,}5$ et $n_u = \frac{250}{1 + 4 \times 0{,}5} = 83$.
+
+**@Exr-projections.** $P^2 = D(D'D)^{-1}D'D(D'D)^{-1}D' = P$. $PQ = P - P^2 = 0$. La trace de $P$ est celle de $(D'D)^{-1}D'D = I_N$, soit $N$. Donc la trace de $Q$ est $NT - N = N(T - 1)$ : c'est le nombre de degrés de liberté de l'intra, celui qui divise dans $W$.
+
+## Synthèse {#sec-01-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Panel | $y_{it} = \mu + \alpha_i + \lambda_t + u_{it}$ | mêmes individus, plusieurs dates |
+| Inter et intra | (1.2) | entre individus ; dans chaque individu |
+| Pente totale | $\theta b_{\text{inter}} + (1 - \theta)b_{\text{intra}}$ | un mélange de deux comparaisons |
+| Hasard | part inter $\approx 1/T$ | corriger avec (1.8) |
+| Observations utiles | $NT/(1 + (T - 1)\rho)$ | 157, et non 4 320 |
+| Revenu par habitant | 92 % entre les pays | le pays pèse plus que l'année |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,38,36]"}
+
+On sait maintenant où se trouve la variance. Que se passe-t-il si l'on ignore tout cela, et que l'on fait une régression ordinaire sur toutes les lignes ? C'est le sujet du chapitre 2, **« Moindres carrés empilés »**.

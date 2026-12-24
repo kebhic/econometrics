@@ -148,6 +148,8 @@ LEG = {
     "annee": "L'ordinateur ne connaît que les prix. Déplacez la longueur de l'année, puis demandez la meilleure. Zone grise : trop proche de 12 mois.",
     "reservoir": "Trait épais : l'eau livrée chaque année. Baissez la taille du réservoir : à partir de quelle taille manque-t-il de l'eau ? Puis livrez 85 au lieu de 92.",
     "fraction": "Trait épais : mémoire longue. Trait fin : AR(1). Les deux se ressemblent au début, puis se séparent.",
+    "anatomie": "Comparez les quatre variables. Puis raccourcissez la période : que devient la part des années ? Le revenu et les prix sont en logarithme.",
+    "comparaisons": "Même tableau, quatre comparaisons. Pour quelle relation le signe change-t-il ? Quelques points extrêmes sortent du cadre ; ils comptent dans la pente.",
     "types": "Recopiez quatre nombres d'une étude dont l'instrument et le traitement valent 0 ou 1. Au départ, le troisième enfant et les semaines de travail des mères. Le calcul suppose qu'il n'y a pas de rebelles.",
     "rebelles": "Les parts et les effets sont inventés : dans une vraie étude, on ne voit pas les rebelles. Donnez aux deux groupes un effet positif, puis augmentez la part des rebelles : l'instrument peut trouver zéro, ou un effet négatif.",
     "gain": "La courbe suit la formule du chapitre, pour deux équations avec une variable explicative chacune. Au départ, les valeurs des deux entreprises. Portez à 1 le lien entre les variables explicatives : le gain disparaît, même quand les erreurs sont très liées.",
@@ -182,7 +184,7 @@ LEG = {
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "choc": "F-UNI-INT-06", "attente": "F-UNI-INT-07", "saison": "F-UNI-INT-08", "ramadan": "F-UNI-INT-09", "puissance": "F-UNI-INT-10", "verdict": "F-UNI-INT-11", "rupture": "F-UNI-INT-12", "saut": "F-UNI-INT-13", "onde": "F-UNI-INT-14", "annee": "F-UNI-INT-15", "reservoir": "F-UNI-INT-16", "fraction": "F-UNI-INT-17", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "choc": "F-UNI-INT-06", "attente": "F-UNI-INT-07", "saison": "F-UNI-INT-08", "ramadan": "F-UNI-INT-09", "puissance": "F-UNI-INT-10", "verdict": "F-UNI-INT-11", "rupture": "F-UNI-INT-12", "saut": "F-UNI-INT-13", "onde": "F-UNI-INT-14", "annee": "F-UNI-INT-15", "reservoir": "F-UNI-INT-16", "fraction": "F-UNI-INT-17", "anatomie": "E-STA-INT-01", "comparaisons": "E-STA-INT-02", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -545,6 +547,38 @@ def methodes():
     ecrire("methodes.qmd", s)
 
 
+def comparer():
+    """Panel de 144 pays pour les figures, et page « Comparer des pays »."""
+    pays = list(csv.DictReader(open(racine / "manuels/e-sta/donnees/pays.csv", encoding="utf-8")))
+    L = list(csv.DictReader(open(racine / "manuels/e-sta/donnees/panel.csv", encoding="utf-8")))
+    calc = {"revenu": lambda r: float(f"{1000 * float(r['pib']) / float(r['population']):.5g}"), "invest": lambda r: float(r["invest"]), "prix": lambda r: float(r["prix"]), "humain": lambda r: round(float(r["capital_humain"]), 3),
+            "emploi": lambda r: round(100 * float(r["emploi"]) / float(r["population"]), 2), "population": lambda r: float(f"{float(r['population']):.5g}")}
+    D = {"codes": [p["code"] for p in pays], "noms": [p["pays"] for p in pays]}
+    for k, f in calc.items():
+        v = [f(r) for r in L]
+        D[k] = [[int(x) if x == int(x) else x for x in v[30 * i:30 * i + 30]] for i in range(len(pays))]
+    assert [r["code"] for r in L[::30]] == D["codes"]
+    ecrire("commun/web/js/panel.js", "/* 144 pays, 1990 à 2019, Penn World Table 10.01. Produit par outils/site_web.py depuis manuels/e-sta/donnees. */\nwindow.PANEL=" + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";")
+    sel = "".join(f'<label class="champ"><span>{t}</span><select data-pays></select></label>' for t in ("Premier pays", "Deuxième pays", "Troisième pays", "Quatrième pays"))
+    opt = "".join(f'<option value="{a}">{b}</option>' for a, b in (("revenu", "Revenu par habitant"), ("invest", "Taux d'investissement"), ("prix", "Niveau des prix"), ("humain", "Capital humain"), ("emploi", "Personnes en emploi"), ("population", "Population")))
+    ecrire("comparer.qmd", f'---\ntitle: "Comparer des pays"\nsubtitle: "144 pays, de 1990 à 2019. Choisissez une variable et jusqu\'à quatre pays."\nsidebar: false\n---\n\n{NOTE}\n' + brut(
+        f'''<div class="comparer" data-comparer><form><label class="champ"><span>Variable</span><select id="cmp-variable">{opt}</select></label>{sel}<label class="case"><input type="checkbox" id="cmp-log"> Échelle logarithmique</label></form>
+<div class="trace" tabindex="0" role="region" aria-label="Graphique, à faire défiler sur un petit écran"></div><p class="lecture-courbe" role="status" aria-live="polite"></p><div class="valeurs"></div>
+<noscript><p class="note">Cette page demande JavaScript. Sans lui, téléchargez le fichier : <a href="https://raw.githubusercontent.com/kebhic/econometrics/main/manuels/e-sta/donnees/panel.csv">panel.csv</a>.</p></noscript></div>
+<script src="commun/web/js/panel.js"></script><script src="commun/web/js/comparer.js"></script>''') + """
+## Lire ces courbes
+
+L'adresse de la page change avec vos choix : copiez-la pour partager un graphique.
+
+- **Revenu par habitant** : production réelle par habitant, en dollars de 2017, à parité de pouvoir d'achat. Un dollar achète à peu près la même chose partout.
+- **Niveau des prix** : 100 pour les États-Unis en 2017. À 30, la même dépense coûte environ trois fois moins cher.
+- **Capital humain** : indice calculé d'après les années d'études et leur rendement supposé.
+- **Échelle logarithmique** : deux courbes parallèles augmentent du même pourcentage.
+
+Une différence entre deux courbes n'est pas une explication. [Le premier chapitre du volume sur les panels](lecture/e-sta/01-structure-variance.qmd) montre ce que l'on peut en tirer. Les données viennent de la Penn World Table 10.01 (Feenstra, Inklaar et Timmer, 2015), sous licence CC BY 4.0. Pour les pays pauvres et les périodes de crise, elles sont peu précises.
+""")
+
+
 def debut(t, m=120):
     """Première phrase d'un énoncé, coupée entre deux mots et jamais dans une formule."""
     t = re.split(r"(?<=[.?:]) (?=[A-ZÀ-Ý$(])", " ".join(t.split()))[0].rstrip(" :.")
@@ -648,7 +682,7 @@ def guide_couleurs():
 
 
 def tout():
-    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); donnees(); algerie(); methodes(); exercices(); references(); catalogue(); guide_couleurs()
+    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); donnees(); algerie(); methodes(); exercices(); comparer(); references(); catalogue(); guide_couleurs()
     print(f"interface : {len(S)} sections, {len(R)} fiches, {len(N)} niveaux ; {caches} ménage(s) hors cadre")
 
 
