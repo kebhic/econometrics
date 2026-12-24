@@ -136,6 +136,8 @@ LEG = {
     "nonsens": "Deux marches au hasard tirées séparément : aucun lien n'existe. Chaque courbe a sa propre échelle, comme sur beaucoup de graphiques de presse. Cherchez combien de tirages il faut pour croire à une relation.",
     "signature": "Barres : valeurs exactes. Points : valeurs estimées sur 200 dates simulées. La zone grisée est la bande du hasard. Changez de modèle et cherchez, à chaque fois, le graphique qui s'arrête net.",
     "barres": "Ces séries n'ont aucune mémoire : toute barre hors de la bande est un accident. Avant de cliquer, pariez : combien de fois sur cent verra-t-on au moins une barre dépasser ?",
+    "choc": "Au départ, les coefficients du prix du poisson. Avec les curseurs, déplacez le point dans le triangle, puis faites-le sortir. En bas, sous φ₁² + 4φ₂ = 0, le retour se fait par vagues.",
+    "attente": "Le modèle est l'AR(2) estimé dans ce chapitre sur 97 jours de marché à Fulton, en 1991 et 1992. Choisissez les deux derniers prix et le temps d'attente. La zone contient le vrai prix 95 % du temps, si le modèle est juste.",
     "types": "Recopiez quatre nombres d'une étude dont l'instrument et le traitement valent 0 ou 1. Au départ, le troisième enfant et les semaines de travail des mères. Le calcul suppose qu'il n'y a pas de rebelles.",
     "rebelles": "Les parts et les effets sont inventés : dans une vraie étude, on ne voit pas les rebelles. Donnez aux deux groupes un effet positif, puis augmentez la part des rebelles : l'instrument peut trouver zéro, ou un effet négatif.",
     "gain": "La courbe suit la formule du chapitre, pour deux équations avec une variable explicative chacune. Au départ, les valeurs des deux entreprises. Portez à 1 le lien entre les variables explicatives : le gain disparaît, même quand les erreurs sont très liées.",
@@ -170,7 +172,7 @@ LEG = {
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "choc": "F-UNI-INT-06", "attente": "F-UNI-INT-07", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -323,6 +325,19 @@ def quiz(cle, suf=""):
 SCRIPTS = '<script src="{0}commun/web/js/engel.js"></script><script src="{0}commun/web/js/pays.js"></script><script src="{0}commun/web/js/conso.js"></script><script src="{0}commun/web/js/demos.js"></script>'
 
 
+def contenu(vol, k, dos, stem, x):
+    """Ligne « dans ce chapitre » : durée approximative (100 mots par minute, formules et tableaux compris, sans les codes ni les exercices) et contenu compté dans la source."""
+    s = (racine / f"manuels/{dos}/chapitres/_{stem}.qmd").read_text(encoding="utf-8")
+    s = re.sub(r"```\{=latex\}.*?```", "", s, flags=re.S)
+    lu = re.sub(r"\n## Exercices.*?(?=\n## Synthèse|\Z)", "", s, flags=re.S)
+    duree = max(10, 5 * round(len(re.findall(r"\w{2,}", lu)) / 100 / 5))
+    nb = lambda n, un, des: [f"{n} {un if n == 1 else des}"] if n else []
+    fig = x.get("figure", [])
+    L = (nb(len(re.findall(r"^:::+ \{#exr-", s, re.M)), "exercice corrigé", "exercices corrigés") + nb(1 if isinstance(fig, str) else len(fig), "figure à manipuler", "figures à manipuler")
+         + nb(len(QUIZ.get(f"{vol}.{k}", {}).get("q", [])), "question de quiz", "questions de quiz"))
+    return f'<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ {duree} minutes de lecture, sans les exercices</li>' + "".join(f"<li>{e}</li>" for e in L) + "</ul></div>"
+
+
 def lecture():
     pub = publies()
     t = f'---\ntitle: "Lire en ligne"\nsubtitle: "Tous les chapitres écrits, volume par volume, dans l\'ordre d\'apprentissage."\nsidebar: false\n---\n\n{NOTE}\n'
@@ -345,6 +360,7 @@ def lecture():
                       + "".join(f'<li><a href="{E(u)}">carnet {E(a)}</a></li>' for a, u in R.get(f"{vol}-CAR-{k:02d}", {"liens": {}})["liens"].items()) + "</ul></div>")
             if rev:
                 t = t.replace("</ul></div>", f'<li><a href="revision.html#fiche-{k:02d}">fiche de révision</a></li></ul></div>', 1)
+            t += brut(contenu(vol, k, dos, stem, x))
             if x.get("avant"):
                 cles = [(w, int(n)) for w, n in (c.rsplit(".", 1) for c in x["avant"])]
                 if any(c not in pub or c == (vol, k) for c in cles):

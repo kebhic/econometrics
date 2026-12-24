@@ -1,0 +1,70 @@
+---
+title: "Modèles ARMA"
+subtitle: "[Séries temporelles univariées](index.qmd), chapitre 3 sur 8. Première version, en attente de relecture."
+description: "Le poisson est cher ce matin : faut-il acheter, ou attendre ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/F-UNI-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/F-UNI-BEA-03-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/F-UNI-BEA-03-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/03-modeles-arma-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/03-modeles-arma-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/03-modeles-arma-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-03">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../f-uni/02-autocorrelations.html">Autocorrélations</a> <span>(F-UNI, chapitre 2)</span></li><li><a href="../d-dia/08-selection-de-modeles.html">Sélection de modèles et inférence après sélection</a> <span>(D-DIA, chapitre 8)</span></li></ul></div>
+```
+
+{{< include ../../manuels/f-uni/chapitres/_03-modeles-arma.qmd >}}
+
+## Vérifiez vos acquis {#sec-03-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Un AR(2) a <span class="math inline">\(\varphi_1 = 0{,}7\)</span> et <span class="math inline">\(\varphi_2 = 0{,}4\)</span>. Est-il stationnaire ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Oui, car chaque coefficient est plus petit que 1</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Non, car leur somme dépasse 1</span></label><label><input type="radio" name="quiz-1" value="3"> <span>On ne peut pas savoir sans les données</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Un AR(1) a pour moyenne 50 et <span class="math inline">\(\varphi = 0{,}5\)</span>. Il vaut 58 aujourd'hui. Que prévoir dans deux dates ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>52</span></label><label><input type="radio" name="quiz-2" value="2"> <span>54</span></label><label><input type="radio" name="quiz-2" value="3"> <span>58</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. On ajoute un coefficient, et la somme des carrés baisse. Que faire ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Garder le grand modèle, il colle mieux</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Ajouter encore un coefficient</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Comparer les BIC : cette somme baisse toujours</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>4. On estime un ARMA(1,1) et on trouve <span class="math inline">\(\varphi = 0{,}62\)</span> et <span class="math inline">\(\theta = -0{,}60\)</span>. Que penser ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Les deux coefficients se compensent : le modèle est trop riche</span></label><label><input type="radio" name="quiz-4" value="2"> <span>La série a une très longue mémoire</span></label><label><input type="radio" name="quiz-4" value="3"> <span>La série n'est pas stationnaire</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Non, car leur somme dépasse 1.</strong> <span class="pourquoi">Il faut <span class="math inline">\(\varphi_1 + \varphi_2 &lt; 1\)</span>. Ici, la somme vaut 1,1.</span></li><li><strong>52.</strong> <span class="pourquoi">L'écart de 8 devient 4, puis 2.</span></li><li><strong>Comparer les BIC : cette somme baisse toujours.</strong> <span class="pourquoi">Même un coefficient inutile réduit la somme des carrés. La pénalité <span class="math inline">\(k\ln n\)</span> corrige cela.</span></li><li><strong>Les deux coefficients se compensent : le modèle est trop riche.</strong> <span class="pourquoi">L'effet d'un choc le lendemain est <span class="math inline">\(0{,}62 - 0{,}60 = 0{,}02\)</span> : presque rien.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-03-figure}
+
+### Un choc et ses suites
+
+```{=html}
+<figure class="demo" id="demo-choc" data-demo="choc"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Au départ, les coefficients du prix du poisson. Avec les curseurs, déplacez le point dans le triangle, puis faites-le sortir. En bas, sous φ₁² + 4φ₂ = 0, le retour se fait par vagues.</figcaption></figure>
+```
+
+### Acheter aujourd'hui ou attendre ?
+
+```{=html}
+<figure class="demo" id="demo-attente" data-demo="attente"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Le modèle est l'AR(2) estimé dans ce chapitre sur 97 jours de marché à Fulton, en 1991 et 1992. Choisissez les deux derniers prix et le temps d'attente. La zone contient le vrai prix 95 % du temps, si le modèle est juste.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Modèles ARMA. Dans <cite>Séries temporelles univariées</cite> (F-UNI, chapitre 3, version 0.3.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/f-uni/03-modeles-arma.html">https://kebhic.github.io/econometrics/lecture/f-uni/03-modeles-arma.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_funi_03,
+  author    = {Kebieche, Hicham},
+  title     = {Modèles ARMA},
+  booktitle = {Séries temporelles univariées},
+  chapter   = {3},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.3.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/f-uni/03-modeles-arma.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="02-autocorrelations.html"><span>Chapitre précédent</span>Autocorrélations</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+```

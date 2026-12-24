@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.28.0, 24 décembre 2026
+
+- F-UNI, chapitre 3, « Modèles ARMA » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision, sur le prix quotidien du poisson à Fulton et sur les prix à Alger.
+- Figures interactives « Un choc et ses suites » et « Acheter aujourd'hui ou attendre ? ».
+- Site : chaque chapitre annonce sa durée de lecture approximative et son contenu (exercices corrigés, figures à manipuler, questions).
+
 ## 0.27.0, 24 décembre 2026
 
 - F-UNI, chapitre 2, « Autocorrélations » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision, sur la hausse mensuelle des prix à Alger.

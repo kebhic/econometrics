@@ -1,0 +1,116 @@
+---
+title: "Modèles ARMA"
+subtitle: "F-UNI, chapitre 3, Licence 3 et Master 1"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## La question
+
+Le poisson coûte d'habitude 0,80 dollar.
+
+Ce matin, il coûte 1,50 dollar.
+
+\cle{Faut-il acheter, ou attendre ?}
+
+## Deux mémoires
+
+- La série se souvient de ses valeurs. C'est la partie AR.
+- La série se souvient de ses chocs. C'est la partie MA.
+
+\cle{ARMA réunit les deux.}
+
+## Le modèle
+
+$$y_t = c + \varphi\,y_{t-1} + \varepsilon_t + \theta\,\varepsilon_{t-1}$$
+
+- Une part de la valeur d'hier.
+- Un choc nouveau.
+- Une part du choc d'hier.
+
+\cle{Peu de coefficients, une règle simple.}
+
+## Suivre un choc
+
+On prend $\varphi = 0{,}5$ et $\theta = 0{,}4$.
+
+Un choc de 1 arrive. Il devient 0,9. Puis 0,45. Puis 0,22.
+
+\cle{Le choc s'efface peu à peu.}
+
+## Un calcul à la main
+
+Quatre jours : 4, 2, 2, 0.
+
+$$\hat\varphi = \frac{8 + 4 + 0}{16 + 4 + 4} = 0{,}5$$
+
+\cle{On garde la moitié de l'écart d'hier.}
+
+## Prévoir
+
+Aujourd'hui, l'écart est de 8.
+
+Demain, on prévoit 4. Puis 2. Puis 1.
+
+\cle{La prévision revient vers la moyenne.}
+
+## Choisir le bon modèle
+
+Un modèle plus grand colle toujours mieux.
+
+Alors, on punit les grands modèles.
+
+$$\text{BIC} = n\ln\frac Sn + k\ln n$$
+
+\cle{On garde le plus petit BIC.}
+
+## Le poisson
+
+Le BIC choisit deux jours de mémoire.
+
+$$\hat\varphi_1 = 0{,}92 \qquad \hat\varphi_2 = -0{,}23$$
+
+\cle{Les chocs durent quelques jours.}
+
+## La réponse
+
+| Dans | Prix prévu |
+|:--|--:|
+| 1 jour | 1,43 |
+| 2 jours | 1,17 |
+| 5 jours | 0,83 |
+
+\cle{En moyenne, mieux vaut attendre une semaine.}
+
+## Attention
+
+Dans cinq jours, le prix sera sans doute entre 0,37 et 1,89 dollar.
+
+L'intervalle est très large.
+
+\cle{Le modèle donne une tendance, pas une promesse.}
+
+## Et les prix à Alger ?
+
+On a retiré la saison.
+
+Le BIC choisit : aucune mémoire.
+
+\cle{Parfois, le meilleur modèle est le plus simple.}
+
+## Ce qu'il faut retenir
+
+- On commence petit.
+- On compare avec le BIC.
+- On teste sur des jours nouveaux.
+
+\cle{La suite : les séries qui montent.}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Graddy (1995), marché de Fulton ; Banque d'Algérie, indice des prix, ville d'Alger.}

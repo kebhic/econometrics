@@ -61,3 +61,35 @@ $$
 
 **Réponse.** Écarts $-2, -1, 1, 2$ ; somme des carrés 10. $\hat\rho_1 = 3/10 = 0{,}3$. $\hat\rho_2 = -4/10 = -0{,}4$. $\hat\varphi_{22} = -0{,}49/0{,}91 = -0{,}54$.
 :::
+
+## 3. Modèles ARMA {#fiche-03}
+
+**La question.** Comment résumer la mémoire d'une série par quelques coefficients, et prévoir ?
+
+**L'idée.** La série se souvient de ses valeurs passées (AR) et de ses chocs passés (MA). On garde le plus petit modèle qui ne laisse aucune mémoire dans les résidus.
+
+$$
+y_t = c + \sum_{i=1}^{p}\varphi_iy_{t-i} + \varepsilon_t + \sum_{j=1}^{q}\theta_j\varepsilon_{t-j} \qquad\qquad \psi_j = \theta_j + \sum_{i}\varphi_i\psi_{j-i}
+$$
+
+$$
+\operatorname{Var}(\text{erreur à } h) = \sigma^2(1 + \psi_1^2 + \dots + \psi_{h-1}^2) \qquad\qquad \text{BIC} = n\ln\frac Sn + k\ln n
+$$
+
+**À savoir faire**
+
+- Vérifier qu'un AR(2) est stationnaire : $\varphi_1 + \varphi_2 < 1$, $\varphi_2 - \varphi_1 < 1$, $|\varphi_2| < 1$.
+- Prévoir de proche en proche, avec l'écart-type de l'erreur.
+- Choisir $p$ et $q$ avec le BIC, puis tester les résidus.
+
+**L'exemple.** Prix du poisson à Fulton : AR(2), 0,92 et $-0{,}23$. Après un jour à 1,50 dollar, on prévoit 1,43 demain et 0,83 dans cinq jours. Pour les prix à Alger sans la saison, le BIC choisit : aucune mémoire.
+
+**Ce qu'il faut vérifier.** Le modèle fait-il mieux que la dernière valeur et que la moyenne, sur des dates non utilisées ?
+
+**Le piège.** Un modèle trop riche : si $\theta = -\varphi$, l'ARMA(1,1) n'est qu'un bruit blanc.
+
+::: {.a-refaire}
+**À refaire sans regarder.** Un AR(1) a $\mu = 100$, $\varphi = 0{,}8$, $\sigma = 5$. Il vaut 120 aujourd'hui. Prévoir à 1 et 2 dates, avec l'écart-type des erreurs.
+
+**Réponse.** 116, écart-type 5. Puis 112,8, écart-type $5\sqrt{1{,}64} = 6{,}4$.
+:::

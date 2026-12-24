@@ -1,0 +1,421 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire un modèle ARMA et vérifier qu'il est stationnaire ;
+- suivre l'effet d'un choc, jour après jour ;
+- estimer le modèle, puis choisir sa taille sans excès ;
+- prévoir, avec un intervalle honnête, et savoir quand le modèle ne sert à rien.
+:::
+
+## Le problème économique {#sec-03-probleme}
+
+Au marché de Fulton, à New York, le *whiting* se vend d'habitude autour de 0,80 dollar la livre. Ce matin, il est à 1,50 dollar. **Un restaurateur doit-il acheter aujourd'hui, ou attendre ?**
+
+Tout dépend de la durée des chocs. Si le prix redescend demain, il faut attendre un jour. S'il reste haut un mois, attendre ne sert à rien.
+
+Le chapitre 2 mesurait la mémoire, retard par retard. Mais dix autocorrélations ne donnent pas une prévision. Il faut les résumer par une règle simple, avec deux ou trois coefficients. C'est le rôle des modèles **ARMA**.
+
+## Le modèle {#sec-03-modele}
+
+### Deux façons de se souvenir
+
+Une série peut se souvenir de **ses propres valeurs** : c'est la partie autorégressive, AR. Elle peut se souvenir de **ses chocs passés** : c'est la partie moyenne mobile, MA (*moving average*). Un ARMA($p, q$) réunit les deux :
+
+$$
+y_t = c + \varphi_1y_{t-1} + \dots + \varphi_py_{t-p} + \varepsilon_t + \theta_1\varepsilon_{t-1} + \dots + \theta_q\varepsilon_{t-q} .
+\tag{3.1}
+$$
+
+Les chocs $\varepsilon_t$ forment un bruit blanc de variance $\sigma^2$. L'idée de la partie AR vient de @yule1927, qui étudiait les taches du Soleil : la série n'est pas un cycle parfait couvert d'erreurs, c'est un système que chaque choc relance.
+
+L'**opérateur retard** $L$ (*lag operator*) recule d'une date : $Ly_t = y_{t-1}$. Il rend l'écriture plus courte :
+
+$$
+\varphi(L)(y_t - \mu) = \theta(L)\,\varepsilon_t , \qquad \varphi(L) = 1 - \varphi_1L - \dots - \varphi_pL^p , \qquad \mu = \frac{c}{1 - \varphi_1 - \dots - \varphi_p} ,
+\tag{3.2}
+$$
+
+avec $\theta(L) = 1 + \theta_1L + \dots + \theta_qL^q$. Attention : la constante $c$ n'est pas la moyenne. La moyenne est $\mu$.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $p,\ q$ | nombre de valeurs passées ; de chocs passés |
+| $\varphi_i,\ \theta_j$ | coefficients de la partie AR ; de la partie MA |
+| $c,\ \mu$ | constante ; moyenne de la série |
+| $L$ | opérateur retard, $Ly_t = y_{t-1}$ |
+| $\psi_j$ | effet d'un choc unité, $j$ dates plus tard |
+| $\hat y_{n+h}$ | prévision faite à la date $n$, pour $h$ dates plus tard |
+| $e_t(b)$ | choc reconstruit avec les coefficients $b$ |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-03-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| racines de $\varphi(z)$ hors du cercle unité | la série est stationnaire |
+| racines de $\theta(z)$ hors du cercle unité | on peut reconstruire les chocs : le modèle est **inversible** |
+| aucune racine commune à $\varphi$ et $\theta$ | les coefficients sont uniques |
+| chocs indépendants, de même loi | donne les écarts-types et les tests |
+| chocs de loi normale | donne les intervalles de prévision |
+
+: Ce que l'on suppose {tbl-colwidths="[46,54]"}
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## La méthode {#sec-03-methode}
+
+### Quand un ARMA est-il stationnaire ?
+
+::: {#prp-racines}
+## La condition sur les racines
+
+L'équation (3.1) a une solution stationnaire, fonction des chocs présents et passés, si
+
+$$
+\varphi(z) = 1 - \varphi_1z - \dots - \varphi_pz^p \neq 0 \qquad \text{pour tout nombre complexe } |z| \leq 1 .
+\tag{3.3}
+$$
+
+Pour un AR(1), c'est $|\varphi_1| < 1$. Pour un AR(2), c'est un triangle :
+
+$$
+\varphi_1 + \varphi_2 < 1 , \qquad \varphi_2 - \varphi_1 < 1 , \qquad |\varphi_2| < 1 .
+\tag{3.4}
+$$
+:::
+
+::: {.proof}
+On factorise $\varphi(z) = (1 - r_1z)\cdots(1 - r_pz)$. La condition (3.3) dit que $|r_i| < 1$ pour tout $i$. Or $(1 - rL)$ s'inverse quand $|r| < 1$ : son inverse est $1 + rL + r^2L^2 + \dots$, dont les poids ont une somme finie. On applique ces $p$ filtres l'un après l'autre à $\theta(L)\varepsilon_t$ : le résultat est une somme pondérée des chocs passés, dont les poids ont une somme finie, donc une série stationnaire.
+
+Pour $p = 2$, $r_1$ et $r_2$ sont les racines de $g(x) = x^2 - \varphi_1x - \varphi_2$. S'ils sont réels, ils sont tous deux entre $-1$ et $1$ exactement quand $g(1) > 0$, $g(-1) > 0$ et $|r_1r_2| = |\varphi_2| < 1$. S'ils sont complexes, $|r_1|^2 = -\varphi_2$, et $g$ est positive partout : les mêmes conditions suffisent.
+:::
+
+### L'effet d'un choc
+
+::: {#prp-psi}
+## Les poids des chocs passés
+
+Sous (3.3), $y_t = \mu + \sum_{j \geq 0}\psi_j\,\varepsilon_{t-j}$, avec $\psi_0 = 1$ et
+
+$$
+\psi_j = \theta_j + \varphi_1\psi_{j-1} + \dots + \varphi_p\psi_{j-p} \qquad (\theta_j = 0 \text{ si } j > q , \ \psi_j = 0 \text{ si } j < 0) .
+\tag{3.5}
+$$
+
+Donc $\gamma_0 = \sigma^2\sum_j\psi_j^2$. Pour un ARMA(1,1),
+
+$$
+\psi_j = \varphi^{j-1}(\varphi + \theta) , \qquad \rho_1 = \frac{(\varphi + \theta)(1 + \varphi\theta)}{1 + 2\varphi\theta + \theta^2} , \qquad \rho_l = \varphi\,\rho_{l-1} \ \text{ si } l \geq 2 .
+\tag{3.6}
+$$
+:::
+
+::: {.proof}
+On écrit $\varphi(L)\psi(L) = \theta(L)$ et on compare les coefficients de $L^j$ : c'est (3.5). Pour l'ARMA(1,1), $\psi_1 = \varphi + \theta$, puis chaque poids est $\varphi$ fois le précédent. Alors $\gamma_0/\sigma^2 = 1 + \frac{(\varphi + \theta)^2}{1 - \varphi^2} = \frac{1 + 2\varphi\theta + \theta^2}{1 - \varphi^2}$. De même, $\gamma_1/\sigma^2 = \sum_j\psi_j\psi_{j+1} = (\varphi + \theta) + \frac{\varphi(\varphi + \theta)^2}{1 - \varphi^2} = \frac{(\varphi + \theta)(1 + \varphi\theta)}{1 - \varphi^2}$. Enfin, si $l \geq 2$, $y_{t-l}$ n'est lié ni à $\varepsilon_t$ ni à $\varepsilon_{t-1}$, donc $\gamma_l = \varphi\gamma_{l-1}$.
+:::
+
+Si $\theta = -\varphi$, tous les poids sont nuls : l'ARMA(1,1) est un simple bruit blanc. **Deux coefficients qui se compensent ne disent rien.** C'est le danger des modèles trop riches.
+
+### Prévoir
+
+La prévision est la somme pondérée des chocs déjà connus. Les chocs futurs, inconnus, sont remplacés par leur moyenne : zéro.
+
+::: {#prp-prevision}
+## Prévision et erreur de prévision
+
+La meilleure prévision linéaire se calcule de proche en proche. Pour un AR($p$),
+
+$$
+\hat y_{n+h} = c + \varphi_1\hat y_{n+h-1} + \dots + \varphi_p\hat y_{n+h-p} , \qquad \hat y_t = y_t \ \text{ si } t \leq n .
+\tag{3.7}
+$$
+
+La variance de l'erreur est
+
+$$
+\operatorname{Var}(y_{n+h} - \hat y_{n+h}) = \sigma^2\,(1 + \psi_1^2 + \dots + \psi_{h-1}^2) .
+\tag{3.8}
+$$
+
+Quand $h$ grandit, la prévision tend vers $\mu$ et la variance vers $\gamma_0$.
+:::
+
+::: {.proof}
+$y_{n+h} - \mu = \sum_{j < h}\psi_j\varepsilon_{n+h-j} + \sum_{j \geq h}\psi_j\varepsilon_{n+h-j}$. La seconde somme est connue à la date $n$. La première ne contient que des chocs futurs, sans lien avec le passé : aucune autre fonction linéaire du passé ne peut réduire l'erreur. La relation (3.7) vient de (3.1), où les chocs futurs valent zéro. Enfin, $\psi_j \to 0$.
+:::
+
+La conséquence est simple : **un ARMA ne prévoit bien qu'à court terme.** Au loin, il ne dit rien de plus que la moyenne.
+
+### Estimer
+
+Pour un AR, c'est une régression ordinaire de $y_t$ sur ses valeurs passées. Avec une partie MA, les chocs ne sont pas observés. On les reconstruit, en partant de zéro :
+
+$$
+e_t(b) = y_t - c - \sum_{i=1}^{p}\varphi_iy_{t-i} - \sum_{j=1}^{q}\theta_je_{t-j}(b) , \qquad \min_b\ S(b) = \sum_te_t(b)^2 .
+\tag{3.9}
+$$
+
+Ce sont les **moindres carrés conditionnels**. Le problème n'est plus linéaire, car $e_{t-j}$ dépend de $b$. La méthode de **Gauss et Newton** le remplace par une suite de régressions. À chaque tour, on régresse les chocs reconstruits sur leurs dérivées :
+
+$$
+b \leftarrow b + (Z'Z)^{-1}Z'e , \qquad z_t = -\frac{\partial e_t}{\partial b} = \begin{pmatrix} 1 \\ y_{t-1} \\ \vdots \\ e_{t-q} \end{pmatrix} - \sum_{j=1}^{q}\theta_j\,z_{t-j} .
+\tag{3.10}
+$$
+
+On s'arrête quand $b$ ne bouge plus. Pour $n$ grand, la variance des estimateurs est à peu près $\hat\sigma^2(Z'Z)^{-1}$. Si les chocs sont normaux, le maximum de vraisemblance donne presque la même réponse ; l'écart vient des premières dates.
+
+### Choisir $p$ et $q$
+
+Ajouter un coefficient réduit toujours $S$. Il faut donc une pénalité. Avec $k = 1 + p + q$ coefficients et $n$ dates utilisées, **les mêmes pour tous les modèles**,
+
+$$
+\text{AIC} = n\ln\frac Sn + 2k , \qquad\qquad \text{BIC} = n\ln\frac Sn + k\ln n .
+\tag{3.11}
+$$
+
+On garde le modèle au critère le plus petit [@akaike1974; @schwarz1978]. Dès que $n \geq 8$, le BIC punit davantage : il choisit des modèles plus petits (D-DIA, chapitre 8). Puis on vérifie que les résidus ressemblent à un bruit blanc.
+
+### D'où viennent les ARMA en économie ?
+
+::: {#prp-somme}
+## Un signal et du bruit
+
+Si $y_t = x_t + w_t$, où $x_t = \varphi x_{t-1} + u_t$ est un AR(1) et $w_t$ un bruit blanc indépendant de $u_t$, alors $y_t$ est un ARMA(1,1), sauf cas particuliers :
+
+$$
+y_t - \varphi y_{t-1} = u_t + w_t - \varphi w_{t-1} .
+\tag{3.12}
+$$
+:::
+
+::: {.proof}
+Le membre de droite est stationnaire. Ses autocovariances sont nulles au-delà du retard 1, comme celles d'un MA(1). Toute série de ce type peut s'écrire $\varepsilon_t + \theta\varepsilon_{t-1}$ avec $|\theta| \leq 1$ : il suffit de résoudre $\frac{\theta}{1 + \theta^2} = \rho_1$, ce qui est possible, car ici $|\rho_1| \leq \frac12$.
+:::
+
+@grangermorris1976 en tirent une leçon : une erreur de mesure, ou l'addition de plusieurs secteurs, transforme des AR simples en ARMA. La partie MA est souvent la trace de ce mélange.
+
+## Le calcul à la main {#sec-03-main}
+
+**Étape 1. Estimer un AR(1).** Quatre jours de prix, en écart à la moyenne connue, en centimes : 4, 2, 2, 0. On régresse chaque jour sur la veille, sans constante :
+
+$$
+\hat\varphi = \frac{4 \times 2 + 2 \times 2 + 2 \times 0}{4^2 + 2^2 + 2^2} = \frac{12}{24} = 0{,}5 .
+$$
+
+Les chocs sont $2 - 2 = 0$, $2 - 1 = 1$ et $0 - 1 = -1$. Donc $S = 2$ et $\hat\sigma^2 = \frac{2}{3 - 1} = 1$.
+
+```{=latex}
+\needspace{15\baselineskip}
+```
+
+**Étape 2. Prévoir.** Aujourd'hui, l'écart est de 8 centimes. Avec $\varphi = 0{,}5$ et $\sigma^2 = 1$ :
+
+| Horizon $h$ | Prévision | Variance de l'erreur | Écart-type |
+|--:|--:|--:|--:|
+| 1 | 4 | 1 | 1 |
+| 2 | 2 | $1 + 0{,}25 = 1{,}25$ | 1,12 |
+| 3 | 1 | $1 + 0{,}25 + 0{,}0625 = 1{,}3125$ | 1,15 |
+| très loin | 0 | $1/0{,}75 = 1{,}33$ | 1,15 |
+
+: Prévisions d'un AR(1) {tbl-colwidths="[18,20,42,20]"}
+
+Après trois jours, on est déjà presque aussi incertain que très loin.
+
+**Étape 3. Ajouter un choc passé.** Avec $\varphi = 0{,}5$ et $\theta = 0{,}4$, les poids (3.5) sont $\psi_1 = 0{,}4 + 0{,}5 = 0{,}9$, puis $0{,}45$ et $0{,}225$. Un choc garde 90 % de sa force le lendemain, puis perd la moitié chaque jour.
+
+**Étape 4. Reconstruire les chocs.** Reprenons 4, 2, 2, 0 avec $\varphi = 0{,}5$ et $\theta = -0{,}4$. On part de $e_1 = 0$ :
+
+$$
+e_2 = 2 - 2 = 0 , \qquad e_3 = 2 - 1 + 0{,}4 \times 0 = 1 , \qquad e_4 = 0 - 1 + 0{,}4 \times 1 = -0{,}6 .
+$$
+
+$S = 1{,}36$, contre 2 sans partie MA. Est-ce un vrai progrès ? Le BIC, défini plus haut, vaut $3\ln\frac{1{,}36}{3} + 2\ln 3 = -0{,}18$, contre $3\ln\frac23 + \ln 3 = -0{,}12$ sans partie MA (ici, la moyenne est connue : on ne compte que $\varphi$ et $\theta$). Le coefficient ajouté se paie presque exactement. Avec trois chocs, on ne peut pas choisir.
+
+## La vérification dans trois langages {#sec-03-codes}
+
+Le programme refait le calcul à la main. Puis il compare six modèles pour le prix du poisson et pour les prix à Alger, prévoit, et vérifie les prévisions sur des jours que le modèle n'a pas vus.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="arma.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="arma.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="arma.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-03-interpretation}
+
+Les prix du *whiting* viennent de @graddy1995 : 97 jours de marché, en 1991 et 1992, déjà étudiés dans D-END. On travaille sur le logarithme du prix : un écart de 0,10 est à peu près un écart de 10 %.
+
+### Quel modèle pour le poisson ?
+
+| Modèle | AIC, poisson | BIC, poisson | AIC, Alger | BIC, Alger |
+|:----|--:|--:|--:|--:|
+| aucune mémoire | $-169{,}4$ | $-166{,}8$ | $-152{,}3$ | $-\mathbf{148{,}7}$ |
+| AR(1) | $-242{,}8$ | $-237{,}7$ | $-150{,}3$ | $-143{,}1$ |
+| AR(2) | $-\mathbf{246{,}0}$ | $-\mathbf{238{,}3}$ | $-152{,}2$ | $-141{,}4$ |
+| MA(1) | $-222{,}2$ | $-217{,}1$ | $-150{,}3$ | $-143{,}1$ |
+| MA(2) | $-237{,}4$ | $-229{,}8$ | $-\mathbf{153{,}1}$ | $-142{,}3$ |
+| ARMA(1,1) | $-244{,}4$ | $-236{,}7$ | $-152{,}5$ | $-141{,}6$ |
+
+: Six modèles, deux séries ; en gras, le plus petit de chaque colonne {tbl-colwidths="[24,19,19,19,19]"}
+
+Pour le poisson, la mémoire est évidente : le modèle sans mémoire est loin derrière. Les deux critères choisissent l'**AR(2)**. Mais l'AR(1) et l'ARMA(1,1) le suivent de très près, à moins de 2 points de BIC. **Trois modèles racontent la même histoire ; ce n'est pas la peine de se battre pour l'un d'eux.**
+
+| AR(2), logarithme du prix | Valeur | Écart-type |
+|:------|--:|--:|
+| $\hat\varphi_1$ | 0,92 | 0,10 |
+| $\hat\varphi_2$ | $-0{,}23$ | 0,10 |
+| $\hat\sigma$ | 0,27 | |
+| $Q_{LB}(10)$ des résidus, 8 degrés | 9,0 | probabilité critique 0,34 |
+
+: Le modèle retenu {tbl-colwidths="[50,18,32]"}
+
+La somme $0{,}92 - 0{,}23 = 0{,}69$ est plus petite que 1 : le modèle est stationnaire. Les résidus ressemblent à un pur hasard.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### La réponse au restaurateur
+
+Hier, le prix était à son niveau habituel, 0,79 dollar. Aujourd'hui, il est à 1,50 dollar.
+
+| Dans | Prix prévu | Intervalle à 95 % |
+|:---|--:|--:|
+| 1 jour | 1,43 | 0,84 à 2,42 |
+| 2 jours | 1,17 | 0,57 à 2,41 |
+| 5 jours | 0,83 | 0,37 à 1,89 |
+| 10 jours | 0,79 | 0,35 à 1,79 |
+
+: Prévision du prix, en dollars par livre {tbl-colwidths="[26,30,44]"}
+
+![À gauche : le prix du *whiting* à Fulton, 97 jours de marché. À droite : la prévision après un jour à 1,50 dollar, avec son intervalle à 95 %.](../../commun/figures/arma){#fig-arma fig-alt="À gauche, une courbe agitée entre 0,3 et 1,8 dollar, autour de 0,8. À droite, une courbe qui descend de 1,50 à 0,79 dollar en dix jours, dans une zone large, de 0,35 à 2,4." width=100%}
+
+**Attendre un jour ne sert presque à rien. Attendre une semaine peut faire gagner beaucoup, en moyenne.** Mais l'intervalle est très large : le modèle donne une tendance, pas une promesse.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### Le modèle prévoit-il vraiment mieux ?
+
+Un bon ajustement ne prouve rien. À partir du 61^e^ jour, on refait l'estimation chaque matin avec le passé seul, et on prévoit.
+
+| Erreur typique, en logarithme | 1 jour (37 prévisions) | 5 jours (33 prévisions) |
+|:------|--:|--:|
+| AR(2) | **0,255** | 0,375 |
+| AR(1) | 0,260 | 0,394 |
+| « comme aujourd'hui » | 0,273 | 0,535 |
+| « comme la moyenne passée » | 0,351 | **0,365** |
+
+: Racine de l'erreur quadratique moyenne, hors échantillon {tbl-colwidths="[42,29,29]"}
+
+À un jour, l'AR(2) bat la moyenne, mais il ne fait guère mieux que « demain comme aujourd'hui ». À cinq jours, la simple moyenne fait aussi bien. La théorie l'annonçait : au loin, un ARMA n'a plus rien à dire. Avec si peu de prévisions, les petits écarts ne prouvent rien.
+
+### Et les prix à Alger ?
+
+On reprend la hausse mensuelle, sans la moyenne de chaque mois. Le BIC choisit **aucune mémoire**. L'AIC préfère un MA(2), de moins d'un point. C'est un vrai résultat : une fois la saison retirée, les ARMA de petite taille n'aident pas à prévoir. Le chapitre 4 traite la saison avec plus de soin.
+
+### AIC ou BIC ?
+
+On simule 2 000 séries de 97 dates, et on laisse chaque critère choisir un AR($p$), avec $p$ de 0 à 4.
+
+| La vraie série | AIC choisit juste | BIC choisit juste | AIC trop grand | BIC trop grand |
+|:----|--:|--:|--:|--:|
+| bruit blanc | 74 % | 96 % | 26 % | 4 % |
+| AR(1), $\varphi = 0{,}7$ | 76,5 % | 96 % | 23,5 % | 4 % |
+
+: Le bon modèle est-il choisi ? {tbl-colwidths="[28,18,18,18,18]"}
+
+Une fois sur quatre, l'AIC voit une mémoire de trop. Le BIC est plus sûr ici, car le vrai modèle est petit et figure dans la liste. Ce n'est pas toujours le cas dans la réalité.
+
+### Que faire en pratique ?
+
+1. **Commencer petit** : aucune mémoire, AR(1), AR(2), MA(1), ARMA(1,1).
+2. **Comparer sur les mêmes dates**, avec le BIC, et regarder l'AIC.
+3. **Se méfier** quand $\hat\varphi$ et $-\hat\theta$ sont proches : le modèle est trop riche.
+4. **Tester les résidus**, avec $m - p - q$ degrés de liberté.
+5. **Comparer à deux prévisions naïves** sur des dates non utilisées : la dernière valeur, et la moyenne.
+
+## Les limites {#sec-03-limites}
+
+1. **Le modèle suppose la stationnarité.** Il ne convient pas à un indice des prix qui monte (chapitre 4).
+2. **L'intervalle ignore l'incertitude sur les coefficients.** Le vrai intervalle est un peu plus large.
+3. **Il suppose des chocs normaux et de même variance.** Pour un prix, les jours de tempête sont souvent plus agités.
+4. **La prévision est une médiane.** On a prévu le logarithme ; l'exponentielle donne la médiane du prix, un peu plus petite que sa moyenne.
+5. **Le critère peut avoir plusieurs minimums** avec une partie MA. Il faut essayer plusieurs points de départ.
+6. **Quelques jours manquent dans les données de Fulton.** On les traite comme s'ils se suivaient.
+7. **Un ARMA n'explique rien.** Il ne sait pas que la mer était agitée. Si la cause est connue et mesurée, il vaut mieux l'utiliser.
+
+## Exercices {#sec-03-exercices}
+
+::: {#exr-prevoir}
+## Application : prévoir un AR(1)
+
+Un indice de production suit un AR(1) avec $\mu = 100$, $\varphi = 0{,}8$ et $\sigma = 5$. Il vaut 120 aujourd'hui. Donner les trois prochaines prévisions et l'écart-type de chaque erreur. Vers quoi tend cet écart-type ?
+:::
+
+::: {#exr-triangle}
+## Application : trois AR(2)
+
+Lesquels sont stationnaires ? (a) $\varphi_1 = 0{,}5$, $\varphi_2 = 0{,}3$. (b) $\varphi_1 = 0{,}9$, $\varphi_2 = 0{,}2$. (c) $\varphi_1 = 1{,}2$, $\varphi_2 = -0{,}4$.
+:::
+
+::: {#exr-criteres}
+## Application : choisir un modèle
+
+Avec 100 dates, les sommes des carrés sont 50 sans mémoire, 48 pour un AR(1) et 47,5 pour un AR(2). Calculer l'AIC et le BIC. Que choisit chaque critère ?
+:::
+
+::: {#exr-longue}
+## Avancé : petite mais longue
+
+Soit un ARMA(1,1) avec $\varphi = 0{,}9$ et $\theta = -0{,}8$. Calculer $\rho_1$, $\rho_2$ et $\rho_{10}$. Pourquoi un corrélogramme ordinaire risque-t-il de manquer cette mémoire ?
+:::
+
+::: {#exr-jumeaux}
+## Avancé : deux MA(1) jumeaux
+
+Montrer que $\theta$ et $1/\theta$ donnent le même $\rho_1$ dans un MA(1). Pourquoi choisit-on toujours celui qui vérifie $|\theta| < 1$ ?
+:::
+
+## Corrigés {#sec-03-corriges}
+
+**@Exr-prevoir.** L'écart à la moyenne est 20, puis 16, 12,8 et 10,24. Les prévisions sont 116, 112,8 et 110,2. Les écarts-types sont $5$, $5\sqrt{1 + 0{,}64} = 6{,}4$ et $5\sqrt{1 + 0{,}64 + 0{,}41} = 7{,}2$. Ils tendent vers $\frac{5}{\sqrt{1 - 0{,}64}} = 8{,}3$.
+
+**@Exr-triangle.** (a) $0{,}8 < 1$, $-0{,}2 < 1$, $|0{,}3| < 1$ : stationnaire. (b) $0{,}9 + 0{,}2 = 1{,}1 > 1$ : non stationnaire. (c) $0{,}8 < 1$, $-1{,}6 < 1$, $|-0{,}4| < 1$ : stationnaire, même si $\varphi_1$ dépasse 1.
+
+**@Exr-criteres.** AIC : $-67{,}3$, $-69{,}4$ et $-68{,}4$. BIC : $-64{,}7$, $-64{,}2$ et $-60{,}6$. L'AIC choisit l'AR(1). Le BIC choisit l'absence de mémoire.
+
+**@Exr-longue.** $\rho_1 = \frac{0{,}1 \times 0{,}28}{1 - 1{,}44 + 0{,}64} = 0{,}14$. Puis $\rho_2 = 0{,}126$ et $\rho_{10} = 0{,}14 \times 0{,}9^9 = 0{,}054$. Chaque barre est petite : avec 100 dates, la bande est $\pm 0{,}196$, et aucune n'en sort. Pourtant, la mémoire dure longtemps.
+
+**@Exr-jumeaux.** $\frac{1/\theta}{1 + 1/\theta^2} = \frac{\theta}{\theta^2 + 1}$. Les données ne peuvent pas les distinguer par leurs autocorrélations. Avec $|\theta| < 1$, $\varepsilon_t = y_t - \theta y_{t-1} + \theta^2y_{t-2} - \dots$ converge : on peut reconstruire les chocs à partir du passé. Avec $1/\theta$, cette somme explose.
+
+## Synthèse {#sec-03-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| ARMA($p, q$) | $\varphi(L)(y_t - \mu) = \theta(L)\varepsilon_t$ | valeurs passées et chocs passés |
+| Stationnarité | racines de $\varphi(z)$ hors du cercle | AR(2) : un triangle |
+| Effet d'un choc | $\psi_j$, formule (3.5) | combien de temps dure-t-il ? |
+| Prévision | revient vers $\mu$ | utile à court terme seulement |
+| Choix | AIC, BIC, puis résidus | commencer petit |
+| Prix du poisson | AR(2), 0,92 et $-0{,}23$ | attendre une semaine, pas un jour |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,42,34]"}
+
+Un ARMA demande une série stationnaire. Mais la plupart des séries économiques montent, et beaucoup ont des saisons. Le chapitre 4 les transforme d'abord, puis applique les mêmes outils : c'est la démarche de **Box et Jenkins**.
