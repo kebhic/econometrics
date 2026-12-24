@@ -1,0 +1,109 @@
+---
+title: "Doubles moindres carrés"
+subtitle: "D-END, chapitre 3, Licence 3 et Master 1"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## La question
+
+Une année d'études de plus. Combien de salaire en plus ?
+
+Ceux qui étudient longtemps sont peut-être plus doués.
+
+\cle{La comparaison simple peut tromper.}
+
+## L'idée
+
+Certains ont grandi près d'une université. D'autres, loin.
+
+Près, il est plus facile d'étudier.
+
+\cle{La distance change les études, pas le talent.}
+
+## Deux instruments
+
+- Une université est proche.
+- Un établissement à cycle court est proche.
+
+Chacun donne une réponse. Laquelle garder ?
+
+\cle{On garde les deux. On les combine.}
+
+## Première étape
+
+On explique $x$ par les instruments.
+
+$$\hat x = P_Z\,x$$
+
+\cle{On garde seulement la bonne partie de x.}
+
+## Seconde étape
+
+On explique $y$ par $\hat x$.
+
+$$\hat\beta = (\hat X'\hat X)^{-1}\hat X'y$$
+
+\cle{Deux régressions. D'où le nom.}
+
+## Quatre observations
+
+| instrument 1 | instrument 2 | $x$ | $y$ | $x$ ajusté |
+|--:|--:|--:|--:|--:|
+| 1 | 1 | 4 | 7 | 3 |
+| 1 | $-1$ | 0 | $-3$ | 1 |
+| $-1$ | 1 | $-2$ | $-3$ | $-1$ |
+| $-1$ | $-1$ | $-2$ | $-1$ | $-3$ |
+
+\cle{Résultat : 24 divisé par 20, soit 1,2.}
+
+## Une moyenne
+
+Le premier instrument donne 1. Le second donne 2.
+
+$$\frac45 \times 1 + \frac15 \times 2 = 1{,}2$$
+
+\cle{L'instrument le plus fort compte le plus.}
+
+## Le piège
+
+Les bons résidus utilisent $x$. Pas $\hat x$.
+
+$$\hat u = y - x\,\hat\beta$$
+
+\cle{Sinon, l'écart-type est faux.}
+
+## Le vrai résultat
+
+| Méthode | effet | écart-type |
+|:--|--:|--:|
+| moindres carrés | 0,075 | 0,004 |
+| un instrument | 0,132 | 0,054 |
+| deux instruments | 0,157 | 0,053 |
+
+\cle{L'effet paraît plus grand. L'incertitude aussi.}
+
+## Trois erreurs
+
+- Oublier des contrôles dans la première étape.
+- Lire l'écart-type de la seconde étape.
+- Prendre le carré de $\hat x$.
+
+\cle{Aucun message ne vous prévient.}
+
+## Ce qu'il faut retenir
+
+- On garde la partie de $x$ qui vient des instruments.
+- On combine selon la force.
+- Tous les instruments doivent être bons.
+
+\cle{La suite : et si l'instrument est trop faible ?}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Card (1993), package R wooldridge.}

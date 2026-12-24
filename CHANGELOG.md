@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.20.0, 24 décembre 2026
+
+- D-END, chapitre 3, « Doubles moindres carrés », sur le rendement des études : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Nouveau jeu de données : études et salaires de 3 010 hommes (Card, 1993).
+- Figures interactives « Les deux étapes en mouvement » et « Combiner deux instruments ».
+
 ## 0.19.0, 23 décembre 2026
 
 - D-END, chapitre 2, « Identification par instruments », sur le marché aux poissons de Fulton : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

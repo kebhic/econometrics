@@ -1,0 +1,354 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- combiner plusieurs instruments en deux étapes ;
+- dire pourquoi cette combinaison est la meilleure, et à quelle condition ;
+- calculer les bons écarts-types, et reconnaître les mauvais ;
+- éviter les trois erreurs les plus fréquentes.
+:::
+
+## Le problème économique {#sec-03-probleme}
+
+Combien rapporte une année d'études de plus ? Une régression du salaire sur les études répond environ 7,5 %. Mais ceux qui étudient longtemps sont peut-être plus doués, ou mieux entourés. Leur salaire aurait été plus élevé de toute façon. La durée des études est **endogène**.
+
+@card1993 propose un instrument : **avoir grandi près d'une université**. Quand elle est proche, étudier coûte moins cher : on peut rester chez ses parents. Et la distance ne change pas directement le salaire, une fois que l'on compare des régions et des villes semblables. La même question se pose en Algérie chaque fois qu'un centre universitaire ouvre dans une wilaya.
+
+Les données contiennent en fait **deux** instruments : la présence d'une université à cycle long, et celle d'un établissement à cycle court. Le chapitre 2 sait en utiliser un. Avec deux, on obtient deux réponses. Laquelle garder ? Aucune : on les **combine**. La méthode s'appelle les **doubles moindres carrés** (*two-stage least squares*, 2SLS).
+
+## Le modèle {#sec-03-modele}
+
+$$
+y = X\beta + u , \qquad \mathbb E(Z_iu_i) = 0 .
+\tag{3.1}
+$$
+
+La matrice $X$ a $k$ colonnes : la constante, les variables endogènes et les variables exogènes. La matrice $Z$ a $\ell \geq k$ colonnes : la constante, les **mêmes** variables exogènes et tous les instruments. Pour le salaire :
+
+$$
+X = \begin{pmatrix} 1 & \text{études}_1 & w_1' \\ \vdots & \vdots & \vdots \\ 1 & \text{études}_n & w_n' \end{pmatrix} , \qquad
+Z = \begin{pmatrix} 1 & z_{11} & z_{12} & w_1' \\ \vdots & \vdots & \vdots & \vdots \\ 1 & z_{n1} & z_{n2} & w_n' \end{pmatrix} .
+$$
+
+Quand $\ell = k$, le modèle est **juste identifié**, et la formule $(Z'X)^{-1}Z'y$ du chapitre 2 suffit. Quand $\ell > k$, il est **suridentifié** : $Z'X$ n'est plus carrée, et on ne peut plus l'inverser.
+
+```{=latex}
+\needspace{15\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $k,\ \ell$ | nombre de coefficients, nombre de colonnes de $Z$ |
+| $P_Z = Z(Z'Z)^{-1}Z'$ | matrice qui projette sur les colonnes de $Z$ |
+| $\hat X = P_ZX$ | partie de $X$ expliquée par les instruments |
+| $\hat v = x - \hat x$ | partie de la variable endogène que les instruments n'expliquent pas |
+| $\hat\pi_j$ | effet de l'instrument $j$ dans la première étape |
+| $\hat\beta_j$ | estimation avec l'instrument $j$ seul |
+
+: Symboles du chapitre {tbl-colwidths="[26,74]"}
+
+## Les hypothèses {#sec-03-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| $\mathbb E(Z_iu_i) = 0$ | tous les instruments sont exogènes |
+| $\mathbb E(Z_iX_i')$ est de rang $k$ | les instruments font bouger chaque variable endogène |
+| observations indépendantes, moments finis | les moyennes convergent, l'estimateur est normal dans un grand échantillon |
+| $\mathbb E(u_i^2 \mid Z_i) = \sigma^2$ | seulement pour la formule simple de l'écart-type et pour l'optimalité |
+
+: Ce que demande la méthode {tbl-colwidths="[42,58]"}
+
+Attention à la première ligne. Elle porte sur **tous** les instruments à la fois. Un seul mauvais instrument suffit à fausser la combinaison.
+
+## La méthode {#sec-03-methode}
+
+### Deux étapes
+
+**Première étape.** On régresse chaque colonne de $X$ sur $Z$, et l'on garde les valeurs ajustées :
+
+$$
+\hat X = Z(Z'Z)^{-1}Z'X = P_ZX .
+\tag{3.2}
+$$
+
+Les variables exogènes sont déjà dans $Z$ : elles ne changent pas. Seule la variable endogène est remplacée par $\hat x$. C'est la partie de $x$ qui bouge **à cause des instruments**, donc sans lien avec l'erreur.
+
+**Seconde étape.** On régresse $y$ sur $\hat X$ :
+
+$$
+\hat\beta = (\hat X'\hat X)^{-1}\hat X'y = (X'P_ZX)^{-1}X'P_Z\,y .
+\tag{3.3}
+$$
+
+Les deux écritures sont égales, car $P_Z$ est symétrique et $P_ZP_Z = P_Z$. La méthode a été trouvée séparément par Theil et par @basmann1957.
+
+::: {#prp-convergence}
+## La méthode vise juste
+
+Sous les trois premières hypothèses, $\hat\beta$ tend vers $\beta$ quand $n$ grandit. Quand $\ell = k$, on retrouve $\hat\beta = (Z'X)^{-1}Z'y$.
+:::
+
+::: {.proof}
+En remplaçant $y$ dans (3.3), $\hat\beta - \beta = (X'P_ZX)^{-1}\,X'Z(Z'Z)^{-1}Z'u$. On divise chaque produit par $n$. Par la loi des grands nombres, $\frac1nZ'u$ tend vers $\mathbb E(Z_iu_i) = 0$. Les autres termes tendent vers des matrices finies, et la condition de rang rend $X'P_ZX/n$ inversible à la limite. Si $\ell = k$, la matrice $Z'X$ est carrée et $(X'Z(Z'Z)^{-1}Z'X)^{-1} = (Z'X)^{-1}(Z'Z)(X'Z)^{-1}$ ; en reportant, tout se simplifie.
+:::
+
+### Comment les instruments se partagent le travail
+
+::: {#prp-poids}
+## Une moyenne pondérée
+
+Supposons les variables centrées, une seule variable endogène, et des instruments non corrélés entre eux dans l'échantillon. Alors
+
+$$
+\hat\beta = \sum_j \omega_j\,\hat\beta_j , \qquad \omega_j = \frac{\hat\pi_j^2\sum_i z_{ij}^2}{\sum_h \hat\pi_h^2\sum_i z_{ih}^2} .
+\tag{3.4}
+$$
+:::
+
+::: {.proof}
+Avec $\hat x = \sum_j\hat\pi_jz_j$ et des instruments non corrélés, $\hat x'\hat x = \sum_h\hat\pi_h^2z_h'z_h$ et $\hat x'y = \sum_j\hat\pi_jz_j'y$. Or $\hat\beta_j = z_j'y/z_j'x$ et $z_j'x = \hat\pi_jz_j'z_j$, donc $z_j'y = \hat\beta_j\hat\pi_jz_j'z_j$. On reporte dans $\hat\beta = \hat x'y/\hat x'\hat x$.
+:::
+
+L'instrument **qui fait le plus bouger $x$ compte le plus**. Les poids dépendent de la force des instruments. Ils ne dépendent pas de leur honnêteté : un instrument fort et mauvais emporte la moyenne.
+
+### Pourquoi cette combinaison
+
+On pourrait mélanger les instruments autrement. Toute combinaison s'écrit $W = ZA$, où $A$ est une matrice à $k$ colonnes, et donne l'estimateur $(W'X)^{-1}W'y$.
+
+::: {#prp-optimal}
+## La meilleure combinaison
+
+Si $\mathbb E(u_i^2 \mid Z_i) = \sigma^2$, la variance dans un grand échantillon est estimée par
+
+$$
+\hat V = \hat\sigma^2(\hat X'\hat X)^{-1} ,
+\tag{3.5}
+$$
+
+et aucune autre combinaison $W = ZA$ ne fait mieux.
+:::
+
+::: {.proof}
+Avec $W$, l'erreur est $(W'X)^{-1}W'u$, de variance $\sigma^2(W'X)^{-1}W'W(X'W)^{-1}$. Pour $W = \hat X$, comme $\hat X'X = \hat X'\hat X$, elle vaut $\sigma^2(\hat X'\hat X)^{-1}$. Comparons les inverses. Comme $W = P_ZW$, on a $W'X = W'\hat X$, donc
+$$
+\hat X'\hat X - \hat X'W(W'W)^{-1}W'\hat X = \hat X'(I - P_W)\hat X .
+$$
+Cette matrice est semi-définie positive, car $I - P_W$ est une projection. L'inverse de la variance est donc le plus grand pour $\hat X$, et la variance la plus petite.
+:::
+
+Si la variance n'est pas constante, l'estimateur reste juste. On prend la formule robuste :
+
+$$
+\hat V = \frac{n}{n - k}\,(\hat X'\hat X)^{-1}\Big(\sum_i\hat u_i^2\,\hat X_i\hat X_i'\Big)(\hat X'\hat X)^{-1} .
+\tag{3.6}
+$$
+
+### Le piège des résidus
+
+Les deux étapes se font avec un logiciel ordinaire. Le coefficient sera juste. **L'écart-type affiché sera faux.** Les bons résidus utilisent la vraie variable :
+
+$$
+\hat u = y - X\hat\beta , \qquad \text{et non} \qquad y - \hat X\hat\beta = \hat u + (X - \hat X)\hat\beta .
+\tag{3.7}
+$$
+
+La seconde étape ajoute au résidu un morceau qui n'a rien à y faire. L'écart-type peut être trop grand ou trop petit. Un logiciel spécialisé fait la correction ; à la main, il faut y penser.
+
+### Une autre route, le même résultat
+
+Au lieu de remplacer $x$ par $\hat x$, on peut garder $x$ et **ajouter** $\hat v = x - \hat x$ comme variable de contrôle :
+
+$$
+y = X\beta + \hat v\,\theta + \text{erreur} .
+\tag{3.8}
+$$
+
+::: {#prp-controle}
+## La fonction de contrôle
+
+Les moindres carrés appliqués à (3.8) donnent pour $\beta$ exactement les doubles moindres carrés :
+
+$$
+\hat\beta_{(3.8)} = \hat\beta .
+\tag{3.9}
+$$
+:::
+
+::: {.proof}
+Notons $x$ la variable endogène. On a $x = \hat x + \hat v$ : les colonnes de $(X, \hat v)$ et celles de $(\hat X, \hat v)$ engendrent le même espace, et l'ajustement est le même. S'il s'écrit $\hat Xb + \hat v\,c$, il s'écrit aussi $Xb + \hat v\,(c - b_x)$, où $b_x$ est le coefficient de $\hat x$. Le vecteur $b$ est donc commun aux deux écritures. Or $\hat v$ est un résidu de la régression sur $Z$ : il est orthogonal à toutes les colonnes de $\hat X$. Ajouter $\hat v$ ne change donc pas le coefficient de $\hat X$, qui est $(\hat X'\hat X)^{-1}\hat X'y$.
+:::
+
+L'idée est belle. La variable $\hat v$ capte la partie suspecte de $x$. Une fois qu'elle est contrôlée, le reste de $x$ est sain. Et son coefficient $\theta$ mesure l'endogénéité : le chapitre 5 en fera un test.
+
+### Trois erreurs fréquentes
+
+1. **Oublier des contrôles dans la première étape.** Toutes les variables exogènes du modèle doivent être dans $Z$. Sinon $x - \hat x$ reste lié à ces variables, et la seconde étape est faussée.
+2. **Lire l'écart-type de la seconde étape.** C'est le piège (3.7).
+3. **Mettre $\hat x^2$ à la place de $x^2$.** Si le modèle contient $x$ et $x^2$, ce sont **deux** variables endogènes. Il faut deux instruments au moins, par exemple $z$ et $z^2$, et deux premières étapes. Le carré de la valeur ajustée n'est pas la valeur ajustée du carré.
+
+## Le calcul à la main {#sec-03-main}
+
+Les nombres sont **construits pour l'exercice** ; tout est centré. Il y a deux instruments, qui valent $1$ ou $-1$, et ne sont pas corrélés.
+
+| Ligne | instrument $z_1$ | instrument $z_2$ | cause $x$ | résultat $y$ | ajusté $\hat x$ | produit $\hat x\,y$ | carré $\hat x^2$ |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| 1 | 1 | 1 | 4 | 7 | 3 | 21 | 9 |
+| 2 | 1 | $-1$ | 0 | $-3$ | 1 | $-3$ | 1 |
+| 3 | $-1$ | 1 | $-2$ | $-3$ | $-1$ | 3 | 1 |
+| 4 | $-1$ | $-1$ | $-2$ | $-1$ | $-3$ | 3 | 9 |
+| **Somme** | 0 | 0 | 0 | 0 | 0 | **24** | **20** |
+
+: Quatre observations et deux instruments {tbl-colwidths="[10,15,15,11,13,12,12,12]"}
+
+**Étape 1. Les moindres carrés.** $\sum xy = 28 + 0 + 6 + 2 = 36$ et $\sum x^2 = 24$ : la pente est $1{,}5$.
+
+**Étape 2. La première étape.** $\hat\pi_1 = \frac{4 + 0 + 2 + 2}{4} = 2$ et $\hat\pi_2 = \frac{4 - 0 - 2 + 2}{4} = 1$. Donc $\hat x = 2z_1 + z_2$, ce qui donne la sixième colonne.
+
+**Étape 3. La seconde étape.** $\hat\beta = \frac{24}{20} = 1{,}2$.
+
+**Étape 4. La moyenne pondérée.** Avec $z_1$ seul : $\frac{7 - 3 + 3 + 1}{4 - 0 + 2 + 2} = \frac88 = 1$. Avec $z_2$ seul : $\frac{7 + 3 - 3 + 1}{4 - 0 - 2 + 2} = \frac84 = 2$. Les poids sont proportionnels à $\hat\pi_1^2 = 4$ et $\hat\pi_2^2 = 1$ :
+
+$$
+\frac45 \times 1 + \frac15 \times 2 = 1{,}2 .
+$$
+
+**Étape 5. Le piège.** Les bons résidus $y - 1{,}2x$ valent 2,2, $-3$, $-0{,}6$ et 1,4. La somme de leurs carrés est 16,16. Les mauvais résidus $y - 1{,}2\hat x$ valent 3,4, $-4{,}2$, $-1{,}8$ et 2,6. La somme de leurs carrés est 39,2. Avec $n - 2 = 2$ degrés de liberté :
+
+$$
+\text{bon : } \sqrt{\frac{16{,}16/2}{20}} = 0{,}64 , \qquad \text{mauvais : } \sqrt{\frac{39{,}2/2}{20}} = 0{,}99 .
+$$
+
+Le coefficient est le même, mais le mauvais écart-type est plus grand de moitié.
+
+## La vérification dans trois langages {#sec-03-codes}
+
+Les données de @card1993 sont distribuées avec le package `wooldridge` de R : 3 010 hommes de 24 à 34 ans, aux États-Unis, en 1976. Les contrôles sont l'expérience et son carré, la couleur de peau telle qu'elle est codée dans l'enquête, le fait d'habiter le Sud ou une grande ville, et neuf régions de jeunesse. Le programme reprend aussi le marché du chapitre 2, avec un, deux puis quatre instruments.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="dmc.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="dmc.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="dmc.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-03-interpretation}
+
+### Le rendement d'une année d'études
+
+| Méthode | Effet sur le logarithme du salaire | Écart-type | Intervalle à 95 % |
+|:------|--:|--:|:-:|
+| moindres carrés | 0,075 | 0,004 | $[0{,}068\ ;\ 0{,}082]$ |
+| un instrument : université proche | 0,132 | 0,054 | $[0{,}025\ ;\ 0{,}238]$ |
+| deux instruments | 0,157 | 0,053 | $[0{,}054\ ;\ 0{,}260]$ |
+
+: Rendement d'une année d'études, écarts-types robustes {tbl-colwidths="[36,26,16,22]"}
+
+- **L'instrument agit.** Avoir grandi près d'une université ajoute 0,32 année d'études en moyenne (écart-type 0,085), à région et ville comparables. Le salaire augmente alors de 4,2 %. Le rapport $0{,}0421/0{,}3199$ redonne 0,132.
+- **L'estimation est plus grande, pas plus petite.** On attendait une baisse, puisque le talent gonfle la pente ordinaire. C'est une surprise connue de cette littérature.
+- **L'incertitude est énorme.** L'écart-type est multiplié par 14. L'intervalle avec deux instruments va de 5 % à 26 % ; il contient aussi la réponse des moindres carrés.
+
+![À gauche : le rendement d'une année d'études selon la méthode, avec les intervalles à 95 %. À droite : l'élasticité de la demande de poisson quand on ajoute des instruments ; l'intervalle se resserre.](../../commun/figures/dmc){#fig-dmc fig-alt="À gauche, trois intervalles : moindres carrés autour de 0,075, très étroit ; un instrument autour de 0,13 et deux instruments autour de 0,16, très larges. À droite, quatre intervalles d'élasticité : vent seul très large autour de moins 1,7, vagues autour de moins 0,85, les deux autour de moins 0,80, quatre instruments autour de moins 0,83, le plus étroit." width=100%}
+
+### Pourquoi l'estimation augmente-t-elle ?
+
+Trois explications sont possibles. Les données seules ne disent pas laquelle est la bonne.
+
+1. **Une durée d'études mal mesurée** tire la pente ordinaire vers zéro (D-DIA, chapitre 6).
+2. **Un effet différent selon les personnes.** L'instrument ne parle que de ceux qui ont étudié **parce que** l'université était proche. Pour ces familles, souvent moins riches, une année de plus peut rapporter davantage (chapitre 8).
+3. **Un instrument imparfait.** Si les villes universitaires offrent aussi de meilleurs emplois, l'exclusion tombe, et le défaut est divisé par une petite première étape.
+
+### Ajouter des instruments : le marché aux poissons
+
+| Instruments | Élasticité | Écart-type |
+|:------|--:|--:|
+| le vent seul | $-1{,}70$ | 1,15 |
+| les vagues seules | $-0{,}85$ | 0,42 |
+| les vagues et le vent | $-0{,}80$ | 0,41 |
+| les mêmes, et leurs valeurs des jours d'avant | $-0{,}83$ | 0,34 |
+
+: Le même marché, avec de plus en plus d'instruments {tbl-colwidths="[56,22,22]"}
+
+Le vent seul est un instrument faible, et sa réponse est très imprécise. La combinaison lui donne donc peu de poids. Avec quatre instruments, l'écart-type baisse d'un cinquième. C'est le gain espéré. Le chapitre 4 montrera que l'on ne peut pas en ajouter sans limite.
+
+### Les erreurs, sur de vraies données
+
+- **Contrôles oubliés à la première étape :** le rendement estimé tombe à 0,051 au lieu de 0,157. L'erreur est grave et silencieuse : aucun message ne la signale.
+- **Écart-type de la seconde étape :** 0,0518 au lieu de 0,0526. Ici, l'écart est petit. Dans l'exemple à la main, il était de moitié. On ne peut pas le savoir d'avance.
+- **Fonction de contrôle :** le coefficient des études est 0,157, exactement comme prévu par (3.9).
+
+### Une variable de contrôle endogène
+
+L'expérience n'est pas observée. Elle est calculée : âge, moins durée des études, moins six. **Elle contient donc les études**, et elle est endogène aussi. On peut utiliser l'âge et son carré comme instruments de l'expérience et de son carré. Il y a alors trois variables endogènes et quatre instruments. Le rendement devient 0,139, avec un écart-type de 0,046 : le résultat change peu. C'est ce genre de vérification qui rend une étude crédible.
+
+## Les limites {#sec-03-limites}
+
+1. **La méthode est juste dans un grand échantillon seulement.** Dans un petit, elle est tirée vers les moindres carrés, surtout avec beaucoup d'instruments faibles.
+2. **Ici, les instruments ne sont pas très forts.** Dans la première étape, le $t$ de l'université proche est de 3,8. Le chapitre 4 dira pourquoi c'est peu.
+3. **La combinaison est la meilleure si la variance est constante.** Sinon, une autre pondération fait mieux : c'est la méthode des moments généralisés, étudiée dans un autre volume.
+4. **Tous les instruments doivent être bons.** Quand il y en a trop, on peut les comparer entre eux. C'est le test de suridentification du chapitre 5.
+5. **La proximité d'une université n'est pas tirée au sort.** Les familles choisissent où elles vivent. Les contrôles réduisent le problème, sans le faire disparaître.
+
+## Exercices {#sec-03-exercices}
+
+::: {#exr-moyenne}
+## Application : combiner
+
+Deux instruments non corrélés ont la même variance. Leurs effets sur $x$ sont $0{,}4$ et $0{,}2$. Seuls, ils donnent $0{,}5$ et $1$. Quelle est l'estimation des doubles moindres carrés ? Que devient-elle si le second effet passe à $0{,}4$ ?
+:::
+
+::: {#exr-tableau}
+## Application : lire un tableau
+
+Dans une étude, vivre près d'un marché augmente la production vendue de 0,5 tonne et le revenu de 6 (milliers de dinars). L'écart-type du premier effet est 0,1. Calculer l'effet d'une tonne vendue sur le revenu. L'instrument fait-il vraiment bouger la production ? Que faut-il défendre ?
+:::
+
+::: {#exr-pratiques}
+## Application : trois pratiques
+
+Dire si chaque pratique est correcte. (a) Un étudiant régresse $x$ sur $z$ seul, puis $y$ sur $\hat x$ et l'âge. (b) Il calcule les deux étapes avec les mêmes contrôles et publie l'écart-type de la seconde. (c) Il a une variable endogène et trois instruments, et utilise les trois.
+:::
+
+::: {#exr-projection}
+## Avancé : la projection
+
+Montrer que $\hat X'X = \hat X'\hat X$. En déduire que $\hat\beta = (\hat X'X)^{-1}\hat X'y$ : les doubles moindres carrés sont l'estimateur du chapitre 2, avec $\hat X$ comme matrice d'instruments.
+:::
+
+::: {#exr-residus}
+## Avancé : les résidus
+
+Montrer que $\hat X'\hat u = 0$, mais que $Z'\hat u$ n'est pas nul en général quand $\ell > k$. Pourquoi est-ce une bonne nouvelle ?
+:::
+
+## Corrigés {#sec-03-corriges}
+
+**@Exr-moyenne.** Les poids sont proportionnels à $0{,}16$ et $0{,}04$, soit $0{,}8$ et $0{,}2$. L'estimation est $0{,}8 \times 0{,}5 + 0{,}2 \times 1 = 0{,}6$. Avec deux effets égaux, chaque poids vaut $0{,}5$, et l'on trouve $0{,}75$.
+
+**@Exr-tableau.** L'effet est $6/0{,}5 = 12$ milliers de dinars par tonne. Le $t$ de la première étape est $0{,}5/0{,}1 = 5$ : l'instrument agit nettement. Il faut défendre l'exclusion : vivre près d'un marché peut aussi augmenter le revenu par d'autres emplois, et les terres proches peuvent être meilleures.
+
+**@Exr-pratiques.** (a) Incorrect : l'âge manque dans la première étape. (b) Le coefficient est juste, l'écart-type est faux : il faut les résidus $y - X\hat\beta$. (c) Correct, si les trois instruments sont défendables.
+
+**@Exr-projection.** $\hat X'X = X'P_ZX = X'P_Z'P_ZX = \hat X'\hat X$, car $P_Z$ est symétrique et $P_ZP_Z = P_Z$. Il suffit de remplacer dans (3.3).
+
+**@Exr-residus.** $\hat X'\hat u = \hat X'y - \hat X'X\hat\beta = \hat X'y - \hat X'\hat X\hat\beta = 0$ d'après (3.3). Mais cela ne fait que $k$ équations, alors que $Z'\hat u$ a $\ell$ lignes : $\ell - k$ relations restent libres. Si les instruments sont tous bons, elles doivent être proches de zéro. On peut donc le **vérifier**, ce qui était impossible avec un seul instrument.
+
+## Synthèse {#sec-03-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| Première étape | $\hat X = P_ZX$ | tous les contrôles y sont |
+| Seconde étape | $(\hat X'\hat X)^{-1}\hat X'y$ | juste pour le coefficient |
+| Pondération | poids en $\hat\pi_j^2$ | l'instrument fort l'emporte |
+| Résidus | $y - X\hat\beta$ | jamais $y - \hat X\hat\beta$ |
+| Fonction de contrôle | ajouter $\hat v$ | le même coefficient |
+| Condition d'optimalité | variance constante | sinon, écarts-types robustes |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,34,40]"}
+
+Un $t$ de 3,8 dans la première étape, est-ce assez ? Avec un instrument trop faible, l'estimation n'est plus centrée et les intervalles mentent. Le chapitre 4 étudie les **instruments faibles**.
