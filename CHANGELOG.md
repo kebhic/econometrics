@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.31.0, 24 décembre 2026
+
+- F-UNI, chapitre 6, « Ruptures structurelles et racines unitaires » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. La croissance de la monnaie a ralenti ; la date de ce changement est donnée avec sa marge.
+- Figures interactives « Chercher la date d'une rupture » et « Un saut trompe le test ».
+- Site : l'accueil propose de reprendre le dernier chapitre ouvert, à la bonne section. Cette information reste dans le navigateur du lecteur, et un bouton l'efface.
+
 ## 0.30.0, 24 décembre 2026
 
 - F-UNI, chapitre 5, « Racines unitaires et tests ADF, PP, KPSS » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Les seuils sont simulés, puis appliqués aux prix, à la monnaie et au poisson.

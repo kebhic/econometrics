@@ -1,0 +1,418 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- tester une rupture dont on connaît la date ;
+- chercher une rupture dont on ne connaît pas la date, avec le bon seuil ;
+- dire avec quelle précision la date est connue ;
+- refaire les tests de racine unitaire en tenant compte d'une rupture.
+:::
+
+## Le problème économique {#sec-06-probleme}
+
+De 2002 à 2024, la monnaie M2 augmente en Algérie de 0,85 % par mois en moyenne. Mais cette moyenne cache deux époques. Au début, la hausse est proche de 1,2 % par mois. À la fin, elle est proche de 0,6 %. **Quand la croissance de la monnaie a-t-elle changé ?**
+
+La question intéresse la banque centrale : une date peut désigner une cause. Elle nous intéresse aussi pour une autre raison. Au chapitre 5, les tests se contredisaient sur cette série. ADF disait « pas de racine unitaire », et KPSS « pas stationnaire ». Une moyenne qui change en cours de route pourrait tout expliquer.
+
+Il y a un piège. Si l'on regarde la série, puis que l'on choisit la date où l'écart est le plus grand, **on trouvera toujours une rupture**, même dans du pur hasard. Il faut un test qui tienne compte de cette recherche.
+
+## Le modèle {#sec-06-modele}
+
+La série a une moyenne $\mu$ jusqu'à la date $k$, puis une moyenne $\mu + \delta$ :
+
+$$
+y_t = \mu + \delta\,\mathbf 1(t > k) + u_t , \qquad \text{H}_0 : \delta = 0 \quad \text{contre} \quad \text{H}_1 : \delta \neq 0 .
+\tag{6.1}
+$$
+
+Le terme $\mathbf 1(t > k)$ vaut 0 avant la rupture, et 1 après. C'est une indicatrice, comme au chapitre 7 de D-REG. On appelle **régime** (*regime*) chaque période où la moyenne ne change pas.
+
+Deux situations sont très différentes :
+
+- **la date est connue d'avance** : une loi, une dévaluation, une crise ;
+- **la date est inconnue** : on la cherche dans les données.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $k$ | dernière date du premier régime |
+| $\delta$ | taille de la rupture |
+| $\bar y_1,\ \bar y_2$ | moyennes avant et après |
+| $\text{SCR}_0,\ \text{SCR}_1$ | sommes des carrés des résidus, sans et avec rupture |
+| $F(k)$ | statistique de Chow pour une rupture après $k$ |
+| $\pi$ | part des dates que l'on écarte à chaque bout ; ici 15 % |
+| $\tau$ | place de la rupture dans l'échantillon, $k/n$ |
+
+: Symboles du chapitre {tbl-colwidths="[26,74]"}
+
+## Les hypothèses {#sec-06-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| $u_t$ sans mémoire | sinon, remplacer la variance par celle de long terme |
+| même variance avant et après | sinon, utiliser la version robuste (6.7) |
+| rupture brutale, en une date | un changement lent est mal décrit |
+| rupture loin des bords | il faut assez de dates de chaque côté |
+
+: Ce que l'on suppose {tbl-colwidths="[42,58]"}
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## La méthode {#sec-06-methode}
+
+### La date est connue : le test de Chow
+
+On compare deux ajustements : une seule moyenne, ou deux.
+
+::: {#prp-chow}
+## Ce que gagne une rupture
+
+Couper la série après la date $k$ fait baisser la somme des carrés des résidus de
+
+$$
+\text{SCR}_0 - \text{SCR}_1(k) = \frac{k\,(n - k)}{n}\,\big(\bar y_1 - \bar y_2\big)^2 .
+\tag{6.2}
+$$
+:::
+
+::: {.proof}
+La somme des carrés autour de la moyenne générale $\bar y$ se partage en deux : autour des moyennes de groupe, et entre les groupes. La seconde part vaut $k(\bar y_1 - \bar y)^2 + (n - k)(\bar y_2 - \bar y)^2$. Or $\bar y = \frac{k\bar y_1 + (n - k)\bar y_2}{n}$. Donc $\bar y_1 - \bar y = \frac{n - k}{n}(\bar y_1 - \bar y_2)$ et $\bar y_2 - \bar y = -\frac kn(\bar y_1 - \bar y_2)$. On remplace : le facteur commun est $\frac{k(n - k)^2 + (n - k)k^2}{n^2} = \frac{k(n - k)}{n}$.
+:::
+
+Le test de Chow [@chow1960] est le test de Fisher à une contrainte :
+
+$$
+F(k) = \frac{\text{SCR}_0 - \text{SCR}_1(k)}{\text{SCR}_1(k)/(n - 2)} .
+\tag{6.3}
+$$
+
+Si $k$ est fixé **avant** de regarder les données, on rejette H0 à 5 % quand $F(k) > 3{,}84$ (grand échantillon).
+
+L'égalité (6.2) dit aussi où une rupture se voit bien : $k(n - k)$ est le plus grand au milieu. Près des bords, il faut un changement énorme pour le voir.
+
+### La date est inconnue : le plus grand des $F$
+
+@quandt1960 propose de calculer $F$ à chaque date, et de garder le plus grand :
+
+$$
+\sup F = \max_{\pi n \,\le\, k \,\le\, (1 - \pi)n} F(k) , \qquad \hat k = \text{la date où ce maximum est atteint}.
+\tag{6.4}
+$$
+
+La date $\hat k$ est aussi celle qui rend $\text{SCR}_1(k)$ la plus petite : c'est l'estimateur des moindres carrés de la date. Mais le seuil de 3,84 n'est plus bon, car on a choisi le meilleur parmi près de 200 essais. @andrews1993 a trouvé la loi.
+
+::: {#prp-sup}
+## La loi du plus grand $F$
+
+Sans rupture, et avec des chocs sans mémoire de même variance, quand $n$ grandit
+
+$$
+\sup F \ \to\ \max_{\pi \,\le\, r \,\le\, 1 - \pi}\ \frac{\big(W(r) - r\,W(1)\big)^2}{r\,(1 - r)} .
+\tag{6.5}
+$$
+:::
+
+::: {.proof}
+Soit $r = k/n$ et $S_k$ la somme des $u_t$ jusqu'à $k$. L'écart des moyennes est $\frac{S_k}{k} - \frac{S_n - S_k}{n - k} = \frac{n}{k(n - k)}\big(S_k - \frac knS_n\big)$. Avec (6.2), le numérateur de $F(k)$ vaut $\frac{n}{k(n - k)}\big(S_k - \frac knS_n\big)^2$. On divise par $\sigma^2$. Par le théorème de Donsker, $S_k/(\sigma\sqrt n)$ tend vers $W(r)$, et le dénominateur de $F$ tend vers $\sigma^2$. On obtient le rapport de (6.5) à chaque $r$. Le maximum est une fonction continue de toute la trajectoire : sa limite est le maximum de la limite.
+:::
+
+À une date fixée, le rapport de (6.5) suit une loi du $\chi^2$ à un degré de liberté : on retrouve 3,84. C'est le **maximum** qui est plus grand. Il faut écarter les bords, sinon $r(1 - r)$ devient trop petit et le maximum n'a plus de limite.
+
+| 5 000 séries de 275 dates, sans rupture | 10 % | 5 % | 1 % |
+|:------|--:|--:|--:|
+| date connue d'avance | 2,71 | 3,84 | 6,63 |
+| date cherchée, $\pi = 15$ % | **6,92** | **8,36** | **12,19** |
+
+: Seuils, avec et sans recherche de la date {tbl-colwidths="[52,16,16,16]"}
+
+Avec le seuil de 3,84, on annoncerait une rupture dans **39 %** des séries qui n'en ont pas.
+
+### Quelle confiance dans la date ?
+
+Une date sans marge d'erreur ne vaut pas grand-chose. @bai1997 montre que l'erreur $\hat k - k$ dépend surtout du rapport entre la taille de la rupture et la dispersion :
+
+$$
+\hat k - k \ \text{ est de l'ordre de }\ \frac{\sigma^2}{\delta^2} .
+\tag{6.6}
+$$
+
+Le nombre de dates $n$ n'y figure pas. **Observer plus longtemps ne donne pas une date plus précise.** Pour mesurer cette marge, on simule : on crée 2 000 séries avec la rupture estimée, on cherche la date dans chacune, et l'on regarde comment ces dates se dispersent.
+
+Si la variance change aussi, on remplace $F$ par une version robuste, avec une variance par régime :
+
+$$
+W(k) = \frac{\big(\bar y_1 - \bar y_2\big)^2}{s_1^2/k + s_2^2/(n - k)} .
+\tag{6.7}
+$$
+
+### Une rupture ressemble à une racine unitaire
+
+::: {#prp-saut}
+## Un saut fabrique de la mémoire
+
+Soit $u_t$ stationnaire, de variance $\gamma_0$ et de première autocorrélation $\rho_1$. On lui ajoute un saut $\delta$ à la fraction $\tau$ de la période. Si l'on ignore ce saut, l'autocorrélation estimée tend vers
+
+$$
+\frac{\rho_1\,\gamma_0 + \tau(1 - \tau)\,\delta^2}{\gamma_0 + \tau(1 - \tau)\,\delta^2} .
+\tag{6.8}
+$$
+
+Elle est plus grande que $\rho_1$, et tend vers 1 quand le saut grandit.
+:::
+
+::: {.proof}
+Une part $\tau$ des dates est à $-(1 - \tau)\delta$ de la moyenne générale, l'autre à $\tau\delta$. La moyenne des carrés de ces écarts est $\tau(1 - \tau)^2\delta^2 + (1 - \tau)\tau^2\delta^2 = \tau(1 - \tau)\delta^2$. Elle s'ajoute à la variance. Elle s'ajoute aussi, presque entière, à l'autocovariance : deux dates voisines sont dans le même régime, sauf une fois. On fait le rapport.
+:::
+
+@perron1989 en tire une leçon célèbre. Une série qui revient toujours vers sa tendance, mais dont la tendance a cassé une fois, passe souvent pour une marche au hasard.
+
+### Tester la racine unitaire en permettant une rupture
+
+Perron choisissait la date en connaissant l'histoire. @zivotandrews1992 la cherchent dans les données. Pour chaque date $k$, on ajoute au test ADF un saut et un changement de pente :
+
+$$
+\Delta y_t = c + b\,t + \theta\,\mathbf 1(t > k) + \gamma\,(t - k)\,\mathbf 1(t > k) + \rho\,y_{t-1} + \varepsilon_t .
+\tag{6.9}
+$$
+
+On garde la date la plus défavorable à la racine unitaire :
+
+$$
+\text{ZA} = \min_{k}\ t_{\hat\rho}(k) .
+\tag{6.10}
+$$
+
+Le minimum de nombreux $t$ est plus petit qu'un seul $t$. Le seuil à 5 % passe donc de $-3{,}46$ à $-5{,}11$ (2 000 marches au hasard simulées, 276 dates).
+
+De même, on refait KPSS avec les écarts à **deux** moyennes. Soit $S_t$ leurs sommes cumulées :
+
+$$
+\text{KPSS}_k = \frac{1}{n^2}\,\frac{\sum_tS_t^2}{\hat\lambda^2} , \qquad e_t = \begin{cases} y_t - \bar y_1 & \text{si } t \le k \\ y_t - \bar y_2 & \text{si } t > k . \end{cases}
+\tag{6.11}
+$$
+
+Les sommes repartent de zéro à la rupture. Le seuil est donc plus bas : 0,19 au lieu de 0,44, pour la date trouvée ici.
+
+### Plusieurs ruptures
+
+@baiperron1998 étendent la méthode à $m$ ruptures. On cherche les dates qui rendent la somme des carrés la plus petite. Pour choisir $m$, on peut comparer les BIC :
+
+$$
+\text{BIC}(m) = n\log\frac{\text{SCR}_m}{n} + (1 + 2m)\log n .
+\tag{6.12}
+$$
+
+Chaque rupture coûte deux paramètres : une date et une moyenne.
+
+## Le calcul à la main {#sec-06-main}
+
+Six valeurs : 1, 3, 2, 6, 8, 7.
+
+**Étape 1. Une seule moyenne.** $\bar y = 27/6 = 4{,}5$. La somme des carrés des écarts est
+
+$$
+\text{SCR}_0 = 12{,}25 + 2{,}25 + 6{,}25 + 2{,}25 + 12{,}25 + 6{,}25 = 41{,}5 .
+$$
+
+**Étape 2. Couper après la troisième valeur.** Les moyennes sont 2 et 7. Les écarts sont $-1, 1, 0$, puis $-1, 1, 0$ : $\text{SCR}_1 = 4$. L'égalité (6.2) le confirme : $\frac{3 \times 3}{6} \times 5^2 = 37{,}5 = 41{,}5 - 4$. Donc
+
+$$
+F(3) = \frac{37{,}5}{4/4} = 37{,}5 .
+$$
+
+**Étape 3. Essayer toutes les dates.**
+
+| Couper après | Moyenne avant | Moyenne après | Baisse de la SCR | Statistique $F$ |
+|--:|--:|--:|--:|--:|
+| 1 | 1 | 5,2 | 14,7 | 2,2 |
+| 2 | 2 | 5,75 | 18,75 | 3,3 |
+| **3** | **2** | **7** | **37,5** | **37,5** |
+| 4 | 3 | 7,5 | 27 | 7,4 |
+| 5 | 4 | 7 | 7,5 | 0,9 |
+
+: La recherche de la date {tbl-colwidths="[16,20,20,24,20]"}
+
+Le plus grand $F$ est 37,5, après la troisième valeur. **La date estimée est donc la quatrième.** Avec six valeurs, on ne peut pas utiliser le seuil de 8,36 : il vaut pour 275 dates.
+
+## La vérification dans trois langages {#sec-06-codes}
+
+Le programme refait ce calcul. Puis il simule la loi du plus grand $F$, cherche la rupture de la monnaie et des prix, mesure la précision de la date, et refait les tests de racine unitaire.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="ruptures.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="ruptures.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="ruptures.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-06-interpretation}
+
+### La monnaie a ralenti, mais quand ?
+
+On étudie la hausse mensuelle, en logarithme et sans saisons, sur 275 mois.
+
+| Résultat | Monnaie M2 | Prix à Alger |
+|:------|--:|--:|
+| plus grand $F$ | **13,97** | 5,13 |
+| probabilité critique simulée | 0,005 | 0,22 |
+| premier mois du nouveau régime | avril 2012 | septembre 2020 |
+| hausse moyenne avant, en % par mois | 1,15 | 0,32 |
+| hausse moyenne après, en % par mois | 0,61 | 0,59 |
+| 90 % des dates simulées | mai 2007 à janvier 2015 | février 2007 à juillet 2021 |
+| conclusion à 5 % | **une rupture** | pas de rupture |
+
+: Recherche d'une rupture dans la hausse mensuelle {tbl-colwidths="[42,29,29]"}
+
+**La rupture de la monnaie est nette.** La hausse passe de 1,15 % à 0,61 % par mois. Sur un an, cela fait environ 15 % avant, et 8 % après.
+
+**Sa date ne l'est pas.** Le meilleur choix est avril 2012. Mais les dates simulées vont de 2007 à 2015. La formule (6.6) l'explique : la rupture vaut 0,54 point, et l'écart-type d'un mois plus de 1 point. La version robuste (6.7) préfère d'ailleurs **décembre 2014**. Ces deux dates donnent presque le même ajustement.
+
+Il serait donc imprudent d'écrire : « la politique monétaire a changé en avril 2012 ». Il faut écrire : « la croissance de la monnaie a ralenti, entre 2007 et 2015 ». La baisse du prix du pétrole à partir de l'été 2014 est une explication possible. **Nous ne l'avons pas testée.** Une rupture donne une date, jamais une cause.
+
+**Les prix.** La hausse semble plus forte depuis septembre 2020 : 0,59 % par mois, contre 0,32 %. Avec le seuil de 3,84, on aurait crié à la rupture. Avec le bon seuil, un tel écart arrive 22 fois sur 100 par hasard. On ne conclut pas.
+
+![En haut, la croissance mensuelle de M2 et ses deux moyennes. En bas, la statistique $F$ à chaque date ; ses deux sommets, en 2012 et fin 2014, dépassent le bon seuil.](../../commun/figures/ruptures){#fig-ruptures fig-alt="En haut, une série très agitée autour de deux niveaux : 1,15 pour cent avant avril 2012, 0,61 pour cent ensuite. En bas, une courbe avec deux sommets proches, en 2012 et à la fin de 2014, au-dessus de la ligne du seuil de 8,36." width=100%}
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Et si la monnaie avait changé deux fois ?
+
+| Modèle | Régimes, en % par mois | BIC |
+|:-----|:------|--:|
+| aucune rupture | 0,85 | 117,1 |
+| une rupture, avril 2012 | 1,15 puis 0,61 | **114,6** |
+| deux ruptures, décembre 2014 et février 2021 | 1,09 puis 0,34 puis 0,89 | 120,0 |
+
+: Zéro, une ou deux ruptures dans la croissance de M2 {tbl-colwidths="[40,42,18]"}
+
+Avec deux ruptures, l'histoire est différente : un creux de 2015 à 2020, puis une reprise. Elle est crédible. Mais le BIC préfère une seule rupture : les données ne suffisent pas à justifier la seconde.
+
+### Le désaccord du chapitre 5 est expliqué
+
+| Croissance de M2 | KPSS | Seuil à 5 % | Conclusion |
+|:-----|--:|--:|:-----|
+| une seule moyenne | 0,85 | 0,44 | pas stationnaire |
+| deux moyennes | **0,06** | 0,19 | stationnaire autour de deux moyennes |
+
+: Le test KPSS avant et après la rupture {tbl-colwidths="[28,14,20,38]"}
+
+KPSS avait raison de protester, et ADF aussi. La croissance de la monnaie n'a pas de racine unitaire. Elle est stationnaire, **autour d'une moyenne qui a changé**. Il ne faut donc pas la différencier une seconde fois : il faut ajouter une indicatrice.
+
+### Les niveaux gardent leur racine unitaire
+
+| Niveau, en logarithme | ZA | Seuil à 5 % | Probabilité critique |
+|:-----|--:|--:|--:|
+| Prix à Alger | $-3{,}68$ | $-5{,}11$ | 0,68 |
+| Monnaie M2 | $-3{,}54$ | $-5{,}11$ | 0,76 |
+
+: Test de Zivot et Andrews, avec saut et changement de pente {tbl-colwidths="[34,18,22,26]"}
+
+Même en permettant une rupture à la date la plus favorable, on ne rejette pas la racine unitaire. La conclusion du chapitre 5 tient : un choc sur les prix paraît permanent.
+
+### Quelle rupture trompe ADF ?
+
+On simule un AR(1) stationnaire, avec $\varphi = 0{,}5$ et 200 dates. On ajoute un saut au milieu.
+
+| Taille du saut $\delta$ | 0 | 3 | 5 | 6 | 8 |
+|:-----|--:|--:|--:|--:|--:|
+| autocorrélation, formule (6.8) | 0,50 | 0,81 | 0,91 | 0,94 | 0,96 |
+| autocorrélation simulée | 0,48 | 0,80 | 0,90 | 0,92 | 0,95 |
+| ADF rejette la racine unitaire, en % | 100 | 100 | 89 | 24 | 0 |
+
+: Un saut fait croire à une racine unitaire ; 1 000 séries par colonne {tbl-colwidths="[45,11,11,11,11,11]"}
+
+L'écart-type de cette série est 1,15. Un saut de 3 ne trompe pas encore ADF ; un saut de 8 le trompe toujours. Entre les deux, tout bascule vite. Pour la croissance de M2, le saut vaut moins d'un demi écart-type : ADF ne s'est pas trompé.
+
+### Que faire en pratique ?
+
+1. **Tracer la série** et noter les événements connus, avant tout test.
+2. **Date connue d'avance** : test de Chow, seuil habituel.
+3. **Date cherchée** : le plus grand $F$, avec son propre seuil.
+4. **Toujours donner une marge** autour de la date.
+5. **Refaire KPSS et ADF** avec la rupture.
+6. **Ne pas confondre date et cause.**
+
+## Les limites {#sec-06-limites}
+
+1. **La nature de M2 reste à confirmer.** Nous supposons que chaque valeur est celle de la fin du mois. Si c'était une moyenne du mois, la date pourrait se décaler un peu.
+2. **Le seuil de KPSS avec rupture** suppose la date connue. Ici, elle vient des mêmes données : le test est un peu trop indulgent.
+3. **Une rupture à la fin de la période est invisible.** On écarte 41 mois à chaque bout. Un changement après août 2021 ne peut pas être daté.
+4. **La méthode suppose un changement brutal.** Un ralentissement étalé sur cinq ans donnerait des résultats semblables, avec une date très incertaine. C'est peut-être notre cas.
+5. **La marge sur la date** vient de chocs normaux et sans mémoire. Ce n'est pas un intervalle de confiance exact.
+6. **Notre test de Zivot et Andrews** n'a pas de retards. C'est suffisant ici, car les variations ont peu de mémoire ; ce ne l'est pas toujours.
+
+## Exercices {#sec-06-exercices}
+
+::: {#exr-chow}
+## Application : une droite n'est pas une rupture
+
+La série est 1, 3, 5, 7. Calculer $F$ pour une coupure après la deuxième valeur. La série a-t-elle vraiment une rupture ?
+:::
+
+::: {#exr-seuil}
+## Application : choisir le bon seuil
+
+Sur 275 mois, un étudiant trouve $F = 7{,}2$. Conclure à 5 % : (a) s'il avait fixé la date d'avance ; (b) s'il a gardé la meilleure date parmi toutes, avec $\pi = 15$ %.
+:::
+
+::: {#exr-bruit}
+## Application : du bruit avec un saut
+
+Un bruit blanc de variance 1 reçoit un saut $\delta = 2$ au milieu de la période. Quelle autocorrélation va-t-on trouver si l'on ignore le saut ?
+:::
+
+::: {#exr-milieu}
+## Avancé : une rupture près du bord
+
+Une rupture vaut $\delta = 0{,}54$, avec $\sigma = 1{,}2$ et $n = 275$. Calculer $\frac{k(n - k)}{n}\frac{\delta^2}{\sigma^2}$ pour $k = 137$, puis pour $k = 41$. Comparer.
+:::
+
+::: {#exr-chideux}
+## Avancé : à une date fixée
+
+Montrer que, pour $r$ fixé, $\frac{(W(r) - rW(1))^2}{r(1 - r)}$ suit une loi du $\chi^2$ à un degré de liberté.
+:::
+
+## Corrigés {#sec-06-corriges}
+
+**@Exr-chow.** Les moyennes sont 2 et 6. $\text{SCR}_1 = 2 + 2 = 4$ et la baisse vaut $\frac{2 \times 2}{4} \times 16 = 16$. $F = \frac{16}{4/2} = 8$. Pourtant, la série est une droite parfaite. Une tendance oubliée ressemble à une rupture : il faut d'abord choisir la bonne partie fixe.
+
+**@Exr-seuil.** (a) $7{,}2 > 3{,}84$ : on rejette l'absence de rupture. (b) $7{,}2 < 8{,}36$ : on ne la rejette pas. Le même nombre donne deux conclusions, selon la façon dont on l'a obtenu.
+
+**@Exr-bruit.** $\rho_1 = 0$, $\gamma_0 = 1$ et $\tau(1 - \tau)\delta^2 = \frac14 \times 4 = 1$. La formule (6.8) donne $\frac{0 + 1}{1 + 1} = 0{,}5$. Un bruit blanc avec un saut passe pour un AR(1) de coefficient 0,5.
+
+**@Exr-milieu.** Pour $k = 137$ : $\frac{137 \times 138}{275} = 68{,}7$, et $68{,}7 \times \frac{0{,}2916}{1{,}44} = 13{,}9$. Pour $k = 41$ : $\frac{41 \times 234}{275} = 34{,}9$, et l'on trouve 7,1. La même rupture pèse deux fois moins près du bord : elle passerait souvent sous le seuil de 8,36.
+
+**@Exr-chideux.** $W(r) - rW(1)$ est normale, de moyenne nulle. Sa variance est $r - 2r \cdot r + r^2 = r(1 - r)$, car $\operatorname{Cov}(W(r), W(1)) = r$. Divisée par son écart-type, elle suit une loi normale réduite. Son carré suit donc une loi du $\chi^2$ à un degré de liberté.
+
+## Synthèse {#sec-06-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Rupture | $y_t = \mu + \delta\mathbf 1(t > k) + u_t$ | la moyenne change une fois |
+| Date connue | test de Chow (6.3) | seuil 3,84 |
+| Date cherchée | plus grand $F$ (6.4) | seuil 8,36 |
+| Précision de la date | $\sigma^2/\delta^2$ | plus de données n'aident pas |
+| Saut et mémoire | (6.8) | un grand saut imite une racine unitaire |
+| Monnaie M2 | $1{,}15 \to 0{,}61$ % par mois | un ralentissement net, une date incertaine |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,38,38]"}
+
+Jusqu'ici, nous avons regardé les séries date après date. On peut aussi les regarder comme une somme de cycles, lents ou rapides. Le chapitre 7 apprend à **mesurer ces cycles**.
