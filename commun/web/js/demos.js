@@ -483,6 +483,29 @@
       serie(); trace();
     },
 
+    /* reservoir : sommes cumulées des écarts au débit livré (8.1), débit du Nil, 1871 à 1970, en milliards de mètres cubes */
+    reservoir(fig) {
+      const D = [1120, 1160, 963, 1210, 1160, 1160, 813, 1230, 1370, 1140, 995, 935, 1110, 994, 1020, 960, 1180, 799, 958, 1140, 1100, 1210, 1150, 1250, 1260, 1220, 1030, 1100, 774, 840, 874, 694, 940, 833, 701, 916, 692, 1020, 1050, 969, 831, 726, 456, 824, 702, 1120, 1100, 832, 764, 821, 768, 845, 864, 862, 698, 845, 744, 796, 1040, 759, 781, 865, 845, 944, 984, 897, 822, 1010, 771, 676, 649, 846, 812, 742, 801, 1040, 860, 874, 848, 890, 744, 749, 838, 1050, 918, 986, 797, 923, 975, 815, 1020, 906, 901, 1170, 912, 746, 919, 718, 714, 740].map(v => v / 10), W = 560, H = 330, g = 44, n = 100, svg = cadre(fig, W, H, "Débit du Nil, et contenu du réservoir année par année"), px = t => g + t / (n - 1) * (W - g - 14), py = v => 132 - (v - 40) * 1.02, pr = v => 300 - v / 500 * 126;
+      txt(svg, g, 25, "débit, milliards de m³ par an"); txt(svg, g, 164, "contenu du réservoir, milliards de m³"); for (const v of [50, 100]) { el("line", { x1: g, x2: W - 14, y1: py(v), y2: py(v), class: "grille" }, svg); txt(svg, g - 6, py(v) + 4, fr(v, 0), { "text-anchor": "end" }); } for (const v of [0, 250, 500]) { el("line", { x1: g, x2: W - 14, y1: pr(v), y2: pr(v), class: v ? "grille" : "axe" }, svg); txt(svg, g - 6, pr(v) + 4, fr(v, 0), { "text-anchor": "end" }); } for (const a of [1880, 1900, 1920, 1940, 1960]) txt(svg, px(a - 1871), 320, String(a), { "text-anchor": "middle" });
+      el("path", { class: "courbe", d: chemin(D.map((v, t) => [px(t), py(v)])) }, svg); const Q = el("line", { x1: g, x2: W - 14, class: "droite" }, svg), S = el("path", { class: "aire" }, svg), C = el("path", { class: "courbe" }, svg), d = commandes(fig); let q = 91.9, T = 500; curseur(d, "Eau livrée chaque année", 70, 110, 0.1, q, 1, v => { q = v; trace(); }); curseur(d, "Taille du réservoir", 0, 500, 10, T, 0, v => { T = v; trace(); }); const o = sortie(d);
+      function trace() {
+        let c = T, sec = 0, manque = 0, perdu = 0; const L = D.map(v => { c += v - q; if (c > T) { perdu += c - T; c = T; } if (c < 0) { sec++; manque -= c; c = 0; } return c; }); C.setAttribute("d", chemin(L.map((v, t) => [px(t), pr(v)]))); S.setAttribute("d", chemin([[px(0), pr(0)], ...L.map((v, t) => [px(t), pr(v)]), [px(n - 1), pr(0)]]) + "Z"); Q.setAttribute("y1", py(q)); Q.setAttribute("y2", py(q));
+        o.textContent = `Le réservoir est plein au départ. ` + (sec ? `Il manque de l'eau ${sec} année${sec > 1 ? "s" : ""} sur 100, au total ${fr(manque, 0)} milliards de m³. ` : "Il ne manque jamais d'eau. ") + (perdu > 0.5 ? `${fr(perdu, 0)} milliards de m³ débordent.` : "Rien ne déborde.");
+      }
+      trace();
+    },
+
+    /* fraction : effet d'un choc (8.4) et autocorrélations (8.5), comparés à un AR(1) de même première autocorrélation */
+    fraction(fig) {
+      const W = 560, H = 290, g = 44, svg = cadre(fig, W, H, "Autocorrélations d'une mémoire longue et d'un AR(1)"), px = l => g + l / 60 * (W - g - 14), py = v => 246 - v * 206; for (const v of [0, 0.25, 0.5, 0.75, 1]) { el("line", { x1: g, x2: W - 14, y1: py(v), y2: py(v), class: v ? "grille" : "axe" }, svg); txt(svg, g - 6, py(v) + 4, fr(v, 2), { "text-anchor": "end" }); } for (const l of [0, 12, 24, 36, 48, 60]) txt(svg, px(l), 264, String(l), { "text-anchor": l === 60 ? "end" : "middle" }); txt(svg, W - 14, 282, "retard", { "text-anchor": "end" }); txt(svg, g, 25, "autocorrélation");
+      const A = el("path", { class: "droite" }, svg), B = el("path", { class: "courbe" }, svg), d = commandes(fig); let D = 0.4; curseur(d, "Valeur de d", 0.01, 0.49, 0.01, D, 2, v => { D = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const r = [1]; for (let l = 1; l <= 60; l++) r.push(r[l - 1] * (l - 1 + D) / (l - D)); const a = r[1]; A.setAttribute("d", chemin(r.map((v, l) => [px(l), py(v)]))); B.setAttribute("d", chemin(r.map((_, l) => [px(l), py(a ** l)])));
+        let s = 0; const n = 100; let u = 1; for (let l = 1; l < n; l++) { u *= (l - 1 + D) / (l - D); s += (1 - l / n) * u; } o.textContent = `Au retard 1, les deux séries ont la même autocorrélation : ${fr(a, 2)}. Au retard 12 : ${fr(r[12], 2)} contre ${fr(a ** 12, 2)}. Au retard 60 : ${fr(r[60], 2)} contre ${fr(a ** 60, 2)}. Avec 100 dates, l'erreur sur la moyenne est ${fr(Math.sqrt(1 + 2 * s), 1)} fois plus grande que sans mémoire.`;
+      }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
