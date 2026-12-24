@@ -255,6 +255,34 @@
       trace();
     },
 
+    /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
+    types(fig) {
+      const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
+      [["p1", "Traités avec l'instrument (%)", "41,395"], ["p0", "Traités sans l'instrument (%)", "34,642"], ["y1", "Moyenne de y avec", "18,808"], ["y0", "Moyenne de y sans", "19,234"]].forEach(([k, n, x]) => { v[k] = champ(d, n, x, t => { v[k] = t; trace(); }); }); const o = sortie(d), sg = t => fr(t, Math.min(4, Math.max(1, 2 - Math.floor(Math.log10(Math.abs(t) || 1)))));
+      function trace() {
+        G.replaceChildren(); const { p1, p0, y1, y0 } = v; if (![p1, p0, y1, y0].every(isFinite) || p1 < 0 || p0 < 0 || p1 > 100 || p0 > 100) { o.textContent = "Entrez deux pourcentages entre 0 et 100, puis deux moyennes."; return; }
+        if (p1 <= p0) { o.textContent = p1 === p0 ? "L'instrument ne change la décision de personne : aucun effet n'est mesurable." : "L'instrument fait baisser la part des traités. Échangez les rôles : appelez « avec » le groupe où il y a le plus de traités."; return; }
+        const c = p1 - p0; let x = 2; [["toujours", p0, "barres"], ["conformes", c, "barres b1"], ["jamais", 100 - p1, "aire"]].forEach(([n, t, k], i) => { el("rect", { x, y: 12, width: Math.max(0, t / 100 * L), height: 62, class: k }, G); x += t / 100 * L; const X = 4 + i * 188; el("rect", { x: X, y: 100, width: 16, height: 16, class: k }, G); txt(G, X + 24, 114, n); txt(G, X + 24, 140, fr(t, 1) + "\u00a0%"); });
+        const e = (y1 - y0) / (c / 100); o.textContent = `Effet de l'instrument sur y : ${sg(y1 - y0)}. Effet local : ${sg(e)}, chez les ${fr(c, 1)}\u00a0% de conformes. ` + (p0 === 0 ? "Personne n'est traité sans l'instrument : c'est aussi l'effet moyen chez les personnes traitées." : `On ne sait rien de l'effet chez les ${fr(p0, 1)}\u00a0% de « toujours » et les ${fr(100 - p1, 1)}\u00a0% de « jamais ».`);
+      }
+      trace();
+    },
+
+    /* rebelles : ce que trouve l'instrument quand la monotonie échoue, formule (8.4) */
+    rebelles(fig) {
+      const W = 560, H = 230, A = 20, L = 100, px = t => L + (t + A) / (2 * A) * (W - L - 16), svg = cadre(fig, W, H, "Effet chez les conformes, effet chez les rebelles et valeur trouvée par l'instrument"), Y = [46, 96, 146];
+      for (let k = -A; k <= A; k += 10) { el("line", { x1: px(k), x2: px(k), y1: 20, y2: 172, class: k ? "grille" : "axe" }, svg); txt(svg, px(k), 192, fr(k, 0), { "text-anchor": k === A ? "end" : "middle" }); } txt(svg, W - 16, 220, "effet du traitement", { "text-anchor": "end" });
+      ["conformes", "rebelles", "instrument"].forEach((n, i) => txt(svg, 0, Y[i] + 5, n)); const f = el("line", { y1: Y[2], y2: Y[2], class: "droite" }, svg), Q = ["point", "barres b2", "cible"].map((k, i) => el("circle", { cy: Y[i], r: 7, class: k }, svg)), d = commandes(fig); let c = 10, r = 3, a = -6, b = -2;
+      curseur(d, "Part des conformes (%)", 0, 60, 1, 10, 0, v => { c = v; trace(); }); curseur(d, "Part des rebelles (%)", 0, 40, 1, 3, 0, v => { r = v; trace(); }); curseur(d, "Effet chez les conformes", -10, 10, 0.5, -6, 1, v => { a = v; trace(); }); curseur(d, "Effet chez les rebelles", -10, 10, 0.5, -2, 1, v => { b = v; trace(); }); const o = sortie(d);
+      function trace() {
+        Q[0].setAttribute("cx", px(a)); Q[1].setAttribute("cx", px(b)); const vu = c !== r; [Q[2], f].forEach(e => vu ? e.removeAttribute("display") : e.setAttribute("display", "none"));
+        if (!vu) { o.textContent = "Autant de conformes que de rebelles : l'instrument ne change pas la part des traités, et le rapport n'existe pas."; return; }
+        const t = (c * a - r * b) / (c - r), g = Math.max(-A, Math.min(A, t)); Q[2].setAttribute("cx", px(g)); f.setAttribute("x1", px(a)); f.setAttribute("x2", px(g)); const lo = Math.min(a, b), hi = Math.max(a, b);
+        o.textContent = `L'instrument trouve ${fr(t, 2)}${Math.abs(t) > A ? ", hors du graphique" : ""}. Poids des conformes : ${fr(c / (c - r), 2)} ; poids des rebelles : ${fr(-r / (c - r), 2)}. ` + (r === 0 ? "Sans rebelles, c'est l'effet chez les conformes." : Math.abs(a - b) < 1e-9 ? "Les deux effets sont égaux : les rebelles ne gênent pas." : c < r ? "Il y a plus de rebelles que de conformes : les rôles sont inversés." : a * b > 0 && t * a <= 0 ? "Les deux effets ont le même signe, et l'instrument trouve zéro ou le signe contraire." : t < lo - 1e-9 || t > hi + 1e-9 ? "Cette valeur n'est pas entre les deux effets : ce n'est pas une moyenne." : "");
+      }
+      trace();
+    },
+
     /* gain : écart-type de SUR rapporté à celui des moindres carrés, formule (7.7) */
     gain(fig) {
       const W = 560, H = 340, g = 48, b = 52, h0 = 34, px = t => g + t * (W - g - 20), py = y => H - b - y * (H - b - h0), svg = cadre(fig, W, H, "Écart-type de l'estimation commune, en pour cent de celui des moindres carrés, selon la corrélation des erreurs");

@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.25.0, 24 décembre 2026
+
+- D-END, chapitre 8, « Effet local moyen du traitement » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. **Le volume D-END est complet en première version.**
+- Nouveau jeu de données : nombre d'enfants et travail de 254 654 mères (Angrist et Evans, 1998).
+- Outil « De qui parle votre étude ? » et figure interactive « Et s'il y a des rebelles ? ».
+- Pages des domaines : un volume entièrement rédigé n'est plus présenté comme « commencé ».
+
 ## 0.24.0, 24 décembre 2026
 
 - D-END, chapitre 7, « Systèmes : SUR et triples moindres carrés » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

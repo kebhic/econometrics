@@ -97,6 +97,11 @@ def main():
     for f in (pathlib.Path(__file__).resolve().parent.parent / "manuels").glob("*/carnets/*.ipynb"):
         if "../donnees" in f.read_text(encoding="utf-8"):
             err.append(f"{f.name} : un chemin local reste dans le carnet, écrire le nom du fichier en toutes lettres")
+    # Dans \\cle{...}, un signe % non protégé est un commentaire LaTeX : la commande s'affiche alors en clair.
+    for f in (pathlib.Path(__file__).resolve().parent.parent / "manuels").glob("*/beamer/*.qmd"):
+        for l in f.read_text(encoding="utf-8").splitlines():
+            if l.startswith("\\cle{") and re.search(r"(?<!\\)%", l):
+                err.append(f"{f.name} : signe % dans une phrase clé, l'écrire en toutes lettres")
 
     import site_web
     err += site_web.controle_contrastes()

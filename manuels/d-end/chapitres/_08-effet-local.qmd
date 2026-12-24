@@ -1,0 +1,398 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- expliquer pourquoi un instrument ne mesure pas l'effet sur tout le monde ;
+- reconnaître les quatre types de personnes, et compter chacun ;
+- décrire les personnes dont l'instrument mesure l'effet ;
+- dire si le résultat répond à la question posée.
+:::
+
+## Le problème économique {#sec-08-probleme}
+
+Avoir un troisième enfant réduit-il le travail de la mère ? Les mères de trois enfants travaillent en moyenne 5,4 semaines de moins par an que celles de deux enfants. Mais elles diffèrent aussi par leurs projets, leur santé, leur métier.
+
+@angristevans1998 utilisent un hasard de la nature. Beaucoup de parents veulent **au moins un garçon et une fille**. Quand les deux premiers enfants sont du même sexe, ils essaient plus souvent une troisième fois. Or le sexe des enfants est presque tiré au sort. C'est un instrument.
+
+Mais regardons de plus près. Certaines familles voulaient trois enfants de toute façon. D'autres s'arrêtent à deux dans tous les cas. Sur ces familles, l'instrument ne change **rien**. Il ne dit donc rien de l'effet qu'elles auraient connu. **De qui mesure-t-on l'effet ?**
+
+## Le modèle {#sec-08-modele}
+
+### Un effet propre à chacun
+
+Reprenons les résultats possibles du chapitre 1. Soit $d_i = 1$ si la mère $i$ a un troisième enfant. Elle travaillerait $y_{1i}$ semaines avec, et $y_{0i}$ semaines sans. L'effet est $y_{1i} - y_{0i}$, **différent pour chacune**. On observe
+
+$$
+y_i = y_{0i} + (y_{1i} - y_{0i})\,d_i .
+\tag{8.1}
+$$
+
+### Un choix qui dépend de l'instrument
+
+L'instrument $z_i$ vaut 1 si les deux premiers enfants sont du même sexe. La décision a, elle aussi, deux valeurs possibles : $d_{1i}$ si $z_i = 1$, et $d_{0i}$ si $z_i = 0$. On observe
+
+$$
+d_i = d_{0i} + (d_{1i} - d_{0i})\,z_i .
+\tag{8.2}
+$$
+
+Chaque personne appartient donc à l'un de quatre types :
+
+| Type | Sans, $d_{0i}$ | Avec, $d_{1i}$ | Dans notre exemple |
+|:-----|--:|--:|:-------|
+| toujours | 1 | 1 | un troisième enfant dans tous les cas |
+| jamais | 0 | 0 | deux enfants dans tous les cas |
+| **conformes** | 0 | 1 | un troisième **seulement si** les deux premiers sont du même sexe |
+| rebelles | 1 | 0 | un troisième seulement s'ils sont de sexes différents |
+
+: Les quatre types de @angristimbensrubin1996 {tbl-colwidths="[16,14,14,56]"}
+
+On ne voit jamais le type de quelqu'un, car on n'observe que $d_{0i}$ ou $d_{1i}$, jamais les deux.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $y_1,\ y_0$ | résultats possibles avec et sans le traitement |
+| $d_1,\ d_0$ | décisions possibles avec $z = 1$ et avec $z = 0$ |
+| $A,\ N,\ C,\ R$ | parts des types : toujours, jamais, conformes, rebelles |
+| $\tau_C$ | effet moyen chez les conformes, ou **effet local moyen** |
+| $r,\ \pi$ | effets de l'instrument sur $y$ et sur $d$ (chapitre 2) |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+En anglais, l'effet local moyen s'appelle *local average treatment effect* (LATE), et les conformes *compliers*.
+
+## Les hypothèses {#sec-08-hypotheses}
+
+| Hypothèse | Écriture | Dans notre exemple |
+|:----|:-----|:------|
+| hasard | $z$ indépendant de $(y_0, y_1, d_0, d_1)$ | le sexe des enfants est tiré au sort |
+| exclusion | $z$ n'agit sur $y$ que par $d$ | deux enfants du même sexe ne changent pas, en eux-mêmes, le travail de la mère |
+| pertinence | $\mathbb E(d_1 - d_0) \neq 0$ | certaines familles changent d'avis |
+| **monotonie** | $d_{1i} \geq d_{0i}$ pour tous | il n'y a **pas de rebelles** |
+
+: Les quatre hypothèses {tbl-colwidths="[16,34,50]"}
+
+Les trois premières sont celles du chapitre 2. La quatrième est nouvelle. Elle dit que l'instrument pousse tout le monde **dans le même sens**, ou ne pousse pas.
+
+Elle n'est pas évidente. Une famille qui voulait deux garçons s'arrête si elle les a, et continue sinon. Elle est rebelle.
+
+## La méthode {#sec-08-methode}
+
+### Ce que mesure l'instrument
+
+::: {#prp-late}
+## L'effet local moyen
+
+Sous les quatre hypothèses, l'estimateur de Wald du chapitre 2 vise
+
+$$
+\frac{\mathbb E(y \mid z = 1) - \mathbb E(y \mid z = 0)}{\mathbb E(d \mid z = 1) - \mathbb E(d \mid z = 0)} = \mathbb E(y_1 - y_0 \mid d_1 > d_0) = \tau_C .
+\tag{8.3}
+$$
+:::
+
+::: {.proof}
+Avec l'exclusion, une personne a le résultat $y_0 + (y_1 - y_0)d_1$ si $z = 1$, et $y_0 + (y_1 - y_0)d_0$ si $z = 0$. Le hasard permet de comparer les deux groupes :
+$$
+\mathbb E(y \mid z = 1) - \mathbb E(y \mid z = 0) = \mathbb E\big[(y_1 - y_0)(d_1 - d_0)\big] .
+$$
+Or $d_1 - d_0$ vaut 0 pour les « toujours » et les « jamais », 1 pour les conformes et $-1$ pour les rebelles. Sans rebelles, il reste $C\,\tau_C$. De même, $\mathbb E(d \mid z = 1) - \mathbb E(d \mid z = 0) = \mathbb E(d_1 - d_0) = C$. On divise.
+:::
+
+C'est le théorème d'@imbensangrist1994. L'instrument mesure **un effet causal, mais seulement chez les conformes**. Les « toujours » et les « jamais » se retrouvent des deux côtés de la comparaison, et disparaissent.
+
+### Et s'il y a des rebelles ?
+
+La même démonstration, sans la monotonie, donne
+
+$$
+\frac{\mathbb E(y \mid z = 1) - \mathbb E(y \mid z = 0)}{\mathbb E(d \mid z = 1) - \mathbb E(d \mid z = 0)} = \frac{C\,\tau_C - R\,\tau_R}{C - R} .
+\tag{8.4}
+$$
+
+Les rebelles comptent avec un **poids négatif**. Le résultat peut alors être nul, ou du mauvais signe, même si l'effet est positif pour tous (exercice 4). Deux remarques rassurent :
+
+- si $\tau_R = \tau_C$, on retrouve $\tau_C$ : les rebelles gênent quand leur effet **diffère** ;
+- @dechaisemartin2017 montre que l'on garde une interprétation causale si les rebelles sont peu nombreux par rapport à une partie des conformes qui leur ressemble.
+
+### Quand l'effet local suffit
+
+::: {#prp-bloom}
+## Personne n'est traité sans l'instrument
+
+Si $d_0 = 0$ pour tous, l'effet local moyen est l'effet moyen **chez les personnes traitées** :
+
+$$
+\tau_C = \mathbb E(y_1 - y_0 \mid d = 1) .
+\tag{8.5}
+$$
+:::
+
+::: {.proof}
+Si $d_0 = 0$ pour tous, être traité demande $z = 1$ et $d_1 = 1$. Les traités sont donc les conformes qui ont reçu $z = 1$. Comme $z$ est indépendant de $(y_0, y_1, d_1)$, ces conformes ont le même effet moyen que tous les conformes.
+:::
+
+C'est le cas d'un programme réservé aux personnes tirées au sort, que certaines refusent [@bloom1984]. On divise l'effet moyen de l'invitation par la part de ceux qui viennent.
+
+### Compter les types
+
+On ne sait pas **qui** est conforme. Mais on sait **combien** ils sont. Avec $z = 0$, seuls les « toujours » sont traités. Avec $z = 1$, seuls les « jamais » ne le sont pas :
+
+$$
+A = \mathbb E(d \mid z = 0) , \qquad N = 1 - \mathbb E(d \mid z = 1) , \qquad C = 1 - A - N .
+\tag{8.6}
+$$
+
+**La part des conformes est l'effet de la première étape.** Un instrument faible, c'est un instrument avec peu de conformes.
+
+### Décrire les conformes
+
+::: {#prp-portrait}
+## Le portrait des conformes
+
+Sous les mêmes hypothèses,
+
+$$
+\begin{aligned}
+\mathbb E(y_1 \mid C) &= \frac{\mathbb E(yd \mid z = 1) - \mathbb E(yd \mid z = 0)}{C} , \\[10pt]
+\mathbb E(y_0 \mid C) &= \frac{\mathbb E[y(1 - d) \mid z = 0] - \mathbb E[y(1 - d) \mid z = 1]}{C} .
+\end{aligned}
+\tag{8.7}
+$$
+
+Soit $x$ un groupe, fixé avant l'instrument et indépendant de lui, et $C_x$ la part des conformes dans ce groupe. Alors
+
+$$
+\frac{\Pr(x \mid C)}{\Pr(x)} = \frac{C_x}{C} .
+\tag{8.8}
+$$
+:::
+
+::: {.proof}
+Le produit $yd$ vaut $y_1$ chez les traités et 0 chez les autres. Avec $z = 1$, les traités sont les « toujours » et les conformes ; avec $z = 0$, seulement les « toujours ». La différence est $C\,\mathbb E(y_1 \mid C)$. On raisonne de même avec $1 - d$. Enfin, (8.8) est la formule de Bayes : $\Pr(x \mid C) = \Pr(C \mid x)\Pr(x)/\Pr(C)$, et $\Pr(C \mid x) = C_x$.
+:::
+
+@abadie2003 généralise cette idée à d'autres caractéristiques. On peut donc dire si les conformes sont plus jeunes, plus riches ou plus urbains que les autres, **sans jamais en identifier un seul**.
+
+### Un autre instrument, un autre effet
+
+Deux instruments valides poussent deux groupes différents. Ils mesurent deux effets différents, et tous deux sont justes. Les doubles moindres carrés en font une moyenne (chapitre 3) :
+
+$$
+\hat\beta = \lambda\,\hat\beta_1 + (1 - \lambda)\,\hat\beta_2 .
+\tag{8.9}
+$$
+
+Cela change la lecture du chapitre 5. **Un test de suridentification qui rejette ne prouve plus qu'un instrument est mauvais** : les effets peuvent simplement différer.
+
+## Le calcul à la main {#sec-08-main}
+
+Une agence tire au sort 20 chômeurs. Dix reçoivent une lettre qui propose une formation ($z = 1$), dix n'en reçoivent pas ($z = 0$). La formation reste ouverte à tous. On note $y$ le salaire obtenu ensuite.
+
+| Groupe | Personnes | Formés | Salaires des formés | Non formés | Salaires des non formés |
+|:----|--:|--:|--:|--:|--:|
+| lettre | 10 | 7 | total 66 | 3 | total 12 |
+| pas de lettre | 10 | 3 | total 30 | 7 | total 32 |
+
+: Salaires, en milliers de dinars par jour {tbl-colwidths="[20,14,12,20,14,20]"}
+
+**Étape 1. Les types.** Sans lettre, 3 sur 10 se forment : $A = 0{,}3$. Avec lettre, 3 sur 10 ne se forment pas : $N = 0{,}3$. Il reste $C = 1 - 0{,}3 - 0{,}3 = 0{,}4$.
+
+**Étape 2. L'effet de la lettre.** Le salaire moyen est $\frac{66 + 12}{10} = 7{,}8$ avec lettre, et $\frac{30 + 32}{10} = 6{,}2$ sans. La lettre rapporte 1,6 en moyenne.
+
+**Étape 3. L'effet local.** La lettre n'a agi que sur 40 % des gens :
+
+$$
+\hat\tau_C = \frac{7{,}8 - 6{,}2}{0{,}7 - 0{,}3} = \frac{1{,}6}{0{,}4} = 4 .
+$$
+
+**Étape 4. Le portrait.** D'après (8.7), les conformes gagneraient $\frac{6{,}6 - 3{,}0}{0{,}4} = 9$ avec la formation et $\frac{3{,}2 - 1{,}2}{0{,}4} = 5$ sans. La différence est bien 4.
+
+**Étape 5. La comparaison naïve.** Les dix formés gagnent en moyenne $\frac{96}{10} = 9{,}6$, les dix autres $\frac{44}{10} = 4{,}4$. L'écart est 5,2. Il mélange l'effet et le choix : les « toujours » gagnent 10, et les « jamais » 4.
+
+**Que dit ce 4 ?** Il vaut pour les personnes qu'une lettre décide. Il ne dit rien de l'effet chez les « jamais », que l'on ne voit jamais formés.
+
+## La vérification dans trois langages {#sec-08-codes}
+
+Les données décrivent 254 654 mères mariées, de 21 à 35 ans, avec au moins deux enfants, au recensement américain de 1980. On a regroupé les mères identiques : le fichier a 5 744 lignes, et chaque ligne donne le nombre de mères. Aucune information utile n'est perdue, et chaque moyenne est pondérée par ce nombre.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="local.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="local.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="local.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-08-interpretation}
+
+### Une petite minorité
+
+Avec deux enfants du même sexe, 41,4 % des mères ont un troisième enfant. Avec un garçon et une fille, 34,6 %.
+
+| Type | Part | Semaines de travail sans 3^e^ enfant | Semaines avec 3^e^ enfant |
+|:-----|--:|--:|--:|
+| toujours | 34,6 % | inconnu | 15,8 |
+| **conformes** | **6,8 %** | **21,2** | **14,9** |
+| jamais | 58,6 % | 21,1 | inconnu |
+
+: Qui sont ces mères ? {tbl-colwidths="[18,16,34,32]"}
+
+L'instrument parle de **7 mères sur 100**. Pour elles, un troisième enfant enlève $21{,}2 - 14{,}9 = 6{,}3$ semaines de travail par an. Pour les deux autres types, une case reste vide. Aucun calcul ne la remplira.
+
+### L'effet local et la comparaison naïve
+
+| Estimation | Effet, semaines par an | Écart-type |
+|:------|--:|--:|
+| moindres carrés | $-5{,}39$ | 0,09 |
+| instrument : même sexe | $-6{,}31$ | 1,27 |
+| instrument, avec le sexe de chaque enfant comme contrôle | $-6{,}24$ | 1,27 |
+
+: Effet d'un troisième enfant sur le travail de la mère {tbl-colwidths="[56,24,20]"}
+
+L'instrument est très fort : $F = 1\,238$. Pourtant, l'écart-type est quatorze fois plus grand que celui des moindres carrés, car peu de familles changent d'avis.
+
+Les deux premières lignes sont proches. Il ne faut pas en faire trop dire à leur écart : il est plus petit que l'écart-type. Les auteurs ajoutent d'autres variables de contrôle ; chez eux, l'effet mesuré par l'instrument est plus petit que celui des moindres carrés.
+
+### Deux instruments, deux groupes
+
+| Comparaison avec « un garçon, une fille » | Conformes | Effet | Écart-type |
+|:------|--:|--:|--:|
+| deux garçons | 5,8 % | $-7{,}8$ | 1,8 |
+| deux filles | 7,8 % | $-5{,}1$ | 1,4 |
+| les deux instruments ensemble | | $-5{,}9$ | 1,2 |
+
+: Deux instruments, deux effets locaux {tbl-colwidths="[46,18,18,18]"}
+
+Deux filles poussent davantage à continuer que deux garçons. Les familles concernées ne sont pas les mêmes, et l'effet peut différer. Les doubles moindres carrés font la moyenne, avec un poids de 0,30 pour « deux garçons ». Ici, le test du chapitre 5 ne voit pas de différence nette : $S = 2{,}27$, pour une limite de 3,84.
+
+### Le portrait des conformes
+
+| Âge de la mère | Part des mères | Part des conformes | Effet local | Écart-type |
+|:----|--:|--:|--:|--:|
+| 21 à 25 ans | 10,3 % | 6,9 % | $-0{,}7$ | 5,3 |
+| 26 à 30 ans | 35,0 % | 34,0 % | $-6{,}5$ | 2,2 |
+| 31 à 35 ans | 54,8 % | 59,5 % | $-6{,}5$ | 1,6 |
+
+: Les conformes, par âge {tbl-colwidths="[24,20,22,17,17]"}
+
+Les conformes sont un peu plus âgées que l'ensemble des mères. Les très jeunes mères sont sous-représentées : beaucoup n'ont pas encore pris leur décision. Pour elles, l'effet n'est presque pas mesuré.
+
+![À gauche : ce que l'on observe selon le sexe des deux premiers enfants ; seule la bande des conformes change de côté. À droite : l'effet d'un troisième enfant selon l'instrument et l'âge, avec les intervalles à 95 %.](../../commun/figures/local){#fig-local fig-alt="À gauche, deux barres de 100 pour cent. Avec deux enfants de sexes différents, 34,6 pour cent des mères ont un troisième enfant ; avec deux enfants du même sexe, 41,4 pour cent, soit 6,8 points de plus, qui sont les conformes. À droite, sept intervalles : moindres carrés à moins 5,4, très étroit ; même sexe à moins 6,3 ; deux garçons à moins 7,8 ; deux filles à moins 5,1 ; 31 à 35 ans et 26 à 30 ans à moins 6,5 ; 21 à 25 ans à moins 0,7, très large." width=100%}
+
+### L'effet local répond-il à votre question ?
+
+| Question | Effet utile | L'instrument répond-il ? |
+|:------|:-----|:------|
+| Que perdent les familles qui ont un troisième enfant **parce que** les deux premiers sont du même sexe ? | conformes | oui, exactement |
+| Que ferait une aide qui pousse **d'autres** familles à avoir un troisième enfant ? | conformes **de cette aide** | seulement si elles se ressemblent |
+| Quel est l'effet moyen chez toutes les mères de trois enfants ? | traités | en partie : 9 % d'entre elles sont conformes |
+| Quel serait l'effet si toutes avaient un troisième enfant ? | tout le monde | non |
+
+: Une estimation, quatre questions {tbl-colwidths="[48,22,30]"}
+
+La règle est simple. **Le meilleur instrument est la politique elle-même.** Pour étudier une bourse, un tirage au sort de la bourse mesure l'effet chez ceux que la bourse décide : ce sont eux qui intéressent le ministère. Avec un autre instrument, il faut défendre la ressemblance.
+
+Cela éclaire le chapitre 3. La proximité d'une université donnait un rendement des études deux fois plus grand que les moindres carrés. Une lecture possible : l'instrument mesure l'effet chez les jeunes que la distance arrête, et non chez tous.
+
+### Que faire en pratique ?
+
+1. **Dire qui sont les conformes**, avec une phrase concrète.
+2. **Donner leur part** : c'est la première étape.
+3. **Discuter les rebelles.** Qui pourrait réagir à l'envers ?
+4. **Dresser leur portrait** avec (8.8), et le comparer à la population visée.
+5. **Écrire « l'effet chez ceux que… décide »**, et non « l'effet ».
+
+## Les limites {#sec-08-limites}
+
+1. **La monotonie ne se vérifie pas** directement, car on ne voit jamais $d_0$ et $d_1$ ensemble.
+2. **Le groupe des conformes dépend de l'instrument.** Avec un autre pays, une autre époque ou une autre loi, ce n'est plus le même.
+3. **Un effet local bien mesuré peut être sans intérêt**, si les conformes ne ressemblent à personne que la politique vise.
+4. **Quand $d$ a plus de deux valeurs**, comme les années d'études, l'instrument donne une moyenne pondérée d'effets, un pas après l'autre [@angristimbens1995]. Les poids dépendent des années que l'instrument fait gagner.
+5. **Avec des variables de contrôle**, les doubles moindres carrés mélangent les effets locaux de chaque groupe. Le modèle doit être assez souple pour que cette moyenne garde un sens.
+
+## Exercices {#sec-08-exercices}
+
+::: {#exr-types}
+## Application : compter les types
+
+Une lettre propose un microcrédit. Parmi ceux qui la reçoivent, 60 % empruntent ; parmi les autres, 20 %. Un an après, 52 % des premiers ont une activité, contre 44 % des seconds. Donner les parts des types et l'effet local.
+:::
+
+::: {#exr-invitation}
+## Application : une invitation refusée
+
+Un programme invite 1 000 personnes tirées au sort ; 40 % viennent. Personne d'autre ne peut entrer. Le revenu moyen des invités dépasse de 600 dinars celui des non-invités. Quel est l'effet du programme, et chez qui ?
+:::
+
+::: {#exr-portrait}
+## Application : le portrait
+
+La première étape vaut 0,10 pour tous et 0,15 en zone rurale. Les ruraux sont 40 % de la population. Quelle est leur part parmi les conformes ? Que vaut la première étape en ville ?
+:::
+
+::: {#exr-rebelles}
+## Avancé : un effet nul, et pourtant
+
+Il y a 30 % de conformes, avec un effet de 2, et 10 % de rebelles, avec un effet de 6. Que trouve l'estimateur de Wald ? Commenter.
+:::
+
+::: {#exr-traites}
+## Avancé : des conformes aux traités
+
+Montrer que l'effet moyen chez les traités est une moyenne pondérée des effets chez les « toujours » et chez les conformes. Quel est le poids des conformes ? Le calculer pour les mères, avec $\Pr(z = 1) = 0{,}506$ et $\Pr(d = 1) = 0{,}381$.
+:::
+
+## Corrigés {#sec-08-corriges}
+
+**@Exr-types.** $A = 0{,}20$, $N = 0{,}40$ et $C = 0{,}40$. L'effet local est $\frac{0{,}52 - 0{,}44}{0{,}60 - 0{,}20} = \frac{0{,}08}{0{,}40} = 0{,}20$ : le microcrédit augmente de 20 points la part des actifs, **chez ceux que la lettre décide à emprunter**.
+
+**@Exr-invitation.** $600/0{,}4 = 1\,500$ dinars. Comme personne n'entre sans invitation, c'est l'effet moyen chez les participants, d'après (8.5). On ne sait rien de l'effet chez les 60 % qui ont refusé.
+
+**@Exr-portrait.** D'après (8.8), $0{,}40 \times \frac{0{,}15}{0{,}10} = 0{,}60$ : les ruraux sont 60 % des conformes. En ville, on résout $0{,}4 \times 0{,}15 + 0{,}6\,C_v = 0{,}10$, donc $C_v = 0{,}067$.
+
+**@Exr-rebelles.** $\frac{0{,}3 \times 2 - 0{,}1 \times 6}{0{,}3 - 0{,}1} = \frac{0}{0{,}2} = 0$. L'effet est positif pour tous, et l'instrument annonce zéro. Les rebelles comptent à l'envers.
+
+**@Exr-traites.** Les traités sont les « toujours », en part $A$, et les conformes avec $z = 1$, en part $C\Pr(z = 1)$. Donc $\mathbb E(y_1 - y_0 \mid d = 1) = \frac{A\,\tau_A + C\Pr(z = 1)\,\tau_C}{\Pr(d = 1)}$. Le poids des conformes est $\frac{0{,}0675 \times 0{,}506}{0{,}381} = 0{,}09$. L'instrument renseigne sur 9 % des mères de trois enfants ; les 91 % restantes sont des « toujours ».
+
+## Synthèse {#sec-08-synthese}
+
+| Question | Outil | À retenir |
+|:-----|:-----|:-----|
+| De qui parle-t-on ? | $\tau_C$, formule (8.3) | ceux que l'instrument décide |
+| Combien sont-ils ? | $C = $ première étape | peu de conformes, peu de précision |
+| Qui sont-ils ? | $C_x/C$ | un portrait, sans noms |
+| Et les rebelles ? | poids négatif, (8.4) | discuter la monotonie |
+| Effet chez les traités ? | si $d_0 = 0$ pour tous | invitation que l'on peut refuser |
+| Deux instruments ? | deux effets locaux | un désaccord n'est pas une faute |
+
+: Ce qu'il faut retenir {tbl-colwidths="[28,34,38]"}
+
+### Le volume en une page
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Étape | Question à se poser | Chapitre |
+|:--|:-------|--:|
+| 1 | D'où vient le lien entre $x$ et l'erreur ? Dans quel sens se trompe-t-on ? | 1 |
+| 2 | Qu'est-ce qui fait bouger $x$ par hasard, sans toucher $y$ autrement ? | 2 |
+| 3 | Que donnent la première étape, la forme réduite, puis leur rapport ? | 2, 3 |
+| 4 | L'instrument est-il fort ? Que dit l'intervalle robuste ? | 4 |
+| 5 | Les instruments sont-ils d'accord ? Publie-t-on aussi les moindres carrés ? | 5 |
+| 6 | Faut-il plusieurs équations pour répondre à la question ? | 6, 7 |
+| 7 | De qui mesure-t-on l'effet ? Est-ce le bon groupe ? | 8 |
+
+: Une étude avec instrument, en sept questions {tbl-colwidths="[10,74,16]"}
+
+Ce chapitre termine le volume. Une même idée le traverse : **aucun calcul ne remplace un bon argument sur l'origine du hasard.** Le volume H-CAU poursuivra avec d'autres sources de hasard : réformes, seuils et comparaisons dans le temps.

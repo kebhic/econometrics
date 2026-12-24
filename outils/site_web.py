@@ -83,6 +83,14 @@ def brut(h):
 ident = lambda i: i.lower()
 actifs = {r["volume"] for r in R.values() if r["volume"]}
 nch = lambda i: len(V[i]["chapitres"])
+def etat_volume(i, actif, n):
+    """Ce que le lecteur trouve vraiment : le nombre de chapitres écrits, et non un simple « commencé »."""
+    ecrits = len(LEC.get(i, {}))
+    if ecrits == n:
+        return f"{n} chapitres écrits, en première version"
+    if ecrits:
+        return f"{ecrits} chapitre{'s' if ecrits > 1 else ''} sur {n}"
+    return f"{'commencé' if actif else 'planifié'}, {n} chapitres"
 url_vol = lambda i, d="": f"{d}bibliotheques/{i[0].lower()}.html#{i.lower()}"
 date = lambda x: f'<time datetime="{x:%Y-%m-%d}">{x:%d/%m/%Y}</time>'
 lien = lambda u, d: u if u.startswith("http") else d + u
@@ -124,6 +132,8 @@ LEG = {
     "gradient": "Descente de gradient sur f(t) = (t − 2)², depuis t = −2,5. Un pas trop petit avance lentement, un pas supérieur à 1 diverge.",
     "ar1": "Série simulée de 200 dates, y(t) = φ y(t − 1) + e(t). Les chocs e(t) sont les mêmes pour toutes les valeurs de φ ; seule la mémoire change.",
     "regles": "Simulation sur les revenus des 235 ménages d'Engel. À chaque tirage, on fabrique de nouvelles dépenses avec une vraie pente de 0,485 et des erreurs normales de même variance, puis on applique les trois règles. Toutes visent juste en moyenne ; la première se disperse le moins.",
+    "types": "Recopiez quatre nombres d'une étude dont l'instrument et le traitement valent 0 ou 1. Au départ, le troisième enfant et les semaines de travail des mères. Le calcul suppose qu'il n'y a pas de rebelles.",
+    "rebelles": "Les parts et les effets sont inventés : dans une vraie étude, on ne voit pas les rebelles. Donnez aux deux groupes un effet positif, puis augmentez la part des rebelles : l'instrument peut trouver zéro, ou un effet négatif.",
     "gain": "La courbe suit la formule du chapitre, pour deux équations avec une variable explicative chacune. Au départ, les valeurs des deux entreprises. Portez à 1 le lien entre les variables explicatives : le gain disparaît, même quand les erreurs sont très liées.",
     "klein": "Le modèle de Klein, résolu année après année. En trait plein, les triples moindres carrés ; en tirets, les moindres carrés. La bande sur l'axe montre les années de dépense. Ces courbes n'ont pas de marge d'erreur, et le test du chapitre rejette ce modèle : lisez-les comme un exercice.",
     "taxe": "En tirets rouges, la demande ; en tirets gris, l'offre avant la taxe ; en trait plein, l'offre après la taxe. Le petit point est la situation de départ, le grand la nouvelle. Au départ, la demande de poisson et la plus petite offre acceptée par la méthode robuste, avec les vagues comme contrôle. Mettez la réaction de la demande à zéro : l'acheteur paie tout.",
@@ -156,7 +166,7 @@ LEG = {
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -210,7 +220,7 @@ def sections():
         t += "\n## Ce que vous saurez faire\n\n" + "\n".join(f"- {o}." for o in s["objectifs"]) + f"\n\n**Prérequis.** {s['prerequis']}\n"
         t += "\n## Les thèmes\n\n" + brut('<ul class="themes">' + "".join(
             f"<li><h3>{E(nom)}</h3><ul>" + "".join(
-                f'<li><span class="cote">{i}</span><a href="{url_vol(i, "../")}">{E(V[i]["titre"])}</a> <span class="etat">({"commencé" if i in actifs else "planifié"}, {nch(i)} chapitres)</span></li>' for i in v) + "</ul></li>"
+                f'<li><span class="cote">{i}</span><a href="{url_vol(i, "../")}">{E(V[i]["titre"])}</a> <span class="etat">({etat_volume(i, i in actifs, nch(i))})</span></li>' for i in v) + "</ul></li>"
             for nom, v in s["themes"]) + "</ul>")
         docs, med = [r for r in L if T[r["type"]]["groupe"] != "medias"], [r for r in L if T[r["type"]]["groupe"] == "medias"]
         t += "\n## Disponible maintenant\n\n"
