@@ -1,0 +1,397 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- dire pourquoi une série temporelle n'est pas un échantillon ordinaire ;
+- reconnaître une série stationnaire, et une série qui ne l'est pas ;
+- compter les observations vraiment utiles d'une série ;
+- transformer une série avant de l'étudier, sans créer de faux résultats.
+:::
+
+## Le problème économique {#sec-01-probleme}
+
+L'indice des prix à la consommation d'Alger est connu pour chaque mois, de janvier 2002 à décembre 2024. Sa moyenne est 168. **Que veut dire ce 168 ?** Rien. L'indice valait 102 au début et 283 à la fin. Il a traversé 168 une fois, et n'y reviendra sans doute jamais.
+
+Prenons plutôt la hausse des prix d'un mois à l'autre. Sa moyenne est 0,37 %. Ce chiffre a un sens : sur la première moitié de la période, on trouve 0,33 %, et sur la seconde 0,41 %.
+
+Pourquoi l'un, et pas l'autre ? Dans les volumes précédents, on observait beaucoup de personnes. Ici, **on observe une seule histoire, une seule fois**. On ne peut pas recommencer les années 2002 à 2024. Pour apprendre quelque chose, il faut que le passé et le présent se ressemblent assez. Cette ressemblance a un nom : la **stationnarité**.
+
+## Le modèle {#sec-01-modele}
+
+### Une histoire parmi d'autres
+
+Un **processus stochastique** est une suite de variables aléatoires, une par date :
+
+$$
+y_1,\ y_2,\ \dots,\ y_t,\ \dots \qquad\quad \mu_t = \mathbb E(y_t) , \qquad \gamma(t, s) = \operatorname{Cov}(y_t, y_s) .
+\tag{1.1}
+$$
+
+La série que l'on observe est **une trajectoire** : une seule histoire, tirée parmi toutes celles qui auraient pu arriver. Avec $n$ dates, il y aurait $n$ moyennes et $n(n + 1)/2$ covariances à estimer. Avec $n$ nombres, c'est impossible. Il faut une hypothèse.
+
+### La stationnarité
+
+::: {#def-stationnaire}
+## Processus stationnaire
+
+Un processus est **stationnaire** (au second ordre) si sa moyenne et sa variance sont constantes, et si la covariance entre deux dates ne dépend que de leur écart $l$ :
+
+$$
+\mathbb E(y_t) = \mu , \qquad \operatorname{Var}(y_t) = \gamma_0 < \infty , \qquad \operatorname{Cov}(y_t, y_{t-l}) = \gamma_l \qquad \text{pour tout } t .
+\tag{1.2}
+$$
+:::
+
+La matrice des covariances de $n$ dates ne contient plus que $n$ nombres différents. Elle est constante le long de chaque diagonale :
+
+$$
+\operatorname{Var}\begin{pmatrix} y_1 \\ y_2 \\ y_3 \\ \vdots \end{pmatrix} = \begin{pmatrix} \gamma_0 & \gamma_1 & \gamma_2 & \cdots \\ \gamma_1 & \gamma_0 & \gamma_1 & \cdots \\ \gamma_2 & \gamma_1 & \gamma_0 & \cdots \\ \vdots & \vdots & \vdots & \ddots \end{pmatrix} .
+$$
+
+On parle de stationnarité **stricte** si toute la loi, et pas seulement ces deux moments, reste la même quand on décale les dates.
+
+### Trois processus à connaître
+
+Le **bruit blanc** (*white noise*) n'a aucune mémoire :
+
+$$
+\varepsilon_t : \quad \mathbb E(\varepsilon_t) = 0 , \quad \operatorname{Var}(\varepsilon_t) = \sigma^2 , \quad \operatorname{Cov}(\varepsilon_t, \varepsilon_s) = 0 \ \text{ si } t \neq s .
+\tag{1.3}
+$$
+
+Le **processus autorégressif** d'ordre 1, noté AR(1), garde une partie du passé :
+
+$$
+y_t = \varphi\,y_{t-1} + \varepsilon_t , \qquad |\varphi| < 1 .
+\tag{1.4}
+$$
+
+La **marche au hasard** (*random walk*) garde tout. Avec une dérive $\delta$ :
+
+$$
+y_t = \delta + y_{t-1} + \varepsilon_t \qquad\Longrightarrow\qquad y_t = y_0 + \delta\,t + \sum_{j=1}^{t}\varepsilon_j .
+\tag{1.5}
+$$
+
+Un choc de 2005 est encore là, tout entier, en 2024.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $t,\ l$ | date ; retard, c'est-à-dire écart entre deux dates |
+| $\mu,\ \gamma_0,\ \gamma_l$ | moyenne, variance, autocovariance au retard $l$ |
+| $\rho_l = \gamma_l/\gamma_0$ | autocorrélation au retard $l$ |
+| $\varepsilon_t,\ \sigma^2$ | choc de la date $t$, sa variance |
+| $\varphi$ | part du passé conservée d'une date à l'autre |
+| $\delta$ | dérive : hausse moyenne par période |
+| $\Delta y_t = y_t - y_{t-1}$ | variation |
+| $n_u$ | nombre d'observations utiles |
+
+: Symboles du chapitre {tbl-colwidths="[26,74]"}
+
+## Les hypothèses {#sec-01-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| stationnarité | il existe **une** moyenne et **une** variance à estimer |
+| mémoire qui s'efface : $\gamma_l \to 0$ | la moyenne de l'échantillon tend vers $\mu$ |
+| chocs sans lien entre eux | les formules (1.4) et (1.5) décrivent toute la mémoire |
+
+: Ce que l'on suppose {tbl-colwidths="[40,60]"}
+
+La seconde ligne ne découle pas de la première. Tirons au sort un nombre $A$, une fois pour toutes, et posons $y_t = A$ à chaque date. Ce processus est stationnaire. Pourtant, observer mille dates n'apprend rien sur $\mathbb E(A)$ : on voit toujours le même nombre. Un processus où le temps remplace bien la répétition est dit **ergodique**.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## La méthode {#sec-01-methode}
+
+### Le même modèle, deux mondes
+
+::: {#prp-moments}
+## Mémoire courte, mémoire infinie
+
+(a) Si $|\varphi| < 1$, l'AR(1) stationnaire a pour moments
+
+$$
+\mathbb E(y_t) = 0 , \qquad \gamma_0 = \frac{\sigma^2}{1 - \varphi^2} , \qquad \rho_l = \varphi^l .
+\tag{1.6}
+$$
+
+(b) La marche au hasard sans dérive, partie de $y_0 = 0$, a pour moments
+
+$$
+\mathbb E(y_t) = 0 , \qquad \operatorname{Var}(y_t) = t\,\sigma^2 , \qquad \operatorname{Corr}(y_t, y_{t+l}) = \sqrt{\frac{t}{t + l}} .
+\tag{1.7}
+$$
+
+Elle n'est pas stationnaire.
+:::
+
+::: {.proof}
+Point (a). En remplaçant $y_{t-1}$, puis $y_{t-2}$, et ainsi de suite, $y_t = \sum_{j \geq 0}\varphi^j\varepsilon_{t-j}$. La somme converge, car $|\varphi| < 1$. Les chocs n'étant pas corrélés, la variance est $\sigma^2\sum_j\varphi^{2j} = \sigma^2/(1 - \varphi^2)$. De plus $\gamma_l = \operatorname{Cov}(\varphi y_{t-1} + \varepsilon_t,\ y_{t-l}) = \varphi\gamma_{l-1}$ pour $l \geq 1$, donc $\gamma_l = \varphi^l\gamma_0$.
+
+Point (b). $y_t$ est la somme de $t$ chocs non corrélés, de variance $\sigma^2$. Pour $l > 0$, $y_{t+l} = y_t + \text{chocs futurs}$, donc $\operatorname{Cov}(y_t, y_{t+l}) = t\sigma^2$. On divise par $\sqrt{t\sigma^2 \times (t + l)\sigma^2}$.
+:::
+
+Avec $\varphi = 0{,}9$, il reste 35 % d'un choc après dix périodes, et presque rien après cinquante. Avec $\varphi = 1$, il reste tout. **Entre 0,9 et 1, il n'y a pas un petit écart : il y a une frontière.** Le cas $\varphi = 1$ s'appelle la **racine unitaire** (chapitre 5).
+
+### Combien d'observations avons-nous vraiment ?
+
+::: {#prp-moyenne}
+## La précision d'une moyenne
+
+Pour un processus stationnaire,
+
+$$
+\operatorname{Var}(\bar y) = \frac{\gamma_0}{n}\Big[1 + 2\sum_{l=1}^{n-1}\Big(1 - \frac ln\Big)\rho_l\Big] .
+\tag{1.8}
+$$
+
+Si $\gamma_l \to 0$, elle tend vers 0 : la moyenne de l'échantillon converge vers $\mu$. Pour un AR(1) et $n$ grand, tout se passe comme si l'on avait seulement
+
+$$
+n_u = n\,\frac{1 - \varphi}{1 + \varphi} \quad \text{observations indépendantes.}
+\tag{1.9}
+$$
+:::
+
+::: {.proof}
+$\operatorname{Var}(\sum y_t) = \sum_t\sum_s\gamma_{|t-s|}$. L'écart 0 apparaît $n$ fois, et l'écart $l$ apparaît $2(n - l)$ fois. On divise par $n^2$. Si $\gamma_l \to 0$, la moyenne des $|\gamma_l|$ tend aussi vers 0, et elle majore l'expression à un facteur 2 près. Enfin, pour un AR(1), $1 + 2\sum_{l \geq 1}\varphi^l = 1 + \frac{2\varphi}{1 - \varphi} = \frac{1 + \varphi}{1 - \varphi}$.
+:::
+
+Pour une marche au hasard, au contraire, $\operatorname{Var}(\bar y)$ **augmente** avec $n$, à peu près comme $n\sigma^2/3$. Plus on observe, moins on sait. Il n'y a pas de moyenne à trouver.
+
+### Deux façons de monter
+
+Beaucoup de séries économiques montent. Cela peut venir de deux mécanismes très différents :
+
+$$
+\text{tendance fixe :}\ y_t = a + b\,t + u_t , \qquad\qquad \text{marche avec dérive :}\ y_t = \delta + y_{t-1} + \varepsilon_t ,
+\tag{1.10}
+$$
+
+où $u_t$ est stationnaire. Sur un graphique, on les confond. Leurs conséquences s'opposent.
+
+| Question | Tendance fixe | Marche avec dérive |
+|:-----|:-----|:-----|
+| Après un choc, la série | revient vers sa droite | reste sur un nouveau niveau |
+| Erreur de prévision à $h$ périodes | bornée | variance $h\sigma^2$, sans limite |
+| Pour la rendre stationnaire | retirer la droite | prendre la variation $\Delta y_t = \delta + \varepsilon_t$ |
+
+: Deux séries qui montent {tbl-colwidths="[36,30,34]"}
+
+@nelsonplosser1982 ont posé la question pour les grandes séries américaines. Pour presque toutes, ils ne peuvent pas rejeter la marche au hasard. Le chapitre 5 donne les tests.
+
+### La mémoire que l'on fabrique soi-même
+
+L'inflation « sur douze mois » est la somme de douze hausses mensuelles : $a_t = x_t + x_{t-1} + \dots + x_{t-11}$.
+
+::: {#prp-fabrique}
+## Une somme glissante crée de la mémoire
+
+Si $x_t$ est un bruit blanc, à une constante près, la somme glissante de $m$ termes a pour autocorrélation
+
+$$
+\rho_l = 1 - \frac lm \quad \text{si } l < m , \qquad \rho_l = 0 \quad \text{si } l \geq m .
+\tag{1.11}
+$$
+:::
+
+::: {.proof}
+$a_t$ et $a_{t-l}$ ont $m - l$ termes en commun, chacun de variance $\sigma^2$. Leur covariance est donc $(m - l)\sigma^2$, et la variance de chacun est $m\sigma^2$.
+:::
+
+Avec $m = 12$, l'autocorrélation d'un mois à l'autre est $11/12 = 0{,}92$, **sans aucune mémoire dans l'économie**. @slutzky1937 a montré que de telles sommes peuvent même créer des vagues qui ressemblent à des cycles.
+
+### Le piège des séries qui montent
+
+Prenons deux marches au hasard, sans aucun lien. On régresse l'une sur l'autre :
+
+$$
+y_t = \alpha + \beta\,x_t + \text{erreur} , \qquad \text{alors que } \beta = 0 .
+\tag{1.12}
+$$
+
+Le test de Student suppose que les erreurs ne sont pas liées entre elles. Ici, elles suivent une marche au hasard. Le test annonce alors un lien « significatif » la plupart du temps. @yule1926 parlait de *nonsense-correlations*, et @grangernewbold1974 de régressions fallacieuses (*spurious regressions*). Le chapitre 5 explique pourquoi.
+
+## Le calcul à la main {#sec-01-main}
+
+**Étape 1. Suivre un choc.** Un seul choc arrive : $\varepsilon_1 = 8$, puis plus rien. Avec $\varphi = 0{,}5$, la série vaut 8, puis 4, 2, 1, 0,5. Avec $\varphi = 1$, elle vaut 8, 8, 8, 8, 8.
+
+**Étape 2. La variance.** Soit un AR(1) avec $\varphi = 0{,}5$ et $\sigma^2 = 3$. D'après (1.6),
+
+$$
+\gamma_0 = \frac{3}{1 - 0{,}25} = 4 , \qquad \gamma_1 = 2 , \qquad \gamma_2 = 1 , \qquad \gamma_3 = 0{,}5 .
+$$
+
+**Étape 3. La matrice des covariances**, pour quatre dates :
+
+$$
+\begin{pmatrix} 4 & 2 & 1 & 0{,}5 \\ 2 & 4 & 2 & 1 \\ 1 & 2 & 4 & 2 \\ 0{,}5 & 1 & 2 & 4 \end{pmatrix} .
+$$
+
+**Étape 4. La précision de la moyenne**, avec $n = 100$. La formule des échantillons ordinaires donne un écart-type de $\sqrt{4/100} = 0{,}20$. Mais, d'après (1.9),
+
+$$
+n_u = 100 \times \frac{1 - 0{,}5}{1 + 0{,}5} = 33 , \qquad \sqrt{\frac{4}{33{,}3}} = 0{,}35 .
+$$
+
+Cent dates en valent trente-trois. La formule exacte (1.8) donne 0,34.
+
+**Étape 5. La marche au hasard.** Avec $\sigma^2 = 3$, la variance est 30 à la date 10 et 300 à la date 100. Aucun nombre ne mérite le nom de « variance de la série ».
+
+## La vérification dans trois langages {#sec-01-codes}
+
+Le programme compare les deux moitiés de trois séries tirées du même indice des prix. Puis il simule 2 000 paires de marches au hasard sans aucun lien.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="processus.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="processus.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="processus.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-01-interpretation}
+
+### Trois séries, un seul indice
+
+| Série | Moyenne, 1re moitié | Moyenne, 2e moitié | Écart-type, 1re moitié | Écart-type, 2e moitié | Autocorrélation $\hat\rho_1$ |
+|:----|--:|--:|--:|--:|--:|
+| indice des prix | 124 | 212 | 17,6 | 37,8 | 0,99 |
+| hausse mensuelle, % | 0,33 | 0,41 | 0,86 | 0,86 | 0,02 |
+| hausse sur douze mois, % | 4,1 | 5,1 | 2,3 | 2,6 | 0,91 |
+
+: Alger, 2002 à 2024 : les deux moitiés se ressemblent-elles ? {tbl-colwidths="[24,15,15,16,16,14]"}
+
+- **L'indice n'est pas stationnaire.** Sa moyenne et son écart-type changent complètement.
+- **La hausse mensuelle a l'air stable.** Même niveau, même dispersion, et presque aucun lien d'un mois à l'autre.
+- **La hausse sur douze mois a une longue mémoire, mais fabriquée.** On trouve 0,91, et la formule (1.11) annonçait 0,92 pour des mois sans aucun lien.
+
+![À gauche : l'indice des prix à Alger, avec la moyenne de chaque moitié ; aucune ne décrit la série. À droite : la hausse mensuelle, qui varie toujours autour du même niveau.](../../commun/figures/processus){#fig-processus fig-alt="À gauche, une courbe qui monte de 100 à 283 entre 2002 et 2024, avec deux traits horizontaux à 124 et 212. À droite, une courbe très agitée autour de 0,4 pour cent, entre moins 2,3 et 2,4, avec deux traits horizontaux presque confondus." width=100%}
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Combien d'années d'information ?
+
+L'inflation moyenne sur douze mois est 4,6 %. Avec quelle précision ?
+
+| Façon de compter | Observations | Écart-type de la moyenne |
+|:------|--:|--:|
+| naïve : 264 mois | 264 | 0,15 |
+| somme de douze mois indépendants, (1.8) et (1.11) | 22 | 0,53 |
+| AR(1) avec $\hat\varphi = 0{,}91$, (1.9) | 12 | 0,71 |
+
+: La précision de l'inflation moyenne {tbl-colwidths="[56,18,26]"}
+
+La deuxième ligne se comprend sans formule. Des périodes de douze mois qui se chevauchent ne sont pas des informations nouvelles : 264 mois font **22 années**. L'intervalle naïf, de 4,3 à 4,9 %, est trop étroit. Un intervalle honnête va environ de 3,6 à 5,7 %, voire un peu plus large.
+
+### La hausse mensuelle est-elle vraiment stationnaire ?
+
+Regardons mieux. En moyenne, les prix montent de 1,03 % en mars et en août. Ils **baissent** de 0,17 % en juillet et de 0,04 % en décembre. La moyenne dépend donc du mois. La condition (1.2) n'est pas remplie !
+
+L'autocorrélation à douze mois, 0,31, le confirme : un mois d'août ressemble aux autres mois d'août. Cette régularité s'appelle la **saisonnalité**. Le chapitre 4 la traite. Comparer deux moitiés ne suffisait pas pour la voir.
+
+### Tendance fixe ou marche au hasard ?
+
+Une droite ajustée au logarithme de l'indice donne une hausse de 4,6 % par an. Mais les écarts à cette droite ont une autocorrélation de 0,95 : la série met très longtemps à y revenir, si elle y revient.
+
+L'enjeu est concret. À deux ans, une marche au hasard donne une erreur de prévision d'écart-type $0{,}86 \times \sqrt{24} = 4{,}2$ %, et de 9,4 % à dix ans. Avec une tendance fixe, elle ne dépasserait pas 3,2 %, à n'importe quel horizon. **L'œil ne peut pas trancher.** Il faut les tests du chapitre 5.
+
+### Deux séries sans lien
+
+| 2 000 paires de marches au hasard, 100 dates | Part des tests « significatifs » à 5 % |
+|:--------|--:|
+| régression des niveaux | **77 %** |
+| régression des variations | 5 % |
+
+: Chercher un lien qui n'existe pas {tbl-colwidths="[62,38]"}
+
+Trois fois sur quatre, on « découvre » une relation entre deux séries qui n'ont aucun rapport. En travaillant sur les variations, le test retrouve son taux d'erreur normal. La corrélation moyenne entre ces séries sans lien est de 0,43 en valeur absolue : un beau graphique ne prouve rien.
+
+### Que faire en pratique ?
+
+1. **Tracer la série** avant tout calcul.
+2. **Comparer des sous-périodes** : moyenne, dispersion, et mois par mois.
+3. **Choisir la transformation** : logarithme si les variations sont proportionnelles au niveau, puis variation.
+4. **Préférer la hausse mensuelle** à la hausse sur douze mois pour modéliser ; garder la seconde pour communiquer.
+5. **Ne jamais régresser deux niveaux qui montent** sans les tests des chapitres 5 et suivants.
+
+## Les limites {#sec-01-limites}
+
+1. **On ne démontre pas la stationnarité.** On observe une seule histoire. On peut seulement ne pas trouver de signe contraire.
+2. **La stationnarité est une approximation.** Une série stable pendant vingt ans peut changer de régime demain (chapitre 6).
+3. **Prendre la variation n'est pas gratuit.** Si la série suivait une tendance fixe, on crée une mémoire négative artificielle (exercice 4). On perd aussi l'information sur les niveaux.
+4. **La formule (1.9) suppose un AR(1).** Avec une autre mémoire, il faut revenir à (1.8), ou à l'écart-type de Newey et West (D-DIA, chapitre 3).
+5. **Cet indice ne couvre que la ville d'Alger.** Il ne décrit pas les prix de tout le pays.
+
+## Exercices {#sec-01-exercices}
+
+::: {#exr-trier}
+## Application : trier des séries
+
+Le terme $\varepsilon_t$ est un bruit blanc. Lesquelles de ces séries sont stationnaires ? (a) $y_t = 5 + \varepsilon_t$. (b) $y_t = 2t + \varepsilon_t$. (c) $y_t = y_{t-1} + \varepsilon_t$. (d) $y_t = \varepsilon_t + \varepsilon_{t-1}$. (e) $y_t = t\,\varepsilon_t$.
+:::
+
+::: {#exr-utiles}
+## Application : les observations utiles
+
+Un taux de change suit un AR(1) avec $\varphi = 0{,}8$ et $\sigma^2 = 9$. On a 180 mois. Calculer la variance de la série, le nombre d'observations utiles, puis l'écart-type de la moyenne. Comparer avec la formule ordinaire.
+:::
+
+::: {#exr-marche1}
+## Application : la marche au hasard
+
+Une marche au hasard part de 0, avec $\sigma^2 = 4$. Donner son écart-type aux dates 25 et 100, puis la corrélation entre ces deux dates.
+:::
+
+::: {#exr-trop}
+## Avancé : différencier une fois de trop
+
+Soit $y_t = a + b\,t + \varepsilon_t$, avec $\varepsilon_t$ un bruit blanc. Calculer la moyenne, la variance et l'autocorrélation $\rho_1$ de $\Delta y_t$. Que remarque-t-on ?
+:::
+
+::: {#exr-moyenne1}
+## Avancé : une moyenne qui ne converge pas
+
+Montrer que, pour une marche au hasard partie de 0, $\operatorname{Var}(\bar y) = \sigma^2\frac{(n + 1)(2n + 1)}{6n}$. On rappelle que $1^2 + 2^2 + \dots + n^2 = \frac{n(n + 1)(2n + 1)}{6}$.
+:::
+
+## Corrigés {#sec-01-corriges}
+
+**@Exr-trier.** (a) Oui. (b) Non : la moyenne $2t$ change. (c) Non : la variance est $t\sigma^2$. (d) Oui : moyenne 0, variance $2\sigma^2$, $\gamma_1 = \sigma^2$, et $\gamma_l = 0$ ensuite. (e) Non : la variance est $t^2\sigma^2$.
+
+**@Exr-utiles.** $\gamma_0 = \frac{9}{1 - 0{,}64} = 25$. $n_u = 180 \times \frac{0{,}2}{1{,}8} = 20$. L'écart-type de la moyenne est $\frac{5}{\sqrt{20}} = 1{,}12$. La formule ordinaire donne $\frac{5}{\sqrt{180}} = 0{,}37$, trois fois trop petit.
+
+**@Exr-marche1.** Les variances sont $25 \times 4 = 100$ et $100 \times 4 = 400$, donc les écarts-types sont 10 et 20. La corrélation est $\sqrt{25/100} = 0{,}5$. Soixante-quinze dates plus tard, la série se souvient encore.
+
+**@Exr-trop.** $\Delta y_t = b + \varepsilon_t - \varepsilon_{t-1}$. La moyenne est $b$ et la variance $2\sigma^2$. La covariance entre $\Delta y_t$ et $\Delta y_{t-1}$ est $-\sigma^2$, donc $\rho_1 = -0{,}5$. La série est stationnaire, mais on a doublé la variance et créé une mémoire négative. C'est un signe de différenciation inutile.
+
+**@Exr-moyenne1.** Le choc $\varepsilon_j$ est présent dans $y_j, y_{j+1}, \dots, y_n$, soit $n - j + 1$ fois. Donc $\sum_ty_t = \sum_j(n - j + 1)\varepsilon_j$, de variance $\sigma^2(1^2 + \dots + n^2)$. On divise par $n^2$ : $\sigma^2\frac{(n + 1)(2n + 1)}{6n}$. Pour $n$ grand, c'est environ $n\sigma^2/3$, qui tend vers l'infini.
+
+## Synthèse {#sec-01-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Stationnarité | $\mu$, $\gamma_0$, $\gamma_l$ ne dépendent pas de $t$ | sans elle, une moyenne n'a pas de sens |
+| AR(1) | $\gamma_0 = \frac{\sigma^2}{1 - \varphi^2}$, $\rho_l = \varphi^l$ | les chocs s'effacent |
+| Marche au hasard | $\operatorname{Var}(y_t) = t\sigma^2$ | les chocs restent |
+| Observations utiles | $n\frac{1 - \varphi}{1 + \varphi}$ | la mémoire coûte de la précision |
+| Somme glissante | $\rho_l = 1 - l/m$ | on fabrique de la mémoire |
+| Deux niveaux qui montent | 77 % de faux liens | travailler sur les variations |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,38,36]"}
+
+La mémoire d'une série tient dans ses autocorrélations $\rho_1, \rho_2, \dots$ Le chapitre 2 apprend à les estimer, à les lire sur un graphique, et à dire si elles sont vraiment différentes de zéro.

@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.26.0, 24 décembre 2026
+
+- **Ouverture du volume F-UNI, « Séries temporelles univariées ».**
+- F-UNI, chapitre 1, « Processus stochastiques et stationnarité » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision, sur les prix à Alger de 2002 à 2024.
+- Figures interactives « Quarante histoires possibles » et « Deux courbes sans aucun lien ».
+- Site : ligne « À avoir lu » en tête des chapitres, avec les liens vers les chapitres nécessaires, y compris dans les autres volumes.
+- Code `local.jl` (D-END, chapitre 8) : avertissement de Julia supprimé, résultats inchangés.
+
 ## 0.25.0, 24 décembre 2026
 
 - D-END, chapitre 8, « Effet local moyen du traitement » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. **Le volume D-END est complet en première version.**

@@ -19,5 +19,5 @@ G, F = g1 .* g2, (1 .- g1) .* (1 .- g2)                              # deux gar√
 bg, s, a = dmc(y, d, G, s = 1 .- F); sortir("garcons", b = bg, se = s, conformes = a); bf, s, a = dmc(y, d, F, s = 1 .- G); sortir("filles", b = bf, se = s, conformes = a)
 b, s, a, S = dmc(y, d, [G F]); sortir("deux", b = b, se = s, S = S, poids = (b - bf) / (bg - bf))
 for l in (21, 26, 31)
-    t = Float64.(l .<= age .<= l + 4); b, s, a = dmc(y, d, z, s = t); sortir("age$l", b = b, se = s, part = moy(t), part_conf = moy(t) * a / C)       # (8.8)
+    t = Float64.(l .<= age .<= l + 4); be, se, pc = dmc(y, d, z, s = t); sortir("age$l", b = be, se = se, part = moy(t), part_conf = moy(t) * pc / C)       # (8.8)
 end

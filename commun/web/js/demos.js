@@ -255,6 +255,38 @@
       trace();
     },
 
+    /* histoires : 40 trajectoires d'un AR(1) parti de zéro, bande à 95 %, formules (1.6) et (1.7) */
+    histoires(fig) {
+      const W = 560, H = 330, g = 40, b = 50, h0 = 34, n = 100, A = 25, px = t => g + t / n * (W - g - 16), py = v => H - b - (v + A) / (2 * A) * (H - b - h0), svg = cadre(fig, W, H, "Quarante histoires possibles d'un même processus sur cent dates");
+      for (let k = 0; k <= n; k += 25) { el("line", { x1: px(k), x2: px(k), y1: h0, y2: H - b, class: k ? "grille" : "axe" }, svg); txt(svg, px(k), H - b + 18, fr(k, 0), { "text-anchor": k === n ? "end" : "middle" }); } for (let k = -20; k <= 20; k += 10) { el("line", { x1: g, x2: W - 16, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, g - 6, py(k) + 4, fr(k, 0), { "text-anchor": "end" }); }
+      txt(svg, W - 16, H - 9, "date", { "text-anchor": "end" }); txt(svg, g + 4, 20, "valeur de la série");
+      const cp = el("clipPath", { id: "coupe-histoires" }, svg); el("rect", { x: g, y: h0, width: W - g - 16, height: H - b - h0 }, cp); const Z = el("g", { "clip-path": "url(#coupe-histoires)" }, svg), aire = el("path", { class: "aire" }, Z);
+      let h = 20261225; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; }, z = () => { const a = u(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * u()); };
+      const E = Array.from({ length: 40 }, () => Array.from({ length: n }, z)), L = E.map((_, i) => el("path", { class: i ? "histoire" : "droite" }, Z)); Z.appendChild(L[0]); const d = commandes(fig); let f = 1;
+      curseur(d, "Part du passé conservée, φ", 0, 1, 0.01, 1, 2, v => { f = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const s = [0]; for (let t = 1; t <= n; t++) s.push(f * f * s[t - 1] + 1); const S = s.map(Math.sqrt); aire.setAttribute("d", chemin(S.map((v, t) => [px(t), py(1.96 * v)])) + chemin(S.map((v, t) => [px(t), py(-1.96 * v)]).reverse()).replace("M", "L") + "Z");
+        E.forEach((e, i) => { let y = 0; const p = [[px(0), py(0)]]; e.forEach((v, t) => { y = f * y + v; p.push([px(t + 1), py(y)]); }); L[i].setAttribute("d", chemin(p)); });
+        o.textContent = `Écart-type à la date 10 : ${fr(S[10], 2)} ; à la date 100 : ${fr(S[100], 2)}. ` + (f === 1 ? "Marche au hasard : l'éventail s'ouvre sans fin. Aucune variance ne décrit la série." : S[100] / S[10] > 1.02 ? "L'éventail s'ouvre encore longtemps, puis se stabilise. Sur une courte période, on croirait à une marche au hasard." : f === 0 ? "Bruit blanc : chaque date repart de zéro." : `L'éventail garde la même largeur : la série est stationnaire. Cent dates en valent ${fr(100 * (1 - f) / (1 + f), 0)}.`);
+      }
+      trace();
+    },
+
+    /* nonsens : deux marches au hasard sans lien, test de Student sur les niveaux puis sur les variations, (1.12) */
+    nonsens(fig) {
+      const W = 560, H = 270, g = 14, n = 100, svg = cadre(fig, W, H, "Deux marches au hasard sans lien, sur cent dates"), px = t => g + t / (n - 1) * (W - 2 * g); el("line", { x1: g, x2: W - g, y1: H - 26, y2: H - 26, class: "axe" }, svg); txt(svg, W - g, H - 8, "date", { "text-anchor": "end" });
+      const A = el("path", { class: "droite" }, svg), B = el("path", { class: "courbe" }, svg), d = commandes(fig); let h = 20261226, N = 0, r = 0, q = 0;
+      const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; }, z = () => { const a = u(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * u()); }, cumul = e => { let s = 0; return e.map(v => s += v); };
+      const corr = (x, y) => { const m = v => v.reduce((s, a) => s + a, 0) / v.length, a = m(x), c = m(y); let xx = 0, yy = 0, xy = 0; x.forEach((v, i) => { xx += (v - a) ** 2; yy += (y[i] - c) ** 2; xy += (v - a) * (y[i] - c); }); return xy / Math.sqrt(xx * yy); }, T = c => c * Math.sqrt((n - 2) / (1 - c * c));
+      bouton(d, "Nouveau tirage", () => tirer(1)); bouton(d, "Cent tirages", () => tirer(100)); const o = sortie(d);
+      function tirer(k) {
+        let x, y, c, v; for (let i = 0; i < k; i++) { const a = Array.from({ length: n }, z), b = Array.from({ length: n }, z); x = cumul(a); y = cumul(b); c = corr(x, y); v = corr(a, b); N++; r += Math.abs(T(c)) > 1.96; q += Math.abs(T(v)) > 1.96; }
+        [[A, x], [B, y]].forEach(([p, s]) => { const lo = Math.min(...s), hi = Math.max(...s); p.setAttribute("d", chemin(s.map((w, t) => [px(t), 14 + (hi - w) / (hi - lo) * (H - 56)]))); });
+        o.textContent = `Dernier tirage. Niveaux : corrélation ${fr(c, 2)}, t = ${fr(T(c), 1)}, ${Math.abs(T(c)) > 1.96 ? "lien « significatif », et pourtant faux" : "pas de lien annoncé"}. Variations : t\u00a0=\u00a0${fr(T(v), 1)}. Sur ${fr(N, 0)} tirage${N > 1 ? "s" : ""}, faux liens : ${fr(100 * r / N, 0)}\u00a0% avec les niveaux, ${fr(100 * q / N, 0)}\u00a0% avec les variations.`;
+      }
+      tirer(1);
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

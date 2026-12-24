@@ -1,0 +1,67 @@
+---
+title: "Processus stochastiques et stationnarité"
+subtitle: "[Séries temporelles univariées](index.qmd), chapitre 1 sur 8. Première version, en attente de relecture."
+description: "Peut-on parler de la moyenne d'une série qui change tout le temps ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/F-UNI-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/F-UNI-BEA-01-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/F-UNI-BEA-01-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/01-processus-stochastiques-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/01-processus-stochastiques-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/01-processus-stochastiques-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-01">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../d-reg/06-inference.html">Inférence : Student, Fisher, intervalles</a> <span>(D-REG, chapitre 6)</span></li><li><a href="../d-dia/03-autocorrelation.html">Autocorrélation et variances HAC</a> <span>(D-DIA, chapitre 3)</span></li></ul></div>
+```
+
+{{< include ../../manuels/f-uni/chapitres/_01-processus-stochastiques.qmd >}}
+
+## Vérifiez vos acquis {#sec-01-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Pourquoi la moyenne de l'indice des prix n'a-t-elle pas de sens ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>L'indice contient des erreurs</span></label><label><input type="radio" name="quiz-1" value="2"> <span>La série n'est pas stationnaire : son niveau change sans cesse</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Il n'y a pas assez de mois</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Un AR(1) avec <span class="math inline">\(\varphi = 0{,}8\)</span> est observé 90 fois. Combien d'observations utiles ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>10</span></label><label><input type="radio" name="quiz-2" value="2"> <span>72</span></label><label><input type="radio" name="quiz-2" value="3"> <span>90</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>3. Pourquoi l'inflation sur douze mois a-t-elle une forte autocorrélation ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Deux mois voisins ont onze hausses en commun</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Les prix sont fixés un an à l'avance</span></label><label><input type="radio" name="quiz-3" value="3"> <span>L'échantillon est trop grand</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>4. On régresse une marche au hasard sur une autre, sans lien. Que fait le test de Student ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Il rejette dans 5 % des cas</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Il ne rejette jamais</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Il annonce un lien la plupart du temps</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>La série n'est pas stationnaire : son niveau change sans cesse.</strong> <span class="pourquoi">Aucune valeur ne représente toute la période : la moyenne passe de 124 à 212.</span></li><li><strong>10.</strong> <span class="pourquoi"><span class="math inline">\(90 \times 0{,}2/1{,}8 = 10\)</span>.</span></li><li><strong>Deux mois voisins ont onze hausses en commun.</strong> <span class="pourquoi">La somme glissante crée elle-même une autocorrélation de <span class="math inline">\(11/12\)</span>.</span></li><li><strong>Il annonce un lien la plupart du temps.</strong> <span class="pourquoi">Avec 100 dates, il se trompe trois fois sur quatre. Sur les variations, il revient à 5 %.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-01-figure}
+
+### Quarante histoires possibles
+
+```{=html}
+<figure class="demo" id="demo-histoires" data-demo="histoires"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Le même processus aurait pu donner quarante histoires différentes. On n'en observe qu'une : le trait épais. Toutes partent de zéro et reçoivent des chocs d'écart-type 1. À chaque date, environ 95 % des histoires passent dans la bande. Descendez lentement le curseur depuis 1.</figcaption></figure>
+```
+
+### Deux courbes sans aucun lien
+
+```{=html}
+<figure class="demo" id="demo-nonsens" data-demo="nonsens"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Deux marches au hasard tirées séparément : aucun lien n'existe. Chaque courbe a sa propre échelle, comme sur beaucoup de graphiques de presse. Cherchez combien de tirages il faut pour croire à une relation.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Processus stochastiques et stationnarité. Dans <cite>Séries temporelles univariées</cite> (F-UNI, chapitre 1, version 0.1.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/f-uni/01-processus-stochastiques.html">https://kebhic.github.io/econometrics/lecture/f-uni/01-processus-stochastiques.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_funi_01,
+  author    = {Kebieche, Hicham},
+  title     = {Processus stochastiques et stationnarité},
+  booktitle = {Séries temporelles univariées},
+  chapter   = {1},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.1.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/f-uni/01-processus-stochastiques.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+```

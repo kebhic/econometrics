@@ -7,6 +7,7 @@
 | 2. Volume pilote D-REG | huit chapitres sur huit en première version ; relecture à faire |
 | 3. Volume D-DIA | huit chapitres sur huit en première version ; relecture à faire |
 | 4. Volume D-END | huit chapitres sur huit en première version ; relecture à faire |
+| 5. Volume F-UNI | un chapitre sur huit en première version |
 
 : Avancement des étapes {tbl-colwidths="[30,70]"}
 
@@ -15,4 +16,4 @@
 1. Sauvegarder les sources des manuels existants dans un dépôt privé.
 2. Faire compiler le dépôt par une personne extérieure, sous Windows.
 3. Relire les volumes D-REG, D-DIA et D-END (vingt-quatre chapitres).
-4. Choisir le volume suivant : E-STA (panels) ou F-UNI (séries temporelles), dont le prérequis D-DIA est écrit.
+4. Poursuivre F-UNI, chapitre 2 : autocorrélations.
