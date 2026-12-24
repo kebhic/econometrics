@@ -255,6 +255,43 @@
       trace();
     },
 
+    /* taxe : partage d'une taxe ou d'une subvention, formules (6.8) */
+    taxe(fig) {
+      const W = 560, H = 370, g = 48, b = 50, h0 = 34, A = 36, px = v => g + (v + A) / (2 * A) * (W - g - 16), py = v => H - b - (v + A) / (2 * A) * (H - b - h0), svg = cadre(fig, W, H, "Offre et demande avant et après une taxe, variations en pour cent");
+      for (let k = -30; k <= 30; k += 10) { el("line", { x1: px(k), x2: px(k), y1: h0, y2: H - b, class: k ? "grille" : "axe" }, svg); el("line", { x1: g, x2: W - 16, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, px(k), H - b + 18, fr(k, 0), { "text-anchor": "middle" }); txt(svg, g - 6, py(k) + 4, fr(k, 0), { "text-anchor": "end" }); }
+      txt(svg, W - 16, H - 9, "variation du prix (%)", { "text-anchor": "end" }); txt(svg, g + 4, 20, "variation de la quantité (%)");
+      const cp = el("clipPath", { id: "coupe-taxe" }, svg); el("rect", { x: g, y: h0, width: W - g - 16, height: H - b - h0 }, cp);
+      const Z = el("g", { "clip-path": "url(#coupe-taxe)" }, svg), D = el("line", { class: "vrai" }, Z), O = el("line", { class: "reference" }, Z), T = el("line", { class: "droite" }, Z); el("circle", { cx: px(0), cy: py(0), r: 5, class: "point" }, Z); const P = el("circle", { r: 7, class: "cible" }, Z), d = commandes(fig); let a = 0.85, c = 1.25, t = 10;
+      curseur(d, "Demande : réaction au prix", 0, 3, 0.05, 0.85, 2, v => { a = v; trace(); }); curseur(d, "Offre : réaction au prix", 0, 5, 0.05, 1.25, 2, v => { c = v; trace(); }); curseur(d, "Taxe, ou subvention si négative (%)", -30, 30, 1, 10, 0, v => { t = v; trace(); }); const o = sortie(d);
+      const trait = (l, f) => Object.entries({ x1: px(-A), y1: py(f(-A)), x2: px(A), y2: py(f(A)) }).forEach(([q, v]) => l.setAttribute(q, v));
+      function trace() {
+        trait(D, p => -a * p); trait(O, p => c * p); trait(T, p => c * (p - t));
+        if (a + c === 0) { P.setAttribute("display", "none"); o.textContent = "Si personne ne réagit au prix, le modèle ne dit pas comment la taxe se partage : B n'est pas inversible."; return; }
+        P.removeAttribute("display"); const s = c / (a + c), p = s * t, q = -a * p, S = t < 0; P.setAttribute("cx", px(p)); P.setAttribute("cy", py(q));
+        if (t === 0) { o.textContent = "Sans taxe ni subvention, rien ne change."; return; }
+        const v = Math.abs(p - t), r = x => fr(Math.abs(x), 1) + "\u00a0%";
+        o.textContent = `L'acheteur paie ${r(p)} ${S ? "de moins" : "de plus"}. Le vendeur reçoit ${r(v)} ${S ? "de plus" : "de moins"}. La quantité ${q === 0 ? "ne change pas" : (S ? "augmente de " : "baisse de ") + r(q)}. ${S ? "Part de la subvention qui va à l'acheteur" : "Part de la taxe payée par l'acheteur"} : ${fr(100 * s, 0)}\u00a0%. ` + (Math.abs(a - c) < 1e-9 ? "Les deux côtés réagissent autant : ils partagent à égalité." : a < c ? `L'acheteur réagit le moins : il ${S ? "profite le plus" : "paie le plus"}.` : `Le vendeur réagit le moins : il ${S ? "profite le plus" : "paie le plus"}.`);
+      }
+      trace();
+    },
+
+    /* depense : consommation et revenu (6.9), droite des moindres carrés et multiplicateur annoncé (6.11) */
+    depense(fig) {
+      const W = 560, H = 370, g = 26, b = 30, h0 = 34, svg = cadre(fig, W, H, "Consommation et revenu d'une économie simulée, vraie droite et droite des moindres carrés"), X = (W + g - 14) / 2, Y = (H - b + h0) / 2, rx = (W - g - 14) / 2, ry = (H - b - h0) / 2;
+      el("line", { x1: g, x2: W - 14, y1: H - b, y2: H - b, class: "axe" }, svg); el("line", { x1: g, x2: g, y1: h0, y2: H - b, class: "axe" }, svg); txt(svg, W - 14, H - 9, "revenu", { "text-anchor": "end" }); txt(svg, g, 20, "consommation");
+      const cp = el("clipPath", { id: "coupe-depense" }, svg); el("rect", { x: g, y: h0, width: W - g - 14, height: H - b - h0 }, cp);
+      const Z = el("g", { "clip-path": "url(#coupe-depense)" }, svg), G = el("g", { class: "points" }, Z), V = el("line", { class: "vrai" }, Z), M = el("line", { class: "droite" }, Z), d = commandes(fig);
+      let h = 20261224; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; }, z = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u()), n = 200, T = Array.from({ length: n }, () => [z(), z()]), C = T.map(() => el("circle", { r: 2.6 }, G)); let be = 0.55, r = 0.5;
+      curseur(d, "Vraie propension à consommer", 0, 0.9, 0.05, 0.55, 2, v => { be = v; trace(); }); curseur(d, "Chocs de consommation, si ceux de la dépense valent 1", 0, 2, 0.1, 0.5, 1, v => { r = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const k = 1 / (1 - be), m = 3 * k * Math.sqrt(1 + r * r), px = v => X + v / m * rx, py = v => Y - v / m * ry, bs = be + (1 - be) * r * r / (1 + r * r);
+        T.forEach(([e, f], i) => { const y = k * (e + r * f); C[i].setAttribute("cx", px(y).toFixed(1)); C[i].setAttribute("cy", py(be * y + r * f).toFixed(1)); });
+        [[V, be], [M, bs]].forEach(([l, s]) => Object.entries({ x1: px(-m), y1: py(-s * m), x2: px(m), y2: py(s * m) }).forEach(([q, v]) => l.setAttribute(q, v)));
+        o.textContent = `Vraie propension : ${fr(be, 2)}, vrai multiplicateur : ${fr(k, 2)}. Les moindres carrés visent ${fr(bs, 2)} et annoncent un multiplicateur de ${fr(1 / (1 - bs), 2)}. ` + (r === 0 ? "Sans choc de consommation, il n'y a pas de biais." : `C'est ${fr(1 + r * r, 2)} fois le vrai.`);
+      }
+      trace();
+    },
+
     /* hausman : deux estimations et leurs écarts-types, statistique (5.4) */
     hausman(fig) {
       const W = 560, H = 210, L = 150, svg = cadre(fig, W, H, "Les deux estimations avec leurs intervalles à 95 %"), G = el("g", {}, svg), d = commandes(fig), v = {};

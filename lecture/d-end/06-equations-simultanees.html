@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Quand deux variables se décident ensemble, comment les séparer, et qui paie la taxe ?">
+
+<title>Équations simultanées – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../lecture/index.html"> 
+<span class="menu-text">Lire</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../donnees.html">
+ <span class="dropdown-text">Données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-06-probleme" id="toc-sec-06-probleme" class="nav-link active" data-scroll-target="#sec-06-probleme">Le problème économique</a></li>
+  <li><a href="#sec-06-modele" id="toc-sec-06-modele" class="nav-link" data-scroll-target="#sec-06-modele">Le modèle</a>
+  <ul class="collapse">
+  <li><a href="#la-forme-structurelle-ce-que-fait-chacun" id="toc-la-forme-structurelle-ce-que-fait-chacun" class="nav-link" data-scroll-target="#la-forme-structurelle-ce-que-fait-chacun">La forme structurelle&nbsp;: ce que fait chacun</a></li>
+  <li><a href="#la-forme-réduite-ce-que-lon-observe" id="toc-la-forme-réduite-ce-que-lon-observe" class="nav-link" data-scroll-target="#la-forme-réduite-ce-que-lon-observe">La forme réduite&nbsp;: ce que l’on observe</a></li>
+  </ul></li>
+  <li><a href="#sec-06-hypotheses" id="toc-sec-06-hypotheses" class="nav-link" data-scroll-target="#sec-06-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-06-methode" id="toc-sec-06-methode" class="nav-link" data-scroll-target="#sec-06-methode">La méthode</a>
+  <ul class="collapse">
+  <li><a href="#pourquoi-les-données-seules-ne-suffisent-pas" id="toc-pourquoi-les-données-seules-ne-suffisent-pas" class="nav-link" data-scroll-target="#pourquoi-les-données-seules-ne-suffisent-pas">Pourquoi les données seules ne suffisent pas</a></li>
+  <li><a href="#compter-puis-vérifier" id="toc-compter-puis-vérifier" class="nav-link" data-scroll-target="#compter-puis-vérifier">Compter, puis vérifier</a></li>
+  <li><a href="#remonter-vers-la-structure" id="toc-remonter-vers-la-structure" class="nav-link" data-scroll-target="#remonter-vers-la-structure">Remonter vers la structure</a></li>
+  <li><a href="#à-quoi-sert-le-système-la-taxe" id="toc-à-quoi-sert-le-système-la-taxe" class="nav-link" data-scroll-target="#à-quoi-sert-le-système-la-taxe">À quoi sert le système&nbsp;: la taxe</a></li>
+  <li><a href="#le-revenu-et-la-consommation" id="toc-le-revenu-et-la-consommation" class="nav-link" data-scroll-target="#le-revenu-et-la-consommation">Le revenu et la consommation</a></li>
+  </ul></li>
+  <li><a href="#sec-06-main" id="toc-sec-06-main" class="nav-link" data-scroll-target="#sec-06-main">Le calcul à la main</a></li>
+  <li><a href="#sec-06-codes" id="toc-sec-06-codes" class="nav-link" data-scroll-target="#sec-06-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-06-interpretation" id="toc-sec-06-interpretation" class="nav-link" data-scroll-target="#sec-06-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#le-marché-de-fulton-une-équation-sur-deux" id="toc-le-marché-de-fulton-une-équation-sur-deux" class="nav-link" data-scroll-target="#le-marché-de-fulton-une-équation-sur-deux">Le marché de Fulton&nbsp;: une équation sur deux</a></li>
+  <li><a href="#alors-qui-paie-la-taxe" id="toc-alors-qui-paie-la-taxe" class="nav-link" data-scroll-target="#alors-qui-paie-la-taxe">Alors, qui paie la taxe ?</a></li>
+  <li><a href="#la-consommation-et-le-multiplicateur" id="toc-la-consommation-et-le-multiplicateur" class="nav-link" data-scroll-target="#la-consommation-et-le-multiplicateur">La consommation et le multiplicateur</a></li>
+  <li><a href="#que-faire-en-pratique" id="toc-que-faire-en-pratique" class="nav-link" data-scroll-target="#que-faire-en-pratique">Que faire en pratique ?</a></li>
+  </ul></li>
+  <li><a href="#sec-06-limites" id="toc-sec-06-limites" class="nav-link" data-scroll-target="#sec-06-limites">Les limites</a></li>
+  <li><a href="#sec-06-exercices" id="toc-sec-06-exercices" class="nav-link" data-scroll-target="#sec-06-exercices">Exercices</a></li>
+  <li><a href="#sec-06-corriges" id="toc-sec-06-corriges" class="nav-link" data-scroll-target="#sec-06-corriges">Corrigés</a></li>
+  <li><a href="#sec-06-synthese" id="toc-sec-06-synthese" class="nav-link" data-scroll-target="#sec-06-synthese">Synthèse</a></li>
+  <li><a href="#sec-06-quiz" id="toc-sec-06-quiz" class="nav-link" data-scroll-target="#sec-06-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-06-figure" id="toc-sec-06-figure" class="nav-link" data-scroll-target="#sec-06-figure">À manipuler</a>
+  <ul class="collapse">
+  <li><a href="#qui-paie-la-taxe-1" id="toc-qui-paie-la-taxe-1" class="nav-link" data-scroll-target="#qui-paie-la-taxe-1">Qui paie la taxe ?</a></li>
+  <li><a href="#le-multiplicateur-annoncé" id="toc-le-multiplicateur-annoncé" class="nav-link" data-scroll-target="#le-multiplicateur-annoncé">Le multiplicateur annoncé</a></li>
+  </ul></li>
+  <li><a href="#citer-ce-chapitre" id="toc-citer-ce-chapitre" class="nav-link" data-scroll-target="#citer-ce-chapitre">Citer ce chapitre</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Équations simultanées</h1>
+<p class="subtitle lead"><a href="../../lecture/d-end/index.html">Endogénéité et variables instrumentales</a>, chapitre 6 sur 8. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    Quand deux variables se décident ensemble, comment les séparer, et qui paie la taxe ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-END-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-END-BEA-06-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-END-BEA-06-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-end/carnets/06-equations-simultanees-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-end/carnets/06-equations-simultanees-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-end/carnets/06-equations-simultanees-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-06">fiche de révision</a></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>écrire un modèle où plusieurs variables se décident ensemble ;</li>
+<li>passer de la forme structurelle à la forme réduite, et revenir ;</li>
+<li>dire, avant tout calcul, quelles équations peuvent être estimées ;</li>
+<li>utiliser le système pour répondre à une question de politique économique.</li>
+</ul>
+</div>
+<section id="sec-06-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-probleme">Le problème économique</h2>
+<p>L’État crée une taxe de 10&nbsp;% sur le poisson. <strong>Qui la paie ?</strong> Le vendeur la verse, mais il peut augmenter son prix. L’acheteur paie alors une partie de la taxe, parfois toute la taxe.</p>
+<p>Pour répondre, connaître la demande ne suffit pas. Il faut aussi l’offre. Les chapitres 2 à 5 ont estimé une seule équation, en traitant l’autre comme une gêne. Ici, on veut <strong>les deux</strong>.</p>
+<p>La même situation se présente en macroéconomie. La consommation dépend du revenu, et le revenu dépend de la consommation. Si l’État dépense un milliard de plus, le revenu augmente de combien ? Il faut résoudre l’ensemble.</p>
+</section>
+<section id="sec-06-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-modele">Le modèle</h2>
+<section id="la-forme-structurelle-ce-que-fait-chacun" class="level3">
+<h3 class="anchored" data-anchor-id="la-forme-structurelle-ce-que-fait-chacun">La forme structurelle&nbsp;: ce que fait chacun</h3>
+<p>Reprenons le marché de Fulton, avec les prix et les quantités en logarithmes. Les jours <span class="math inline">\(j\)</span> déplacent la demande, et les vagues <span class="math inline">\(w\)</span> déplacent l’offre&nbsp;:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\text{demande :}\quad q &amp;= -a\,p + g'j + u_d , \\
+\text{offre :}\quad q &amp;= c\,p - s\,w + u_o .
+\end{aligned}
+\tag{6.1}
+\]</span></p>
+<p>Chaque équation décrit un <strong>comportement</strong>. Les acheteurs suivent la première, les pêcheurs la seconde. On passe tout ce qui se décide ensemble à gauche&nbsp;:</p>
+<p><span class="math display">\[
+\underbrace{\begin{pmatrix} 1 &amp; a \\ 1 &amp; -c \end{pmatrix}}_{B}\begin{pmatrix} q \\ p \end{pmatrix} = \underbrace{\begin{pmatrix} g' &amp; 0 \\ 0 &amp; -s \end{pmatrix}}_{\Gamma}\begin{pmatrix} j \\ w \end{pmatrix} + \begin{pmatrix} u_d \\ u_o \end{pmatrix} ,
+\qquad\text{soit}\qquad By = \Gamma x + u .
+\tag{6.2}
+\]</span></p>
+<p>Les variables de <span class="math inline">\(y\)</span> sont <strong>endogènes</strong>&nbsp;: le modèle les explique. Celles de <span class="math inline">\(x\)</span> sont <strong>exogènes</strong>&nbsp;: elles viennent d’ailleurs. Les <strong>zéros</strong> de <span class="math inline">\(\Gamma\)</span> sont l’essentiel. Ils disent que la mer n’agit pas sur les acheteurs, et que le jour n’agit pas sur les pêcheurs.</p>
+</section>
+<section id="la-forme-réduite-ce-que-lon-observe" class="level3">
+<h3 class="anchored" data-anchor-id="la-forme-réduite-ce-que-lon-observe">La forme réduite&nbsp;: ce que l’on observe</h3>
+<p>Si <span class="math inline">\(B\)</span> est inversible, on résout&nbsp;:</p>
+<p><span class="math display">\[
+y = \Pi x + v , \qquad \Pi = B^{-1}\Gamma , \qquad v = B^{-1}u .
+\tag{6.3}
+\]</span></p>
+<p>Ici, avec <span class="insecable"><span class="math inline">\(B^{-1} = \frac{1}{a + c}\begin{pmatrix} c &amp; a \\ 1 &amp; -1 \end{pmatrix}\)</span>&nbsp;:</span></p>
+<p><span class="math display">\[
+\begin{pmatrix} q \\ p \end{pmatrix} = \frac{1}{a + c}\begin{pmatrix} c\,g' &amp; -a\,s \\ g' &amp; s \end{pmatrix}\begin{pmatrix} j \\ w \end{pmatrix} + v .
+\tag{6.4}
+\]</span></p>
+<p>À droite, il ne reste que des variables exogènes. <strong>Les moindres carrés estiment donc <span class="math inline">\(\Pi\)</span> correctement.</strong> Toute la question est de remonter de <span class="math inline">\(\Pi\)</span> vers <span class="insecable"><span class="math inline">\(a\)</span>,</span> <span class="insecable"><span class="math inline">\(c\)</span>,</span> <span class="math inline">\(g\)</span> et <span class="insecable"><span class="math inline">\(s\)</span>.</span></p>
+<div class="defile"><table class="caption-top table">
+<caption>Symboles du chapitre</caption>
+<colgroup>
+<col style="width: 22%">
+<col style="width: 78%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(y,\ x\)</span></td>
+<td style="text-align: left;">variables endogènes, variables exogènes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(B,\ \Gamma\)</span></td>
+<td style="text-align: left;">coefficients de la forme structurelle</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\Pi,\ v\)</span></td>
+<td style="text-align: left;">coefficients et erreurs de la forme réduite</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(G\)</span></td>
+<td style="text-align: left;">nombre d’équations, égal au nombre de variables endogènes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(a,\ c\)</span></td>
+<td style="text-align: left;">élasticités de la demande et de l’offre, en valeur positive</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(t\)</span></td>
+<td style="text-align: left;">taxe, en proportion du prix</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(C,\ Y,\ D\)</span></td>
+<td style="text-align: left;">consommation, production (ou revenu), dépense autonome</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\beta,\ k\)</span></td>
+<td style="text-align: left;">propension à consommer, multiplicateur</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="sec-06-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-hypotheses">Les hypothèses</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce que l’on suppose</caption>
+<colgroup>
+<col style="width: 36%">
+<col style="width: 64%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hypothèse</th>
+<th style="text-align: left;">Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\mathbb E(u \mid x) = 0\)</span></td>
+<td style="text-align: left;">les variables exogènes le sont vraiment, dans <strong>toutes</strong> les équations</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(B\)</span> est inversible</td>
+<td style="text-align: left;">le système a une solution, et une seule</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">les exclusions sont justes</td>
+<td style="text-align: left;">chaque zéro de <span class="math inline">\(\Gamma\)</span> est un argument économique</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">les coefficients sont stables</td>
+<td style="text-align: left;">la politique étudiée ne change pas les comportements</td>
+</tr>
+</tbody>
+</table></div>
+<p>La troisième ligne est la condition d’exclusion du chapitre 2, écrite pour tout un système. La quatrième compte dès que l’on veut simuler une politique.</p>
+</section>
+<section id="sec-06-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-methode">La méthode</h2>
+<section id="pourquoi-les-données-seules-ne-suffisent-pas" class="level3">
+<h3 class="anchored" data-anchor-id="pourquoi-les-données-seules-ne-suffisent-pas">Pourquoi les données seules ne suffisent pas</h3>
+<div id="prp-invisible6" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Plusieurs systèmes, les mêmes données)</strong></span> Soit <span class="math inline">\(F\)</span> une matrice inversible quelconque. Les systèmes <span class="math inline">\((B, \Gamma, u)\)</span> et <span class="math inline">\((FB, F\Gamma, Fu)\)</span> ont la même forme réduite.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>La forme réduite du second est <span class="math display">\[
+(FB)^{-1}F\Gamma = B^{-1}F^{-1}F\Gamma = B^{-1}\Gamma , \qquad (FB)^{-1}Fu = B^{-1}u .
+\tag{6.5}
+\]</span> Ce sont <span class="math inline">\(\Pi\)</span> et <span class="insecable"><span class="math inline">\(v\)</span>.</span></p>
+</div>
+<p>Multiplier par <span class="insecable"><span class="math inline">\(F\)</span>,</span> c’est <strong>mélanger les équations</strong>. Une équation «&nbsp;70&nbsp;% demande, 30&nbsp;% offre&nbsp;» prédit exactement les mêmes prix et les mêmes quantités. Aucune donnée ne peut dire si l’on a trouvé la demande ou un mélange. Ici, ce sont les <strong>exclusions</strong> qui le permettent&nbsp;: un mélange contiendrait les vagues, et la demande n’en contient pas.</p>
+</section>
+<section id="compter-puis-vérifier" class="level3">
+<h3 class="anchored" data-anchor-id="compter-puis-vérifier">Compter, puis vérifier</h3>
+<p>Prenons l’équation 1. On regarde les variables qui n’y figurent pas, endogènes ou exogènes. On écrit leurs coefficients dans les <span class="math inline">\(G - 1\)</span> <strong>autres</strong> équations. Cela donne une matrice <span class="math inline">\(A_1\)</span> à <span class="math inline">\(G - 1\)</span> lignes.</p>
+<div id="prp-rang6" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Condition de rang pour un système)</strong></span> L’équation 1 est identifiée si et seulement si <span class="insecable"><span class="math inline">\(\operatorname{rang}(A_1) = G - 1\)</span>.</span> Il faut donc au moins <span class="math inline">\(G - 1\)</span> variables absentes de cette équation.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Une équation candidate est un mélange <span class="math inline">\(f = (f_1, f_2')\)</span> des lignes du système. Elle doit respecter les exclusions&nbsp;: ses coefficients sur les variables absentes de l’équation 1 sont nuls. L’équation 1 y contribue pour zéro. Il reste <span class="insecable"><span class="math inline">\(f_2'A_1 = 0\)</span>.</span> Si <span class="math inline">\(A_1\)</span> est de rang <span class="insecable"><span class="math inline">\(G - 1\)</span>,</span> ses lignes sont indépendantes, donc <span class="insecable"><span class="math inline">\(f_2 = 0\)</span>&nbsp;:</span> le candidat est l’équation 1 elle-même, à un facteur près. Sinon, il existe un <span class="insecable"><span class="math inline">\(f_2 \neq 0\)</span>,</span> et un vrai mélange passe inaperçu. Enfin, le rang ne dépasse pas le nombre de colonnes.</p>
+</div>
+<p>Cette question a été étudiée en détail par <span class="citation" data-cites="koopmans1949">Koopmans (<a href="#ref-koopmans1949" role="doc-biblioref">1949</a>)</span>. En pratique, on procède en deux temps.</p>
+<ol type="1">
+<li><strong>Ordre.</strong> On compte&nbsp;: <span class="math display">\[
+\text{variables exogènes absentes de l'équation} \ \geq\ \text{variables endogènes à droite} .
+\tag{6.6}
+\]</span></li>
+<li><strong>Rang.</strong> On vérifie que ces variables absentes agissent <strong>vraiment</strong> dans les autres équations.</li>
+</ol>
+<div class="defile"><table class="caption-top table">
+<caption>Le marché de Fulton passe-t-il l’examen ?</caption>
+<colgroup>
+<col style="width: 16%">
+<col style="width: 22%">
+<col style="width: 24%">
+<col style="width: 16%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Équation</th>
+<th style="text-align: left;">Endogène à droite</th>
+<th style="text-align: left;">Exogènes absentes</th>
+<th style="text-align: left;">Ordre</th>
+<th style="text-align: left;">Rang</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">demande</td>
+<td style="text-align: left;">prix</td>
+<td style="text-align: left;">vagues</td>
+<td style="text-align: left;"><span class="math inline">\(1 \geq 1\)</span></td>
+<td style="text-align: left;">vrai si <span class="math inline">\(s \neq 0\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">offre</td>
+<td style="text-align: left;">prix</td>
+<td style="text-align: left;">quatre jours</td>
+<td style="text-align: left;"><span class="math inline">\(4 \geq 1\)</span></td>
+<td style="text-align: left;">vrai si <span class="math inline">\(g \neq 0\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>La demande est <strong>exactement identifiée</strong>&nbsp;: une absente, une nécessaire. L’offre est <strong>suridentifiée</strong>&nbsp;: quatre absentes, une nécessaire. Compter est facile. La dernière colonne, elle, dépend des données.</p>
+</section>
+<section id="remonter-vers-la-structure" class="level3">
+<h3 class="anchored" data-anchor-id="remonter-vers-la-structure">Remonter vers la structure</h3>
+<div id="prp-indirects" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Les moindres carrés indirects)</strong></span> Dans le système (6.1), notons <span class="math inline">\(\pi_{qw}\)</span> l’effet des vagues sur la quantité dans la forme réduite, et de même pour les autres. Alors</p>
+<p><span class="math display">\[
+\frac{\pi_{qw}}{\pi_{pw}} = -a , \qquad\qquad \frac{\pi_{qj}}{\pi_{pj}} = c .
+\tag{6.7}
+\]</span></p>
+<p>Si l’équation est exactement identifiée, ce rapport est l’estimateur par variable instrumentale.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>On lit (6.4)&nbsp;: la colonne des vagues donne <span class="insecable"><span class="math inline">\(-as/s = -a\)</span>,</span> et celle d’un jour <span class="insecable"><span class="math inline">\(c\,g/g = c\)</span>.</span> Pour l’estimation, <span class="math inline">\(\hat\pi_{qw}\)</span> et <span class="math inline">\(\hat\pi_{pw}\)</span> sont les deux pentes sur <span class="insecable"><span class="math inline">\(w\)</span>,</span> après avoir retiré les jours. Leur rapport est <span class="insecable"><span class="math inline">\(\frac{\tilde w'q}{\tilde w'\tilde w} \div \frac{\tilde w'p}{\tilde w'\tilde w} = \frac{\tilde w'q}{\tilde w'p}\)</span>,</span> où <span class="math inline">\(\tilde w\)</span> est le reste des vagues. C’est la formule du chapitre 2.</p>
+</div>
+<p>Pour l’offre, chaque jour donne son propre rapport, et les quatre ne sont pas égaux. On les combine par les <strong>doubles moindres carrés</strong>, équation par équation. Les instruments d’une équation sont <strong>toutes les variables exogènes du système</strong>.</p>
+</section>
+<section id="à-quoi-sert-le-système-la-taxe" class="level3">
+<h3 class="anchored" data-anchor-id="à-quoi-sert-le-système-la-taxe">À quoi sert le système&nbsp;: la taxe</h3>
+<p>L’acheteur paie <span class="insecable"><span class="math inline">\(p\)</span>.</span> Le vendeur reçoit <span class="insecable"><span class="math inline">\(p - t\)</span>,</span> et c’est ce prix qui le fait décider. En écarts à la situation de départ&nbsp;:</p>
+<p><span class="math display">\[
+q = -a\,p , \qquad q = c\,(p - t) .
+\]</span></p>
+<div id="prp-taxe" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (Qui paie la taxe ?)</strong></span> <span class="math display">\[
+\text{part payée par l'acheteur} = \frac{p}{t} = \frac{c}{a + c} , \qquad\qquad q = -\frac{a\,c}{a + c}\,t .
+\tag{6.8}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>On égalise&nbsp;: <span class="insecable"><span class="math inline">\(-ap = cp - ct\)</span>,</span> donc <span class="insecable"><span class="math inline">\(p = \frac{ct}{a + c}\)</span>.</span> On remplace dans la demande.</p>
+</div>
+<p><strong>Le côté qui réagit le moins paie le plus.</strong> Si l’acheteur ne peut pas se passer du produit (<span class="math inline">\(a\)</span> petit), il paie presque tout. Une subvention est une taxe négative&nbsp;: elle profite au côté qui réagit le moins.</p>
+</section>
+<section id="le-revenu-et-la-consommation" class="level3">
+<h3 class="anchored" data-anchor-id="le-revenu-et-la-consommation">Le revenu et la consommation</h3>
+<p><span class="citation" data-cites="haavelmo1947">Haavelmo (<a href="#ref-haavelmo1947" role="doc-biblioref">1947</a>)</span> a étudié ainsi la propension à consommer. La version la plus simple a deux équations&nbsp;:</p>
+<p><span class="math display">\[
+C = \alpha + \beta\,Y + u , \qquad\qquad Y = C + D .
+\tag{6.9}
+\]</span></p>
+<p><span class="math inline">\(D\)</span> est la dépense autonome&nbsp;: l’investissement et la dépense publique, supposés exogènes. La seconde équation est une <strong>identité</strong> comptable, sans erreur ni coefficient à estimer. La forme réduite est</p>
+<p><span class="math display">\[
+Y = k\,(\alpha + D + u) , \qquad C = k\,(\alpha + \beta D + u) , \qquad k = \frac{1}{1 - \beta} .
+\tag{6.10}
+\]</span></p>
+<p>Le revenu contient <span class="insecable"><span class="math inline">\(u\)</span>&nbsp;:</span> <strong>un choc de consommation fait monter le revenu</strong>. Les moindres carrés prennent cet effet pour une partie de <span class="insecable"><span class="math inline">\(\beta\)</span>.</span></p>
+<div id="prp-consommation" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 5 (La propension à consommer)</strong></span> Si <span class="math inline">\(D\)</span> et <span class="math inline">\(u\)</span> ne sont pas corrélés, la pente des moindres carrés tend vers</p>
+<p><span class="math display">\[
+b^* = \beta + (1 - \beta)\,\frac{\sigma_u^2}{\sigma_u^2 + \sigma_D^2} \ &gt;\ \beta .
+\tag{6.11}
+\]</span></p>
+<p>Soit <span class="math inline">\(\hat m\)</span> la pente de <span class="math inline">\(C\)</span> sur <span class="insecable"><span class="math inline">\(D\)</span>.</span> Alors la méthode indirecte et l’instrument <span class="math inline">\(D\)</span> donnent tous deux</p>
+<p><span class="math display">\[
+\hat\beta = \frac{\hat m}{1 + \hat m} , \qquad\qquad \hat k = 1 + \hat m .
+\tag{6.12}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>D’après (6.10), <span class="math inline">\(\operatorname{Cov}(Y, u) = k\sigma_u^2\)</span> et <span class="insecable"><span class="math inline">\(\operatorname{Var}(Y) = k^2(\sigma_u^2 + \sigma_D^2)\)</span>.</span> Le biais est leur rapport, soit <span class="insecable"><span class="math inline">\(\frac{1}{k}\,\frac{\sigma_u^2}{\sigma_u^2 + \sigma_D^2}\)</span>,</span> avec <span class="insecable"><span class="math inline">\(1/k = 1 - \beta\)</span>.</span> Pour (6.12), l’identité <span class="math inline">\(Y = C + D\)</span> donne une pente de <span class="math inline">\(Y\)</span> sur <span class="math inline">\(D\)</span> égale à <span class="insecable"><span class="math inline">\(\hat m + 1\)</span>.</span> L’instrument divise les deux pentes&nbsp;: <span class="insecable"><span class="math inline">\(\hat\beta = \hat m/(1 + \hat m)\)</span>.</span> Enfin <span class="insecable"><span class="math inline">\(1/(1 - \hat\beta) = 1 + \hat m\)</span>.</span></p>
+</div>
+<p>L’erreur est amplifiée quand on calcule le multiplicateur, car on divise par <span class="insecable"><span class="math inline">\(1 - b^*\)</span>,</span> un nombre plus petit que <span class="insecable"><span class="math inline">\(1 - \beta\)</span>.</span></p>
+</section>
+</section>
+<section id="sec-06-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-main">Le calcul à la main</h2>
+<p>Un marché suit exactement ces deux équations, avec <span class="math inline">\(f = 1\)</span> un jour de fête et <span class="math inline">\(z = 1\)</span> un jour de tempête&nbsp;:</p>
+<p><span class="math display">\[
+\text{demande : } q = 20 - p + 6f , \qquad\qquad \text{offre : } q = 2 + 2p - 3z .
+\]</span></p>
+<p><strong>Étape 1. La forme réduite.</strong> On égalise&nbsp;: <span class="insecable"><span class="math inline">\(20 - p + 6f = 2 + 2p - 3z\)</span>,</span> donc <span class="insecable"><span class="math inline">\(p = 6 + 2f + z\)</span>,</span> puis <span class="insecable"><span class="math inline">\(q = 14 + 4f - z\)</span>.</span></p>
+<div class="defile"><table class="caption-top table">
+<caption>Quatre jours de marché</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Jour</th>
+<th style="text-align: right;">Fête <span class="math inline">\(f\)</span></th>
+<th style="text-align: right;">Tempête <span class="math inline">\(z\)</span></th>
+<th style="text-align: right;">Prix <span class="math inline">\(p\)</span></th>
+<th style="text-align: right;">Quantité <span class="math inline">\(q\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">17</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Étape 2. Oublions le modèle.</strong> Un étudiant voit seulement <span class="math inline">\(p\)</span> et <span class="insecable"><span class="math inline">\(q\)</span>.</span> La moyenne des prix est 7,5 et celle des quantités 15,5. Les moindres carrés donnent</p>
+<p><span class="math display">\[
+\frac{(-1{,}5)(-1{,}5) + (-0{,}5)(-2{,}5) + 0{,}5 \times 2{,}5 + 1{,}5 \times 1{,}5}{1{,}5^2 + 0{,}5^2 + 0{,}5^2 + 1{,}5^2} = \frac{7}{5} = 1{,}4 .
+\]</span></p>
+<p>Ce n’est ni la demande (<span class="insecable"><span class="math inline">\(-1\)</span>),</span> ni l’offre (<span class="insecable"><span class="math inline">\(2\)</span>).</span></p>
+<p><strong>Étape 3. On remonte.</strong> Une tempête change le prix de <span class="math inline">\(+1\)</span> et la quantité de <span class="insecable"><span class="math inline">\(-1\)</span>.</span> Une fête change le prix de <span class="math inline">\(+2\)</span> et la quantité de <span class="insecable"><span class="math inline">\(+4\)</span>.</span> D’après (6.7)&nbsp;:</p>
+<p><span class="math display">\[
+-a = \frac{-1}{1} = -1 , \qquad\qquad c = \frac{4}{2} = 2 .
+\]</span></p>
+<p><strong>Étape 4. La taxe.</strong> On ajoute une taxe de 3 par unité, un jour ordinaire. L’offre devient <span class="insecable"><span class="math inline">\(q = 2 + 2(p - 3)\)</span>.</span> On résout <span class="insecable"><span class="math inline">\(20 - p = 2p - 4\)</span>&nbsp;:</span> <span class="math inline">\(p = 8\)</span> et <span class="insecable"><span class="math inline">\(q = 12\)</span>.</span> L’acheteur paie 2 de plus, sur 3. La formule (6.8) donne <span class="insecable"><span class="math inline">\(\frac{2}{1 + 2} = \frac23\)</span>.</span> Avec la pente 1,4, on n’aurait rien pu dire.</p>
+</section>
+<section id="sec-06-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-codes">La vérification dans trois langages</h2>
+<p>Le programme refait le calcul à la main, puis estime les deux équations du marché de Fulton et le modèle de consommation. Les données de consommation sont celles de <span class="citation" data-cites="klein1950">Klein (<a href="#ref-klein1950" role="doc-biblioref">1950</a>)</span>&nbsp;: les États-Unis, de 1921 à 1941.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<div class="etiquette">
+R : systeme.R
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Équations simultanées : marché de Fulton et modèle de consommation, équations (6.3) à (6.12), R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/poisson.csv"</span>); k <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/klein.csv"</span>); q <span class="ot">&lt;-</span> <span class="fu">log</span>(m<span class="sc">$</span>quantite); p <span class="ot">&lt;-</span> <span class="fu">log</span>(m<span class="sc">$</span>prix)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>J <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(m[, <span class="fu">c</span>(<span class="st">"lundi"</span>, <span class="st">"mardi"</span>, <span class="st">"mercredi"</span>, <span class="st">"jeudi"</span>)]); M <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(m[, <span class="fu">c</span>(<span class="st">"vagues"</span>, <span class="st">"vent"</span>, <span class="st">"vagues_avant"</span>, <span class="st">"vent_avant"</span>)])</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>reste <span class="ot">&lt;-</span> <span class="cf">function</span>(v, W) { W <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">NROW</span>(v)), W); v <span class="sc">-</span> W <span class="sc">%*%</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(W), <span class="fu">crossprod</span>(W, v)) }</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>proj <span class="ot">&lt;-</span> <span class="cf">function</span>(Z, v) <span class="fu">drop</span>(Z <span class="sc">%*%</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(Z), <span class="fu">crossprod</span>(Z, v)))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>reduite <span class="ot">&lt;-</span> <span class="cf">function</span>(y, z, W) {                                       <span class="co"># effet de z sur y dans la forme réduite (6.3), t robuste</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); y <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(y, W)); z <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(z, W)); b <span class="ot">&lt;-</span> <span class="fu">sum</span>(z <span class="sc">*</span> y) <span class="sc">/</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span>); e <span class="ot">&lt;-</span> y <span class="sc">-</span> b <span class="sc">*</span> z</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(b, b <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((z <span class="sc">*</span> e)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">*</span> n <span class="sc">/</span> (n <span class="sc">-</span> <span class="fu">ncol</span>(W) <span class="sc">-</span> <span class="dv">2</span>)) <span class="sc">*</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>groupe <span class="ot">&lt;-</span> <span class="cf">function</span>(y, Z, W) {                                        <span class="co"># F classique de plusieurs variables</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); y <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(y, W)); Z <span class="ot">&lt;-</span> <span class="fu">reste</span>(Z, W); h <span class="ot">&lt;-</span> <span class="fu">proj</span>(Z, y); <span class="fu">sum</span>(h<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">ncol</span>(Z) <span class="sc">/</span> (<span class="fu">sum</span>((y <span class="sc">-</span> h)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (n <span class="sc">-</span> <span class="fu">ncol</span>(W) <span class="sc">-</span> <span class="fu">ncol</span>(Z) <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>dmc <span class="ot">&lt;-</span> <span class="cf">function</span>(y, x, W, Z) {                                        <span class="co"># doubles moindres carrés d'une équation du système</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); y <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(y, W)); x <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(x, W)); Z <span class="ot">&lt;-</span> <span class="fu">reste</span>(Z, W); h <span class="ot">&lt;-</span> <span class="fu">proj</span>(Z, x); b <span class="ot">&lt;-</span> <span class="fu">sum</span>(h <span class="sc">*</span> y) <span class="sc">/</span> <span class="fu">sum</span>(h<span class="sc">^</span><span class="dv">2</span>); u <span class="ot">&lt;-</span> y <span class="sc">-</span> b <span class="sc">*</span> x</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">pente =</span> b, <span class="at">se =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((h <span class="sc">*</span> u)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">*</span> n <span class="sc">/</span> (n <span class="sc">-</span> <span class="fu">ncol</span>(W) <span class="sc">-</span> <span class="dv">2</span>)) <span class="sc">/</span> <span class="fu">sum</span>(h<span class="sc">^</span><span class="dv">2</span>)); <span class="cf">if</span> (<span class="fu">ncol</span>(Z) <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="fu">c</span>(r, <span class="at">S =</span> <span class="fu">sum</span>(<span class="fu">proj</span>(Z, u)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">sum</span>(u<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> n)) <span class="cf">else</span> r</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>robuste <span class="ot">&lt;-</span> <span class="cf">function</span>(y, x, W, Z, lim) {                               <span class="co"># Anderson et Rubin : racines de A b^2 + B b + C</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); l <span class="ot">&lt;-</span> <span class="fu">ncol</span>(Z); y <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(y, W)); x <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(x, W)); Z <span class="ot">&lt;-</span> <span class="fu">reste</span>(Z, W); f <span class="ot">&lt;-</span> lim <span class="sc">/</span> (n <span class="sc">-</span> <span class="fu">ncol</span>(W) <span class="sc">-</span> <span class="dv">1</span> <span class="sc">-</span> l)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  g <span class="ot">&lt;-</span> <span class="cf">function</span>(a, b) (<span class="dv">1</span> <span class="sc">+</span> f) <span class="sc">*</span> <span class="fu">sum</span>(a <span class="sc">*</span> <span class="fu">proj</span>(Z, b)) <span class="sc">-</span> f <span class="sc">*</span> <span class="fu">sum</span>(a <span class="sc">*</span> b)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="fu">g</span>(x, x); B <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">g</span>(x, y); C <span class="ot">&lt;-</span> <span class="fu">g</span>(y, y); D <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(B<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> <span class="dv">4</span> <span class="sc">*</span> A <span class="sc">*</span> C); <span class="fu">c</span>(<span class="at">bas =</span> (<span class="sc">-</span>B <span class="sc">-</span> D) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> A), <span class="at">haut =</span> (<span class="sc">-</span>B <span class="sc">+</span> D) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> A))</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>pente <span class="ot">&lt;-</span> <span class="cf">function</span>(y, x, z) <span class="fu">sum</span>((z <span class="sc">-</span> <span class="fu">mean</span>(z)) <span class="sc">*</span> y) <span class="sc">/</span> <span class="fu">sum</span>((z <span class="sc">-</span> <span class="fu">mean</span>(z)) <span class="sc">*</span> x)   <span class="co"># pente de y sur x avec l'instrument z</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">list</span>(); f <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>); z <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>); pm <span class="ot">&lt;-</span> <span class="dv">6</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> f <span class="sc">+</span> z; qm <span class="ot">&lt;-</span> <span class="dv">14</span> <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> f <span class="sc">-</span> z                            <span class="co"># calcul à la main</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>main <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">mco =</span> <span class="fu">pente</span>(qm, pm, pm), <span class="at">demande =</span> <span class="fu">pente</span>(qm, pm, z), <span class="at">offre =</span> <span class="fu">pente</span>(qm, pm, f))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> M[, <span class="dv">1</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>reduite <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">c</span>(<span class="fu">reduite</span>(q, v, J), <span class="fu">reduite</span>(p, v, J), <span class="fu">groupe</span>(q, J, v), <span class="fu">groupe</span>(p, J, v)), <span class="fu">c</span>(<span class="st">"vagues_q"</span>, <span class="st">"t_q"</span>, <span class="st">"vagues_p"</span>, <span class="st">"t_p"</span>, <span class="st">"F_jours_q"</span>, <span class="st">"F_jours_p"</span>))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>demande <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">dmc</span>(q, p, J, v), <span class="fu">robuste</span>(q, p, J, v, <span class="fl">3.841458820694124</span>)); R<span class="sc">$</span>offre <span class="ot">&lt;-</span> <span class="fu">dmc</span>(q, p, v, J); R<span class="sc">$</span>inverse <span class="ot">&lt;-</span> <span class="fu">dmc</span>(p, q, v, J); a <span class="ot">&lt;-</span> <span class="sc">-</span>R<span class="sc">$</span>demande[[<span class="st">"pente"</span>]]</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>W <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">vagues =</span> v, <span class="at">mer4 =</span> M)                                      <span class="co"># pente inverse de l'offre, puis part de la taxe payée par l'acheteur (6.8)</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="fu">names</span>(W)) { h <span class="ot">&lt;-</span> <span class="fu">robuste</span>(p, q, W[[n]], J, <span class="fl">9.487729036781154</span>); R[[<span class="fu">paste0</span>(<span class="st">"ens_"</span>, n)]] <span class="ot">&lt;-</span> <span class="fu">c</span>(h, <span class="at">part =</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> a <span class="sc">*</span> h[[<span class="st">"haut"</span>]])) }</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> k<span class="sc">$</span>consommation; Y <span class="ot">&lt;-</span> k<span class="sc">$</span>produit; D <span class="ot">&lt;-</span> k<span class="sc">$</span>investissement <span class="sc">+</span> k<span class="sc">$</span>depense_publique</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>conso <span class="ot">&lt;-</span> <span class="cf">function</span>(C, Y, D) { b <span class="ot">&lt;-</span> <span class="fu">pente</span>(C, Y, D); r <span class="ot">&lt;-</span> <span class="fu">pente</span>(C, Y, Y); <span class="fu">c</span>(<span class="at">mco =</span> r, <span class="at">iv =</span> b, <span class="at">k_mco =</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> r), <span class="at">k_iv =</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> b)) }</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>mD <span class="ot">&lt;-</span> <span class="fu">pente</span>(C, D, D); s <span class="ot">&lt;-</span> <span class="fu">conso</span>(C, Y, D); u <span class="ot">&lt;-</span> C <span class="sc">-</span> <span class="fu">mean</span>(C) <span class="sc">-</span> s[[<span class="st">"iv"</span>]] <span class="sc">*</span> (Y <span class="sc">-</span> <span class="fu">mean</span>(Y))</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>conso <span class="ot">&lt;-</span> <span class="fu">c</span>(s, <span class="at">identite =</span> <span class="fu">round</span>(<span class="fu">max</span>(<span class="fu">abs</span>(Y <span class="sc">-</span> C <span class="sc">-</span> D)), <span class="dv">6</span>), <span class="at">m =</span> mD, <span class="at">mci =</span> mD <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> mD), <span class="at">k_direct =</span> <span class="fu">pente</span>(Y, D, D), <span class="at">DW =</span> <span class="fu">sum</span>(<span class="fu">diff</span>(u)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>(u<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>i <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">length</span>(C); R<span class="sc">$</span>avant41 <span class="ot">&lt;-</span> <span class="fu">conso</span>(C[i], Y[i], D[i]); R<span class="sc">$</span>variations <span class="ot">&lt;-</span> <span class="fu">conso</span>(<span class="fu">diff</span>(C), <span class="fu">diff</span>(Y), <span class="fu">diff</span>(D))</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="fu">names</span>(R)) <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-18s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste0</span>(n, <span class="st">"_"</span>, <span class="fu">names</span>(R[[n]])), R[[n]]), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie R
+</div>
+<pre class="sortie"><code>main_mco           1.4
+main_demande       -1
+main_offre         2
+reduite_vagues_q   -0.09466922874
+reduite_t_q        -2.116368288
+reduite_vagues_p   0.1125677143
+reduite_t_p        5.919235189
+reduite_F_jours_q  3.994581383
+reduite_F_jours_p  0.7414899268
+demande_pente      -0.8409980549
+demande_se         0.3951046831
+demande_bas        -1.671199835
+demande_haut       -0.1372765631
+offre_pente        0.6403392773
+offre_se           1.230367912
+offre_S            11.77164637
+inverse_pente      0.03074974925
+inverse_se         0.1322172963
+inverse_S          2.919365985
+ens_vagues_bas     -0.3260054742
+ens_vagues_haut    0.7973580547
+ens_vagues_part    0.598595728
+ens_mer4_bas       -0.500686371
+ens_mer4_haut      4.433765935
+ens_mer4_part      0.2114706535
+conso_mco          0.6223945891
+conso_iv           0.5424147384
+conso_k_mco        2.648267136
+conso_k_iv         2.185385072
+conso_identite     0
+conso_m            1.185385072
+conso_mci          0.5424147384
+conso_k_direct     2.185385072
+conso_DW           0.1993811365
+avant41_mco        0.663220007
+avant41_iv         0.5331666688
+avant41_k_mco      2.969297526
+avant41_k_iv       2.14209212
+variations_mco     0.4988817398
+variations_iv      0.4510638298
+variations_k_mco   1.995536941
+variations_k_iv    1.821705426</code></pre>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Python : systeme.py
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Équations simultanées : marché de Fulton et modèle de consommation, équations (6.3) à (6.12), NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/poisson.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> k <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/klein.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> col <span class="op">=</span> np.column_stack</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>q, p <span class="op">=</span> np.log(m[<span class="st">"quantite"</span>]), np.log(m[<span class="st">"prix"</span>])<span class="op">;</span> J <span class="op">=</span> col([m[c] <span class="cf">for</span> c <span class="kw">in</span> (<span class="st">"lundi"</span>, <span class="st">"mardi"</span>, <span class="st">"mercredi"</span>, <span class="st">"jeudi"</span>)])<span class="op">;</span> M <span class="op">=</span> col([m[c] <span class="cf">for</span> c <span class="kw">in</span> (<span class="st">"vagues"</span>, <span class="st">"vent"</span>, <span class="st">"vagues_avant"</span>, <span class="st">"vent_avant"</span>)])</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> reste(v, W):</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    W <span class="op">=</span> col([np.ones(<span class="bu">len</span>(v)), W])<span class="op">;</span> <span class="cf">return</span> v <span class="op">-</span> W <span class="op">@</span> np.linalg.solve(W.T <span class="op">@</span> W, W.T <span class="op">@</span> v)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> proj(Z, v):</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Z <span class="op">@</span> np.linalg.solve(Z.T <span class="op">@</span> Z, Z.T <span class="op">@</span> v)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> reduite(y, z, W):                                                <span class="co"># effet de z sur y dans la forme réduite (6.3), t robuste</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    n, c <span class="op">=</span> <span class="bu">len</span>(y), W.shape[<span class="dv">1</span>] <span class="op">+</span> <span class="dv">2</span><span class="op">;</span> y, z <span class="op">=</span> reste(y, W), reste(z, W)<span class="op">;</span> b <span class="op">=</span> z <span class="op">@</span> y <span class="op">/</span> (z <span class="op">@</span> z)<span class="op">;</span> e <span class="op">=</span> y <span class="op">-</span> b <span class="op">*</span> z</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> b, b <span class="op">/</span> np.sqrt(((z <span class="op">*</span> e)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>() <span class="op">*</span> n <span class="op">/</span> (n <span class="op">-</span> c)) <span class="op">*</span> (z <span class="op">@</span> z)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> groupe(y, Z, W):                                                 <span class="co"># F classique de plusieurs variables</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    n, c <span class="op">=</span> <span class="bu">len</span>(y), W.shape[<span class="dv">1</span>] <span class="op">+</span> Z.shape[<span class="dv">1</span>] <span class="op">+</span> <span class="dv">1</span><span class="op">;</span> y, Z <span class="op">=</span> reste(y, W), reste(Z, W)<span class="op">;</span> h <span class="op">=</span> proj(Z, y)<span class="op">;</span> <span class="cf">return</span> h <span class="op">@</span> h <span class="op">/</span> Z.shape[<span class="dv">1</span>] <span class="op">/</span> ((y <span class="op">-</span> h) <span class="op">@</span> (y <span class="op">-</span> h) <span class="op">/</span> (n <span class="op">-</span> c))</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dmc(y, x, W, Z):                                                 <span class="co"># doubles moindres carrés d'une équation du système</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    n, c <span class="op">=</span> <span class="bu">len</span>(y), W.shape[<span class="dv">1</span>] <span class="op">+</span> <span class="dv">2</span><span class="op">;</span> y, x, Z <span class="op">=</span> reste(y, W), reste(x, W), reste(Z, W)<span class="op">;</span> h <span class="op">=</span> proj(Z, x)<span class="op">;</span> b <span class="op">=</span> h <span class="op">@</span> y <span class="op">/</span> (h <span class="op">@</span> h)<span class="op">;</span> u <span class="op">=</span> y <span class="op">-</span> b <span class="op">*</span> x</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> [b, np.sqrt(((h <span class="op">*</span> u)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>() <span class="op">*</span> n <span class="op">/</span> (n <span class="op">-</span> c)) <span class="op">/</span> (h <span class="op">@</span> h)]<span class="op">;</span> <span class="cf">return</span> r <span class="op">+</span> [(proj(Z, u)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>() <span class="op">/</span> (u <span class="op">@</span> u <span class="op">/</span> n)] <span class="cf">if</span> Z.shape[<span class="dv">1</span>] <span class="op">&gt;</span> <span class="dv">1</span> <span class="cf">else</span> r</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> robuste(y, x, W, Z, lim):                                        <span class="co"># Anderson et Rubin : racines de A b^2 + B b + C</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    n, l <span class="op">=</span> <span class="bu">len</span>(y), Z.shape[<span class="dv">1</span>]<span class="op">;</span> y, x, Z <span class="op">=</span> reste(y, W), reste(x, W), reste(Z, W)<span class="op">;</span> f <span class="op">=</span> lim <span class="op">/</span> (n <span class="op">-</span> W.shape[<span class="dv">1</span>] <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> l)<span class="op">;</span> g <span class="op">=</span> <span class="kw">lambda</span> a, b: (<span class="dv">1</span> <span class="op">+</span> f) <span class="op">*</span> (a <span class="op">@</span> proj(Z, b)) <span class="op">-</span> f <span class="op">*</span> (a <span class="op">@</span> b)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    A, B, C <span class="op">=</span> g(x, x), <span class="op">-</span><span class="dv">2</span> <span class="op">*</span> g(x, y), g(y, y)<span class="op">;</span> D <span class="op">=</span> np.sqrt(B <span class="op">*</span> B <span class="op">-</span> <span class="dv">4</span> <span class="op">*</span> A <span class="op">*</span> C)<span class="op">;</span> <span class="cf">return</span> (<span class="op">-</span>B <span class="op">-</span> D) <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> A), (<span class="op">-</span>B <span class="op">+</span> D) <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> A)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pente(y, x, z):                                                  <span class="co"># pente de y sur x avec l'instrument z</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (z <span class="op">-</span> z.mean()) <span class="op">@</span> y <span class="op">/</span> ((z <span class="op">-</span> z.mean()) <span class="op">@</span> x)</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> {}</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>f, z <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">1.</span>]), np.array([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="fl">1.</span>])<span class="op">;</span> pm, qm <span class="op">=</span> <span class="dv">6</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> f <span class="op">+</span> z, <span class="dv">14</span> <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> f <span class="op">-</span> z                          <span class="co"># calcul à la main</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"main"</span>] <span class="op">=</span> <span class="bu">dict</span>(mco<span class="op">=</span>pente(qm, pm, pm), demande<span class="op">=</span>pente(qm, pm, z), offre<span class="op">=</span>pente(qm, pm, f))</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> M[:, :<span class="dv">1</span>]</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"reduite"</span>] <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>((<span class="st">"vagues_q"</span>, <span class="st">"t_q"</span>, <span class="st">"vagues_p"</span>, <span class="st">"t_p"</span>, <span class="st">"F_jours_q"</span>, <span class="st">"F_jours_p"</span>), [<span class="op">*</span>reduite(q, v[:, <span class="dv">0</span>], J), <span class="op">*</span>reduite(p, v[:, <span class="dv">0</span>], J), groupe(q, J, v), groupe(p, J, v)]))</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"demande"</span>] <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>((<span class="st">"pente"</span>, <span class="st">"se"</span>), dmc(q, p, J, v)))<span class="op">;</span> R[<span class="st">"demande"</span>].update(<span class="bu">zip</span>((<span class="st">"bas"</span>, <span class="st">"haut"</span>), robuste(q, p, J, v, <span class="fl">3.841458820694124</span>)))</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"offre"</span>] <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>((<span class="st">"pente"</span>, <span class="st">"se"</span>, <span class="st">"S"</span>), dmc(q, p, v, J)))<span class="op">;</span> R[<span class="st">"inverse"</span>] <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>((<span class="st">"pente"</span>, <span class="st">"se"</span>, <span class="st">"S"</span>), dmc(p, q, v, J)))</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> <span class="op">-</span>R[<span class="st">"demande"</span>][<span class="st">"pente"</span>]</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, W <span class="kw">in</span> ((<span class="st">"vagues"</span>, v), (<span class="st">"mer4"</span>, M)):                          <span class="co"># pente inverse de l'offre, puis part de la taxe payée par l'acheteur (6.8)</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>    b, h <span class="op">=</span> robuste(p, q, W, J, <span class="fl">9.487729036781154</span>)<span class="op">;</span> R[<span class="st">"ens_"</span> <span class="op">+</span> nom] <span class="op">=</span> <span class="bu">dict</span>(bas<span class="op">=</span>b, haut<span class="op">=</span>h, part<span class="op">=</span><span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> a <span class="op">*</span> h))</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>C, Y <span class="op">=</span> k[<span class="st">"consommation"</span>], k[<span class="st">"produit"</span>]<span class="op">;</span> D <span class="op">=</span> k[<span class="st">"investissement"</span>] <span class="op">+</span> k[<span class="st">"depense_publique"</span>]</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> conso(C, Y, D):</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    b, r <span class="op">=</span> pente(C, Y, D), pente(C, Y, Y)<span class="op">;</span> <span class="cf">return</span> <span class="bu">dict</span>(mco<span class="op">=</span>r, iv<span class="op">=</span>b, k_mco<span class="op">=</span><span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> r), k_iv<span class="op">=</span><span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> b))</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"conso"</span>] <span class="op">=</span> conso(C, Y, D)<span class="op">;</span> mD <span class="op">=</span> pente(C, D, D)<span class="op">;</span> u <span class="op">=</span> C <span class="op">-</span> C.mean() <span class="op">-</span> R[<span class="st">"conso"</span>][<span class="st">"iv"</span>] <span class="op">*</span> (Y <span class="op">-</span> Y.mean())</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"conso"</span>].update(identite<span class="op">=</span>np.<span class="bu">abs</span>(Y <span class="op">-</span> C <span class="op">-</span> D).<span class="bu">max</span>().<span class="bu">round</span>(<span class="dv">6</span>), m<span class="op">=</span>mD, mci<span class="op">=</span>mD <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> mD), k_direct<span class="op">=</span>pente(Y, D, D), DW<span class="op">=</span>(np.diff(u)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>() <span class="op">/</span> (u <span class="op">@</span> u))</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"avant41"</span>] <span class="op">=</span> conso(C[:<span class="op">-</span><span class="dv">1</span>], Y[:<span class="op">-</span><span class="dv">1</span>], D[:<span class="op">-</span><span class="dv">1</span>])<span class="op">;</span> R[<span class="st">"variations"</span>] <span class="op">=</span> conso(np.diff(C), np.diff(Y), np.diff(D))</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, s <span class="kw">in</span> R.items():</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c, val <span class="kw">in</span> s.items():</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom <span class="op">+</span> <span class="st">'_'</span> <span class="op">+</span> c<span class="sc">:&lt;18}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Python
+</div>
+<pre class="sortie"><code>main_mco           1.4
+main_demande       -1
+main_offre         2
+reduite_vagues_q   -0.09466922874
+reduite_t_q        -2.116368288
+reduite_vagues_p   0.1125677143
+reduite_t_p        5.919235189
+reduite_F_jours_q  3.994581383
+reduite_F_jours_p  0.7414899268
+demande_pente      -0.8409980549
+demande_se         0.3951046831
+demande_bas        -1.671199835
+demande_haut       -0.1372765631
+offre_pente        0.6403392773
+offre_se           1.230367912
+offre_S            11.77164637
+inverse_pente      0.03074974925
+inverse_se         0.1322172963
+inverse_S          2.919365985
+ens_vagues_bas     -0.3260054742
+ens_vagues_haut    0.7973580547
+ens_vagues_part    0.598595728
+ens_mer4_bas       -0.500686371
+ens_mer4_haut      4.433765935
+ens_mer4_part      0.2114706535
+conso_mco          0.6223945891
+conso_iv           0.5424147384
+conso_k_mco        2.648267136
+conso_k_iv         2.185385072
+conso_identite     0
+conso_m            1.185385072
+conso_mci          0.5424147384
+conso_k_direct     2.185385072
+conso_DW           0.1993811365
+avant41_mco        0.663220007
+avant41_iv         0.5331666688
+avant41_k_mco      2.969297526
+avant41_k_iv       2.14209212
+variations_mco     0.4988817398
+variations_iv      0.4510638298
+variations_k_mco   1.995536941
+variations_k_iv    1.821705426</code></pre>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Julia : systeme.jl
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Équations simultanées : marché de Fulton et modèle de consommation, équations (6.3) à (6.12), bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span>, <span class="bu">Statistics</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lire</span>(f) <span class="op">=</span> <span class="fu">readdlm</span>(f, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>)[<span class="fl">1</span>]</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>m, k <span class="op">=</span> <span class="fu">lire</span>(<span class="st">"../donnees/poisson.csv"</span>), <span class="fu">lire</span>(<span class="st">"../donnees/klein.csv"</span>); q, p, J, M <span class="op">=</span> <span class="fu">log</span>.(m[<span class="op">:</span>, <span class="fl">3</span>]), <span class="fu">log</span>.(m[<span class="op">:</span>, <span class="fl">2</span>]), m[<span class="op">:</span>, <span class="fl">4</span><span class="op">:</span><span class="fl">7</span>], m[<span class="op">:</span>, <span class="fl">8</span><span class="op">:</span><span class="fl">11</span>]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">reste</span>(v, W) <span class="op">=</span> (B <span class="op">=</span> [<span class="fu">ones</span>(<span class="fu">size</span>(v, <span class="fl">1</span>)) W]; v <span class="op">-</span> B <span class="op">*</span> ((B<span class="op">'</span>B) <span class="op">\</span> (B<span class="op">'</span>v)))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">proj</span>(Z, v) <span class="op">=</span> Z <span class="op">*</span> ((Z<span class="op">'</span>Z) <span class="op">\</span> (Z<span class="op">'</span>v))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">reduite</span>(y, z, W)                                            <span class="co"># effet de z sur y dans la forme réduite (6.3), t robuste</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="fu">length</span>(y); y, z <span class="op">=</span> <span class="fu">reste</span>(y, W), <span class="fu">reste</span>(z, W); b <span class="op">=</span> z<span class="op">'</span>y <span class="op">/</span> z<span class="op">'</span>z; <span class="cn">e</span> <span class="op">=</span> y <span class="op">-</span> b <span class="op">*</span> z</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    [b, b <span class="op">/</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((z <span class="op">.*</span> <span class="cn">e</span>) <span class="op">.^</span> <span class="fl">2</span>) <span class="op">*</span> n <span class="op">/</span> (n <span class="op">-</span> <span class="fu">size</span>(W, <span class="fl">2</span>) <span class="op">-</span> <span class="fl">2</span>)) <span class="op">*</span> z<span class="op">'</span>z]</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">groupe</span>(y, Z, W)                                             <span class="co"># F classique de plusieurs variables</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="fu">length</span>(y); y, Z <span class="op">=</span> <span class="fu">reste</span>(y, W), <span class="fu">reste</span>(Z, W); h <span class="op">=</span> <span class="fu">proj</span>(Z, y); h<span class="op">'</span>h <span class="op">/</span> <span class="fu">size</span>(Z, <span class="fl">2</span>) <span class="op">/</span> (<span class="fu">sum</span>((y <span class="op">-</span> h) <span class="op">.^</span> <span class="fl">2</span>) <span class="op">/</span> (n <span class="op">-</span> <span class="fu">size</span>(W, <span class="fl">2</span>) <span class="op">-</span> <span class="fu">size</span>(Z, <span class="fl">2</span>) <span class="op">-</span> <span class="fl">1</span>))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">dmc</span>(y, x, W, Z)                                             <span class="co"># doubles moindres carrés d'une équation du système</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="fu">length</span>(y); y, x, Z <span class="op">=</span> <span class="fu">reste</span>(y, W), <span class="fu">reste</span>(x, W), <span class="fu">reste</span>(Z, W); h <span class="op">=</span> <span class="fu">proj</span>(Z, x); b <span class="op">=</span> h<span class="op">'</span>y <span class="op">/</span> h<span class="op">'</span>h; u <span class="op">=</span> y <span class="op">-</span> b <span class="op">*</span> x</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> [<span class="st">"pente"</span> <span class="op">=&gt;</span> b, <span class="st">"se"</span> <span class="op">=&gt;</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((h <span class="op">.*</span> u) <span class="op">.^</span> <span class="fl">2</span>) <span class="op">*</span> n <span class="op">/</span> (n <span class="op">-</span> <span class="fu">size</span>(W, <span class="fl">2</span>) <span class="op">-</span> <span class="fl">2</span>)) <span class="op">/</span> h<span class="op">'</span>h]; <span class="fu">size</span>(Z, <span class="fl">2</span>) <span class="op">&gt;</span> <span class="fl">1</span> ? [r; <span class="st">"S"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(<span class="fu">proj</span>(Z, u) <span class="op">.^</span> <span class="fl">2</span>) <span class="op">/</span> (u<span class="op">'</span>u <span class="op">/</span> n)] <span class="op">:</span> r</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">robuste</span>(y, x, W, Z, lim)                                    <span class="co"># Anderson et Rubin : racines de A b^2 + B b + C</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    n, l <span class="op">=</span> <span class="fu">length</span>(y), <span class="fu">size</span>(Z, <span class="fl">2</span>); y, x, Z <span class="op">=</span> <span class="fu">reste</span>(y, W), <span class="fu">reste</span>(x, W), <span class="fu">reste</span>(Z, W); f <span class="op">=</span> lim <span class="op">/</span> (n <span class="op">-</span> <span class="fu">size</span>(W, <span class="fl">2</span>) <span class="op">-</span> <span class="fl">1</span> <span class="op">-</span> l); <span class="fu">g</span>(a, b) <span class="op">=</span> (<span class="fl">1</span> <span class="op">+</span> f) <span class="op">*</span> a<span class="op">'</span><span class="fu">proj</span>(Z, b) <span class="op">-</span> f <span class="op">*</span> a<span class="op">'</span>b</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    A, B, C <span class="op">=</span> <span class="fu">g</span>(x, x), <span class="op">-</span><span class="fl">2</span> <span class="op">*</span> <span class="fu">g</span>(x, y), <span class="fu">g</span>(y, y); D <span class="op">=</span> <span class="fu">sqrt</span>(B<span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">4</span> <span class="op">*</span> A <span class="op">*</span> C); [<span class="st">"bas"</span> <span class="op">=&gt;</span> (<span class="op">-</span>B <span class="op">-</span> D) <span class="op">/</span> (<span class="fl">2</span> <span class="op">*</span> A), <span class="st">"haut"</span> <span class="op">=&gt;</span> (<span class="op">-</span>B <span class="op">+</span> D) <span class="op">/</span> (<span class="fl">2</span> <span class="op">*</span> A)]</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="fu">pente</span>(y, x, z) <span class="op">=</span> (w <span class="op">=</span> z <span class="op">.-</span> <span class="fu">mean</span>(z); w<span class="op">'</span>y <span class="op">/</span> w<span class="op">'</span>x)                       <span class="co"># pente de y sur x avec l'instrument z</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(nom, s) <span class="op">=</span> <span class="cf">for</span> (c, val) <span class="kw">in</span> s; <span class="pp">@printf</span>(<span class="st">"%-18s %.10g</span><span class="sc">\n</span><span class="st">"</span>, nom <span class="op">*</span> <span class="st">"_"</span> <span class="op">*</span> c, val); <span class="cf">end</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>f, z <span class="op">=</span> [<span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1.0</span>], [<span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1.0</span>]; pm, qm <span class="op">=</span> <span class="fl">6</span> <span class="op">.+</span> <span class="fl">2</span> <span class="op">*</span> f <span class="op">+</span> z, <span class="fl">14</span> <span class="op">.+</span> <span class="fl">4</span> <span class="op">*</span> f <span class="op">-</span> z                                           <span class="co"># calcul à la main</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"main"</span>, [<span class="st">"mco"</span> <span class="op">=&gt;</span> <span class="fu">pente</span>(qm, pm, pm), <span class="st">"demande"</span> <span class="op">=&gt;</span> <span class="fu">pente</span>(qm, pm, z), <span class="st">"offre"</span> <span class="op">=&gt;</span> <span class="fu">pente</span>(qm, pm, f)])</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> M[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">1</span>]</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"reduite"</span>, [<span class="st">"vagues_q"</span>, <span class="st">"t_q"</span>, <span class="st">"vagues_p"</span>, <span class="st">"t_p"</span>, <span class="st">"F_jours_q"</span>, <span class="st">"F_jours_p"</span>] <span class="op">.=&gt;</span> [<span class="fu">reduite</span>(q, v[<span class="op">:</span>, <span class="fl">1</span>], J); <span class="fu">reduite</span>(p, v[<span class="op">:</span>, <span class="fl">1</span>], J); <span class="fu">groupe</span>(q, J, v); <span class="fu">groupe</span>(p, J, v)])</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="fu">dmc</span>(q, p, J, v); a <span class="op">=</span> <span class="op">-</span>d[<span class="fl">1</span>][<span class="fl">2</span>]; <span class="fu">sortir</span>(<span class="st">"demande"</span>, [d; <span class="fu">robuste</span>(q, p, J, v, <span class="fl">3.841458820694124</span>)]); <span class="fu">sortir</span>(<span class="st">"offre"</span>, <span class="fu">dmc</span>(q, p, v, J)); <span class="fu">sortir</span>(<span class="st">"inverse"</span>, <span class="fu">dmc</span>(p, q, v, J))</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, W) <span class="kw">in</span> ((<span class="st">"vagues"</span>, v), (<span class="st">"mer4"</span>, M))                         <span class="co"># pente inverse de l'offre, puis part de la taxe payée par l'acheteur (6.8)</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> <span class="fu">robuste</span>(p, q, W, J, <span class="fl">9.487729036781154</span>); <span class="fu">sortir</span>(<span class="st">"ens_"</span> <span class="op">*</span> nom, [h; <span class="st">"part"</span> <span class="op">=&gt;</span> <span class="fl">1</span> <span class="op">/</span> (<span class="fl">1</span> <span class="op">+</span> a <span class="op">*</span> h[<span class="fl">2</span>][<span class="fl">2</span>])])</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>C, Y, D <span class="op">=</span> k[<span class="op">:</span>, <span class="fl">2</span>], k[<span class="op">:</span>, <span class="fl">8</span>], k[<span class="op">:</span>, <span class="fl">6</span>] <span class="op">+</span> k[<span class="op">:</span>, <span class="fl">11</span>]</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="fu">conso</span>(C, Y, D) <span class="op">=</span> (b <span class="op">=</span> <span class="fu">pente</span>(C, Y, D); r <span class="op">=</span> <span class="fu">pente</span>(C, Y, Y); [<span class="st">"mco"</span> <span class="op">=&gt;</span> r, <span class="st">"iv"</span> <span class="op">=&gt;</span> b, <span class="st">"k_mco"</span> <span class="op">=&gt;</span> <span class="fl">1</span> <span class="op">/</span> (<span class="fl">1</span> <span class="op">-</span> r), <span class="st">"k_iv"</span> <span class="op">=&gt;</span> <span class="fl">1</span> <span class="op">/</span> (<span class="fl">1</span> <span class="op">-</span> b)])</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> <span class="fu">conso</span>(C, Y, D); mD <span class="op">=</span> <span class="fu">pente</span>(C, D, D); u <span class="op">=</span> C <span class="op">.-</span> <span class="fu">mean</span>(C) <span class="op">-</span> s[<span class="fl">2</span>][<span class="fl">2</span>] <span class="op">*</span> (Y <span class="op">.-</span> <span class="fu">mean</span>(Y))</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"conso"</span>, [s; [<span class="st">"identite"</span> <span class="op">=&gt;</span> <span class="fu">round</span>(<span class="fu">maximum</span>(<span class="fu">abs</span>.(Y <span class="op">-</span> C <span class="op">-</span> D)), digits <span class="op">=</span> <span class="fl">6</span>), <span class="st">"m"</span> <span class="op">=&gt;</span> mD, <span class="st">"mci"</span> <span class="op">=&gt;</span> mD <span class="op">/</span> (<span class="fl">1</span> <span class="op">+</span> mD), <span class="st">"k_direct"</span> <span class="op">=&gt;</span> <span class="fu">pente</span>(Y, D, D), <span class="st">"DW"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(<span class="fu">diff</span>(u) <span class="op">.^</span> <span class="fl">2</span>) <span class="op">/</span> u<span class="op">'</span>u]])</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"avant41"</span>, <span class="fu">conso</span>(C[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">1</span>], Y[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">1</span>], D[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">1</span>])); <span class="fu">sortir</span>(<span class="st">"variations"</span>, <span class="fu">conso</span>(<span class="fu">diff</span>(C), <span class="fu">diff</span>(Y), <span class="fu">diff</span>(D)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Julia
+</div>
+<pre class="sortie"><code>main_mco           1.4
+main_demande       -1
+main_offre         2
+reduite_vagues_q   -0.09466922874
+reduite_t_q        -2.116368288
+reduite_vagues_p   0.1125677143
+reduite_t_p        5.919235189
+reduite_F_jours_q  3.994581383
+reduite_F_jours_p  0.7414899268
+demande_pente      -0.8409980549
+demande_se         0.3951046831
+demande_bas        -1.671199835
+demande_haut       -0.1372765631
+offre_pente        0.6403392773
+offre_se           1.230367912
+offre_S            11.77164637
+inverse_pente      0.03074974925
+inverse_se         0.1322172963
+inverse_S          2.919365985
+ens_vagues_bas     -0.3260054742
+ens_vagues_haut    0.7973580547
+ens_vagues_part    0.598595728
+ens_mer4_bas       -0.500686371
+ens_mer4_haut      4.433765935
+ens_mer4_part      0.2114706535
+conso_mco          0.6223945891
+conso_iv           0.5424147384
+conso_k_mco        2.648267136
+conso_k_iv         2.185385072
+conso_identite     0
+conso_m            1.185385072
+conso_mci          0.5424147384
+conso_k_direct     2.185385072
+conso_DW           0.1993811365
+avant41_mco        0.663220007
+avant41_iv         0.5331666688
+avant41_k_mco      2.969297526
+avant41_k_iv       2.14209212
+variations_mco     0.4988817398
+variations_iv      0.4510638298
+variations_k_mco   1.995536941
+variations_k_iv    1.821705426</code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-06-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-interpretation">L’interprétation économique</h2>
+<section id="le-marché-de-fulton-une-équation-sur-deux" class="level3">
+<h3 class="anchored" data-anchor-id="le-marché-de-fulton-une-équation-sur-deux">Le marché de Fulton&nbsp;: une équation sur deux</h3>
+<p>On commence toujours par la forme réduite.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Forme réduite, 97 jours, logarithmes</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 24%">
+<col style="width: 22%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable expliquée</th>
+<th style="text-align: right;">Effet des vagues</th>
+<th style="text-align: right;"><span class="math inline">\(t\)</span> robuste</th>
+<th style="text-align: right;"><span class="math inline">\(F\)</span> des quatre jours</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">prix</td>
+<td style="text-align: right;">0,113</td>
+<td style="text-align: right;">5,9</td>
+<td style="text-align: right;"><strong>0,7</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">quantité</td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}095\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2{,}1\)</span></td>
+<td style="text-align: right;">4,0</td>
+</tr>
+</tbody>
+</table></div>
+<p>La colonne des vagues est nette&nbsp;: la tempête fait monter le prix et baisser la quantité. Leur rapport donne la demande&nbsp;: <span class="insecable"><span class="math inline">\(-0{,}095/0{,}113 = -0{,}84\)</span>,</span> avec un écart-type de 0,40.</p>
+<p>La colonne des jours pose problème. Les jours changent la quantité, mais <strong>pas le prix</strong>. Or, pour l’offre, ce sont les jours qui servent d’instruments. Sur le papier, elle est suridentifiée. Dans les données, elle est presque sans information.</p>
+<div class="defile"><table class="caption-top table">
+<caption>La même offre, écrite dans les deux sens</caption>
+<colgroup>
+<col style="width: 30%">
+<col style="width: 16%">
+<col style="width: 14%">
+<col style="width: 22%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Équation de l’offre</th>
+<th style="text-align: right;">Coefficient</th>
+<th style="text-align: right;">Écart-type</th>
+<th style="text-align: right;">Sargan (limite 7,81)</th>
+<th style="text-align: right;">Élasticité <span class="math inline">\(c\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">quantité expliquée par le prix</td>
+<td style="text-align: right;">0,64</td>
+<td style="text-align: right;">1,23</td>
+<td style="text-align: right;">11,77</td>
+<td style="text-align: right;">0,64</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">prix expliqué par la quantité</td>
+<td style="text-align: right;">0,031</td>
+<td style="text-align: right;">0,132</td>
+<td style="text-align: right;">2,92</td>
+<td style="text-align: right;"><span class="math inline">\(1/0{,}031 = 33\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Avec les mêmes données et les mêmes instruments, on trouve 0,64 ou 33, et le test de Sargan rejette dans un sens, pas dans l’autre. <strong>Avec trop d’instruments, les doubles moindres carrés dépendent du côté où l’on met chaque variable.</strong> Quand les instruments sont forts, la différence est petite. Ici, elle est énorme&nbsp;: c’est un signe d’instruments faibles.</p>
+<p>L’ensemble d’Anderson et Rubin (chapitre 4) n’a pas ce défaut. Il donne pour <span class="math inline">\(1/c\)</span> l’intervalle de <span class="math inline">\(-0{,}33\)</span> à 0,80. Une offre croissante impose <span class="insecable"><span class="math inline">\(1/c \geq 0\)</span>,</span> donc <strong><span class="math inline">\(c\)</span> est au moins égal à 1,25</strong>, sans limite supérieure.</p>
+</section>
+<section id="alors-qui-paie-la-taxe" class="level3">
+<h3 class="anchored" data-anchor-id="alors-qui-paie-la-taxe">Alors, qui paie la taxe ?</h3>
+<p>Avec <span class="insecable"><span class="math inline">\(a = 0{,}84\)</span>,</span> la part de l’acheteur est <span class="insecable"><span class="math inline">\(\frac{c}{a + c}\)</span>.</span></p>
+<div class="defile"><table class="caption-top table">
+<caption>Une question, quatre réponses</caption>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 22%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Offre retenue</th>
+<th style="text-align: right;">Élasticité <span class="math inline">\(c\)</span></th>
+<th style="text-align: right;">Part de l’acheteur</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">estimation directe</td>
+<td style="text-align: right;">0,64</td>
+<td style="text-align: right;">43&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">estimation inverse</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">97&nbsp;%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ensemble robuste, vagues comme contrôle</td>
+<td style="text-align: right;">1,25 ou plus</td>
+<td style="text-align: right;">entre 60&nbsp;% et 100&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ensemble robuste, quatre mesures de la mer</td>
+<td style="text-align: right;">0,23 ou plus</td>
+<td style="text-align: right;">entre 21&nbsp;% et 100&nbsp;%</td>
+</tr>
+</tbody>
+</table></div>
+<p>La réponse honnête est&nbsp;: <strong>ces données ne permettent pas de trancher</strong>. L’acheteur paie quelque chose, mais la fourchette dépend beaucoup de la façon de traiter la mer. De plus, ces calculs tiennent <span class="math inline">\(a\)</span> pour connu, alors qu’il est lui-même incertain.</p>
+<p>Pourquoi le prix ne réagit-il pas aux jours ? Une explication est que les vendeurs gardent du poisson d’un jour à l’autre&nbsp;: ils ajustent leur stock plutôt que leur prix. L’offre du jour n’est alors plus une simple courbe. <span class="citation" data-cites="graddykennedy2006">Graddy &amp; Kennedy (<a href="#ref-graddykennedy2006" role="doc-biblioref">2006</a>)</span> discutent si ce marché est vraiment simultané. <strong>Avant d’estimer un système, il faut demander si les acteurs décident bien ainsi.</strong></p>
+<div id="fig-systeme" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, quatre points de marché et quatre droites : deux droites de demande décroissantes et deux droites d'offre croissantes ; de la tempête au jour ordinaire on glisse sur la demande, de la fête au jour ordinaire on glisse sur l'offre. À droite, vingt et un points presque alignés, une droite en tirets de pente 0,62 et une droite pleine de pente 0,54.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-systeme-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/systeme.svg" class="img-fluid figure-img" style="width:100.0%" alt="À gauche, quatre points de marché et quatre droites : deux droites de demande décroissantes et deux droites d'offre croissantes ; de la tempête au jour ordinaire on glisse sur la demande, de la fête au jour ordinaire on glisse sur l'offre. À droite, vingt et un points presque alignés, une droite en tirets de pente 0,62 et une droite pleine de pente 0,54.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-systeme-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: À gauche&nbsp;: le marché du calcul à la main ; la tempête déplace le point le long de la demande, la fête le long de l’offre. À droite&nbsp;: consommation et production aux États-Unis, 1921 à 1941 ; les moindres carrés donnent une pente trop forte.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="la-consommation-et-le-multiplicateur" class="level3">
+<h3 class="anchored" data-anchor-id="la-consommation-et-le-multiplicateur">La consommation et le multiplicateur</h3>
+<p>L’identité <span class="math inline">\(Y = C + D\)</span> est exacte dans ces données. On estime (6.9) sur 21 années.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Propension à consommer et multiplicateur</caption>
+<colgroup>
+<col style="width: 24%">
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Données</th>
+<th style="text-align: right;">Pente, moindres carrés</th>
+<th style="text-align: right;">Pente, instrument <span class="math inline">\(D\)</span></th>
+<th style="text-align: right;">Multiplicateur, moindres carrés</th>
+<th style="text-align: right;">Multiplicateur, instrument</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">niveaux, 1921 à 1941</td>
+<td style="text-align: right;">0,62</td>
+<td style="text-align: right;">0,54</td>
+<td style="text-align: right;">2,65</td>
+<td style="text-align: right;"><strong>2,19</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">niveaux, sans 1941</td>
+<td style="text-align: right;">0,66</td>
+<td style="text-align: right;">0,53</td>
+<td style="text-align: right;">2,97</td>
+<td style="text-align: right;">2,14</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">variations annuelles</td>
+<td style="text-align: right;">0,50</td>
+<td style="text-align: right;">0,45</td>
+<td style="text-align: right;">2,00</td>
+<td style="text-align: right;">1,82</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Le sens du biais est celui prévu.</strong> Dans les trois lignes, les moindres carrés donnent plus que l’instrument, comme le dit (6.11).</li>
+<li><strong>L’écart grandit dans le multiplicateur.</strong> 0,62 contre 0,54 paraît peu. Pour une dépense de 1 milliard, cela fait 2,65 contre 2,19 milliards.</li>
+<li><strong>La forme réduite suffit.</strong> La pente de <span class="math inline">\(C\)</span> sur <span class="math inline">\(D\)</span> vaut 1,19. Le multiplicateur est <span class="insecable"><span class="math inline">\(1 + 1{,}19 = 2{,}19\)</span>,</span> sans passer par <span class="insecable"><span class="math inline">\(\beta\)</span>.</span> C’est l’ordre conseillé par <span class="citation" data-cites="haavelmo1947">Haavelmo (<a href="#ref-haavelmo1947" role="doc-biblioref">1947</a>)</span>&nbsp;: d’abord le multiplicateur, ensuite la propension à consommer.</li>
+</ul>
+<p>Il faut rester prudent. Le modèle ignore les impôts, les importations et les prix. L’investissement réagit lui-même à l’activité&nbsp;: il n’est pas vraiment exogène. Les résidus en niveaux sont très liés d’une année à l’autre (Durbin et Watson&nbsp;: 0,20), donc les écarts-types habituels seraient faux ; c’est pourquoi le tableau n’en donne pas. Ce multiplicateur décrit une méthode, pas une recommandation pour un pays d’aujourd’hui.</p>
+</section>
+<section id="que-faire-en-pratique" class="level3">
+<h3 class="anchored" data-anchor-id="que-faire-en-pratique">Que faire en pratique ?</h3>
+<ol type="1">
+<li><strong>Écrire les équations de comportement</strong>, et dire qui décide quoi.</li>
+<li><strong>Justifier chaque exclusion</strong> par une phrase d’économie.</li>
+<li><strong>Compter</strong> les variables absentes de chaque équation (6.6).</li>
+<li><strong>Publier la forme réduite.</strong> Si les variables absentes n’y ont pas d’effet, l’équation n’est pas identifiée, quoi que dise le comptage.</li>
+<li><strong>Estimer</strong> chaque équation, avec un ensemble robuste si les instruments sont faibles.</li>
+<li><strong>Simuler la politique</strong> avec une fourchette, pas avec un seul chiffre.</li>
+</ol>
+</section>
+</section>
+<section id="sec-06-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-limites">Les limites</h2>
+<ol type="1">
+<li><strong>Une seule mauvaise exclusion suffit</strong> à fausser une équation. Les grands modèles en contiennent des dizaines, rarement défendues une par une.</li>
+<li><strong>Les comportements peuvent changer avec la politique.</strong> Si l’État annonce une règle nouvelle, les gens s’y adaptent, et les anciens coefficients ne valent plus. C’est la critique de <span class="citation" data-cites="lucas1976">Lucas (<a href="#ref-lucas1976" role="doc-biblioref">1976</a>)</span>.</li>
+<li><strong>On perd de l’information</strong> en estimant les équations une par une, car leurs erreurs sont souvent liées. Le chapitre 7 les estime ensemble.</li>
+<li><strong>L’équilibre est supposé atteint chaque jour.</strong> Avec des stocks, des prix fixés ou des files d’attente, les points observés ne sont pas sur les deux courbes.</li>
+<li><strong>Les formules de la taxe valent pour de petites variations</strong>, avec des élasticités constantes et un marché concurrentiel.</li>
+</ol>
+</section>
+<section id="sec-06-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-exercices">Exercices</h2>
+<div id="exr-remonter" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application&nbsp;: remonter de la forme réduite)</strong></span> Sur un marché de pommes de terre, en logarithmes, la sécheresse change le prix de 0,40 et la quantité de <span class="insecable"><span class="math inline">\(-0{,}20\)</span>.</span> Le ramadan change le prix de 0,10 et la quantité de 0,30. La sécheresse n’agit que sur l’offre, le ramadan que sur la demande. Calculer <span class="math inline">\(a\)</span> et <span class="insecable"><span class="math inline">\(c\)</span>.</span> Quelle part d’une taxe l’acheteur paie-t-il ?</p>
+</div>
+<div id="exr-subvention" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application&nbsp;: une subvention)</strong></span> Pour un produit de base, <span class="math inline">\(a = 0{,}3\)</span> et <span class="insecable"><span class="math inline">\(c = 1{,}2\)</span>.</span> L’État verse une subvention de 20&nbsp;%. De combien baisse le prix payé par l’acheteur ? De combien augmente la quantité ? Qui profite le plus de la subvention ?</p>
+</div>
+<div id="exr-trois" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: trois équations)</strong></span> <span class="math inline">\(y_1\)</span> dépend de <span class="math inline">\(y_2\)</span> et de <span class="insecable"><span class="math inline">\(x_1\)</span>.</span> <span class="math inline">\(y_2\)</span> dépend de <span class="insecable"><span class="math inline">\(y_1\)</span>,</span> de <span class="math inline">\(y_3\)</span> et de <span class="insecable"><span class="math inline">\(x_2\)</span>.</span> <span class="math inline">\(y_3\)</span> dépend de <span class="insecable"><span class="math inline">\(y_1\)</span>,</span> de <span class="math inline">\(x_1\)</span> et de <span class="insecable"><span class="math inline">\(x_2\)</span>.</span> Quelles équations remplissent la condition d’ordre ? Pour celles-là, écrire la condition de rang.</p>
+</div>
+<div id="exr-impot" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé&nbsp;: le multiplicateur avec un impôt)</strong></span> On remplace la consommation par <span class="insecable"><span class="math inline">\(C = \alpha + \beta(1 - \tau)Y + u\)</span>,</span> où <span class="math inline">\(\tau\)</span> est un taux d’impôt. Trouver le multiplicateur. Le calculer pour <span class="insecable"><span class="math inline">\(\beta = 0{,}8\)</span>,</span> avec <span class="insecable"><span class="math inline">\(\tau = 0\)</span>,</span> puis <span class="insecable"><span class="math inline">\(\tau = 0{,}25\)</span>.</span> Que mesure alors la pente de <span class="math inline">\(C\)</span> sur <span class="math inline">\(Y\)</span> avec l’instrument <span class="insecable"><span class="math inline">\(D\)</span> ?</span></p>
+</div>
+<div id="exr-amplifie" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: l’erreur sur le multiplicateur)</strong></span> Montrer, à partir de (6.11), que le multiplicateur calculé avec les moindres carrés tend vers <span class="insecable"><span class="math inline">\(k\,(1 + \sigma_u^2/\sigma_D^2)\)</span>.</span> Que vaut l’erreur si les deux variances sont égales ?</p>
+</div>
+</section>
+<section id="sec-06-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-corriges">Corrigés</h2>
+<p><strong><a href="#exr-remonter" class="quarto-xref">Exercice&nbsp;1</a>.</strong> La sécheresse déplace l’offre et révèle la demande&nbsp;: <span class="insecable"><span class="math inline">\(-a = -0{,}20/0{,}40 = -0{,}5\)</span>.</span> Le ramadan déplace la demande et révèle l’offre&nbsp;: <span class="insecable"><span class="math inline">\(c = 0{,}30/0{,}10 = 3\)</span>.</span> L’acheteur paie <span class="insecable"><span class="math inline">\(3/3{,}5 = 86\)</span>&nbsp;%</span> de la taxe.</p>
+<p><strong><a href="#exr-subvention" class="quarto-xref">Exercice&nbsp;2</a>.</strong> La part de l’acheteur est <span class="insecable"><span class="math inline">\(1{,}2/1{,}5 = 0{,}8\)</span>.</span> Le prix qu’il paie baisse de <span class="insecable"><span class="math inline">\(0{,}8 \times 20 = 16\)</span>&nbsp;%,</span> et la quantité augmente de <span class="insecable"><span class="math inline">\(0{,}3 \times 16 = 4{,}8\)</span>&nbsp;%.</span> L’acheteur reçoit 80&nbsp;% de l’avantage, car il réagit moins que le vendeur. Le vendeur en garde 20&nbsp;%.</p>
+<p><strong><a href="#exr-trois" class="quarto-xref">Exercice&nbsp;3</a>.</strong> Il y a deux variables exogènes, <span class="math inline">\(x_1\)</span> et <span class="insecable"><span class="math inline">\(x_2\)</span>.</span> Équation 1&nbsp;: <span class="math inline">\(x_2\)</span> est absente, une endogène à droite, <span class="insecable"><span class="math inline">\(1 \geq 1\)</span>,</span> l’ordre est rempli. Équation 2&nbsp;: <span class="math inline">\(x_1\)</span> est absente, deux endogènes à droite, <span class="insecable"><span class="math inline">\(1 &lt; 2\)</span>,</span> non. Équation 3&nbsp;: aucune absente, une endogène à droite, non. Pour l’équation 1, les variables absentes sont <span class="math inline">\(y_3\)</span> et <span class="insecable"><span class="math inline">\(x_2\)</span>.</span> Avec tout à gauche, leurs coefficients sont <span class="math inline">\((-\beta_{23}, -\gamma_{22})\)</span> dans l’équation 2 et <span class="math inline">\((1, -\gamma_{32})\)</span> dans l’équation 3. Le rang est 2 si le déterminant <span class="math inline">\(\beta_{23}\gamma_{32} + \gamma_{22}\)</span> n’est pas nul.</p>
+<p><strong><a href="#exr-impot" class="quarto-xref">Exercice&nbsp;4</a>.</strong> <span class="insecable"><span class="math inline">\(Y = \alpha + \beta(1 - \tau)Y + u + D\)</span>,</span> donc <span class="insecable"><span class="math inline">\(k = \frac{1}{1 - \beta(1 - \tau)}\)</span>.</span> Sans impôt, <span class="insecable"><span class="math inline">\(k = 5\)</span>.</span> Avec <span class="insecable"><span class="math inline">\(\tau = 0{,}25\)</span>,</span> <span class="insecable"><span class="math inline">\(k = \frac{1}{1 - 0{,}6} = 2{,}5\)</span>&nbsp;:</span> l’impôt amortit les chocs. L’instrument mesure <span class="insecable"><span class="math inline">\(\beta(1 - \tau) = 0{,}6\)</span>,</span> la part consommée d’un dinar <strong>produit</strong>, et non d’un dinar disponible.</p>
+<p><strong><a href="#exr-amplifie" class="quarto-xref">Exercice&nbsp;5</a>.</strong> Posons <span class="insecable"><span class="math inline">\(r = \sigma_u^2/\sigma_D^2\)</span>.</span> D’après (6.11), <span class="insecable"><span class="math inline">\(1 - b^* = (1 - \beta)\big(1 - \frac{r}{1 + r}\big) = \frac{1 - \beta}{1 + r}\)</span>.</span> L’inverse est <span class="insecable"><span class="math inline">\(k(1 + r)\)</span>.</span> Avec des variances égales, <span class="insecable"><span class="math inline">\(r = 1\)</span>&nbsp;:</span> on annonce un multiplicateur <strong>deux fois trop grand</strong>.</p>
+</section>
+<section id="sec-06-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 38%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Outil</th>
+<th style="text-align: left;">À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Que fait chacun ?</td>
+<td style="text-align: left;">forme structurelle <span class="math inline">\(By = \Gamma x + u\)</span></td>
+<td style="text-align: left;">les zéros sont des arguments</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Qu’observe-t-on ?</td>
+<td style="text-align: left;">forme réduite <span class="math inline">\(\Pi = B^{-1}\Gamma\)</span></td>
+<td style="text-align: left;">les moindres carrés sont corrects</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Peut-on remonter ?</td>
+<td style="text-align: left;">ordre, puis rang</td>
+<td style="text-align: left;">compter ne suffit pas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Comment estimer ?</td>
+<td style="text-align: left;">rapport, ou doubles moindres carrés</td>
+<td style="text-align: left;">instruments&nbsp;: toutes les exogènes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Qui paie la taxe ?</td>
+<td style="text-align: left;"><span class="math inline">\(c/(a + c)\)</span></td>
+<td style="text-align: left;">celui qui réagit le moins</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quel multiplicateur ?</td>
+<td style="text-align: left;"><span class="math inline">\(1 + \hat m\)</span></td>
+<td style="text-align: left;">les moindres carrés exagèrent</td>
+</tr>
+</tbody>
+</table></div>
+<p>On a estimé les équations une par une. Mais un choc qui touche la demande touche souvent aussi l’offre&nbsp;: les erreurs sont liées, et cette information est perdue. Le chapitre 7 estime <strong>toutes les équations ensemble</strong>.</p>
+</section>
+<section id="sec-06-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Une variable déplace l'offre, mais pas la demande. Que permet-elle d'estimer&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>L'offre</span></label><label><input type="radio" name="quiz-1" value="2"> <span>La demande</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Les deux</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Pourquoi les moindres carrés sont-ils corrects pour la forme réduite&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Il n'y a que des variables exogènes à droite</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Il y a plus d'observations</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Les coefficients sont plus petits</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. La demande réagit peu au prix et l'offre réagit beaucoup. Qui paie surtout la taxe&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Le vendeur</span></label><label><input type="radio" name="quiz-3" value="2"> <span>L'État</span></label><label><input type="radio" name="quiz-3" value="3"> <span>L'acheteur</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Le comptage dit que l'offre est identifiée, mais les jours n'ont aucun effet sur le prix. Que conclure&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>L'offre est bien estimée</span></label><label><input type="radio" name="quiz-4" value="2"> <span>La condition de rang est presque fausse&nbsp;: l'offre est mal connue</span></label><label><input type="radio" name="quiz-4" value="3"> <span>La demande est fausse</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>La demande.</strong> <span class="pourquoi">L'offre qui bouge fait glisser le point le long de la demande.</span></li><li><strong>Il n'y a que des variables exogènes à droite.</strong> <span class="pourquoi">Les variables endogènes sont toutes passées à gauche.</span></li><li><strong>L'acheteur.</strong> <span class="pourquoi">Sa part est <span class="math inline">\(c/(a + c)\)</span>, proche de 1 quand <span class="math inline">\(a\)</span> est petit.</span></li><li><strong>La condition de rang est presque fausse&nbsp;: l'offre est mal connue.</strong> <span class="pourquoi">Compter est nécessaire, pas suffisant. Il faut regarder la forme réduite.</span></li></ol></details></form>
+</section>
+<section id="sec-06-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-figure">À manipuler</h2>
+<section id="qui-paie-la-taxe-1" class="level3">
+<h3 class="anchored" data-anchor-id="qui-paie-la-taxe-1">Qui paie la taxe ?</h3>
+<figure class="demo figure" id="demo-taxe" data-demo="taxe"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>En tirets rouges, la demande ; en tirets gris, l'offre avant la taxe ; en trait plein, l'offre après la taxe. Le petit point est la situation de départ, le grand la nouvelle. Au départ, la demande de poisson et la plus petite offre acceptée par la méthode robuste, avec les vagues comme contrôle. Mettez la réaction de la demande à zéro : l'acheteur paie tout.</figcaption></figure>
+</section>
+<section id="le-multiplicateur-annoncé" class="level3">
+<h3 class="anchored" data-anchor-id="le-multiplicateur-annoncé">Le multiplicateur annoncé</h3>
+<figure class="demo figure" id="demo-depense" data-demo="depense"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Deux cents périodes d'une économie simulée, en écarts à la moyenne. En tirets rouges, la vraie droite de consommation ; en trait plein, la droite que visent les moindres carrés. Augmentez les chocs de consommation : la droite se redresse, et le multiplicateur annoncé s'envole. L'échelle s'adapte à chaque réglage.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+</section>
+<section id="citer-ce-chapitre" class="level2">
+<h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
+<div class="citer"><p>Kebieche, H. (2026). Équations simultanées. Dans <cite>Endogénéité et variables instrumentales</cite> (D-END, chapitre 6, version 0.6.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-end/06-equations-simultanees.html">https://kebhic.github.io/econometrics/lecture/d-end/06-equations-simultanees.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dend_06,
+  author    = {Kebieche, Hicham},
+  title     = {Équations simultanées},
+  booktitle = {Endogénéité et variables instrumentales},
+  chapter   = {6},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.6.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-end/06-equations-simultanees.html}
+}</code></pre></details></div>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-graddykennedy2006" class="csl-entry" role="listitem">
+Graddy, K., &amp; Kennedy, P. E. (2006). <em>When are supply and demand determined recursively rather than simultaneously? Another look at the <span>Fulton</span> fish market data</em> (Discussion Paper No. 297). University of Oxford, Department of Economics. <a href="https://ora.ox.ac.uk/objects/uuid:577062f9-50a2-46cb-8d6a-f210b9ac0741">https://ora.ox.ac.uk/objects/uuid:577062f9-50a2-46cb-8d6a-f210b9ac0741</a>
+</div>
+<div id="ref-haavelmo1947" class="csl-entry" role="listitem">
+Haavelmo, T. (1947). Methods of measuring the marginal propensity to consume. <em>Journal of the American Statistical Association</em>, <em>42</em>(237), 105‑122. <a href="https://doi.org/10.1080/01621459.1947.10501917">https://doi.org/10.1080/01621459.1947.10501917</a>
+</div>
+<div id="ref-klein1950" class="csl-entry" role="listitem">
+Klein, L. R. (1950). <em>Economic Fluctuations in the <span>United States</span>, 1921–1941</em>. John Wiley &amp; Sons. <a href="https://cowles.yale.edu/research/cfm-11-economic-fluctuations-united-states-1921-1941">https://cowles.yale.edu/research/cfm-11-economic-fluctuations-united-states-1921-1941</a>
+</div>
+<div id="ref-koopmans1949" class="csl-entry" role="listitem">
+Koopmans, T. C. (1949). Identification problems in economic model construction. <em>Econometrica</em>, <em>17</em>(2), 125‑144. <a href="https://doi.org/10.2307/1905689">https://doi.org/10.2307/1905689</a>
+</div>
+<div id="ref-lucas1976" class="csl-entry" role="listitem">
+Lucas, R. E. (1976). Econometric policy evaluation: <span>A</span> critique. <em>Carnegie-Rochester Conference Series on Public Policy</em>, <em>1</em>, 19‑46. <a href="https://doi.org/10.1016/S0167-2231(76)80003-6">https://doi.org/10.1016/S0167-2231(76)80003-6</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="05-tests-exogeneite.html"><span>Chapitre précédent</span>Tests d'exogénéité et de suridentification</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Textes et figures&nbsp;: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Détail des licences</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
