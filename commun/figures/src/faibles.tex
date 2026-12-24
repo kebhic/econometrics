@@ -1,0 +1,23 @@
+\input{preambule}
+\begin{document}
+\begin{tikzpicture}
+\pgfplotsset{every axis/.append style={height=7.4cm,axis lines=left,tick align=outside,ticklabel style={font=\small},label style={font=\small},title style={font=\small\bfseries},ymajorgrids,grid style={encre!10},/pgf/number format/use comma,/pgf/number format/assume math mode=true}}
+\begin{axis}[name=g,width=8.6cm,title={Combien d'intervalles disent vrai ?},xmode=log,log ticks with fixed point,xlabel={Valeur moyenne de $F$},ylabel={Contiennent l'effet (\%)},xmin=1,xmax=170,ymin=0,ymax=106,xtick={1,2,5,10,30,100},ytick={0,25,50,75,95},legend style={font=\small,draw=none,fill=white,at={(.98,.05)},anchor=south east,legend cell align=left}]
+\addplot[bouteille,line width=1.6pt,domain=1:160,samples=2]{95};\addlegendentry{Anderson et Rubin}
+\addplot[ardoise,line width=1.4pt] coordinates {(1,98.55) (1.3,98.23) (1.7,97.86) (2,97.62) (3,96.97) (4,96.52) (5,96.21) (7,95.87) (10,95.70) (15,95.72) (20,95.79) (30,95.83) (50,95.65) (70,95.49) (105,95.31) (150,95.23)};\addlegendentry{habituel, $\rho=0{,}5$}
+\addplot[laiton,line width=1.4pt] coordinates {(1,73.59) (1.3,78.26) (1.7,82.12) (2,84.04) (3,87.47) (4,89.04) (5,89.97) (7,91.07) (10,92.05) (15,92.94) (20,93.52) (30,94.20) (50,94.90) (70,95.09) (105,95.14) (150,95.14)};\addlegendentry{habituel, $\rho=0{,}9$}
+\addplot[cinabre,line width=1.4pt] coordinates {(1,37.86) (1.3,70.14) (1.7,78.80) (2,81.74) (3,86.11) (4,87.98) (5,89.01) (7,90.28) (10,91.38) (15,92.41) (20,93.05) (30,93.81) (50,94.60) (70,94.93) (105,95.05) (150,95.06)};\addlegendentry{habituel, $\rho=0{,}99$}
+\end{axis}
+\begin{axis}[at={(g.east)},anchor=west,xshift=2cm,width=8.8cm,title={Rendement d'une année d'études},ylabel={Intervalle à 95 \%},xmin=.4,xmax=4.6,ymin=-1.05,ymax=1.05,xtick={1,2,3,4},xticklabels={habituel,robuste,habituel,robuste},ytick={-1,-.5,0,.5,1},clip=false]
+\addplot[encre,line width=.8pt,domain=.4:4.6,samples=2]{0};
+\addplot[only marks,mark=*,mark size=2.4pt,encre!70,error bars/.cd,y dir=both,y explicit,error bar style={line width=1.4pt}] coordinates {(1,.1315) +- (0,.1061) (3,.2932) +- (0,.365)};
+\draw[bouteille,line width=1.6pt] (axis cs:2,.0282) -- (axis cs:2,.2812);
+\draw[bouteille,line width=1.6pt,-{Stealth[length=6pt]}] (axis cs:4,.0511) -- (axis cs:4,1.03);
+\draw[bouteille,line width=1.6pt,-{Stealth[length=6pt]}] (axis cs:4,-.6534) -- (axis cs:4,-1.03);
+\addplot[only marks,mark=*,mark size=2.4pt,bouteille] coordinates {(2,.1315) (4,.2932)};
+\draw[encre!40,dashed] (axis cs:2.5,-1) -- (axis cs:2.5,1);
+\node[font=\small,anchor=south,encre] at (axis cs:1.5,-1) {université, $F=14{,}1$};
+\node[font=\small,anchor=south,encre] at (axis cs:3.45,-.5) {cycle court, $F=2{,}4$};
+\end{axis}
+\end{tikzpicture}
+\end{document}

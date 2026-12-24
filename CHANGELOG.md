@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 0.21.0, 24 décembre 2026
+
+- D-END, chapitre 4, « Instruments faibles et inférence robuste » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Figure interactive « Quand l'instrument est faible » et outil « L'intervalle robuste de votre étude ».
+
 ## 0.20.0, 24 décembre 2026
 
 - D-END, chapitre 3, « Doubles moindres carrés », sur le rendement des études : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

@@ -1,0 +1,114 @@
+---
+title: "Instruments faibles et inférence robuste"
+subtitle: "D-END, chapitre 4, Licence 3 et Master 1"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 12pt
+    slide-level: 2
+    keep-tex: false
+---
+
+## La question
+
+Notre instrument agit sur $x$. Mais un peu seulement.
+
+Est-ce assez ?
+
+\cle{Un instrument trop faible peut nous tromper.}
+
+## Une expérience
+
+On ajoute des instruments inventés, tirés au hasard.
+
+| Instruments | résultat |
+|:--|--:|
+| le bon | 0,132 |
+| et 10 au hasard | 0,100 |
+| et 50 au hasard | 0,073 |
+
+\cle{On revient à 0,075, la réponse fausse.}
+
+## Pourquoi ?
+
+$$\hat\beta = \frac{\hat r}{\hat\pi}$$
+
+On divise par un petit nombre, mal connu.
+
+\cle{Une petite erreur en bas devient une grande erreur.}
+
+## Mesurer la force
+
+$$F = \left(\frac{\hat\pi}{\text{écart-type}}\right)^2$$
+
+On le lit dans la première étape.
+
+\cle{C'est le carré du t.}
+
+## Le biais
+
+Il reste environ une part $1/F$ du biais.
+
+- $F = 10$ : un dixième.
+- $F = 2$ : la moitié.
+
+\cle{D'où la règle : F plus grand que 10.}
+
+## L'intervalle habituel ment
+
+On le veut juste 95 fois sur 100. Ici, les erreurs sont très liées.
+
+| $F$ moyen | juste |
+|--:|--:|
+| 2 | 84 % |
+| 10 | 92 % |
+| 101 | 95 % |
+
+\cle{Avec un instrument faible, il peut être trop étroit.}
+
+## Une autre idée
+
+On essaie une valeur $b$.
+
+Si $b$ est la bonne, $z$ n'agit plus sur $y - b\,x$.
+
+\cle{On garde toutes les valeurs que les données acceptent.}
+
+## Un calcul
+
+L'instrument ajoute 0,5 à $x$ et 1 à $y$.
+
+- Résultat : 2.
+- Habituel : de 0,56 à 3,44.
+- Robuste : de 0,76 à 4,00.
+
+\cle{L'intervalle robuste n'est pas centré.}
+
+## Le cas étrange
+
+Instrument : un cycle court proche. $F = 2{,}4$.
+
+L'ensemble robuste est : moins de $-0{,}65$, **ou** plus de $0{,}05$.
+
+\cle{L'effet n'est pas nul. Sa taille est inconnue.}
+
+## Que faire ?
+
+- Publier le $F$ robuste.
+- Donner l'intervalle d'Anderson et Rubin (robuste).
+- Garder peu d'instruments.
+
+\cle{Un bon instrument vaut mieux que vingt mauvais.}
+
+## Ce qu'il faut retenir
+
+- Un grand échantillon ne suffit pas.
+- Il faut un instrument fort, ou un intervalle robuste.
+- Un intervalle infini est honnête.
+
+\cle{La suite : peut-on tester un instrument ?}
+
+\vspace{.2cm}{\footnotesize\color{discret} Données : Card (1993), package R wooldridge.}

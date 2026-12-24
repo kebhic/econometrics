@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Votre instrument est-il assez fort, et que faire s’il ne l’est pas ?">
+
+<title>Instruments faibles et inférence robuste – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../lecture/index.html"> 
+<span class="menu-text">Lire</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../donnees.html">
+ <span class="dropdown-text">Données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-04-probleme" id="toc-sec-04-probleme" class="nav-link active" data-scroll-target="#sec-04-probleme">Le problème économique</a></li>
+  <li><a href="#sec-04-modele" id="toc-sec-04-modele" class="nav-link" data-scroll-target="#sec-04-modele">Le modèle</a></li>
+  <li><a href="#sec-04-hypotheses" id="toc-sec-04-hypotheses" class="nav-link" data-scroll-target="#sec-04-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-04-methode" id="toc-sec-04-methode" class="nav-link" data-scroll-target="#sec-04-methode">La méthode</a>
+  <ul class="collapse">
+  <li><a href="#mesurer-la-force" id="toc-mesurer-la-force" class="nav-link" data-scroll-target="#mesurer-la-force">Mesurer la force</a></li>
+  <li><a href="#premier-danger-on-revient-vers-les-moindres-carrés" id="toc-premier-danger-on-revient-vers-les-moindres-carrés" class="nav-link" data-scroll-target="#premier-danger-on-revient-vers-les-moindres-carrés">Premier danger&nbsp;: on revient vers les moindres carrés</a></li>
+  <li><a href="#second-danger-la-loi-nest-plus-normale" id="toc-second-danger-la-loi-nest-plus-normale" class="nav-link" data-scroll-target="#second-danger-la-loi-nest-plus-normale">Second danger&nbsp;: la loi n’est plus normale</a></li>
+  <li><a href="#un-intervalle-qui-résiste" id="toc-un-intervalle-qui-résiste" class="nav-link" data-scroll-target="#un-intervalle-qui-résiste">Un intervalle qui résiste</a></li>
+  <li><a href="#avec-plusieurs-instruments" id="toc-avec-plusieurs-instruments" class="nav-link" data-scroll-target="#avec-plusieurs-instruments">Avec plusieurs instruments</a></li>
+  </ul></li>
+  <li><a href="#sec-04-main" id="toc-sec-04-main" class="nav-link" data-scroll-target="#sec-04-main">Le calcul à la main</a></li>
+  <li><a href="#sec-04-codes" id="toc-sec-04-codes" class="nav-link" data-scroll-target="#sec-04-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-04-interpretation" id="toc-sec-04-interpretation" class="nav-link" data-scroll-target="#sec-04-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#quatre-instruments-deux-intervalles" id="toc-quatre-instruments-deux-intervalles" class="nav-link" data-scroll-target="#quatre-instruments-deux-intervalles">Quatre instruments, deux intervalles</a></li>
+  <li><a href="#lintervalle-habituel-tient-il-sa-promesse" id="toc-lintervalle-habituel-tient-il-sa-promesse" class="nav-link" data-scroll-target="#lintervalle-habituel-tient-il-sa-promesse">L’intervalle habituel tient-il sa promesse ?</a></li>
+  <li><a href="#les-instruments-inventés" id="toc-les-instruments-inventés" class="nav-link" data-scroll-target="#les-instruments-inventés">Les instruments inventés</a></li>
+  <li><a href="#que-faire-en-pratique" id="toc-que-faire-en-pratique" class="nav-link" data-scroll-target="#que-faire-en-pratique">Que faire en pratique ?</a></li>
+  </ul></li>
+  <li><a href="#sec-04-limites" id="toc-sec-04-limites" class="nav-link" data-scroll-target="#sec-04-limites">Les limites</a></li>
+  <li><a href="#sec-04-exercices" id="toc-sec-04-exercices" class="nav-link" data-scroll-target="#sec-04-exercices">Exercices</a></li>
+  <li><a href="#sec-04-corriges" id="toc-sec-04-corriges" class="nav-link" data-scroll-target="#sec-04-corriges">Corrigés</a></li>
+  <li><a href="#sec-04-synthese" id="toc-sec-04-synthese" class="nav-link" data-scroll-target="#sec-04-synthese">Synthèse</a></li>
+  <li><a href="#sec-04-quiz" id="toc-sec-04-quiz" class="nav-link" data-scroll-target="#sec-04-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-04-figure" id="toc-sec-04-figure" class="nav-link" data-scroll-target="#sec-04-figure">À manipuler</a>
+  <ul class="collapse">
+  <li><a href="#quand-linstrument-est-faible" id="toc-quand-linstrument-est-faible" class="nav-link" data-scroll-target="#quand-linstrument-est-faible">Quand l’instrument est faible</a></li>
+  <li><a href="#lintervalle-robuste-de-votre-étude" id="toc-lintervalle-robuste-de-votre-étude" class="nav-link" data-scroll-target="#lintervalle-robuste-de-votre-étude">L’intervalle robuste de votre étude</a></li>
+  </ul></li>
+  <li><a href="#citer-ce-chapitre" id="toc-citer-ce-chapitre" class="nav-link" data-scroll-target="#citer-ce-chapitre">Citer ce chapitre</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Instruments faibles et inférence robuste</h1>
+<p class="subtitle lead"><a href="../../lecture/d-end/index.html">Endogénéité et variables instrumentales</a>, chapitre 4 sur 8. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    Votre instrument est-il assez fort, et que faire s’il ne l’est pas ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-END-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-END-BEA-04-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-END-BEA-04-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-end/carnets/04-instruments-faibles-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-end/carnets/04-instruments-faibles-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-end/carnets/04-instruments-faibles-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-04">fiche de révision</a></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>mesurer la force d’un instrument avec une statistique <span class="math inline">\(F\)</span> ;</li>
+<li>dire ce qui se passe quand l’instrument est faible, même avec beaucoup d’observations ;</li>
+<li>construire un intervalle qui reste juste dans tous les cas ;</li>
+<li>éviter d’empiler des instruments inutiles.</li>
+</ul>
+</div>
+<section id="sec-04-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-probleme">Le problème économique</h2>
+<p>Au chapitre 3, la proximité d’une université servait d’instrument pour la durée des études. Dans la première étape, son <span class="math inline">\(t\)</span> valait 3,8. C’est bien au-dessus de 2. <strong>Est-ce assez ?</strong></p>
+<p>Faisons une expérience étrange. Ajoutons à cet instrument dix variables <strong>tirées au hasard</strong> par l’ordinateur, sans aucun rapport avec les études. Puis cinquante. Puis deux cents. Le rendement d’une année d’études passe de 0,132 à 0,100, puis à 0,073 et 0,084. On retrouve à peu près 0,075&nbsp;: <strong>la réponse fausse des moindres carrés</strong>. Les calculs sont corrects, et l’écart-type affiché devient même quatre fois plus petit.</p>
+<p><span class="citation" data-cites="bound1995">Bound et al. (<a href="#ref-bound1995" role="doc-biblioref">1995</a>)</span> ont fait cette remarque sur une étude célèbre, qui portait sur plus de 300&nbsp;000 personnes. Un grand échantillon ne protège pas. Un instrument qui fait à peine bouger <span class="math inline">\(x\)</span> est un <strong>instrument faible</strong> (<em>weak instrument</em>).</p>
+</section>
+<section id="sec-04-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-modele">Le modèle</h2>
+<p>Pour alléger, on retire d’abord l’effet des variables de contrôle de <span class="math inline">\(y\)</span>, de <span class="math inline">\(x\)</span> et des instruments, comme au chapitre 3 de D-REG. Il reste</p>
+<p><span class="math display">\[
+y = \beta x + u , \qquad x = Z\pi + v , \qquad \operatorname{Cov}(u, v) \neq 0 .
+\tag{4.1}
+\]</span></p>
+<p>La matrice <span class="math inline">\(Z\)</span> a <span class="math inline">\(\ell\)</span> colonnes, une par instrument. Quand <span class="math inline">\(\ell = 1\)</span>, on note <span class="math inline">\(z\)</span> l’instrument, <span class="math inline">\(\hat\pi\)</span> son effet sur <span class="math inline">\(x\)</span> et <span class="math inline">\(\hat r\)</span> son effet sur <span class="math inline">\(y\)</span>. Alors <span class="math inline">\(\hat\beta = \hat r/\hat\pi\)</span>. <strong>Un instrument faible, c’est un dénominateur proche de zéro.</strong></p>
+<div class="defile"><table class="caption-top table">
+<caption>Symboles du chapitre</caption>
+<colgroup>
+<col style="width: 24%">
+<col style="width: 76%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(F\)</span></td>
+<td style="text-align: left;">statistique de la première étape</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\mu^2\)</span></td>
+<td style="text-align: left;">force des instruments, ou paramètre de concentration</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\ell\)</span></td>
+<td style="text-align: left;">nombre d’instruments</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\rho\)</span></td>
+<td style="text-align: left;">corrélation entre les deux erreurs <span class="math inline">\(u\)</span> et <span class="math inline">\(v\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\hat V_r,\ \hat V_\pi,\ \hat C\)</span></td>
+<td style="text-align: left;">variances estimées de <span class="math inline">\(\hat r\)</span> et de <span class="math inline">\(\hat\pi\)</span>, et leur covariance</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(b\)</span></td>
+<td style="text-align: left;">valeur de <span class="math inline">\(\beta\)</span> que l’on veut tester</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(c = 3{,}84\)</span></td>
+<td style="text-align: left;">valeur critique à 5&nbsp;% d’un <span class="math inline">\(\chi^2(1)\)</span>, soit <span class="math inline">\(1{,}96^2\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-04-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-hypotheses">Les hypothèses</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce que l’on garde, et ce que l’on abandonne</caption>
+<colgroup>
+<col style="width: 40%">
+<col style="width: 60%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hypothèse</th>
+<th style="text-align: left;">Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\mathbb E(Z_iu_i) = 0\)</span></td>
+<td style="text-align: left;">les instruments sont exogènes&nbsp;: ce chapitre ne répare pas un mauvais instrument</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\hat r\)</span> et <span class="math inline">\(\hat\pi\)</span> sont presque normaux</td>
+<td style="text-align: left;">vrai dans un grand échantillon</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\pi \neq 0\)</span></td>
+<td style="text-align: left;"><strong>on ne la demande plus</strong> pour l’intervalle robuste</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(u\)</span> et <span class="math inline">\(v\)</span> de variance constante</td>
+<td style="text-align: left;">seulement pour les formules simples du biais</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-04-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-methode">La méthode</h2>
+<section id="mesurer-la-force" class="level3">
+<h3 class="anchored" data-anchor-id="mesurer-la-force">Mesurer la force</h3>
+<p>On teste l’hypothèse que les instruments ne font rien, <span class="math inline">\(\pi = 0\)</span>, dans la première étape&nbsp;:</p>
+<p><span class="math display">\[
+F = \frac{\hat\pi'\,\hat V(\hat\pi)^{-1}\,\hat\pi}{\ell} , \qquad \text{et avec un seul instrument}\quad F = \frac{\hat\pi^2}{\hat V_\pi} = t^2 .
+\tag{4.2}
+\]</span></p>
+<p>Avec une variance constante, <span class="math inline">\(\hat V(\hat\pi) = \hat\sigma_v^2(Z'Z)^{-1}\)</span>. Ce <span class="math inline">\(F\)</span> estime une quantité plus profonde, la <strong>force</strong> des instruments&nbsp;:</p>
+<p><span class="math display">\[
+\mu^2 = \frac{\pi'Z'Z\,\pi}{\sigma_v^2} , \qquad \mathbb E(F) \approx 1 + \frac{\mu^2}{\ell} .
+\tag{4.3}
+\]</span></p>
+<p>La force grandit avec l’effet <span class="math inline">\(\pi\)</span> et avec le nombre d’observations. Mais elle est <strong>partagée</strong> entre les instruments. Un instrument inutile n’ajoute rien à <span class="math inline">\(\mu^2\)</span>, et augmente <span class="math inline">\(\ell\)</span>&nbsp;: le <span class="math inline">\(F\)</span> baisse.</p>
+</section>
+<section id="premier-danger-on-revient-vers-les-moindres-carrés" class="level3">
+<h3 class="anchored" data-anchor-id="premier-danger-on-revient-vers-les-moindres-carrés">Premier danger&nbsp;: on revient vers les moindres carrés</h3>
+<div id="prp-biais" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Le biais des doubles moindres carrés)</strong></span> Avec des erreurs de variance constante, le biais des doubles moindres carrés est approché par</p>
+<p><span class="math display">\[
+\mathbb E(\hat\beta) - \beta \approx \frac{\operatorname{Cov}(u, v)}{\operatorname{Var}(v)} \times \frac{1}{\mathbb E(F)} .
+\tag{4.4}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>On a <span class="math inline">\(\hat\beta - \beta = \frac{x'P_Zu}{x'P_Zx}\)</span>. Prenons l’espérance du haut et du bas, <span class="math inline">\(Z\)</span> étant fixé. En haut, <span class="math inline">\(x'P_Zu = \pi'Z'u + v'P_Zu\)</span>. Le premier terme a une espérance nulle. Le second a pour espérance <span class="math inline">\(\operatorname{Cov}(u, v)\)</span> fois la trace de <span class="math inline">\(P_Z\)</span>, qui vaut <span class="math inline">\(\ell\)</span>. En bas, <span class="math inline">\(\mathbb E(x'P_Zx) = \pi'Z'Z\pi + \ell\sigma_v^2 = \sigma_v^2(\mu^2 + \ell)\)</span>. Le rapport est <span class="math inline">\(\frac{\operatorname{Cov}(u, v)}{\sigma_v^2}\cdot\frac{\ell}{\mu^2 + \ell}\)</span>, et <span class="math inline">\(\frac{\mu^2 + \ell}{\ell} = \mathbb E(F)\)</span>. L’approximation consiste à remplacer l’espérance d’un rapport par le rapport des espérances.</p>
+</div>
+<p>Le premier facteur est le biais des moindres carrés quand les instruments ne servent à rien. La formule se lit donc très simplement&nbsp;: <strong>un <span class="math inline">\(F\)</span> de 10 laisse environ un dixième du biais. Un <span class="math inline">\(F\)</span> de 2 en laisse la moitié.</strong> C’est l’origine de la règle connue, «&nbsp;<span class="math inline">\(F\)</span> supérieur à 10&nbsp;», proposée par <span class="citation" data-cites="staiger1997">Staiger &amp; Stock (<a href="#ref-staiger1997" role="doc-biblioref">1997</a>)</span>.</p>
+<p>L’expérience du début s’explique. Les variables inventées font tomber <span class="math inline">\(F\)</span> vers 1, et tout le biais revient.</p>
+</section>
+<section id="second-danger-la-loi-nest-plus-normale" class="level3">
+<h3 class="anchored" data-anchor-id="second-danger-la-loi-nest-plus-normale">Second danger&nbsp;: la loi n’est plus normale</h3>
+<p>Gardons un seul instrument. Divisons le haut et le bas de <span class="math inline">\(\hat\beta - \beta = \frac{z'u}{z'z\,\pi + z'v}\)</span> par l’écart-type de <span class="math inline">\(z'v\)</span>. On obtient, dans un grand échantillon,</p>
+<p><span class="math display">\[
+\hat\beta - \beta = \frac{\sigma_u}{\sigma_v} \times \frac{\xi_u}{\mu + \xi_v} ,
+\tag{4.5}
+\]</span></p>
+<p>où <span class="math inline">\(\xi_u\)</span> et <span class="math inline">\(\xi_v\)</span> sont deux variables normales centrées réduites, de corrélation <span class="math inline">\(\rho\)</span>.</p>
+<ul>
+<li>Si <span class="math inline">\(\mu\)</span> est <strong>grand</strong>, le dénominateur est presque constant. Le rapport est presque normal, et les intervalles habituels sont bons.</li>
+<li>Si <span class="math inline">\(\mu\)</span> est <strong>petit</strong>, le dénominateur peut passer près de zéro. Le rapport prend alors des valeurs énormes.</li>
+</ul>
+<div id="prp-inutile" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Un instrument sans effet)</strong></span> Si <span class="math inline">\(\pi = 0\)</span>, la loi de <span class="math inline">\(\hat\beta - \beta\)</span> est centrée sur <span class="math inline">\(\rho\,\sigma_u/\sigma_v\)</span>, le biais des moindres carrés, <strong>quel que soit le nombre d’observations</strong>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>On écrit <span class="math inline">\(\xi_u = \rho\,\xi_v + \sqrt{1 - \rho^2}\,\varepsilon\)</span>, avec <span class="math inline">\(\varepsilon\)</span> normal et indépendant de <span class="math inline">\(\xi_v\)</span>. Quand <span class="math inline">\(\mu = 0\)</span>, le rapport vaut <span class="math inline">\(\rho + \sqrt{1 - \rho^2}\,\varepsilon/\xi_v\)</span>. Le terme <span class="math inline">\(\varepsilon/\xi_v\)</span> est symétrique autour de zéro. La médiane est donc <span class="math inline">\(\rho\)</span>, et <span class="math inline">\(n\)</span> n’apparaît nulle part.</p>
+</div>
+</section>
+<section id="un-intervalle-qui-résiste" class="level3">
+<h3 class="anchored" data-anchor-id="un-intervalle-qui-résiste">Un intervalle qui résiste</h3>
+<p>L’idée d’<span class="citation" data-cites="anderson1949">Anderson &amp; Rubin (<a href="#ref-anderson1949" role="doc-biblioref">1949</a>)</span> est simple. Au lieu d’estimer <span class="math inline">\(\beta\)</span>, <strong>essayons une valeur <span class="math inline">\(b\)</span></strong>. Si <span class="math inline">\(b\)</span> est la vraie valeur, alors <span class="math inline">\(y - bx = u\)</span>, et l’instrument ne doit avoir <strong>aucun effet</strong> sur <span class="math inline">\(y - bx\)</span>. Or l’effet de <span class="math inline">\(z\)</span> sur <span class="math inline">\(y - bx\)</span> est <span class="math inline">\(\hat r - b\hat\pi\)</span>. On calcule donc</p>
+<p><span class="math display">\[
+AR(b) = \frac{(\hat r - b\,\hat\pi)^2}{\hat V_r - 2b\,\hat C + b^2\,\hat V_\pi} .
+\tag{4.6}
+\]</span></p>
+<div id="prp-ar" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Un test juste, même si l’instrument est faible)</strong></span> Dans un grand échantillon,</p>
+<p><span class="math display">\[
+AR(\beta) \sim \chi^2(1) , \quad \text{quelle que soit la valeur de } \pi .
+\tag{4.7}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Comme <span class="math inline">\(y - \beta x = u\)</span>, on a <span class="math inline">\(\hat r - \beta\hat\pi = z'u/z'z\)</span>. Le paramètre <span class="math inline">\(\pi\)</span> a disparu. Cette quantité est normale, centrée, et le dénominateur de (4.6) estime sa variance. Le carré d’une variable normale centrée réduite suit un <span class="math inline">\(\chi^2(1)\)</span>.</p>
+</div>
+<p>L’<strong>intervalle d’Anderson et Rubin</strong> contient toutes les valeurs de <span class="math inline">\(b\)</span> que le test ne rejette pas&nbsp;: <span class="math inline">\(AR(b) \leq c\)</span>. Comparons-le à l’intervalle habituel&nbsp;:</p>
+<p><span class="math display">\[
+\text{habituel :}\quad \hat\beta \pm 1{,}96\,\hat\sigma(\hat\beta) , \qquad \hat\sigma(\hat\beta) = \frac{\sqrt{\hat V_r - 2\hat\beta\hat C + \hat\beta^2\hat V_\pi}}{|\hat\pi|} .
+\tag{4.8}
+\]</span></p>
+<p>Le calcul est à la portée d’une calculatrice. La condition <span class="math inline">\(AR(b) \leq c\)</span> s’écrit</p>
+<p><span class="math display">\[
+A\,b^2 - 2B\,b + D \leq 0 , \qquad A = \hat\pi^2 - c\hat V_\pi , \quad B = \hat r\hat\pi - c\hat C , \quad D = \hat r^2 - c\hat V_r .
+\tag{4.9}
+\]</span></p>
+<p>Les racines de ce polynôme du second degré sont</p>
+<p><span class="math display">\[
+b = \frac{B \pm \sqrt{B^2 - AD}}{A} .
+\tag{4.10}
+\]</span></p>
+<div id="prp-forme" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (Trois formes possibles)</strong></span> L’ensemble des valeurs acceptées contient toujours <span class="math inline">\(\hat\beta\)</span>. C’est</p>
+<ol type="1">
+<li>un intervalle borné si <span class="math inline">\(F &gt; c\)</span>, c’est-à-dire <span class="math inline">\(F &gt; 3{,}84\)</span> ;</li>
+<li>deux demi-droites, l’extérieur des racines, si <span class="math inline">\(F &lt; c\)</span> et si les racines existent ;</li>
+<li>la droite entière, si <span class="math inline">\(F &lt; c\)</span> et s’il n’y a pas de racine.</li>
+</ol>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Le polynôme est <span class="math inline">\((\hat r - b\hat\pi)^2 - c\,\hat V(b)\)</span>, où <span class="math inline">\(\hat V(b) &gt; 0\)</span> est le dénominateur de (4.6). En <span class="math inline">\(b = \hat\beta\)</span>, le premier terme est nul et le polynôme est négatif&nbsp;: <span class="math inline">\(\hat\beta\)</span> est accepté. Le signe de <span class="math inline">\(A\)</span> est celui de <span class="math inline">\(\hat\pi^2/\hat V_\pi - c = F - c\)</span>. Si <span class="math inline">\(A &gt; 0\)</span>, la parabole s’ouvre vers le haut et passe sous zéro en <span class="math inline">\(\hat\beta\)</span>&nbsp;: elle a deux racines, et l’ensemble est entre elles. Si <span class="math inline">\(A &lt; 0\)</span>, elle s’ouvre vers le bas&nbsp;: elle est négative à l’extérieur des racines, ou partout.</p>
+</div>
+<p>Un intervalle infini surprend, mais il est <strong>honnête</strong>. Quand l’instrument n’apporte presque rien, les données ne peuvent pas borner l’effet. L’intervalle habituel, lui, est toujours fini&nbsp;: il ment.</p>
+</section>
+<section id="avec-plusieurs-instruments" class="level3">
+<h3 class="anchored" data-anchor-id="avec-plusieurs-instruments">Avec plusieurs instruments</h3>
+<p>Le principe reste le même. On régresse <span class="math inline">\(y - bx\)</span> sur tous les instruments, on teste que tous les coefficients sont nuls avec un <span class="math inline">\(\chi^2(\ell)\)</span>, et l’on garde les valeurs de <span class="math inline">\(b\)</span> acceptées. Il faut essayer les valeurs une par une. L’ensemble peut aussi être vide&nbsp;: c’est alors le signe que les instruments se contredisent (chapitre 5).</p>
+</section>
+</section>
+<section id="sec-04-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-main">Le calcul à la main</h2>
+<p>Les nombres sont <strong>construits pour l’exercice</strong>. On prend <span class="math inline">\(c = 4\)</span> au lieu de 3,84, et une covariance <span class="math inline">\(\hat C\)</span> nulle.</p>
+<p><strong>Cas 1. Un instrument assez fort.</strong> <span class="math inline">\(\hat\pi = 0{,}5\)</span> et <span class="math inline">\(\hat r = 1\)</span>, avec des écarts-types de 0,1 et 0,3.</p>
+<ul>
+<li><span class="math inline">\(\hat\beta = 1/0{,}5 = 2\)</span> et <span class="math inline">\(F = (0{,}5/0{,}1)^2 = 25\)</span>.</li>
+<li>Intervalle habituel&nbsp;: <span class="math inline">\(\sqrt{0{,}09 + 4 \times 0{,}01}/0{,}5 = 0{,}72\)</span>, donc <span class="math inline">\(2 \pm 1{,}44\)</span>, soit <span class="math inline">\([0{,}56\ ;\ 3{,}44]\)</span>.</li>
+<li>Anderson et Rubin&nbsp;: <span class="math inline">\(A = 0{,}25 - 0{,}04 = 0{,}21\)</span>, <span class="math inline">\(B = 0{,}5\)</span> et <span class="math inline">\(D = 1 - 0{,}36 = 0{,}64\)</span>. Alors <span class="math inline">\(B^2 - AD = 0{,}25 - 0{,}1344 = 0{,}1156 = 0{,}34^2\)</span>. Les racines sont <span class="math inline">\(\frac{0{,}5 \pm 0{,}34}{0{,}21}\)</span>, soit <span class="math inline">\([0{,}76\ ;\ 4{,}00]\)</span>.</li>
+</ul>
+<p>Les deux intervalles se ressemblent, mais le second n’est <strong>pas centré</strong> sur <span class="math inline">\(\hat\beta\)</span>&nbsp;: il s’étire du côté où l’incertitude est la plus grande.</p>
+<p><strong>Cas 2. Un instrument faible.</strong> <span class="math inline">\(\hat\pi = 0{,}15\)</span> et <span class="math inline">\(\hat r = 0{,}3\)</span>, avec les mêmes écarts-types. On a encore <span class="math inline">\(\hat\beta = 2\)</span>, mais <span class="math inline">\(F = 2{,}25\)</span>.</p>
+<ul>
+<li><span class="math inline">\(A = 0{,}0225 - 0{,}04 = -0{,}0175\)</span>, <span class="math inline">\(B = 0{,}045\)</span> et <span class="math inline">\(D = 0{,}09 - 0{,}36 = -0{,}27\)</span>.</li>
+<li><span class="math inline">\(B^2 - AD = 0{,}002025 - 0{,}004725 &lt; 0\)</span>&nbsp;: aucune racine. <strong>Toutes les valeurs sont acceptées.</strong> Les données ne disent rien.</li>
+</ul>
+<p><strong>Cas 3. Un instrument faible, un effet net sur <span class="math inline">\(y\)</span>.</strong> <span class="math inline">\(\hat\pi = 0{,}15\)</span> et <span class="math inline">\(\hat r = 0{,}9\)</span>. Alors <span class="math inline">\(\hat\beta = 6\)</span>.</p>
+<ul>
+<li><span class="math inline">\(A = -0{,}0175\)</span>, <span class="math inline">\(B = 0{,}135\)</span>, <span class="math inline">\(D = 0{,}81 - 0{,}36 = 0{,}45\)</span>, et <span class="math inline">\(B^2 - AD = 0{,}0261 = 0{,}162^2\)</span>.</li>
+<li>Les racines sont <span class="math inline">\(1{,}52\)</span> et <span class="math inline">\(-16{,}9\)</span>. L’ensemble est <span class="math inline">\(b \leq -16{,}9\)</span> <strong>ou</strong> <span class="math inline">\(b \geq 1{,}52\)</span>.</li>
+</ul>
+<p>On ne connaît pas la taille de l’effet, mais on sait qu’il n’est <strong>pas nul</strong>. L’instrument agit sur <span class="math inline">\(y\)</span>, et cela suffit pour le dire.</p>
+</section>
+<section id="sec-04-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-codes">La vérification dans trois langages</h2>
+<p>Le programme reprend les études et salaires du chapitre 3, et le marché du chapitre 2. Il calcule le <span class="math inline">\(F\)</span> robuste et les deux intervalles pour quatre instruments. Il ajoute ensuite des instruments inventés. Enfin, il tire 20&nbsp;000 fois la loi (4.5) pour mesurer combien d’intervalles contiennent vraiment <span class="math inline">\(\beta\)</span>.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<div class="etiquette">
+R : faibles.R
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Instruments faibles, équations (4.2) à (4.10), R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/etudes.csv"</span>); y <span class="ot">&lt;-</span> <span class="fu">log</span>(d<span class="sc">$</span>salaire); x <span class="ot">&lt;-</span> d<span class="sc">$</span>etudes; ex <span class="ot">&lt;-</span> d<span class="sc">$</span>experience <span class="sc">/</span> <span class="dv">10</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>W <span class="ot">&lt;-</span> <span class="fu">cbind</span>(ex, ex<span class="sc">^</span><span class="dv">2</span>, d<span class="sc">$</span>noir, d<span class="sc">$</span>sud, d<span class="sc">$</span>ville, d<span class="sc">$</span>ville66, <span class="fu">sapply</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">9</span>, <span class="cf">function</span>(r) <span class="fu">as.numeric</span>(d<span class="sc">$</span>region66 <span class="sc">==</span> r)))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/poisson.csv"</span>); c95 <span class="ot">&lt;-</span> <span class="fl">1.959963984540054</span><span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>reste <span class="ot">&lt;-</span> <span class="cf">function</span>(v, W) { W <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">NROW</span>(v)), W); v <span class="sc">-</span> W <span class="sc">%*%</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(W), <span class="fu">crossprod</span>(W, v)) }</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>un <span class="ot">&lt;-</span> <span class="cf">function</span>(y, x, z, <span class="at">W =</span> <span class="cn">NULL</span>) {                            <span class="co"># un instrument : F robuste (4.2), intervalles (4.8) et (4.10)</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); k <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">+</span> <span class="fu">NCOL</span>(W) <span class="sc">*</span> <span class="sc">!</span><span class="fu">is.null</span>(W); z <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(z, W)); x <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(x, W)); y <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(y, W)); zz <span class="ot">&lt;-</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  pi <span class="ot">&lt;-</span> <span class="fu">sum</span>(z <span class="sc">*</span> x) <span class="sc">/</span> zz; r <span class="ot">&lt;-</span> <span class="fu">sum</span>(z <span class="sc">*</span> y) <span class="sc">/</span> zz; g <span class="ot">&lt;-</span> n <span class="sc">/</span> (n <span class="sc">-</span> k) <span class="sc">/</span> zz<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  e <span class="ot">&lt;-</span> x <span class="sc">-</span> pi <span class="sc">*</span> z; f <span class="ot">&lt;-</span> y <span class="sc">-</span> r <span class="sc">*</span> z; Vp <span class="ot">&lt;-</span> g <span class="sc">*</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> e<span class="sc">^</span><span class="dv">2</span>); Vr <span class="ot">&lt;-</span> g <span class="sc">*</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> f<span class="sc">^</span><span class="dv">2</span>); C <span class="ot">&lt;-</span> g <span class="sc">*</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> e <span class="sc">*</span> f); b <span class="ot">&lt;-</span> r <span class="sc">/</span> pi</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  et <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(Vr <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> b <span class="sc">*</span> C <span class="sc">+</span> b<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> Vp) <span class="sc">/</span> <span class="fu">abs</span>(pi)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  a2 <span class="ot">&lt;-</span> pi<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> c95 <span class="sc">*</span> Vp; a1 <span class="ot">&lt;-</span> r <span class="sc">*</span> pi <span class="sc">-</span> c95 <span class="sc">*</span> C; a0 <span class="ot">&lt;-</span> r<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> c95 <span class="sc">*</span> Vr; D <span class="ot">&lt;-</span> a1<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> a2 <span class="sc">*</span> a0              <span class="co"># (4.9)</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">b =</span> b, <span class="at">et =</span> et, <span class="at">F =</span> pi<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> Vp, <span class="at">a =</span> a2, <span class="at">bas =</span> (a1 <span class="sc">-</span> <span class="fu">sqrt</span>(D)) <span class="sc">/</span> a2, <span class="at">haut =</span> (a1 <span class="sc">+</span> <span class="fu">sqrt</span>(D)) <span class="sc">/</span> a2)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">un</span>(y, x, d<span class="sc">$</span>universite, W); court <span class="ot">&lt;-</span> <span class="fu">un</span>(y, x, d<span class="sc">$</span>cycle_court, W); vagues <span class="ot">&lt;-</span> <span class="fu">un</span>(<span class="fu">log</span>(m<span class="sc">$</span>quantite), <span class="fu">log</span>(m<span class="sc">$</span>prix), m<span class="sc">$</span>vagues); vent <span class="ot">&lt;-</span> <span class="fu">un</span>(<span class="fu">log</span>(m<span class="sc">$</span>quantite), <span class="fu">log</span>(m<span class="sc">$</span>prix), m<span class="sc">$</span>vent)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="dv">20261224</span>; u <span class="ot">&lt;-</span> <span class="cf">function</span>() { h <span class="ot">&lt;&lt;-</span> (h <span class="sc">*</span> <span class="dv">1664525</span> <span class="sc">+</span> <span class="dv">1013904223</span>) <span class="sc">%%</span> <span class="dv">4294967296</span>; (h <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">4294967296</span> }</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Des instruments inventés : 200 colonnes de hasard ajoutées à la proximité d'une université</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); H <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, n, <span class="dv">200</span>); <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>) <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n) H[i, j] <span class="ot">&lt;-</span> <span class="fu">u</span>() <span class="sc">-</span> <span class="fl">0.5</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>Zr <span class="ot">&lt;-</span> <span class="fu">reste</span>(<span class="fu">cbind</span>(d<span class="sc">$</span>universite, H), W); xr <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(x, W)); yr <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">reste</span>(y, W))</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>beaucoup <span class="ot">&lt;-</span> <span class="cf">function</span>(l) { Z <span class="ot">&lt;-</span> Zr[, <span class="dv">1</span><span class="sc">:</span>(<span class="dv">1</span> <span class="sc">+</span> l), drop <span class="ot">=</span> <span class="cn">FALSE</span>]; xh <span class="ot">&lt;-</span> <span class="fu">drop</span>(Z <span class="sc">%*%</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(Z), <span class="fu">crossprod</span>(Z, xr))); q <span class="ot">&lt;-</span> <span class="fu">ncol</span>(Z)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">sum</span>(xh <span class="sc">*</span> yr) <span class="sc">/</span> <span class="fu">sum</span>(xh <span class="sc">*</span> xr), (<span class="fu">sum</span>(xh<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> q) <span class="sc">/</span> (<span class="fu">sum</span>((xr <span class="sc">-</span> xh)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">15</span> <span class="sc">-</span> q))) }</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>b0 <span class="ot">&lt;-</span> <span class="fu">beaucoup</span>(<span class="dv">0</span>); b10 <span class="ot">&lt;-</span> <span class="fu">beaucoup</span>(<span class="dv">10</span>); b50 <span class="ot">&lt;-</span> <span class="fu">beaucoup</span>(<span class="dv">50</span>); b200 <span class="ot">&lt;-</span> <span class="fu">beaucoup</span>(<span class="dv">200</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Couverture des intervalles à 95 %, 20 000 tirages de la loi limite (4.5), corrélation 0,9</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="cf">function</span>() { a <span class="ot">&lt;-</span> <span class="fu">u</span>(); <span class="fu">sqrt</span>(<span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">log</span>(a)) <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fu">u</span>()) }</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="dv">20000</span>; T <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, N, <span class="dv">2</span>); <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>N) { T[i, <span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="fu">z</span>(); T[i, <span class="dv">2</span>] <span class="ot">&lt;-</span> <span class="fu">z</span>() }</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>couv <span class="ot">&lt;-</span> <span class="cf">function</span>(mu, <span class="at">rho =</span> <span class="fl">0.9</span>) { v <span class="ot">&lt;-</span> T[, <span class="dv">1</span>]; w <span class="ot">&lt;-</span> rho <span class="sc">*</span> v <span class="sc">+</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">-</span> rho<span class="sc">^</span><span class="dv">2</span>) <span class="sc">*</span> T[, <span class="dv">2</span>]; dl <span class="ot">&lt;-</span> w <span class="sc">/</span> (mu <span class="sc">+</span> v)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">median</span>(dl), <span class="fu">mean</span>(<span class="fu">abs</span>(dl <span class="sc">*</span> (mu <span class="sc">+</span> v)) <span class="sc">&lt;=</span> <span class="fu">sqrt</span>(c95 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> rho <span class="sc">*</span> dl <span class="sc">+</span> dl<span class="sc">^</span><span class="dv">2</span>))), <span class="fu">mean</span>(w<span class="sc">^</span><span class="dv">2</span> <span class="sc">&lt;=</span> c95)) }</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>s1 <span class="ot">&lt;-</span> <span class="fu">couv</span>(<span class="dv">1</span>); s2 <span class="ot">&lt;-</span> <span class="fu">couv</span>(<span class="dv">2</span>); s3 <span class="ot">&lt;-</span> <span class="fu">couv</span>(<span class="dv">3</span>); s5 <span class="ot">&lt;-</span> <span class="fu">couv</span>(<span class="dv">5</span>); s10 <span class="ot">&lt;-</span> <span class="fu">couv</span>(<span class="dv">10</span>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>nom <span class="ot">&lt;-</span> <span class="cf">function</span>(v, p) <span class="fu">setNames</span>(v, <span class="fu">paste0</span>(p, <span class="st">"_"</span>, <span class="fu">names</span>(v)))</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">nom</span>(long, <span class="st">"long"</span>), <span class="fu">nom</span>(court, <span class="st">"court"</span>), <span class="fu">nom</span>(vagues, <span class="st">"vagues"</span>), <span class="fu">nom</span>(vent, <span class="st">"vent"</span>),</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>         <span class="at">mco =</span> <span class="fu">sum</span>(xr <span class="sc">*</span> yr) <span class="sc">/</span> <span class="fu">sum</span>(xr<span class="sc">^</span><span class="dv">2</span>), <span class="at">hasard0 =</span> b0[<span class="dv">1</span>], <span class="at">hasard0_F =</span> b0[<span class="dv">2</span>], <span class="at">hasard10 =</span> b10[<span class="dv">1</span>], <span class="at">hasard10_F =</span> b10[<span class="dv">2</span>], <span class="at">hasard50 =</span> b50[<span class="dv">1</span>], <span class="at">hasard50_F =</span> b50[<span class="dv">2</span>], <span class="at">hasard200 =</span> b200[<span class="dv">1</span>], <span class="at">hasard200_F =</span> b200[<span class="dv">2</span>],</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>         <span class="at">mu1 =</span> s1[<span class="dv">1</span>], <span class="at">mu1_couv =</span> s1[<span class="dv">2</span>], <span class="at">mu2 =</span> s2[<span class="dv">1</span>], <span class="at">mu2_couv =</span> s2[<span class="dv">2</span>], <span class="at">mu3 =</span> s3[<span class="dv">1</span>], <span class="at">mu3_couv =</span> s3[<span class="dv">2</span>], <span class="at">mu5 =</span> s5[<span class="dv">1</span>], <span class="at">mu5_couv =</span> s5[<span class="dv">2</span>], <span class="at">mu10 =</span> s10[<span class="dv">1</span>], <span class="at">mu10_couv =</span> s10[<span class="dv">2</span>], <span class="at">ar_couv =</span> s1[<span class="dv">3</span>])</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-13s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">names</span>(res), res), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie R
+</div>
+<pre class="sortie"><code>long_b        0.1315038255
+long_et       0.05414362319
+long_F        14.13867008
+long_a        0.07453095133
+long_bas      0.02817692313
+long_haut     0.281150248
+court_b       0.2931745698
+court_et      0.1862458081
+court_F       2.428963586
+court_a       -0.008600935231
+court_bas     0.05110860987
+court_haut    -0.6534319381
+vagues_b      -0.8506706331
+vagues_et     0.4239658748
+vagues_F      33.30087452
+vagues_a      0.01021196984
+vagues_bas    -1.772768178
+vagues_haut   -0.00419856999
+vent_b        -1.702293498
+vent_et       1.154149958
+vent_F        5.985498089
+vent_a        0.000175303851
+vent_bas      -7.077791279
+vent_haut     0.9551836346
+mco           0.0746932593
+hasard0       0.1315038255
+hasard0_F     13.25578533
+hasard10      0.09957251921
+hasard10_F    1.982578755
+hasard50      0.07286498561
+hasard50_F    1.214915841
+hasard200     0.08427759778
+hasard200_F   0.8841177164
+mu1           0.2966124564
+mu1_couv      0.84065
+mu2           0.02824470866
+mu2_couv      0.898
+mu3           0.002100234808
+mu3_couv      0.91965
+mu5           0.0004968411035
+mu5_couv      0.9402
+mu10          0.0002439625725
+mu10_couv     0.95215
+ar_couv       0.95305</code></pre>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Python : faibles.py
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Instruments faibles, équations (4.2) à (4.10), NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/etudes.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> y, x, ex <span class="op">=</span> np.log(d[<span class="st">"salaire"</span>]), d[<span class="st">"etudes"</span>], d[<span class="st">"experience"</span>] <span class="op">/</span> <span class="dv">10</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> np.column_stack([ex, ex<span class="op">**</span><span class="dv">2</span>, d[<span class="st">"noir"</span>], d[<span class="st">"sud"</span>], d[<span class="st">"ville"</span>], d[<span class="st">"ville66"</span>], <span class="op">*</span>[d[<span class="st">"region66"</span>] <span class="op">==</span> r <span class="cf">for</span> r <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">10</span>)]])</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/poisson.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> c95 <span class="op">=</span> <span class="fl">1.959963984540054</span><span class="op">**</span><span class="dv">2</span><span class="op">;</span> rien <span class="op">=</span> <span class="kw">lambda</span> v: np.empty((<span class="bu">len</span>(v), <span class="dv">0</span>))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> reste(v, W):</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    W <span class="op">=</span> np.column_stack([np.ones(<span class="bu">len</span>(v)), W])<span class="op">;</span> <span class="cf">return</span> v <span class="op">-</span> W <span class="op">@</span> np.linalg.solve(W.T <span class="op">@</span> W, W.T <span class="op">@</span> v)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> un(y, x, z, W<span class="op">=</span><span class="va">None</span>):                                       <span class="co"># un instrument : F robuste (4.2), intervalles (4.8) et (4.10)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    W <span class="op">=</span> rien(y) <span class="cf">if</span> W <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> W<span class="op">;</span> n, k <span class="op">=</span> <span class="bu">len</span>(y), <span class="dv">2</span> <span class="op">+</span> W.shape[<span class="dv">1</span>]<span class="op">;</span> z, x, y <span class="op">=</span> reste(z, W), reste(x, W), reste(y, W)<span class="op">;</span> zz <span class="op">=</span> z <span class="op">@</span> z</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    pi, r, g <span class="op">=</span> z <span class="op">@</span> x <span class="op">/</span> zz, z <span class="op">@</span> y <span class="op">/</span> zz, n <span class="op">/</span> (n <span class="op">-</span> k) <span class="op">/</span> zz<span class="op">**</span><span class="dv">2</span><span class="op">;</span> e, f <span class="op">=</span> x <span class="op">-</span> pi <span class="op">*</span> z, y <span class="op">-</span> r <span class="op">*</span> z</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    Vp, Vr, C <span class="op">=</span> g <span class="op">*</span> (z<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> e<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(), g <span class="op">*</span> (z<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> f<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(), g <span class="op">*</span> (z<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> e <span class="op">*</span> f).<span class="bu">sum</span>()<span class="op">;</span> b <span class="op">=</span> r <span class="op">/</span> pi</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    et <span class="op">=</span> np.sqrt(Vr <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> b <span class="op">*</span> C <span class="op">+</span> b<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> Vp) <span class="op">/</span> <span class="bu">abs</span>(pi)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    a2, a1, a0 <span class="op">=</span> pi<span class="op">**</span><span class="dv">2</span> <span class="op">-</span> c95 <span class="op">*</span> Vp, r <span class="op">*</span> pi <span class="op">-</span> c95 <span class="op">*</span> C, r<span class="op">**</span><span class="dv">2</span> <span class="op">-</span> c95 <span class="op">*</span> Vr<span class="op">;</span> D <span class="op">=</span> a1<span class="op">**</span><span class="dv">2</span> <span class="op">-</span> a2 <span class="op">*</span> a0                      <span class="co"># (4.9)</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"b"</span>: b, <span class="st">"et"</span>: et, <span class="st">"F"</span>: pi<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> Vp, <span class="st">"a"</span>: a2, <span class="st">"bas"</span>: (a1 <span class="op">-</span> np.sqrt(D)) <span class="op">/</span> a2, <span class="st">"haut"</span>: (a1 <span class="op">+</span> np.sqrt(D)) <span class="op">/</span> a2}</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>q, p <span class="op">=</span> np.log(m[<span class="st">"quantite"</span>]), np.log(m[<span class="st">"prix"</span>])</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>tableaux <span class="op">=</span> {<span class="st">"long"</span>: un(y, x, d[<span class="st">"universite"</span>], W), <span class="st">"court"</span>: un(y, x, d[<span class="st">"cycle_court"</span>], W), <span class="st">"vagues"</span>: un(q, p, m[<span class="st">"vagues"</span>]), <span class="st">"vent"</span>: un(q, p, m[<span class="st">"vent"</span>])}</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="dv">20261224</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> u():</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="kw">global</span> h</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> (h <span class="op">*</span> <span class="dv">1664525</span> <span class="op">+</span> <span class="dv">1013904223</span>) <span class="op">%</span> <span class="dv">4294967296</span><span class="op">;</span> <span class="cf">return</span> (h <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="dv">4294967296</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Des instruments inventés : 200 colonnes de hasard ajoutées à la proximité d'une université</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="bu">len</span>(y)<span class="op">;</span> H <span class="op">=</span> np.array([[u() <span class="op">-</span> <span class="fl">0.5</span> <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n)] <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">200</span>)]).T</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>Zr <span class="op">=</span> reste(np.column_stack([d[<span class="st">"universite"</span>], H]), W)<span class="op">;</span> xr, yr <span class="op">=</span> reste(x, W), reste(y, W)</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> beaucoup(l):</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> Zr[:, :<span class="dv">1</span> <span class="op">+</span> l]<span class="op">;</span> xh <span class="op">=</span> Z <span class="op">@</span> np.linalg.solve(Z.T <span class="op">@</span> Z, Z.T <span class="op">@</span> xr)<span class="op">;</span> k <span class="op">=</span> Z.shape[<span class="dv">1</span>]</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> xh <span class="op">@</span> yr <span class="op">/</span> (xh <span class="op">@</span> xr), (xh <span class="op">@</span> xh <span class="op">/</span> k) <span class="op">/</span> (((xr <span class="op">-</span> xh)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>() <span class="op">/</span> (n <span class="op">-</span> <span class="dv">15</span> <span class="op">-</span> k))</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>hasard <span class="op">=</span> {l: beaucoup(l) <span class="cf">for</span> l <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">50</span>, <span class="dv">200</span>)}</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Couverture des intervalles à 95 %, 20 000 tirages de la loi limite (4.5), corrélation 0,9</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> z():</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> u()<span class="op">;</span> <span class="cf">return</span> np.sqrt(<span class="op">-</span><span class="dv">2</span> <span class="op">*</span> np.log(a)) <span class="op">*</span> np.cos(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> u())</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>T <span class="op">=</span> np.array([[z(), z()] <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">20000</span>)])</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> couv(mu, rho<span class="op">=</span><span class="fl">0.9</span>):</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> T[:, <span class="dv">0</span>]<span class="op">;</span> w <span class="op">=</span> rho <span class="op">*</span> v <span class="op">+</span> np.sqrt(<span class="dv">1</span> <span class="op">-</span> rho<span class="op">**</span><span class="dv">2</span>) <span class="op">*</span> T[:, <span class="dv">1</span>]<span class="op">;</span> dl <span class="op">=</span> w <span class="op">/</span> (mu <span class="op">+</span> v)</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.median(dl), (<span class="bu">abs</span>(dl <span class="op">*</span> (mu <span class="op">+</span> v)) <span class="op">&lt;=</span> np.sqrt(c95 <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> rho <span class="op">*</span> dl <span class="op">+</span> dl<span class="op">**</span><span class="dv">2</span>))).mean(), (w<span class="op">**</span><span class="dv">2</span> <span class="op">&lt;=</span> c95).mean()</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> {<span class="ss">f"</span><span class="sc">{</span>t<span class="sc">}</span><span class="ss">_</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">"</span>: v <span class="cf">for</span> t, l <span class="kw">in</span> tableaux.items() <span class="cf">for</span> c, v <span class="kw">in</span> l.items()}<span class="op">;</span> res[<span class="st">"mco"</span>] <span class="op">=</span> xr <span class="op">@</span> yr <span class="op">/</span> (xr <span class="op">@</span> xr)</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> l, (b, F) <span class="kw">in</span> hasard.items():</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>    res[<span class="ss">f"hasard</span><span class="sc">{</span>l<span class="sc">}</span><span class="ss">"</span>], res[<span class="ss">f"hasard</span><span class="sc">{</span>l<span class="sc">}</span><span class="ss">_F"</span>] <span class="op">=</span> b, F</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> mu <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">10</span>):</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    res[<span class="ss">f"mu</span><span class="sc">{</span>mu<span class="sc">}</span><span class="ss">"</span>], res[<span class="ss">f"mu</span><span class="sc">{</span>mu<span class="sc">}</span><span class="ss">_couv"</span>], ar <span class="op">=</span> couv(mu)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>res[<span class="st">"ar_couv"</span>] <span class="op">=</span> ar</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, val <span class="kw">in</span> res.items():</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:&lt;13}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Python
+</div>
+<pre class="sortie"><code>long_b        0.1315038255
+long_et       0.05414362319
+long_F        14.13867008
+long_a        0.07453095133
+long_bas      0.02817692313
+long_haut     0.281150248
+court_b       0.2931745698
+court_et      0.1862458081
+court_F       2.428963586
+court_a       -0.008600935231
+court_bas     0.05110860987
+court_haut    -0.6534319381
+vagues_b      -0.8506706331
+vagues_et     0.4239658748
+vagues_F      33.30087452
+vagues_a      0.01021196984
+vagues_bas    -1.772768178
+vagues_haut   -0.00419856999
+vent_b        -1.702293498
+vent_et       1.154149958
+vent_F        5.985498089
+vent_a        0.000175303851
+vent_bas      -7.077791279
+vent_haut     0.9551836346
+mco           0.0746932593
+hasard0       0.1315038255
+hasard0_F     13.25578533
+hasard10      0.09957251921
+hasard10_F    1.982578755
+hasard50      0.07286498561
+hasard50_F    1.214915841
+hasard200     0.08427759778
+hasard200_F   0.8841177164
+mu1           0.2966124564
+mu1_couv      0.84065
+mu2           0.02824470866
+mu2_couv      0.898
+mu3           0.002100234808
+mu3_couv      0.91965
+mu5           0.0004968411035
+mu5_couv      0.9402
+mu10          0.0002439625725
+mu10_couv     0.95215
+ar_couv       0.95305</code></pre>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<div class="etiquette">
+Julia : faibles.jl
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Instruments faibles, équations (4.2) à (4.10), bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">Statistics</span>, <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/etudes.csv"</span>, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>)[<span class="fl">1</span>]; m <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/poisson.csv"</span>, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>)[<span class="fl">1</span>]</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>y, x, ex <span class="op">=</span> <span class="fu">log</span>.(d[<span class="op">:</span>, <span class="fl">1</span>]), d[<span class="op">:</span>, <span class="fl">2</span>], d[<span class="op">:</span>, <span class="fl">3</span>] <span class="op">/</span> <span class="fl">10</span>; c95 <span class="op">=</span> <span class="fl">1.959963984540054</span><span class="op">^</span><span class="fl">2</span>; res <span class="op">=</span> <span class="dt">Pair</span>{<span class="dt">String</span>, <span class="dt">Float64</span>}[]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> [ex ex <span class="op">.^</span> <span class="fl">2</span> d[<span class="op">:</span>, <span class="fl">5</span><span class="op">:</span><span class="fl">8</span>] <span class="fu">reduce</span>(hcat, [<span class="fu">Float64</span>.(d[<span class="op">:</span>, <span class="fl">9</span>] <span class="op">.==</span> r) for r <span class="kw">in</span> <span class="fl">2</span><span class="op">:</span><span class="fl">9</span>])]</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">reste</span>(v, W) <span class="op">=</span> (M <span class="op">=</span> [<span class="fu">ones</span>(<span class="fu">size</span>(v, <span class="fl">1</span>)) W]; v <span class="op">-</span> M <span class="op">*</span> ((M<span class="op">'</span>M) <span class="op">\</span> (M<span class="op">'</span>v)))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">un</span>(nom, y, x, z, W <span class="op">=</span> <span class="fu">zeros</span>(<span class="fu">length</span>(y), <span class="fl">0</span>))             <span class="co"># un instrument : F robuste (4.2), intervalles (4.8) et (4.10)</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    n, k <span class="op">=</span> <span class="fu">length</span>(y), <span class="fl">2</span> <span class="op">+</span> <span class="fu">size</span>(W, <span class="fl">2</span>); z, x, y <span class="op">=</span> <span class="fu">reste</span>(z, W), <span class="fu">reste</span>(x, W), <span class="fu">reste</span>(y, W); zz <span class="op">=</span> z<span class="op">'</span>z</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="cn">pi</span>, r, g <span class="op">=</span> z<span class="op">'</span>x <span class="op">/</span> zz, z<span class="op">'</span>y <span class="op">/</span> zz, n <span class="op">/</span> (n <span class="op">-</span> k) <span class="op">/</span> zz<span class="op">^</span><span class="fl">2</span>; <span class="cn">e</span>, f <span class="op">=</span> x <span class="op">-</span> <span class="cn">pi</span> <span class="op">*</span> z, y <span class="op">-</span> r <span class="op">*</span> z</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    Vp, Vr, C <span class="op">=</span> g <span class="op">*</span> <span class="fu">sum</span>(z <span class="op">.^</span> <span class="fl">2</span> <span class="op">.*</span> <span class="cn">e</span> <span class="op">.^</span> <span class="fl">2</span>), g <span class="op">*</span> <span class="fu">sum</span>(z <span class="op">.^</span> <span class="fl">2</span> <span class="op">.*</span> f <span class="op">.^</span> <span class="fl">2</span>), g <span class="op">*</span> <span class="fu">sum</span>(z <span class="op">.^</span> <span class="fl">2</span> <span class="op">.*</span> <span class="cn">e</span> <span class="op">.*</span> f); b <span class="op">=</span> r <span class="op">/</span> <span class="cn">pi</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    et <span class="op">=</span> <span class="fu">sqrt</span>(Vr <span class="op">-</span> <span class="fl">2</span>b <span class="op">*</span> C <span class="op">+</span> b<span class="op">^</span><span class="fl">2</span> <span class="op">*</span> Vp) <span class="op">/</span> <span class="fu">abs</span>(<span class="cn">pi</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    a2, a1, a0 <span class="op">=</span> <span class="cn">pi</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> c95 <span class="op">*</span> Vp, r <span class="op">*</span> <span class="cn">pi</span> <span class="op">-</span> c95 <span class="op">*</span> C, r<span class="op">^</span><span class="fl">2</span> <span class="op">-</span> c95 <span class="op">*</span> Vr; D <span class="op">=</span> a1<span class="op">^</span><span class="fl">2</span> <span class="op">-</span> a2 <span class="op">*</span> a0                         <span class="co"># (4.9)</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">append!</span>(res, [nom <span class="op">*</span> <span class="st">"_b"</span> <span class="op">=&gt;</span> b, nom <span class="op">*</span> <span class="st">"_et"</span> <span class="op">=&gt;</span> et, nom <span class="op">*</span> <span class="st">"_F"</span> <span class="op">=&gt;</span> <span class="cn">pi</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> Vp, nom <span class="op">*</span> <span class="st">"_a"</span> <span class="op">=&gt;</span> a2, nom <span class="op">*</span> <span class="st">"_bas"</span> <span class="op">=&gt;</span> (a1 <span class="op">-</span> <span class="fu">sqrt</span>(D)) <span class="op">/</span> a2, nom <span class="op">*</span> <span class="st">"_haut"</span> <span class="op">=&gt;</span> (a1 <span class="op">+</span> <span class="fu">sqrt</span>(D)) <span class="op">/</span> a2])</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="fu">un</span>(<span class="st">"long"</span>, y, x, d[<span class="op">:</span>, <span class="fl">10</span>], W); <span class="fu">un</span>(<span class="st">"court"</span>, y, x, d[<span class="op">:</span>, <span class="fl">11</span>], W); q, p <span class="op">=</span> <span class="fu">log</span>.(m[<span class="op">:</span>, <span class="fl">3</span>]), <span class="fu">log</span>.(m[<span class="op">:</span>, <span class="fl">2</span>]); <span class="fu">un</span>(<span class="st">"vagues"</span>, q, p, m[<span class="op">:</span>, <span class="fl">8</span>]); <span class="fu">un</span>(<span class="st">"vent"</span>, q, p, m[<span class="op">:</span>, <span class="fl">9</span>])</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>etat <span class="op">=</span> <span class="fu">Ref</span>(<span class="fl">20261224</span>); <span class="fu">u</span>() <span class="op">=</span> (etat[] <span class="op">=</span> <span class="fu">mod</span>(etat[] <span class="op">*</span> <span class="fl">1664525</span> <span class="op">+</span> <span class="fl">1013904223</span>, <span class="fl">4294967296</span>); (etat[] <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="fl">4294967296</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Des instruments inventés : 200 colonnes de hasard ajoutées à la proximité d'une université</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fu">length</span>(y); H <span class="op">=</span> [<span class="fu">u</span>() <span class="op">-</span> <span class="fl">0.5</span> for i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n, j <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">200</span>]; Zr <span class="op">=</span> <span class="fu">reste</span>([d[<span class="op">:</span>, <span class="fl">10</span>] H], W); xr, yr <span class="op">=</span> <span class="fu">reste</span>(x, W), <span class="fu">reste</span>(y, W)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="fu">push!</span>(res, <span class="st">"mco"</span> <span class="op">=&gt;</span> xr<span class="op">'</span>yr <span class="op">/</span> xr<span class="op">'</span>xr)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> l <span class="kw">in</span> (<span class="fl">0</span>, <span class="fl">10</span>, <span class="fl">50</span>, <span class="fl">200</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> Zr[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">1</span><span class="op">+</span>l]; xh <span class="op">=</span> Z <span class="op">*</span> ((Z<span class="op">'</span>Z) <span class="op">\</span> (Z<span class="op">'</span>xr)); k <span class="op">=</span> <span class="fl">1</span> <span class="op">+</span> l</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">append!</span>(res, [<span class="st">"hasard</span><span class="sc">$</span>l<span class="st">"</span> <span class="op">=&gt;</span> xh<span class="op">'</span>yr <span class="op">/</span> xh<span class="op">'</span>xr, <span class="st">"hasard</span><span class="sc">$</span>(l)<span class="st">_F"</span> <span class="op">=&gt;</span> (xh<span class="op">'</span>xh <span class="op">/</span> k) <span class="op">/</span> (<span class="fu">sum</span>((xr <span class="op">-</span> xh) <span class="op">.^</span> <span class="fl">2</span>) <span class="op">/</span> (n <span class="op">-</span> <span class="fl">15</span> <span class="op">-</span> k))])</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Couverture des intervalles à 95 %, 20 000 tirages de la loi limite (4.5), corrélation 0,9</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="fu">z</span>() <span class="op">=</span> (a <span class="op">=</span> <span class="fu">u</span>(); <span class="fu">sqrt</span>(<span class="op">-</span><span class="fl">2</span> <span class="op">*</span> <span class="fu">log</span>(a)) <span class="op">*</span> <span class="fu">cos</span>(<span class="fl">2</span> <span class="op">*</span> <span class="cn">pi</span> <span class="op">*</span> <span class="fu">u</span>()))</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>T <span class="op">=</span> <span class="fu">zeros</span>(<span class="fl">20000</span>, <span class="fl">2</span>); <span class="cf">for</span> i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">20000</span>; T[i, <span class="fl">1</span>] <span class="op">=</span> <span class="fu">z</span>(); T[i, <span class="fl">2</span>] <span class="op">=</span> <span class="fu">z</span>(); <span class="cf">end</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> T[<span class="op">:</span>, <span class="fl">1</span>]; w <span class="op">=</span> <span class="fl">0.9</span> <span class="op">*</span> v <span class="op">+</span> <span class="fu">sqrt</span>(<span class="fl">1</span> <span class="op">-</span> <span class="fl">0.9</span><span class="op">^</span><span class="fl">2</span>) <span class="op">*</span> T[<span class="op">:</span>, <span class="fl">2</span>]</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> mu <span class="kw">in</span> (<span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">10</span>)</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    dl <span class="op">=</span> w <span class="op">./</span> (mu <span class="op">.+</span> v)</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">append!</span>(res, [<span class="st">"mu</span><span class="sc">$</span>mu<span class="st">"</span> <span class="op">=&gt;</span> <span class="fu">median</span>(dl), <span class="st">"mu</span><span class="sc">$</span>(mu)<span class="st">_couv"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(<span class="fu">abs</span>.(dl <span class="op">.*</span> (mu <span class="op">.+</span> v)) <span class="op">.&lt;=</span> <span class="fu">sqrt</span>.(c95 <span class="op">*</span> (<span class="fl">1</span> <span class="op">.-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fl">0.9</span> <span class="op">*</span> dl <span class="op">+</span> dl <span class="op">.^</span> <span class="fl">2</span>)))])</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="fu">push!</span>(res, <span class="st">"ar_couv"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(w <span class="op">.^</span> <span class="fl">2</span> <span class="op">.&lt;=</span> c95))</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, val) <span class="kw">in</span> res</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@printf</span>(<span class="st">"%-13s %.10g</span><span class="sc">\n</span><span class="st">"</span>, nom, val)</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="etiquette etq-sortie">
+Sortie Julia
+</div>
+<pre class="sortie"><code>long_b        0.1315038255
+long_et       0.05414362319
+long_F        14.13867008
+long_a        0.07453095133
+long_bas      0.02817692313
+long_haut     0.281150248
+court_b       0.2931745698
+court_et      0.1862458081
+court_F       2.428963586
+court_a       -0.008600935231
+court_bas     0.05110860987
+court_haut    -0.6534319381
+vagues_b      -0.8506706331
+vagues_et     0.4239658748
+vagues_F      33.30087452
+vagues_a      0.01021196984
+vagues_bas    -1.772768178
+vagues_haut   -0.00419856999
+vent_b        -1.702293498
+vent_et       1.154149958
+vent_F        5.985498089
+vent_a        0.000175303851
+vent_bas      -7.077791279
+vent_haut     0.9551836346
+mco           0.0746932593
+hasard0       0.1315038255
+hasard0_F     13.25578533
+hasard10      0.09957251921
+hasard10_F    1.982578755
+hasard50      0.07286498561
+hasard50_F    1.214915841
+hasard200     0.08427759778
+hasard200_F   0.8841177164
+mu1           0.2966124564
+mu1_couv      0.84065
+mu2           0.02824470866
+mu2_couv      0.898
+mu3           0.002100234808
+mu3_couv      0.91965
+mu5           0.0004968411035
+mu5_couv      0.9402
+mu10          0.0002439625725
+mu10_couv     0.95215
+ar_couv       0.95305</code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-04-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-interpretation">L’interprétation économique</h2>
+<section id="quatre-instruments-deux-intervalles" class="level3">
+<h3 class="anchored" data-anchor-id="quatre-instruments-deux-intervalles">Quatre instruments, deux intervalles</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Force de l’instrument et intervalles à 95&nbsp;%</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 12%">
+<col style="width: 14%">
+<col style="width: 21%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Effet étudié, instrument</th>
+<th style="text-align: right;"><span class="math inline">\(F\)</span> robuste</th>
+<th style="text-align: right;">Estimation</th>
+<th style="text-align: center;">Intervalle habituel</th>
+<th style="text-align: center;">Anderson et Rubin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">études, université proche</td>
+<td style="text-align: right;">14,1</td>
+<td style="text-align: right;">0,132</td>
+<td style="text-align: center;"><span class="math inline">\([0{,}025\ ;\ 0{,}238]\)</span></td>
+<td style="text-align: center;"><span class="math inline">\([0{,}028\ ;\ 0{,}281]\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">études, cycle court proche</td>
+<td style="text-align: right;">2,4</td>
+<td style="text-align: right;">0,293</td>
+<td style="text-align: center;"><span class="math inline">\([-0{,}07\ ;\ 0{,}66]\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(b \leq -0{,}65\)</span> ou <span class="math inline">\(b \geq 0{,}05\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">poisson, vagues</td>
+<td style="text-align: right;">33,3</td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}85\)</span></td>
+<td style="text-align: center;"><span class="math inline">\([-1{,}68\ ;\ -0{,}02]\)</span></td>
+<td style="text-align: center;"><span class="math inline">\([-1{,}77\ ;\ -0{,}004]\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">poisson, vent</td>
+<td style="text-align: right;">6,0</td>
+<td style="text-align: right;"><span class="math inline">\(-1{,}70\)</span></td>
+<td style="text-align: center;"><span class="math inline">\([-3{,}96\ ;\ 0{,}56]\)</span></td>
+<td style="text-align: center;"><span class="math inline">\([-7{,}08\ ;\ 0{,}96]\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>L’université proche tient.</strong> L’intervalle robuste exclut zéro. Il va un peu plus haut que l’autre&nbsp;: l’incertitude est surtout du côté des grands rendements.</li>
+<li><strong>Le cycle court est trop faible.</strong> L’intervalle habituel paraît raisonnable. Le robuste dit la vérité&nbsp;: la taille de l’effet est inconnue. C’est le cas 3 du calcul à la main.</li>
+<li><strong>Les vagues sont un instrument fort.</strong> Les deux intervalles sont presque les mêmes. Avec un instrument fort, l’intervalle robuste ne coûte presque rien.</li>
+<li><strong>Le vent hésite.</strong> L’intervalle robuste est presque deux fois plus large.</li>
+</ul>
+<div id="fig-faibles" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, trois courbes de couverture de l'intervalle habituel, pour des corrélations de 0,5, 0,9 et 0,99 : avec une forte corrélation, la couverture part de moins de 60 pour cent et remonte lentement vers 95 pour cent. Une droite horizontale à 95 pour cent représente Anderson et Rubin. À droite, quatre intervalles ; le dernier sort du cadre en haut et en bas.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-faibles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/faibles.svg" class="img-fluid figure-img" style="width:100.0%" alt="À gauche, trois courbes de couverture de l'intervalle habituel, pour des corrélations de 0,5, 0,9 et 0,99 : avec une forte corrélation, la couverture part de moins de 60 pour cent et remonte lentement vers 95 pour cent. Une droite horizontale à 95 pour cent représente Anderson et Rubin. À droite, quatre intervalles ; le dernier sort du cadre en haut et en bas.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-faibles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: À gauche&nbsp;: part des intervalles à 95&nbsp;% qui contiennent le vrai effet, selon la valeur moyenne de F ; seul l’intervalle d’Anderson et Rubin tient toujours sa promesse. À droite&nbsp;: rendement d’une année d’études avec deux instruments ; pour le second, l’intervalle robuste est fait de deux morceaux infinis.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="lintervalle-habituel-tient-il-sa-promesse" class="level3">
+<h3 class="anchored" data-anchor-id="lintervalle-habituel-tient-il-sa-promesse">L’intervalle habituel tient-il sa promesse ?</h3>
+<p>Un intervalle à 95&nbsp;% devrait contenir le vrai effet 95 fois sur 100. Voici ce qui se passe quand les erreurs sont très liées (<span class="math inline">\(\rho = 0{,}9\)</span>).</p>
+<div class="defile"><table class="caption-top table">
+<caption>Part des intervalles qui contiennent le vrai effet, 20&nbsp;000 tirages</caption>
+<colgroup>
+<col style="width: 35%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Valeur moyenne de <span class="math inline">\(F\)</span></th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">26</th>
+<th style="text-align: right;">101</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">intervalle habituel</td>
+<td style="text-align: right;">84,1&nbsp;%</td>
+<td style="text-align: right;">89,8&nbsp;%</td>
+<td style="text-align: right;">92,0&nbsp;%</td>
+<td style="text-align: right;">94,0&nbsp;%</td>
+<td style="text-align: right;">95,2&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Anderson et Rubin</td>
+<td style="text-align: right;">95,3&nbsp;%</td>
+<td style="text-align: right;">95,3&nbsp;%</td>
+<td style="text-align: right;">95,3&nbsp;%</td>
+<td style="text-align: right;">95,3&nbsp;%</td>
+<td style="text-align: right;">95,3&nbsp;%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Avec un <span class="math inline">\(F\)</span> de 10, l’intervalle habituel se trompe 8 fois sur 100 au lieu de 5. Ce n’est pas un désastre, mais la promesse n’est pas tenue. Quand <span class="math inline">\(\rho\)</span> est encore plus grand, c’est pire. Quand il vaut 0,5, au contraire, la promesse est tenue (figure de gauche). Mais on ne connaît pas <span class="math inline">\(\rho\)</span> d’avance. <span class="citation" data-cites="lee2022">Lee et al. (<a href="#ref-lee2022" role="doc-biblioref">2022</a>)</span> calculent que, pour que la règle «&nbsp;<span class="math inline">\(t\)</span> supérieur à 1,96&nbsp;» soit exacte dans <strong>tous</strong> les cas, il faut un <span class="math inline">\(F\)</span> de <strong>104,7</strong>. La vieille règle de 10 protège surtout contre le biais. Elle ne suffit pas pour les intervalles.</p>
+</section>
+<section id="les-instruments-inventés" class="level3">
+<h3 class="anchored" data-anchor-id="les-instruments-inventés">Les instruments inventés</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Le même modèle, avec des instruments inutiles</caption>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 26%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Instruments</th>
+<th style="text-align: right;">Rendement estimé</th>
+<th style="text-align: right;"><span class="math inline">\(F\)</span> classique</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">université proche</td>
+<td style="text-align: right;">0,132</td>
+<td style="text-align: right;">13,3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">et 10 variables au hasard</td>
+<td style="text-align: right;">0,100</td>
+<td style="text-align: right;">2,0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">et 50 variables au hasard</td>
+<td style="text-align: right;">0,073</td>
+<td style="text-align: right;">1,2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">et 200 variables au hasard</td>
+<td style="text-align: right;">0,084</td>
+<td style="text-align: right;">0,9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><em>moindres carrés ordinaires</em></td>
+<td style="text-align: right;"><em>0,075</em></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table></div>
+<p>C’est la formule (4.4) en action. Le bon instrument est toujours là, mais il est noyé. <strong>Mieux vaut un instrument solide que vingt instruments douteux.</strong></p>
+</section>
+<section id="que-faire-en-pratique" class="level3">
+<h3 class="anchored" data-anchor-id="que-faire-en-pratique">Que faire en pratique ?</h3>
+<ol type="1">
+<li><strong>Publier la première étape et son <span class="math inline">\(F\)</span> robuste.</strong> Avec un seul instrument, c’est le carré du <span class="math inline">\(t\)</span> robuste. Avec plusieurs, <span class="citation" data-cites="montielolea2013">Montiel Olea &amp; Pflueger (<a href="#ref-montielolea2013" role="doc-biblioref">2013</a>)</span> proposent une version corrigée.</li>
+<li><strong>Donner l’intervalle d’Anderson et Rubin.</strong> Avec un seul instrument, il est juste dans tous les cas, et ne coûte presque rien si l’instrument est fort. C’est aussi le conseil d’<span class="citation" data-cites="andrews2019">Andrews et al. (<a href="#ref-andrews2019" role="doc-biblioref">2019</a>)</span>.</li>
+<li><strong>Publier la forme réduite.</strong> Si l’instrument n’a pas d’effet visible sur <span class="math inline">\(y\)</span>, aucun calcul n’en créera un.</li>
+<li><strong>Garder peu d’instruments</strong>, et choisis par un raisonnement économique.</li>
+<li><strong>Ne pas trier les études selon <span class="math inline">\(F\)</span>.</strong> Essayer dix instruments et garder celui dont le <span class="math inline">\(F\)</span> dépasse 10, c’est retomber dans les pièges du chapitre 8 de D-DIA.</li>
+</ol>
+</section>
+</section>
+<section id="sec-04-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-limites">Les limites</h2>
+<ol type="1">
+<li><strong>Un instrument fort peut être mauvais.</strong> Le <span class="math inline">\(F\)</span> mesure la pertinence. Il ne dit rien de l’exclusion.</li>
+<li><strong>La formule du biais est une approximation.</strong> Avec un seul instrument, l’espérance de <span class="math inline">\(\hat\beta\)</span> n’existe même pas ; c’est la médiane qui a un sens.</li>
+<li><strong>Un <span class="math inline">\(F\)</span> classique peut tromper</strong> quand la variance change ou quand les observations forment des grappes. Il faut un <span class="math inline">\(F\)</span> robuste.</li>
+<li><strong>L’intervalle robuste peut être infini.</strong> Ce n’est pas un défaut du calcul. C’est le résultat.</li>
+<li><strong>D’autres estimateurs existent.</strong> Le maximum de vraisemblance à information limitée (LIML) résiste mieux que les doubles moindres carrés quand les instruments sont nombreux. Il n’est pas traité ici.</li>
+</ol>
+</section>
+<section id="sec-04-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-exercices">Exercices</h2>
+<div id="exr-force" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application&nbsp;: la force)</strong></span> Un instrument a un effet de 0,30 sur <span class="math inline">\(x\)</span>, avec un écart-type robuste de 0,10. Calculer <span class="math inline">\(F\)</span>. L’intervalle d’Anderson et Rubin sera-t-il borné ? Peut-on se fier à l’intervalle habituel ?</p>
+</div>
+<div id="exr-biais" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application&nbsp;: ajouter des instruments)</strong></span> Cinq instruments ont une force totale <span class="math inline">\(\mu^2 = 20\)</span>. Quelle part du biais des moindres carrés reste-t-il, d’après (4.4) ? On ajoute quinze instruments sans effet. Même question.</p>
+</div>
+<div id="exr-arun" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: un intervalle à la main)</strong></span> On a <span class="math inline">\(\hat\pi = 0{,}4\)</span> et <span class="math inline">\(\hat r = 0{,}8\)</span>, d’écarts-types 0,1 et 0,4, et <span class="math inline">\(\hat C = 0\)</span>. Avec <span class="math inline">\(c = 4\)</span>, calculer l’intervalle habituel et celui d’Anderson et Rubin. L’effet est-il différent de zéro ?</p>
+</div>
+<div id="exr-zero" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé&nbsp;: tester zéro)</strong></span> Montrer que l’ensemble d’Anderson et Rubin contient zéro si et seulement si le <span class="math inline">\(t\)</span> de la forme réduite, <span class="math inline">\(\hat r/\sqrt{\hat V_r}\)</span>, est inférieur à 1,96 en valeur absolue. Que faut-il en conclure ?</p>
+</div>
+<div id="exr-cauchy" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: plus de données)</strong></span> On suppose <span class="math inline">\(\pi = 0\)</span>, <span class="math inline">\(\rho = 0{,}5\)</span> et <span class="math inline">\(\sigma_u = \sigma_v\)</span>. Vers quelle valeur la médiane de <span class="math inline">\(\hat\beta - \beta\)</span> tend-elle quand <span class="math inline">\(n\)</span> passe de 100 à un million ? Et si <span class="math inline">\(\pi\)</span> est petit, mais pas nul ?</p>
+</div>
+</section>
+<section id="sec-04-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-corriges">Corrigés</h2>
+<p><strong><a href="#exr-force" class="quarto-xref">Exercice&nbsp;1</a>.</strong> <span class="math inline">\(F = 3^2 = 9\)</span>. Comme <span class="math inline">\(9 &gt; 3{,}84\)</span>, l’intervalle robuste est borné. L’intervalle habituel n’est pas fiable&nbsp;: d’après le tableau, il peut se tromper plus de 8 fois sur 100. On publie l’intervalle robuste.</p>
+<p><strong><a href="#exr-biais" class="quarto-xref">Exercice&nbsp;2</a>.</strong> <span class="math inline">\(\mathbb E(F) \approx 1 + 20/5 = 5\)</span>&nbsp;: il reste environ <span class="math inline">\(1/5 = 20\)</span>&nbsp;% du biais. Avec vingt instruments, <span class="math inline">\(\mathbb E(F) \approx 1 + 20/20 = 2\)</span>&nbsp;: il reste 50&nbsp;% du biais. L’information n’a pas changé, mais elle est diluée.</p>
+<p><strong><a href="#exr-arun" class="quarto-xref">Exercice&nbsp;3</a>.</strong> <span class="math inline">\(\hat\beta = 2\)</span>. Écart-type&nbsp;: <span class="math inline">\(\sqrt{0{,}16 + 4 \times 0{,}01}/0{,}4 = 1{,}12\)</span>. Intervalle habituel&nbsp;: <span class="math inline">\([-0{,}24\ ;\ 4{,}24]\)</span>. Pour le robuste, <span class="math inline">\(A = 0{,}16 - 0{,}04 = 0{,}12\)</span>, <span class="math inline">\(B = 0{,}32\)</span> et <span class="math inline">\(D = 0{,}64 - 0{,}64 = 0\)</span>. Les racines sont <span class="math inline">\(0\)</span> et <span class="math inline">\(0{,}64/0{,}12 = 5{,}33\)</span>, soit <span class="math inline">\([0\ ;\ 5{,}33]\)</span>. Zéro est juste à la limite, ce qui est normal&nbsp;: le <span class="math inline">\(t\)</span> de la forme réduite vaut exactement 2.</p>
+<p><strong><a href="#exr-zero" class="quarto-xref">Exercice&nbsp;4</a>.</strong> En <span class="math inline">\(b = 0\)</span>, (4.6) donne <span class="math inline">\(AR(0) = \hat r^2/\hat V_r\)</span>, le carré du <span class="math inline">\(t\)</span> de la forme réduite. Il est inférieur à <span class="math inline">\(c = 1{,}96^2\)</span> si et seulement si <span class="math inline">\(|t| &lt; 1{,}96\)</span>. Pour savoir si <span class="math inline">\(x\)</span> a un effet sur <span class="math inline">\(y\)</span>, il suffit donc de regarder si <strong>l’instrument</strong> a un effet sur <span class="math inline">\(y\)</span>. La force de la première étape n’entre pas dans ce test.</p>
+<p><strong><a href="#exr-cauchy" class="quarto-xref">Exercice&nbsp;5</a>.</strong> D’après la proposition sur l’instrument sans effet, la médiane est <span class="math inline">\(0{,}5\)</span> pour tout <span class="math inline">\(n\)</span>&nbsp;: les données supplémentaires ne servent à rien. Si <span class="math inline">\(\pi\)</span> n’est pas nul, <span class="math inline">\(\mu^2 = \pi^2z'z/\sigma_v^2\)</span> grandit avec <span class="math inline">\(n\)</span>, et l’estimateur finit par viser juste. Mais si <span class="math inline">\(\pi\)</span> est très petit, il faut un échantillon immense.</p>
+</section>
+<section id="sec-04-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir</caption>
+<colgroup>
+<col style="width: 22%">
+<col style="width: 40%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Force</td>
+<td style="text-align: left;"><span class="math inline">\(F = t^2\)</span> de la première étape</td>
+<td style="text-align: left;">robuste, et publié</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Biais</td>
+<td style="text-align: left;">part de <span class="math inline">\(1/F\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(F\)</span> de 10&nbsp;: un dixième</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Loi</td>
+<td style="text-align: left;"><span class="math inline">\(\xi_u/(\mu + \xi_v)\)</span></td>
+<td style="text-align: left;">pas normale si <span class="math inline">\(\mu\)</span> est petit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Test robuste</td>
+<td style="text-align: left;"><span class="math inline">\(z\)</span> sans effet sur <span class="math inline">\(y - bx\)</span></td>
+<td style="text-align: left;">juste pour tout <span class="math inline">\(\pi\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Borné ou non</td>
+<td style="text-align: left;"><span class="math inline">\(F\)</span> comparé à 3,84</td>
+<td style="text-align: left;">un intervalle infini est honnête</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Nombre</td>
+<td style="text-align: left;"><span class="math inline">\(\mu^2\)</span> partagée par <span class="math inline">\(\ell\)</span></td>
+<td style="text-align: left;">peu d’instruments, mais bons</td>
+</tr>
+</tbody>
+</table></div>
+<p>On sait mesurer la force d’un instrument. Peut-on aussi tester son <strong>honnêteté</strong> ? En partie, quand on en a plusieurs. C’est l’objet du chapitre 5.</p>
+</section>
+<section id="sec-04-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Un instrument a un effet de 0,2 sur <span class="math inline">\(x\)</span>, avec un écart-type de 0,1. Que vaut <span class="math inline">\(F\)</span>&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>2</span></label><label><input type="radio" name="quiz-1" value="2"> <span>4</span></label><label><input type="radio" name="quiz-1" value="3"> <span>20</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>2. On ajoute vingt instruments sans aucun effet. Que se passe-t-il&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Le biais diminue</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Rien, ils sont inutiles</span></label><label><input type="radio" name="quiz-2" value="3"> <span><span class="math inline">\(F\)</span> baisse et l'estimation revient vers les moindres carrés</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>3. Pourquoi l'intervalle d'Anderson et Rubin reste-t-il juste avec un instrument faible&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Le test ne dépend pas de <span class="math inline">\(\pi\)</span> quand <span class="math inline">\(b\)</span> est la vraie valeur</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Il est toujours plus large</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Il utilise plus de données</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Un intervalle robuste couvre toute la droite. Que faut-il conclure&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Le calcul est faux</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Les données ne permettent pas de mesurer l'effet</span></label><label><input type="radio" name="quiz-4" value="3"> <span>L'effet est nul</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>4.</strong> <span class="pourquoi"><span class="math inline">\(F\)</span> est le carré du <span class="math inline">\(t\)</span>&nbsp;: <span class="math inline">\((0{,}2/0{,}1)^2 = 4\)</span>.</span></li><li><strong><span class="math inline">\(F\)</span> baisse et l'estimation revient vers les moindres carrés.</strong> <span class="pourquoi">La force <span class="math inline">\(\mu^2\)</span> ne change pas, mais elle est partagée entre plus d'instruments.</span></li><li><strong>Le test ne dépend pas de <span class="math inline">\(\pi\)</span> quand <span class="math inline">\(b\)</span> est la vraie valeur.</strong> <span class="pourquoi">Si <span class="math inline">\(b = \beta\)</span>, alors <span class="math inline">\(y - bx = u\)</span> et l'instrument n'a aucun effet, quel que soit <span class="math inline">\(\pi\)</span>.</span></li><li><strong>Les données ne permettent pas de mesurer l'effet.</strong> <span class="pourquoi">C'est une réponse honnête&nbsp;: l'instrument n'apporte pas assez d'information.</span></li></ol></details></form>
+</section>
+<section id="sec-04-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-04-figure">À manipuler</h2>
+<section id="quand-linstrument-est-faible" class="level3">
+<h3 class="anchored" data-anchor-id="quand-linstrument-est-faible">Quand l’instrument est faible</h3>
+<figure class="demo figure" id="demo-faible" data-demo="faible"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Cinq mille études imaginaires, toutes sur le même effet, qui vaut 1 : c'est le trait rouge. Le trait gris marque la réponse visée par les moindres carrés quand l'instrument est inutile. Approchez F de 1, puis augmentez-le.</figcaption></figure>
+</section>
+<section id="lintervalle-robuste-de-votre-étude" class="level3">
+<h3 class="anchored" data-anchor-id="lintervalle-robuste-de-votre-étude">L’intervalle robuste de votre étude</h3>
+<figure class="demo figure" id="demo-robuste" data-demo="robuste"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Pour une étude avec un seul instrument, recopiez cinq nombres du tableau publié, avec au moins trois chiffres significatifs. Au départ, le rendement des études avec la proximité d'une université. La courbe donne la statistique de chaque valeur testée ; les valeurs sous la limite rouge sont acceptées, et la bande épaisse les montre sur l'axe.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+</section>
+<section id="citer-ce-chapitre" class="level2">
+<h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
+<div class="citer"><p>Kebieche, H. (2026). Instruments faibles et inférence robuste. Dans <cite>Endogénéité et variables instrumentales</cite> (D-END, chapitre 4, version 0.4.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-end/04-instruments-faibles.html">https://kebhic.github.io/econometrics/lecture/d-end/04-instruments-faibles.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dend_04,
+  author    = {Kebieche, Hicham},
+  title     = {Instruments faibles et inférence robuste},
+  booktitle = {Endogénéité et variables instrumentales},
+  chapter   = {4},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.4.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-end/04-instruments-faibles.html}
+}</code></pre></details></div>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-anderson1949" class="csl-entry" role="listitem">
+Anderson, T. W., &amp; Rubin, H. (1949). Estimation of the parameters of a single equation in a complete system of stochastic equations. <em>The Annals of Mathematical Statistics</em>, <em>20</em>(1), 46‑63. <a href="https://doi.org/10.1214/aoms/1177730090">https://doi.org/10.1214/aoms/1177730090</a>
+</div>
+<div id="ref-andrews2019" class="csl-entry" role="listitem">
+Andrews, I., Stock, J. H., &amp; Sun, L. (2019). Weak instruments in instrumental variables regression: Theory and practice. <em>Annual Review of Economics</em>, <em>11</em>, 727‑753. <a href="https://doi.org/10.1146/annurev-economics-080218-025643">https://doi.org/10.1146/annurev-economics-080218-025643</a>
+</div>
+<div id="ref-bound1995" class="csl-entry" role="listitem">
+Bound, J., Jaeger, D. A., &amp; Baker, R. M. (1995). Problems with instrumental variables estimation when the correlation between the instruments and the endogenous explanatory variable is weak. <em>Journal of the American Statistical Association</em>, <em>90</em>(430), 443‑450. <a href="https://doi.org/10.1080/01621459.1995.10476536">https://doi.org/10.1080/01621459.1995.10476536</a>
+</div>
+<div id="ref-lee2022" class="csl-entry" role="listitem">
+Lee, D. S., McCrary, J., Moreira, M. J., &amp; Porter, J. (2022). Valid t-ratio inference for <span>IV</span>. <em>American Economic Review</em>, <em>112</em>(10), 3260‑3290. <a href="https://doi.org/10.1257/aer.20211063">https://doi.org/10.1257/aer.20211063</a>
+</div>
+<div id="ref-montielolea2013" class="csl-entry" role="listitem">
+Montiel Olea, J. L., &amp; Pflueger, C. (2013). A robust test for weak instruments. <em>Journal of Business &amp; Economic Statistics</em>, <em>31</em>(3), 358‑369. <a href="https://doi.org/10.1080/00401706.2013.806694">https://doi.org/10.1080/00401706.2013.806694</a>
+</div>
+<div id="ref-staiger1997" class="csl-entry" role="listitem">
+Staiger, D., &amp; Stock, J. H. (1997). Instrumental variables regression with weak instruments. <em>Econometrica</em>, <em>65</em>(3), 557‑586. <a href="https://doi.org/10.2307/2171753">https://doi.org/10.2307/2171753</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="03-doubles-moindres-carres.html"><span>Chapitre précédent</span>Doubles moindres carrés</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Textes et figures&nbsp;: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Détail des licences</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

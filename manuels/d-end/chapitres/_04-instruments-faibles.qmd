@@ -1,0 +1,356 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- mesurer la force d'un instrument avec une statistique $F$ ;
+- dire ce qui se passe quand l'instrument est faible, même avec beaucoup d'observations ;
+- construire un intervalle qui reste juste dans tous les cas ;
+- éviter d'empiler des instruments inutiles.
+:::
+
+## Le problème économique {#sec-04-probleme}
+
+Au chapitre 3, la proximité d'une université servait d'instrument pour la durée des études. Dans la première étape, son $t$ valait 3,8. C'est bien au-dessus de 2. **Est-ce assez ?**
+
+Faisons une expérience étrange. Ajoutons à cet instrument dix variables **tirées au hasard** par l'ordinateur, sans aucun rapport avec les études. Puis cinquante. Puis deux cents. Le rendement d'une année d'études passe de 0,132 à 0,100, puis à 0,073 et 0,084. On retrouve à peu près 0,075 : **la réponse fausse des moindres carrés**. Les calculs sont corrects, et l'écart-type affiché devient même quatre fois plus petit.
+
+@bound1995 ont fait cette remarque sur une étude célèbre, qui portait sur plus de 300 000 personnes. Un grand échantillon ne protège pas. Un instrument qui fait à peine bouger $x$ est un **instrument faible** (*weak instrument*).
+
+## Le modèle {#sec-04-modele}
+
+Pour alléger, on retire d'abord l'effet des variables de contrôle de $y$, de $x$ et des instruments, comme au chapitre 3 de D-REG. Il reste
+
+$$
+y = \beta x + u , \qquad x = Z\pi + v , \qquad \operatorname{Cov}(u, v) \neq 0 .
+\tag{4.1}
+$$
+
+La matrice $Z$ a $\ell$ colonnes, une par instrument. Quand $\ell = 1$, on note $z$ l'instrument, $\hat\pi$ son effet sur $x$ et $\hat r$ son effet sur $y$. Alors $\hat\beta = \hat r/\hat\pi$. **Un instrument faible, c'est un dénominateur proche de zéro.**
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $F$ | statistique de la première étape |
+| $\mu^2$ | force des instruments, ou paramètre de concentration |
+| $\ell$ | nombre d'instruments |
+| $\rho$ | corrélation entre les deux erreurs $u$ et $v$ |
+| $\hat V_r,\ \hat V_\pi,\ \hat C$ | variances estimées de $\hat r$ et de $\hat\pi$, et leur covariance |
+| $b$ | valeur de $\beta$ que l'on veut tester |
+| $c = 3{,}84$ | valeur critique à 5 % d'un $\chi^2(1)$, soit $1{,}96^2$ |
+
+: Symboles du chapitre {tbl-colwidths="[24,76]"}
+
+## Les hypothèses {#sec-04-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| $\mathbb E(Z_iu_i) = 0$ | les instruments sont exogènes : ce chapitre ne répare pas un mauvais instrument |
+| $\hat r$ et $\hat\pi$ sont presque normaux | vrai dans un grand échantillon |
+| $\pi \neq 0$ | **on ne la demande plus** pour l'intervalle robuste |
+| $u$ et $v$ de variance constante | seulement pour les formules simples du biais |
+
+: Ce que l'on garde, et ce que l'on abandonne {tbl-colwidths="[40,60]"}
+
+## La méthode {#sec-04-methode}
+
+### Mesurer la force
+
+On teste l'hypothèse que les instruments ne font rien, $\pi = 0$, dans la première étape :
+
+$$
+F = \frac{\hat\pi'\,\hat V(\hat\pi)^{-1}\,\hat\pi}{\ell} , \qquad \text{et avec un seul instrument}\quad F = \frac{\hat\pi^2}{\hat V_\pi} = t^2 .
+\tag{4.2}
+$$
+
+Avec une variance constante, $\hat V(\hat\pi) = \hat\sigma_v^2(Z'Z)^{-1}$. Ce $F$ estime une quantité plus profonde, la **force** des instruments :
+
+$$
+\mu^2 = \frac{\pi'Z'Z\,\pi}{\sigma_v^2} , \qquad \mathbb E(F) \approx 1 + \frac{\mu^2}{\ell} .
+\tag{4.3}
+$$
+
+La force grandit avec l'effet $\pi$ et avec le nombre d'observations. Mais elle est **partagée** entre les instruments. Un instrument inutile n'ajoute rien à $\mu^2$, et augmente $\ell$ : le $F$ baisse.
+
+### Premier danger : on revient vers les moindres carrés
+
+::: {#prp-biais}
+## Le biais des doubles moindres carrés
+
+Avec des erreurs de variance constante, le biais des doubles moindres carrés est approché par
+
+$$
+\mathbb E(\hat\beta) - \beta \approx \frac{\operatorname{Cov}(u, v)}{\operatorname{Var}(v)} \times \frac{1}{\mathbb E(F)} .
+\tag{4.4}
+$$
+:::
+
+::: {.proof}
+On a $\hat\beta - \beta = \frac{x'P_Zu}{x'P_Zx}$. Prenons l'espérance du haut et du bas, $Z$ étant fixé. En haut, $x'P_Zu = \pi'Z'u + v'P_Zu$. Le premier terme a une espérance nulle. Le second a pour espérance $\operatorname{Cov}(u, v)$ fois la trace de $P_Z$, qui vaut $\ell$. En bas, $\mathbb E(x'P_Zx) = \pi'Z'Z\pi + \ell\sigma_v^2 = \sigma_v^2(\mu^2 + \ell)$. Le rapport est $\frac{\operatorname{Cov}(u, v)}{\sigma_v^2}\cdot\frac{\ell}{\mu^2 + \ell}$, et $\frac{\mu^2 + \ell}{\ell} = \mathbb E(F)$. L'approximation consiste à remplacer l'espérance d'un rapport par le rapport des espérances.
+:::
+
+Le premier facteur est le biais des moindres carrés quand les instruments ne servent à rien. La formule se lit donc très simplement : **un $F$ de 10 laisse environ un dixième du biais. Un $F$ de 2 en laisse la moitié.** C'est l'origine de la règle connue, « $F$ supérieur à 10 », proposée par @staiger1997.
+
+L'expérience du début s'explique. Les variables inventées font tomber $F$ vers 1, et tout le biais revient.
+
+### Second danger : la loi n'est plus normale
+
+Gardons un seul instrument. Divisons le haut et le bas de $\hat\beta - \beta = \frac{z'u}{z'z\,\pi + z'v}$ par l'écart-type de $z'v$. On obtient, dans un grand échantillon,
+
+$$
+\hat\beta - \beta = \frac{\sigma_u}{\sigma_v} \times \frac{\xi_u}{\mu + \xi_v} ,
+\tag{4.5}
+$$
+
+où $\xi_u$ et $\xi_v$ sont deux variables normales centrées réduites, de corrélation $\rho$.
+
+- Si $\mu$ est **grand**, le dénominateur est presque constant. Le rapport est presque normal, et les intervalles habituels sont bons.
+- Si $\mu$ est **petit**, le dénominateur peut passer près de zéro. Le rapport prend alors des valeurs énormes.
+
+::: {#prp-inutile}
+## Un instrument sans effet
+
+Si $\pi = 0$, la loi de $\hat\beta - \beta$ est centrée sur $\rho\,\sigma_u/\sigma_v$, le biais des moindres carrés, **quel que soit le nombre d'observations**.
+:::
+
+::: {.proof}
+On écrit $\xi_u = \rho\,\xi_v + \sqrt{1 - \rho^2}\,\varepsilon$, avec $\varepsilon$ normal et indépendant de $\xi_v$. Quand $\mu = 0$, le rapport vaut $\rho + \sqrt{1 - \rho^2}\,\varepsilon/\xi_v$. Le terme $\varepsilon/\xi_v$ est symétrique autour de zéro. La médiane est donc $\rho$, et $n$ n'apparaît nulle part.
+:::
+
+### Un intervalle qui résiste
+
+L'idée d'@anderson1949 est simple. Au lieu d'estimer $\beta$, **essayons une valeur $b$**. Si $b$ est la vraie valeur, alors $y - bx = u$, et l'instrument ne doit avoir **aucun effet** sur $y - bx$. Or l'effet de $z$ sur $y - bx$ est $\hat r - b\hat\pi$. On calcule donc
+
+$$
+AR(b) = \frac{(\hat r - b\,\hat\pi)^2}{\hat V_r - 2b\,\hat C + b^2\,\hat V_\pi} .
+\tag{4.6}
+$$
+
+::: {#prp-ar}
+## Un test juste, même si l'instrument est faible
+
+Dans un grand échantillon,
+
+$$
+AR(\beta) \sim \chi^2(1) , \quad \text{quelle que soit la valeur de } \pi .
+\tag{4.7}
+$$
+:::
+
+::: {.proof}
+Comme $y - \beta x = u$, on a $\hat r - \beta\hat\pi = z'u/z'z$. Le paramètre $\pi$ a disparu. Cette quantité est normale, centrée, et le dénominateur de (4.6) estime sa variance. Le carré d'une variable normale centrée réduite suit un $\chi^2(1)$.
+:::
+
+L'**intervalle d'Anderson et Rubin** contient toutes les valeurs de $b$ que le test ne rejette pas : $AR(b) \leq c$. Comparons-le à l'intervalle habituel :
+
+$$
+\text{habituel :}\quad \hat\beta \pm 1{,}96\,\hat\sigma(\hat\beta) , \qquad \hat\sigma(\hat\beta) = \frac{\sqrt{\hat V_r - 2\hat\beta\hat C + \hat\beta^2\hat V_\pi}}{|\hat\pi|} .
+\tag{4.8}
+$$
+
+Le calcul est à la portée d'une calculatrice. La condition $AR(b) \leq c$ s'écrit
+
+$$
+A\,b^2 - 2B\,b + D \leq 0 , \qquad A = \hat\pi^2 - c\hat V_\pi , \quad B = \hat r\hat\pi - c\hat C , \quad D = \hat r^2 - c\hat V_r .
+\tag{4.9}
+$$
+
+Les racines de ce polynôme du second degré sont
+
+$$
+b = \frac{B \pm \sqrt{B^2 - AD}}{A} .
+\tag{4.10}
+$$
+
+::: {#prp-forme}
+## Trois formes possibles
+
+L'ensemble des valeurs acceptées contient toujours $\hat\beta$. C'est
+
+1. un intervalle borné si $F > c$, c'est-à-dire $F > 3{,}84$ ;
+2. deux demi-droites, l'extérieur des racines, si $F < c$ et si les racines existent ;
+3. la droite entière, si $F < c$ et s'il n'y a pas de racine.
+:::
+
+::: {.proof}
+Le polynôme est $(\hat r - b\hat\pi)^2 - c\,\hat V(b)$, où $\hat V(b) > 0$ est le dénominateur de (4.6). En $b = \hat\beta$, le premier terme est nul et le polynôme est négatif : $\hat\beta$ est accepté. Le signe de $A$ est celui de $\hat\pi^2/\hat V_\pi - c = F - c$. Si $A > 0$, la parabole s'ouvre vers le haut et passe sous zéro en $\hat\beta$ : elle a deux racines, et l'ensemble est entre elles. Si $A < 0$, elle s'ouvre vers le bas : elle est négative à l'extérieur des racines, ou partout.
+:::
+
+Un intervalle infini surprend, mais il est **honnête**. Quand l'instrument n'apporte presque rien, les données ne peuvent pas borner l'effet. L'intervalle habituel, lui, est toujours fini : il ment.
+
+### Avec plusieurs instruments
+
+Le principe reste le même. On régresse $y - bx$ sur tous les instruments, on teste que tous les coefficients sont nuls avec un $\chi^2(\ell)$, et l'on garde les valeurs de $b$ acceptées. Il faut essayer les valeurs une par une. L'ensemble peut aussi être vide : c'est alors le signe que les instruments se contredisent (chapitre 5).
+
+## Le calcul à la main {#sec-04-main}
+
+Les nombres sont **construits pour l'exercice**. On prend $c = 4$ au lieu de 3,84, et une covariance $\hat C$ nulle.
+
+**Cas 1. Un instrument assez fort.** $\hat\pi = 0{,}5$ et $\hat r = 1$, avec des écarts-types de 0,1 et 0,3.
+
+- $\hat\beta = 1/0{,}5 = 2$ et $F = (0{,}5/0{,}1)^2 = 25$.
+- Intervalle habituel : $\sqrt{0{,}09 + 4 \times 0{,}01}/0{,}5 = 0{,}72$, donc $2 \pm 1{,}44$, soit $[0{,}56\ ;\ 3{,}44]$.
+- Anderson et Rubin : $A = 0{,}25 - 0{,}04 = 0{,}21$, $B = 0{,}5$ et $D = 1 - 0{,}36 = 0{,}64$. Alors $B^2 - AD = 0{,}25 - 0{,}1344 = 0{,}1156 = 0{,}34^2$. Les racines sont $\frac{0{,}5 \pm 0{,}34}{0{,}21}$, soit $[0{,}76\ ;\ 4{,}00]$.
+
+Les deux intervalles se ressemblent, mais le second n'est **pas centré** sur $\hat\beta$ : il s'étire du côté où l'incertitude est la plus grande.
+
+**Cas 2. Un instrument faible.** $\hat\pi = 0{,}15$ et $\hat r = 0{,}3$, avec les mêmes écarts-types. On a encore $\hat\beta = 2$, mais $F = 2{,}25$.
+
+- $A = 0{,}0225 - 0{,}04 = -0{,}0175$, $B = 0{,}045$ et $D = 0{,}09 - 0{,}36 = -0{,}27$.
+- $B^2 - AD = 0{,}002025 - 0{,}004725 < 0$ : aucune racine. **Toutes les valeurs sont acceptées.** Les données ne disent rien.
+
+**Cas 3. Un instrument faible, un effet net sur $y$.** $\hat\pi = 0{,}15$ et $\hat r = 0{,}9$. Alors $\hat\beta = 6$.
+
+- $A = -0{,}0175$, $B = 0{,}135$, $D = 0{,}81 - 0{,}36 = 0{,}45$, et $B^2 - AD = 0{,}0261 = 0{,}162^2$.
+- Les racines sont $1{,}52$ et $-16{,}9$. L'ensemble est $b \leq -16{,}9$ **ou** $b \geq 1{,}52$.
+
+On ne connaît pas la taille de l'effet, mais on sait qu'il n'est **pas nul**. L'instrument agit sur $y$, et cela suffit pour le dire.
+
+## La vérification dans trois langages {#sec-04-codes}
+
+Le programme reprend les études et salaires du chapitre 3, et le marché du chapitre 2. Il calcule le $F$ robuste et les deux intervalles pour quatre instruments. Il ajoute ensuite des instruments inventés. Enfin, il tire 20 000 fois la loi (4.5) pour mesurer combien d'intervalles contiennent vraiment $\beta$.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="faibles.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="faibles.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="faibles.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-04-interpretation}
+
+### Quatre instruments, deux intervalles
+
+| Effet étudié, instrument | $F$ robuste | Estimation | Intervalle habituel | Anderson et Rubin |
+|:------|--:|--:|:-:|:-:|
+| études, université proche | 14,1 | 0,132 | $[0{,}025\ ;\ 0{,}238]$ | $[0{,}028\ ;\ 0{,}281]$ |
+| études, cycle court proche | 2,4 | 0,293 | $[-0{,}07\ ;\ 0{,}66]$ | $b \leq -0{,}65$ ou $b \geq 0{,}05$ |
+| poisson, vagues | 33,3 | $-0{,}85$ | $[-1{,}68\ ;\ -0{,}02]$ | $[-1{,}77\ ;\ -0{,}004]$ |
+| poisson, vent | 6,0 | $-1{,}70$ | $[-3{,}96\ ;\ 0{,}56]$ | $[-7{,}08\ ;\ 0{,}96]$ |
+
+: Force de l'instrument et intervalles à 95 % {tbl-colwidths="[29,12,14,21,24]"}
+
+- **L'université proche tient.** L'intervalle robuste exclut zéro. Il va un peu plus haut que l'autre : l'incertitude est surtout du côté des grands rendements.
+- **Le cycle court est trop faible.** L'intervalle habituel paraît raisonnable. Le robuste dit la vérité : la taille de l'effet est inconnue. C'est le cas 3 du calcul à la main.
+- **Les vagues sont un instrument fort.** Les deux intervalles sont presque les mêmes. Avec un instrument fort, l'intervalle robuste ne coûte presque rien.
+- **Le vent hésite.** L'intervalle robuste est presque deux fois plus large.
+
+![À gauche : part des intervalles à 95 % qui contiennent le vrai effet, selon la valeur moyenne de F ; seul l'intervalle d'Anderson et Rubin tient toujours sa promesse. À droite : rendement d'une année d'études avec deux instruments ; pour le second, l'intervalle robuste est fait de deux morceaux infinis.](../../commun/figures/faibles){#fig-faibles fig-alt="À gauche, trois courbes de couverture de l'intervalle habituel, pour des corrélations de 0,5, 0,9 et 0,99 : avec une forte corrélation, la couverture part de moins de 60 pour cent et remonte lentement vers 95 pour cent. Une droite horizontale à 95 pour cent représente Anderson et Rubin. À droite, quatre intervalles ; le dernier sort du cadre en haut et en bas." width=100%}
+
+### L'intervalle habituel tient-il sa promesse ?
+
+Un intervalle à 95 % devrait contenir le vrai effet 95 fois sur 100. Voici ce qui se passe quand les erreurs sont très liées ($\rho = 0{,}9$).
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Valeur moyenne de $F$ | 2 | 5 | 10 | 26 | 101 |
+|:-----|--:|--:|--:|--:|--:|
+| intervalle habituel | 84,1 % | 89,8 % | 92,0 % | 94,0 % | 95,2 % |
+| Anderson et Rubin | 95,3 % | 95,3 % | 95,3 % | 95,3 % | 95,3 % |
+
+: Part des intervalles qui contiennent le vrai effet, 20 000 tirages {tbl-colwidths="[35,13,13,13,13,13]"}
+
+Avec un $F$ de 10, l'intervalle habituel se trompe 8 fois sur 100 au lieu de 5. Ce n'est pas un désastre, mais la promesse n'est pas tenue. Quand $\rho$ est encore plus grand, c'est pire. Quand il vaut 0,5, au contraire, la promesse est tenue (figure de gauche). Mais on ne connaît pas $\rho$ d'avance. @lee2022 calculent que, pour que la règle « $t$ supérieur à 1,96 » soit exacte dans **tous** les cas, il faut un $F$ de **104,7**. La vieille règle de 10 protège surtout contre le biais. Elle ne suffit pas pour les intervalles.
+
+### Les instruments inventés
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Instruments | Rendement estimé | $F$ classique |
+|:------|--:|--:|
+| université proche | 0,132 | 13,3 |
+| et 10 variables au hasard | 0,100 | 2,0 |
+| et 50 variables au hasard | 0,073 | 1,2 |
+| et 200 variables au hasard | 0,084 | 0,9 |
+| *moindres carrés ordinaires* | *0,075* | |
+
+: Le même modèle, avec des instruments inutiles {tbl-colwidths="[50,26,24]"}
+
+C'est la formule (4.4) en action. Le bon instrument est toujours là, mais il est noyé. **Mieux vaut un instrument solide que vingt instruments douteux.**
+
+### Que faire en pratique ?
+
+1. **Publier la première étape et son $F$ robuste.** Avec un seul instrument, c'est le carré du $t$ robuste. Avec plusieurs, @montielolea2013 proposent une version corrigée.
+2. **Donner l'intervalle d'Anderson et Rubin.** Avec un seul instrument, il est juste dans tous les cas, et ne coûte presque rien si l'instrument est fort. C'est aussi le conseil d'@andrews2019.
+3. **Publier la forme réduite.** Si l'instrument n'a pas d'effet visible sur $y$, aucun calcul n'en créera un.
+4. **Garder peu d'instruments**, et choisis par un raisonnement économique.
+5. **Ne pas trier les études selon $F$.** Essayer dix instruments et garder celui dont le $F$ dépasse 10, c'est retomber dans les pièges du chapitre 8 de D-DIA.
+
+## Les limites {#sec-04-limites}
+
+1. **Un instrument fort peut être mauvais.** Le $F$ mesure la pertinence. Il ne dit rien de l'exclusion.
+2. **La formule du biais est une approximation.** Avec un seul instrument, l'espérance de $\hat\beta$ n'existe même pas ; c'est la médiane qui a un sens.
+3. **Un $F$ classique peut tromper** quand la variance change ou quand les observations forment des grappes. Il faut un $F$ robuste.
+4. **L'intervalle robuste peut être infini.** Ce n'est pas un défaut du calcul. C'est le résultat.
+5. **D'autres estimateurs existent.** Le maximum de vraisemblance à information limitée (LIML) résiste mieux que les doubles moindres carrés quand les instruments sont nombreux. Il n'est pas traité ici.
+
+## Exercices {#sec-04-exercices}
+
+::: {#exr-force}
+## Application : la force
+
+Un instrument a un effet de 0,30 sur $x$, avec un écart-type robuste de 0,10. Calculer $F$. L'intervalle d'Anderson et Rubin sera-t-il borné ? Peut-on se fier à l'intervalle habituel ?
+:::
+
+::: {#exr-biais}
+## Application : ajouter des instruments
+
+Cinq instruments ont une force totale $\mu^2 = 20$. Quelle part du biais des moindres carrés reste-t-il, d'après (4.4) ? On ajoute quinze instruments sans effet. Même question.
+:::
+
+::: {#exr-arun}
+## Application : un intervalle à la main
+
+On a $\hat\pi = 0{,}4$ et $\hat r = 0{,}8$, d'écarts-types 0,1 et 0,4, et $\hat C = 0$. Avec $c = 4$, calculer l'intervalle habituel et celui d'Anderson et Rubin. L'effet est-il différent de zéro ?
+:::
+
+::: {#exr-zero}
+## Avancé : tester zéro
+
+Montrer que l'ensemble d'Anderson et Rubin contient zéro si et seulement si le $t$ de la forme réduite, $\hat r/\sqrt{\hat V_r}$, est inférieur à 1,96 en valeur absolue. Que faut-il en conclure ?
+:::
+
+::: {#exr-cauchy}
+## Avancé : plus de données
+
+On suppose $\pi = 0$, $\rho = 0{,}5$ et $\sigma_u = \sigma_v$. Vers quelle valeur la médiane de $\hat\beta - \beta$ tend-elle quand $n$ passe de 100 à un million ? Et si $\pi$ est petit, mais pas nul ?
+:::
+
+## Corrigés {#sec-04-corriges}
+
+**@Exr-force.** $F = 3^2 = 9$. Comme $9 > 3{,}84$, l'intervalle robuste est borné. L'intervalle habituel n'est pas fiable : d'après le tableau, il peut se tromper plus de 8 fois sur 100. On publie l'intervalle robuste.
+
+**@Exr-biais.** $\mathbb E(F) \approx 1 + 20/5 = 5$ : il reste environ $1/5 = 20$ % du biais. Avec vingt instruments, $\mathbb E(F) \approx 1 + 20/20 = 2$ : il reste 50 % du biais. L'information n'a pas changé, mais elle est diluée.
+
+**@Exr-arun.** $\hat\beta = 2$. Écart-type : $\sqrt{0{,}16 + 4 \times 0{,}01}/0{,}4 = 1{,}12$. Intervalle habituel : $[-0{,}24\ ;\ 4{,}24]$. Pour le robuste, $A = 0{,}16 - 0{,}04 = 0{,}12$, $B = 0{,}32$ et $D = 0{,}64 - 0{,}64 = 0$. Les racines sont $0$ et $0{,}64/0{,}12 = 5{,}33$, soit $[0\ ;\ 5{,}33]$. Zéro est juste à la limite, ce qui est normal : le $t$ de la forme réduite vaut exactement 2.
+
+**@Exr-zero.** En $b = 0$, (4.6) donne $AR(0) = \hat r^2/\hat V_r$, le carré du $t$ de la forme réduite. Il est inférieur à $c = 1{,}96^2$ si et seulement si $|t| < 1{,}96$. Pour savoir si $x$ a un effet sur $y$, il suffit donc de regarder si **l'instrument** a un effet sur $y$. La force de la première étape n'entre pas dans ce test.
+
+**@Exr-cauchy.** D'après la proposition sur l'instrument sans effet, la médiane est $0{,}5$ pour tout $n$ : les données supplémentaires ne servent à rien. Si $\pi$ n'est pas nul, $\mu^2 = \pi^2z'z/\sigma_v^2$ grandit avec $n$, et l'estimateur finit par viser juste. Mais si $\pi$ est très petit, il faut un échantillon immense.
+
+## Synthèse {#sec-04-synthese}
+
+| Idée | Écriture | À retenir |
+|:----|:----|:----|
+| Force | $F = t^2$ de la première étape | robuste, et publié |
+| Biais | part de $1/F$ | $F$ de 10 : un dixième |
+| Loi | $\xi_u/(\mu + \xi_v)$ | pas normale si $\mu$ est petit |
+| Test robuste | $z$ sans effet sur $y - bx$ | juste pour tout $\pi$ |
+| Borné ou non | $F$ comparé à 3,84 | un intervalle infini est honnête |
+| Nombre | $\mu^2$ partagée par $\ell$ | peu d'instruments, mais bons |
+
+: Ce qu'il faut retenir {tbl-colwidths="[22,40,38]"}
+
+On sait mesurer la force d'un instrument. Peut-on aussi tester son **honnêteté** ? En partie, quand on en a plusieurs. C'est l'objet du chapitre 5.
