@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.23.0, 24 décembre 2026
+
+- D-END, chapitre 6, « Équations simultanées » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
+- Nouveau jeu de données : consommation et production des États-Unis, 1921 à 1941 (Klein, 1950).
+- Outil « Qui paie la taxe ? » et figure interactive « Le multiplicateur annoncé ».
+- Sur les téléphones étroits, l'en-tête tient sur une seule ligne au lieu de deux.
+
 ## 0.22.0, 24 décembre 2026
 
 - D-END, chapitre 5, « Tests d'exogénéité et de suridentification » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.

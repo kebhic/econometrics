@@ -1,0 +1,425 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire un modèle où plusieurs variables se décident ensemble ;
+- passer de la forme structurelle à la forme réduite, et revenir ;
+- dire, avant tout calcul, quelles équations peuvent être estimées ;
+- utiliser le système pour répondre à une question de politique économique.
+:::
+
+## Le problème économique {#sec-06-probleme}
+
+L'État crée une taxe de 10 % sur le poisson. **Qui la paie ?** Le vendeur la verse, mais il peut augmenter son prix. L'acheteur paie alors une partie de la taxe, parfois toute la taxe.
+
+Pour répondre, connaître la demande ne suffit pas. Il faut aussi l'offre. Les chapitres 2 à 5 ont estimé une seule équation, en traitant l'autre comme une gêne. Ici, on veut **les deux**.
+
+La même situation se présente en macroéconomie. La consommation dépend du revenu, et le revenu dépend de la consommation. Si l'État dépense un milliard de plus, le revenu augmente de combien ? Il faut résoudre l'ensemble.
+
+## Le modèle {#sec-06-modele}
+
+### La forme structurelle : ce que fait chacun
+
+Reprenons le marché de Fulton, avec les prix et les quantités en logarithmes. Les jours $j$ déplacent la demande, et les vagues $w$ déplacent l'offre :
+
+$$
+\begin{aligned}
+\text{demande :}\quad q &= -a\,p + g'j + u_d , \\
+\text{offre :}\quad q &= c\,p - s\,w + u_o .
+\end{aligned}
+\tag{6.1}
+$$
+
+Chaque équation décrit un **comportement**. Les acheteurs suivent la première, les pêcheurs la seconde. On passe tout ce qui se décide ensemble à gauche :
+
+$$
+\underbrace{\begin{pmatrix} 1 & a \\ 1 & -c \end{pmatrix}}_{B}\begin{pmatrix} q \\ p \end{pmatrix} = \underbrace{\begin{pmatrix} g' & 0 \\ 0 & -s \end{pmatrix}}_{\Gamma}\begin{pmatrix} j \\ w \end{pmatrix} + \begin{pmatrix} u_d \\ u_o \end{pmatrix} ,
+\qquad\text{soit}\qquad By = \Gamma x + u .
+\tag{6.2}
+$$
+
+Les variables de $y$ sont **endogènes** : le modèle les explique. Celles de $x$ sont **exogènes** : elles viennent d'ailleurs. Les **zéros** de $\Gamma$ sont l'essentiel. Ils disent que la mer n'agit pas sur les acheteurs, et que le jour n'agit pas sur les pêcheurs.
+
+### La forme réduite : ce que l'on observe
+
+Si $B$ est inversible, on résout :
+
+$$
+y = \Pi x + v , \qquad \Pi = B^{-1}\Gamma , \qquad v = B^{-1}u .
+\tag{6.3}
+$$
+
+Ici, avec $B^{-1} = \frac{1}{a + c}\begin{pmatrix} c & a \\ 1 & -1 \end{pmatrix}$ :
+
+$$
+\begin{pmatrix} q \\ p \end{pmatrix} = \frac{1}{a + c}\begin{pmatrix} c\,g' & -a\,s \\ g' & s \end{pmatrix}\begin{pmatrix} j \\ w \end{pmatrix} + v .
+\tag{6.4}
+$$
+
+À droite, il ne reste que des variables exogènes. **Les moindres carrés estiment donc $\Pi$ correctement.** Toute la question est de remonter de $\Pi$ vers $a$, $c$, $g$ et $s$.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $y,\ x$ | variables endogènes, variables exogènes |
+| $B,\ \Gamma$ | coefficients de la forme structurelle |
+| $\Pi,\ v$ | coefficients et erreurs de la forme réduite |
+| $G$ | nombre d'équations, égal au nombre de variables endogènes |
+| $a,\ c$ | élasticités de la demande et de l'offre, en valeur positive |
+| $t$ | taxe, en proportion du prix |
+| $C,\ Y,\ D$ | consommation, production (ou revenu), dépense autonome |
+| $\beta,\ k$ | propension à consommer, multiplicateur |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-06-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| $\mathbb E(u \mid x) = 0$ | les variables exogènes le sont vraiment, dans **toutes** les équations |
+| $B$ est inversible | le système a une solution, et une seule |
+| les exclusions sont justes | chaque zéro de $\Gamma$ est un argument économique |
+| les coefficients sont stables | la politique étudiée ne change pas les comportements |
+
+: Ce que l'on suppose {tbl-colwidths="[36,64]"}
+
+La troisième ligne est la condition d'exclusion du chapitre 2, écrite pour tout un système. La quatrième compte dès que l'on veut simuler une politique.
+
+## La méthode {#sec-06-methode}
+
+### Pourquoi les données seules ne suffisent pas
+
+::: {#prp-invisible6}
+## Plusieurs systèmes, les mêmes données
+
+Soit $F$ une matrice inversible quelconque. Les systèmes $(B, \Gamma, u)$ et $(FB, F\Gamma, Fu)$ ont la même forme réduite.
+:::
+
+::: {.proof}
+La forme réduite du second est
+$$
+(FB)^{-1}F\Gamma = B^{-1}F^{-1}F\Gamma = B^{-1}\Gamma , \qquad (FB)^{-1}Fu = B^{-1}u .
+\tag{6.5}
+$$
+Ce sont $\Pi$ et $v$.
+:::
+
+Multiplier par $F$, c'est **mélanger les équations**. Une équation « 70 % demande, 30 % offre » prédit exactement les mêmes prix et les mêmes quantités. Aucune donnée ne peut dire si l'on a trouvé la demande ou un mélange. Ici, ce sont les **exclusions** qui le permettent : un mélange contiendrait les vagues, et la demande n'en contient pas.
+
+### Compter, puis vérifier
+
+Prenons l'équation 1. On regarde les variables qui n'y figurent pas, endogènes ou exogènes. On écrit leurs coefficients dans les $G - 1$ **autres** équations. Cela donne une matrice $A_1$ à $G - 1$ lignes.
+
+::: {#prp-rang6}
+## Condition de rang pour un système
+
+L'équation 1 est identifiée si et seulement si $\operatorname{rang}(A_1) = G - 1$. Il faut donc au moins $G - 1$ variables absentes de cette équation.
+:::
+
+::: {.proof}
+Une équation candidate est un mélange $f = (f_1, f_2')$ des lignes du système. Elle doit respecter les exclusions : ses coefficients sur les variables absentes de l'équation 1 sont nuls. L'équation 1 y contribue pour zéro. Il reste $f_2'A_1 = 0$. Si $A_1$ est de rang $G - 1$, ses lignes sont indépendantes, donc $f_2 = 0$ : le candidat est l'équation 1 elle-même, à un facteur près. Sinon, il existe un $f_2 \neq 0$, et un vrai mélange passe inaperçu. Enfin, le rang ne dépasse pas le nombre de colonnes.
+:::
+
+Cette question a été étudiée en détail par @koopmans1949. En pratique, on procède en deux temps.
+
+1. **Ordre.** On compte :
+$$
+\text{variables exogènes absentes de l'équation} \ \geq\ \text{variables endogènes à droite} .
+\tag{6.6}
+$$
+2. **Rang.** On vérifie que ces variables absentes agissent **vraiment** dans les autres équations.
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+| Équation | Endogène à droite | Exogènes absentes | Ordre | Rang |
+|:----|:----|:-----|:---|:-----|
+| demande | prix | vagues | $1 \geq 1$ | vrai si $s \neq 0$ |
+| offre | prix | quatre jours | $4 \geq 1$ | vrai si $g \neq 0$ |
+
+: Le marché de Fulton passe-t-il l'examen ? {tbl-colwidths="[16,22,24,16,22]"}
+
+La demande est **exactement identifiée** : une absente, une nécessaire. L'offre est **suridentifiée** : quatre absentes, une nécessaire. Compter est facile. La dernière colonne, elle, dépend des données.
+
+### Remonter vers la structure
+
+::: {#prp-indirects}
+## Les moindres carrés indirects
+
+Dans le système (6.1), notons $\pi_{qw}$ l'effet des vagues sur la quantité dans la forme réduite, et de même pour les autres. Alors
+
+$$
+\frac{\pi_{qw}}{\pi_{pw}} = -a , \qquad\qquad \frac{\pi_{qj}}{\pi_{pj}} = c .
+\tag{6.7}
+$$
+
+Si l'équation est exactement identifiée, ce rapport est l'estimateur par variable instrumentale.
+:::
+
+::: {.proof}
+On lit (6.4) : la colonne des vagues donne $-as/s = -a$, et celle d'un jour $c\,g/g = c$. Pour l'estimation, $\hat\pi_{qw}$ et $\hat\pi_{pw}$ sont les deux pentes sur $w$, après avoir retiré les jours. Leur rapport est $\frac{\tilde w'q}{\tilde w'\tilde w} \div \frac{\tilde w'p}{\tilde w'\tilde w} = \frac{\tilde w'q}{\tilde w'p}$, où $\tilde w$ est le reste des vagues. C'est la formule du chapitre 2.
+:::
+
+Pour l'offre, chaque jour donne son propre rapport, et les quatre ne sont pas égaux. On les combine par les **doubles moindres carrés**, équation par équation. Les instruments d'une équation sont **toutes les variables exogènes du système**.
+
+### À quoi sert le système : la taxe
+
+L'acheteur paie $p$. Le vendeur reçoit $p - t$, et c'est ce prix qui le fait décider. En écarts à la situation de départ :
+
+$$
+q = -a\,p , \qquad q = c\,(p - t) .
+$$
+
+::: {#prp-taxe}
+## Qui paie la taxe ?
+
+$$
+\text{part payée par l'acheteur} = \frac{p}{t} = \frac{c}{a + c} , \qquad\qquad q = -\frac{a\,c}{a + c}\,t .
+\tag{6.8}
+$$
+:::
+
+::: {.proof}
+On égalise : $-ap = cp - ct$, donc $p = \frac{ct}{a + c}$. On remplace dans la demande.
+:::
+
+**Le côté qui réagit le moins paie le plus.** Si l'acheteur ne peut pas se passer du produit ($a$ petit), il paie presque tout. Une subvention est une taxe négative : elle profite au côté qui réagit le moins.
+
+### Le revenu et la consommation
+
+@haavelmo1947 a étudié ainsi la propension à consommer. La version la plus simple a deux équations :
+
+$$
+C = \alpha + \beta\,Y + u , \qquad\qquad Y = C + D .
+\tag{6.9}
+$$
+
+$D$ est la dépense autonome : l'investissement et la dépense publique, supposés exogènes. La seconde équation est une **identité** comptable, sans erreur ni coefficient à estimer. La forme réduite est
+
+$$
+Y = k\,(\alpha + D + u) , \qquad C = k\,(\alpha + \beta D + u) , \qquad k = \frac{1}{1 - \beta} .
+\tag{6.10}
+$$
+
+Le revenu contient $u$ : **un choc de consommation fait monter le revenu**. Les moindres carrés prennent cet effet pour une partie de $\beta$.
+
+::: {#prp-consommation}
+## La propension à consommer
+
+Si $D$ et $u$ ne sont pas corrélés, la pente des moindres carrés tend vers
+
+$$
+b^* = \beta + (1 - \beta)\,\frac{\sigma_u^2}{\sigma_u^2 + \sigma_D^2} \ >\ \beta .
+\tag{6.11}
+$$
+
+Soit $\hat m$ la pente de $C$ sur $D$. Alors la méthode indirecte et l'instrument $D$ donnent tous deux
+
+$$
+\hat\beta = \frac{\hat m}{1 + \hat m} , \qquad\qquad \hat k = 1 + \hat m .
+\tag{6.12}
+$$
+:::
+
+::: {.proof}
+D'après (6.10), $\operatorname{Cov}(Y, u) = k\sigma_u^2$ et $\operatorname{Var}(Y) = k^2(\sigma_u^2 + \sigma_D^2)$. Le biais est leur rapport, soit $\frac{1}{k}\,\frac{\sigma_u^2}{\sigma_u^2 + \sigma_D^2}$, avec $1/k = 1 - \beta$. Pour (6.12), l'identité $Y = C + D$ donne une pente de $Y$ sur $D$ égale à $\hat m + 1$. L'instrument divise les deux pentes : $\hat\beta = \hat m/(1 + \hat m)$. Enfin $1/(1 - \hat\beta) = 1 + \hat m$.
+:::
+
+L'erreur est amplifiée quand on calcule le multiplicateur, car on divise par $1 - b^*$, un nombre plus petit que $1 - \beta$.
+
+## Le calcul à la main {#sec-06-main}
+
+Un marché suit exactement ces deux équations, avec $f = 1$ un jour de fête et $z = 1$ un jour de tempête :
+
+$$
+\text{demande : } q = 20 - p + 6f , \qquad\qquad \text{offre : } q = 2 + 2p - 3z .
+$$
+
+**Étape 1. La forme réduite.** On égalise : $20 - p + 6f = 2 + 2p - 3z$, donc $p = 6 + 2f + z$, puis $q = 14 + 4f - z$.
+
+| Jour | Fête $f$ | Tempête $z$ | Prix $p$ | Quantité $q$ |
+|:----|--:|--:|--:|--:|
+| 1 | 0 | 0 | 6 | 14 |
+| 2 | 0 | 1 | 7 | 13 |
+| 3 | 1 | 0 | 8 | 18 |
+| 4 | 1 | 1 | 9 | 17 |
+
+: Quatre jours de marché {tbl-colwidths="[20,20,20,20,20]"}
+
+**Étape 2. Oublions le modèle.** Un étudiant voit seulement $p$ et $q$. La moyenne des prix est 7,5 et celle des quantités 15,5. Les moindres carrés donnent
+
+$$
+\frac{(-1{,}5)(-1{,}5) + (-0{,}5)(-2{,}5) + 0{,}5 \times 2{,}5 + 1{,}5 \times 1{,}5}{1{,}5^2 + 0{,}5^2 + 0{,}5^2 + 1{,}5^2} = \frac{7}{5} = 1{,}4 .
+$$
+
+Ce n'est ni la demande ($-1$), ni l'offre ($2$).
+
+**Étape 3. On remonte.** Une tempête change le prix de $+1$ et la quantité de $-1$. Une fête change le prix de $+2$ et la quantité de $+4$. D'après (6.7) :
+
+$$
+-a = \frac{-1}{1} = -1 , \qquad\qquad c = \frac{4}{2} = 2 .
+$$
+
+**Étape 4. La taxe.** On ajoute une taxe de 3 par unité, un jour ordinaire. L'offre devient $q = 2 + 2(p - 3)$. On résout $20 - p = 2p - 4$ : $p = 8$ et $q = 12$. L'acheteur paie 2 de plus, sur 3. La formule (6.8) donne $\frac{2}{1 + 2} = \frac23$. Avec la pente 1,4, on n'aurait rien pu dire.
+
+## La vérification dans trois langages {#sec-06-codes}
+
+Le programme refait le calcul à la main, puis estime les deux équations du marché de Fulton et le modèle de consommation. Les données de consommation sont celles de @klein1950 : les États-Unis, de 1921 à 1941.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="systeme.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="systeme.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="systeme.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-06-interpretation}
+
+### Le marché de Fulton : une équation sur deux
+
+On commence toujours par la forme réduite.
+
+| Variable expliquée | Effet des vagues | $t$ robuste | $F$ des quatre jours |
+|:-----|--:|--:|--:|
+| prix | 0,113 | 5,9 | **0,7** |
+| quantité | $-0{,}095$ | $-2{,}1$ | 4,0 |
+
+: Forme réduite, 97 jours, logarithmes {tbl-colwidths="[28,24,22,26]"}
+
+La colonne des vagues est nette : la tempête fait monter le prix et baisser la quantité. Leur rapport donne la demande : $-0{,}095/0{,}113 = -0{,}84$, avec un écart-type de 0,40.
+
+La colonne des jours pose problème. Les jours changent la quantité, mais **pas le prix**. Or, pour l'offre, ce sont les jours qui servent d'instruments. Sur le papier, elle est suridentifiée. Dans les données, elle est presque sans information.
+
+| Équation de l'offre | Coefficient | Écart-type | Sargan (limite 7,81) | Élasticité $c$ |
+|:-----|--:|--:|--:|--:|
+| quantité expliquée par le prix | 0,64 | 1,23 | 11,77 | 0,64 |
+| prix expliqué par la quantité | 0,031 | 0,132 | 2,92 | $1/0{,}031 = 33$ |
+
+: La même offre, écrite dans les deux sens {tbl-colwidths="[30,16,14,22,18]"}
+
+Avec les mêmes données et les mêmes instruments, on trouve 0,64 ou 33, et le test de Sargan rejette dans un sens, pas dans l'autre. **Avec trop d'instruments, les doubles moindres carrés dépendent du côté où l'on met chaque variable.** Quand les instruments sont forts, la différence est petite. Ici, elle est énorme : c'est un signe d'instruments faibles.
+
+L'ensemble d'Anderson et Rubin (chapitre 4) n'a pas ce défaut. Il donne pour $1/c$ l'intervalle de $-0{,}33$ à 0,80. Une offre croissante impose $1/c \geq 0$, donc **$c$ est au moins égal à 1,25**, sans limite supérieure.
+
+### Alors, qui paie la taxe ?
+
+Avec $a = 0{,}84$, la part de l'acheteur est $\frac{c}{a + c}$.
+
+| Offre retenue | Élasticité $c$ | Part de l'acheteur |
+|:------|--:|--:|
+| estimation directe | 0,64 | 43 % |
+| estimation inverse | 33 | 97 % |
+| ensemble robuste, vagues comme contrôle | 1,25 ou plus | entre 60 % et 100 % |
+| ensemble robuste, quatre mesures de la mer | 0,23 ou plus | entre 21 % et 100 % |
+
+: Une question, quatre réponses {tbl-colwidths="[50,22,28]"}
+
+La réponse honnête est : **ces données ne permettent pas de trancher**. L'acheteur paie quelque chose, mais la fourchette dépend beaucoup de la façon de traiter la mer. De plus, ces calculs tiennent $a$ pour connu, alors qu'il est lui-même incertain.
+
+Pourquoi le prix ne réagit-il pas aux jours ? Une explication est que les vendeurs gardent du poisson d'un jour à l'autre : ils ajustent leur stock plutôt que leur prix. L'offre du jour n'est alors plus une simple courbe. @graddykennedy2006 discutent si ce marché est vraiment simultané. **Avant d'estimer un système, il faut demander si les acteurs décident bien ainsi.**
+
+![À gauche : le marché du calcul à la main ; la tempête déplace le point le long de la demande, la fête le long de l'offre. À droite : consommation et production aux États-Unis, 1921 à 1941 ; les moindres carrés donnent une pente trop forte.](../../commun/figures/systeme){#fig-systeme fig-alt="À gauche, quatre points de marché et quatre droites : deux droites de demande décroissantes et deux droites d'offre croissantes ; de la tempête au jour ordinaire on glisse sur la demande, de la fête au jour ordinaire on glisse sur l'offre. À droite, vingt et un points presque alignés, une droite en tirets de pente 0,62 et une droite pleine de pente 0,54." width=100%}
+
+### La consommation et le multiplicateur
+
+L'identité $Y = C + D$ est exacte dans ces données. On estime (6.9) sur 21 années.
+
+| Données | Pente, moindres carrés | Pente, instrument $D$ | Multiplicateur, moindres carrés | Multiplicateur, instrument |
+|:-----|--:|--:|--:|--:|
+| niveaux, 1921 à 1941 | 0,62 | 0,54 | 2,65 | **2,19** |
+| niveaux, sans 1941 | 0,66 | 0,53 | 2,97 | 2,14 |
+| variations annuelles | 0,50 | 0,45 | 2,00 | 1,82 |
+
+: Propension à consommer et multiplicateur {tbl-colwidths="[24,18,18,20,20]"}
+
+- **Le sens du biais est celui prévu.** Dans les trois lignes, les moindres carrés donnent plus que l'instrument, comme le dit (6.11).
+- **L'écart grandit dans le multiplicateur.** 0,62 contre 0,54 paraît peu. Pour une dépense de 1 milliard, cela fait 2,65 contre 2,19 milliards.
+- **La forme réduite suffit.** La pente de $C$ sur $D$ vaut 1,19. Le multiplicateur est $1 + 1{,}19 = 2{,}19$, sans passer par $\beta$. C'est l'ordre conseillé par @haavelmo1947 : d'abord le multiplicateur, ensuite la propension à consommer.
+
+Il faut rester prudent. Le modèle ignore les impôts, les importations et les prix. L'investissement réagit lui-même à l'activité : il n'est pas vraiment exogène. Les résidus en niveaux sont très liés d'une année à l'autre (Durbin et Watson : 0,20), donc les écarts-types habituels seraient faux ; c'est pourquoi le tableau n'en donne pas. Ce multiplicateur décrit une méthode, pas une recommandation pour un pays d'aujourd'hui.
+
+### Que faire en pratique ?
+
+1. **Écrire les équations de comportement**, et dire qui décide quoi.
+2. **Justifier chaque exclusion** par une phrase d'économie.
+3. **Compter** les variables absentes de chaque équation (6.6).
+4. **Publier la forme réduite.** Si les variables absentes n'y ont pas d'effet, l'équation n'est pas identifiée, quoi que dise le comptage.
+5. **Estimer** chaque équation, avec un ensemble robuste si les instruments sont faibles.
+6. **Simuler la politique** avec une fourchette, pas avec un seul chiffre.
+
+## Les limites {#sec-06-limites}
+
+1. **Une seule mauvaise exclusion suffit** à fausser une équation. Les grands modèles en contiennent des dizaines, rarement défendues une par une.
+2. **Les comportements peuvent changer avec la politique.** Si l'État annonce une règle nouvelle, les gens s'y adaptent, et les anciens coefficients ne valent plus. C'est la critique de @lucas1976.
+3. **On perd de l'information** en estimant les équations une par une, car leurs erreurs sont souvent liées. Le chapitre 7 les estime ensemble.
+4. **L'équilibre est supposé atteint chaque jour.** Avec des stocks, des prix fixés ou des files d'attente, les points observés ne sont pas sur les deux courbes.
+5. **Les formules de la taxe valent pour de petites variations**, avec des élasticités constantes et un marché concurrentiel.
+
+## Exercices {#sec-06-exercices}
+
+::: {#exr-remonter}
+## Application : remonter de la forme réduite
+
+Sur un marché de pommes de terre, en logarithmes, la sécheresse change le prix de 0,40 et la quantité de $-0{,}20$. Le ramadan change le prix de 0,10 et la quantité de 0,30. La sécheresse n'agit que sur l'offre, le ramadan que sur la demande. Calculer $a$ et $c$. Quelle part d'une taxe l'acheteur paie-t-il ?
+:::
+
+::: {#exr-subvention}
+## Application : une subvention
+
+Pour un produit de base, $a = 0{,}3$ et $c = 1{,}2$. L'État verse une subvention de 20 %. De combien baisse le prix payé par l'acheteur ? De combien augmente la quantité ? Qui profite le plus de la subvention ?
+:::
+
+::: {#exr-trois}
+## Application : trois équations
+
+$y_1$ dépend de $y_2$ et de $x_1$. $y_2$ dépend de $y_1$, de $y_3$ et de $x_2$. $y_3$ dépend de $y_1$, de $x_1$ et de $x_2$. Quelles équations remplissent la condition d'ordre ? Pour celles-là, écrire la condition de rang.
+:::
+
+::: {#exr-impot}
+## Avancé : le multiplicateur avec un impôt
+
+On remplace la consommation par $C = \alpha + \beta(1 - \tau)Y + u$, où $\tau$ est un taux d'impôt. Trouver le multiplicateur. Le calculer pour $\beta = 0{,}8$, avec $\tau = 0$, puis $\tau = 0{,}25$. Que mesure alors la pente de $C$ sur $Y$ avec l'instrument $D$ ?
+:::
+
+::: {#exr-amplifie}
+## Avancé : l'erreur sur le multiplicateur
+
+Montrer, à partir de (6.11), que le multiplicateur calculé avec les moindres carrés tend vers $k\,(1 + \sigma_u^2/\sigma_D^2)$. Que vaut l'erreur si les deux variances sont égales ?
+:::
+
+## Corrigés {#sec-06-corriges}
+
+**@Exr-remonter.** La sécheresse déplace l'offre et révèle la demande : $-a = -0{,}20/0{,}40 = -0{,}5$. Le ramadan déplace la demande et révèle l'offre : $c = 0{,}30/0{,}10 = 3$. L'acheteur paie $3/3{,}5 = 86$ % de la taxe.
+
+**@Exr-subvention.** La part de l'acheteur est $1{,}2/1{,}5 = 0{,}8$. Le prix qu'il paie baisse de $0{,}8 \times 20 = 16$ %, et la quantité augmente de $0{,}3 \times 16 = 4{,}8$ %. L'acheteur reçoit 80 % de l'avantage, car il réagit moins que le vendeur. Le vendeur en garde 20 %.
+
+**@Exr-trois.** Il y a deux variables exogènes, $x_1$ et $x_2$. Équation 1 : $x_2$ est absente, une endogène à droite, $1 \geq 1$, l'ordre est rempli. Équation 2 : $x_1$ est absente, deux endogènes à droite, $1 < 2$, non. Équation 3 : aucune absente, une endogène à droite, non. Pour l'équation 1, les variables absentes sont $y_3$ et $x_2$. Avec tout à gauche, leurs coefficients sont $(-\beta_{23}, -\gamma_{22})$ dans l'équation 2 et $(1, -\gamma_{32})$ dans l'équation 3. Le rang est 2 si le déterminant $\beta_{23}\gamma_{32} + \gamma_{22}$ n'est pas nul.
+
+**@Exr-impot.** $Y = \alpha + \beta(1 - \tau)Y + u + D$, donc $k = \frac{1}{1 - \beta(1 - \tau)}$. Sans impôt, $k = 5$. Avec $\tau = 0{,}25$, $k = \frac{1}{1 - 0{,}6} = 2{,}5$ : l'impôt amortit les chocs. L'instrument mesure $\beta(1 - \tau) = 0{,}6$, la part consommée d'un dinar **produit**, et non d'un dinar disponible.
+
+**@Exr-amplifie.** Posons $r = \sigma_u^2/\sigma_D^2$. D'après (6.11), $1 - b^* = (1 - \beta)\big(1 - \frac{r}{1 + r}\big) = \frac{1 - \beta}{1 + r}$. L'inverse est $k(1 + r)$. Avec des variances égales, $r = 1$ : on annonce un multiplicateur **deux fois trop grand**.
+
+## Synthèse {#sec-06-synthese}
+
+| Question | Outil | À retenir |
+|:-----|:-----|:-----|
+| Que fait chacun ? | forme structurelle $By = \Gamma x + u$ | les zéros sont des arguments |
+| Qu'observe-t-on ? | forme réduite $\Pi = B^{-1}\Gamma$ | les moindres carrés sont corrects |
+| Peut-on remonter ? | ordre, puis rang | compter ne suffit pas |
+| Comment estimer ? | rapport, ou doubles moindres carrés | instruments : toutes les exogènes |
+| Qui paie la taxe ? | $c/(a + c)$ | celui qui réagit le moins |
+| Quel multiplicateur ? | $1 + \hat m$ | les moindres carrés exagèrent |
+
+: Ce qu'il faut retenir {tbl-colwidths="[28,38,34]"}
+
+On a estimé les équations une par une. Mais un choc qui touche la demande touche souvent aussi l'offre : les erreurs sont liées, et cette information est perdue. Le chapitre 7 estime **toutes les équations ensemble**.
