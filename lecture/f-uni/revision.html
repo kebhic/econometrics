@@ -384,6 +384,10 @@ window.Quarto = {
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
         <li>
+    <a class="dropdown-item" href="../../methodes.html">
+ <span class="dropdown-text">Trouver une méthode</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../catalogue.html">
  <span class="dropdown-text">Catalogue</span></a>
   </li>  
@@ -470,6 +474,7 @@ window.Quarto = {
   <li><a href="#fiche-02" id="toc-fiche-02" class="nav-link" data-scroll-target="#fiche-02">2. Autocorrélations</a></li>
   <li><a href="#fiche-03" id="toc-fiche-03" class="nav-link" data-scroll-target="#fiche-03">3. Modèles ARMA</a></li>
   <li><a href="#fiche-04" id="toc-fiche-04" class="nav-link" data-scroll-target="#fiche-04">4. ARIMA et SARIMA</a></li>
+  <li><a href="#fiche-05" id="toc-fiche-05" class="nav-link" data-scroll-target="#fiche-05">5. Racines unitaires et tests ADF, PP, KPSS</a></li>
   </ul>
 </nav>
     </div>
@@ -594,6 +599,48 @@ y_t = c + \sum_{i=1}^{p}\varphi_iy_{t-i} + \varepsilon_t + \sum_{j=1}^{q}\theta_
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Trois hausses de janvier&nbsp;: 0,5, puis 1,0, puis 2,0&nbsp;%. Prévoir la prochaine avec <span class="insecable"><span class="math inline">\(\lambda = 0{,}8\)</span>,</span> en partant de 0,5.</p>
 <p><strong>Réponse.</strong> <span class="insecable"><span class="math inline">\(0{,}5 + 0{,}2 \times 0{,}5 = 0{,}6\)</span>,</span> puis <span class="insecable"><span class="math inline">\(0{,}6 + 0{,}2 \times 1{,}4 = 0{,}88\)</span>&nbsp;%.</span></p>
+</div>
+</section>
+<section id="fiche-05" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-05">5. Racines unitaires et tests ADF, PP, KPSS</h2>
+<p><strong>La question.</strong> Un choc s’efface-t-il, ou reste-t-il pour toujours ?</p>
+<p><strong>L’idée.</strong> On cherche une force de rappel. Si le niveau d’hier ne dit rien de la variation d’aujourd’hui, la série a une racine unitaire. On pose la question dans les deux sens&nbsp;: ADF suppose la racine unitaire, KPSS la stationnarité.</p>
+<p><span class="math display">\[
+\Delta y_t = c + \delta t + \rho\,y_{t-1} + \sum_{j=1}^{p}\beta_j\Delta y_{t-j} + \varepsilon_t \qquad\qquad \text{KPSS} = \frac{1}{n^2}\frac{\sum_tS_t^2}{\hat\lambda^2}
+\]</span></p>
+<div class="defile"><table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Seuils à 5&nbsp;%</th>
+<th style="text-align: right;">avec constante</th>
+<th style="text-align: right;">avec tendance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ADF, PP&nbsp;: rejeter si plus petit</td>
+<td style="text-align: right;"><span class="math inline">\(-2{,}9\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-3{,}5\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">KPSS&nbsp;: rejeter si plus grand</td>
+<td style="text-align: right;">0,44</td>
+<td style="text-align: right;">0,14</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Calculer <span class="math inline">\(\hat\rho\)</span> et son <span class="math inline">\(t\)</span> sur une petite série.</li>
+<li>Réécrire un AR(2) sous la forme du test.</li>
+<li>Lire ADF et KPSS ensemble, et dire «&nbsp;on ne peut pas conclure&nbsp;» quand il le faut.</li>
+</ul>
+<p><strong>L’exemple.</strong> Prix à Alger&nbsp;: ADF <span class="insecable"><span class="math inline">\(-2{,}38\)</span>,</span> KPSS 0,53, avec tendance. Racine unitaire&nbsp;: un choc est permanent. Prix du poisson&nbsp;: ADF <span class="insecable"><span class="math inline">\(-4{,}14\)</span>,</span> KPSS 0,34, avec constante. Stationnaire.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> La conclusion résiste-t-elle à un autre nombre de retards ?</p>
+<p><strong>Le piège.</strong> Croire que «&nbsp;ne pas rejeter&nbsp;» prouve la racine unitaire. Avec <span class="math inline">\(\varphi = 0{,}95\)</span> et 97 dates, le test ne voit la stationnarité qu’une fois sur neuf.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> Mettre <span class="math inline">\(y_t = 1{,}2\,y_{t-1} - 0{,}3\,y_{t-2} + \varepsilon_t\)</span> sous la forme du test. Y a-t-il une racine unitaire ?</p>
+<p><strong>Réponse.</strong> <span class="math inline">\(\rho = 1{,}2 - 0{,}3 - 1 = -0{,}1\)</span> et <span class="insecable"><span class="math inline">\(\beta_1 = 0{,}3\)</span>.</span> Non, mais la force de rappel est faible.</p>
 </div>
 
 
