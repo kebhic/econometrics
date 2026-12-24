@@ -255,6 +255,44 @@
       trace();
     },
 
+    /* étapes : on fait glisser chaque point de x vers x chapeau ; la droite passe des moindres carrés aux doubles moindres carrés */
+    etapes(fig) {
+      const W = 560, H = 390, g = 40, b = 48, h0 = 34, A = 4, px = v => g + (v + A) / (2 * A) * (W - g - 14), py = v => H - b - (v + 5) / 10 * (H - b - h0), svg = cadre(fig, W, H, "Nuage de points ; chaque point glisse de sa vraie valeur x vers la valeur expliquée par les instruments, et la droite estimée tourne");
+      for (let k = -A; k <= A; k += 2) { el("line", { x1: px(k), x2: px(k), y1: h0, y2: H - b, class: k ? "grille" : "axe" }, svg); txt(svg, px(k), H - b + 18, fr(k, 0), { "text-anchor": k === A ? "end" : "middle" }); }
+      for (let k = -4; k <= 4; k += 2) { el("line", { x1: g, x2: W - 14, y1: py(k), y2: py(k), class: k ? "grille" : "axe" }, svg); txt(svg, g - 6, py(k) + 4, fr(k, 0), { "text-anchor": "end" }); }
+      txt(svg, g + 6, 20, "y"); const ax = txt(svg, W - 14, H - 9, "x", { "text-anchor": "end" });
+      const cp = el("clipPath", { id: "coupe-etapes" }, svg); el("rect", { x: g, y: h0, width: W - g - 14, height: H - b - h0 }, cp);
+      const Z = el("g", { "clip-path": "url(#coupe-etapes)" }, svg), G = el("g", { class: "points" }, Z), vr = el("line", { class: "vrai", x1: px(-A), y1: py(-A), x2: px(A), y2: py(A) }, Z), c = el("line", { class: "droite" }, Z);
+      let h = 20261224; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; }, z = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
+      const n = 160, S = [[1, 1], [1, -1], [-1, 1], [-1, -1]], T = Array.from({ length: n }, (_, i) => [S[i % 4][0], S[i % 4][1], z(), z()]), C = T.map(() => el("circle", { r: 3 }, G));
+      const d = commandes(fig); let t = 0, r = 0.7;
+      curseur(d, "Avancement de la première étape (%)", 0, 100, 5, 0, 0, v => { t = v / 100; trace(); }); curseur(d, "Lien entre x et l'erreur", -0.9, 0.9, 0.1, 0.7, 1, v => { r = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const s = Math.sqrt(1 - r * r), X = T.map(([a, e, m, k]) => a + 0.5 * e + r * m + s * k), Y = X.map((x, i) => x + T[i][2]), moy = v => v.reduce((p, q) => p + q, 0) / n, mx = moy(X), my = moy(Y), pj = j => T.reduce((p, q, i) => p + q[j] * X[i], 0) / n, p1 = pj(0), p2 = pj(1);
+        const Q = T.map(([a, e], i) => { const f = mx + p1 * a + p2 * e; return X[i] + t * (f - X[i]); }), mq = moy(Q); let qq = 0, qy = 0;
+        Q.forEach((q, i) => { qq += (q - mq) ** 2; qy += (q - mq) * (Y[i] - my); C[i].setAttribute("cx", px(q).toFixed(1)); C[i].setAttribute("cy", py(Y[i]).toFixed(1)); });
+        const m = qy / qq, f = x => my + m * (x - mq); Object.entries({ x1: px(-A), y1: py(f(-A)), x2: px(A), y2: py(f(A)) }).forEach(([k, v]) => c.setAttribute(k, v)); ax.textContent = t === 0 ? "x" : t === 1 ? "x expliqué par les instruments" : "entre les deux";
+        o.textContent = `Vraie pente : 1. Pente de la droite : ${fr(m, 2)}. ` + (t === 0 ? "Ce sont les moindres carrés ordinaires, sur la vraie variable x." : t === 1 ? "Ce sont les doubles moindres carrés : les points sont rangés en quatre colonnes, une par situation des instruments." : "Les points glissent vers la partie de x que les instruments expliquent.");
+      }
+      trace();
+    },
+
+    /* combiner : poids (3.4) de deux instruments non corrélés, de variance 1 ; 400 observations, erreur de variance 1 */
+    combiner(fig) {
+      const W = 560, H = 290, L = 150, a = -1, z = 3, px = v => L + (Math.max(a, Math.min(z, v)) - a) / (z - a) * (W - L - 16), svg = cadre(fig, W, H, "Estimations des deux instruments et de leur combinaison, avec leurs intervalles à 95 %");
+      for (let k = a; k <= z; k++) { el("line", { x1: px(k), x2: px(k), y1: 14, y2: H - 52, class: "grille" }, svg); txt(svg, px(k), H - 34, fr(k, 0), { "text-anchor": k === z ? "end" : "middle" }); } txt(svg, W - 16, H - 9, "effet estimé", { "text-anchor": "end" });
+      el("line", { x1: px(1), x2: px(1), y1: 14, y2: H - 52, class: "vrai" }, svg);
+      const R = ["instrument 1", "instrument 2", "les deux"].map((nom, i) => { const y = 54 + i * 70; txt(svg, 0, y + 5, nom); return [el("line", { y1: y, y2: y, class: i === 2 ? "droite" : "reference" }, svg), el("circle", { cy: y, r: 7, class: i === 2 ? "cible" : "point" }, svg)]; });
+      const d = commandes(fig); let p1 = 0.5, p2 = 0.25, dl = 0.15;
+      curseur(d, "Force de l'instrument 1", 0.05, 1, 0.05, 0.5, 2, v => { p1 = v; trace(); }); curseur(d, "Force de l'instrument 2", 0.05, 1, 0.05, 0.25, 2, v => { p2 = v; trace(); }); curseur(d, "Défaut de l'instrument 2 (effet direct)", 0, 0.3, 0.05, 0.15, 2, v => { dl = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const S = p1 * p1 + p2 * p2, w = p2 * p2 / S, B = [1, 1 + dl / p2, 1 + w * dl / p2], E = [p1, p2, Math.sqrt(S)].map(f => 1.96 / (20 * f));
+        R.forEach(([l, c], i) => { l.setAttribute("x1", px(B[i] - E[i])); l.setAttribute("x2", px(B[i] + E[i])); c.setAttribute("cx", px(B[i])); });
+        o.textContent = `Vrai effet : 1. Poids : ${fr(100 * (1 - w), 0)}\u00a0% pour l'instrument 1, ${fr(100 * w, 0)}\u00a0% pour l'instrument 2. L'instrument 1 vise 1, l'instrument 2 vise ${fr(B[1], 2)}, la combinaison vise ${fr(B[2], 2)}. Largeur de l'intervalle : ${fr(2 * E[0], 2)} avec le premier seul, ${fr(2 * E[2], 2)} avec les deux. ${dl === 0 ? "Les deux sont bons : combiner ne fait que gagner en précision." : B[2] - E[2] > 1 ? "Le mauvais instrument fausse la combinaison : l'intervalle est étroit, et il rate la vraie valeur." : "Le défaut du second contamine un peu la combinaison."}`;
+      }
+      trace();
+    },
+
     /* instrument : 400 échantillons simulés, y = x + d z + u, x = pi z + r u + sqrt(1 - r²) e ; limites (1.2) et (2.8) */
     instrument(fig) {
       const W = 560, H = 380, b = 52, R = 400, N = 200, A = -1, L = 4, K = 40, px = v => 14 + (v - A) / L * (W - 28), h1 = 158, svg = cadre(fig, W, H, "Répartition de 400 estimations : en haut les moindres carrés, en bas l'instrument ; un trait marque la vraie valeur");
