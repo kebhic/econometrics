@@ -465,6 +465,7 @@ window.Quarto = {
   <li><a href="#fiche-01" id="toc-fiche-01" class="nav-link active" data-scroll-target="#fiche-01">1. Sources d’endogénéité</a></li>
   <li><a href="#fiche-02" id="toc-fiche-02" class="nav-link" data-scroll-target="#fiche-02">2. Identification par instruments</a></li>
   <li><a href="#fiche-03" id="toc-fiche-03" class="nav-link" data-scroll-target="#fiche-03">3. Doubles moindres carrés</a></li>
+  <li><a href="#fiche-04" id="toc-fiche-04" class="nav-link" data-scroll-target="#fiche-04">4. Instruments faibles et inférence robuste</a></li>
   </ul>
 </nav>
     </div>
@@ -572,6 +573,30 @@ b^* = \beta + \frac{\operatorname{Cov}(x, u)}{\operatorname{Var}(x)} \qquad\qqua
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Deux instruments non corrélés, de même variance, ont des effets sur <span class="math inline">\(x\)</span> de 3 et 1. Seuls, ils donnent 2 et 4. Que donnent les doubles moindres carrés ?</p>
 <p><strong>Réponse.</strong> Poids proportionnels à 9 et 1, soit 0,9 et 0,1. Résultat&nbsp;: <span class="math inline">\(0{,}9 \times 2 + 0{,}1 \times 4 = 2{,}2\)</span>.</p>
+</div>
+</section>
+<section id="fiche-04" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-04">4. Instruments faibles et inférence robuste</h2>
+<p><strong>La question.</strong> Que se passe-t-il quand l’instrument fait à peine bouger <span class="math inline">\(x\)</span> ?</p>
+<p><strong>L’idée.</strong> L’estimation divise par un petit nombre mal connu. Elle revient vers les moindres carrés, et l’intervalle habituel peut être trop étroit.</p>
+<p><span class="math display">\[
+F = \frac{\hat\pi^2}{\hat V_\pi} \qquad\qquad \text{biais restant} \approx \frac{1}{\mathbb E(F)} \qquad\qquad \mathbb E(F) \approx 1 + \frac{\mu^2}{\ell}
+\]</span></p>
+<p><span class="math display">\[
+\text{Anderson et Rubin} : \ (\hat r - b\,\hat\pi)^2 \leq 3{,}84\,\big(\hat V_r - 2b\,\hat C + b^2\hat V_\pi\big)
+\]</span></p>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Calculer <span class="math inline">\(F\)</span> et la part de biais restante.</li>
+<li>Résoudre l’inégalité du second degré pour trouver l’intervalle robuste.</li>
+<li>Reconnaître les trois formes&nbsp;: borné, deux morceaux, droite entière.</li>
+</ul>
+<p><strong>L’exemple.</strong> Rendement des études, avec un établissement à cycle court proche&nbsp;: <span class="math inline">\(F = 2{,}4\)</span>. L’ensemble robuste est <span class="math inline">\(b \leq -0{,}65\)</span> ou <span class="math inline">\(b \geq 0{,}05\)</span>.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> Le <span class="math inline">\(F\)</span> robuste est-il publié ? L’intervalle robuste raconte-t-il la même histoire ?</p>
+<p><strong>Le piège.</strong> Ajouter beaucoup d’instruments douteux&nbsp;: le <span class="math inline">\(F\)</span> baisse et le biais revient.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> Un instrument a un effet de 0,2 sur <span class="math inline">\(x\)</span>, d’écart-type 0,1. Calculer <span class="math inline">\(F\)</span>. L’intervalle robuste est-il borné ? Quelle part du biais reste-t-il environ, si <span class="math inline">\(\mathbb E(F)\)</span> vaut cette valeur ?</p>
+<p><strong>Réponse.</strong> <span class="math inline">\(F = 4\)</span>, à peine plus que 3,84&nbsp;: l’intervalle est borné, mais très large. Il reste environ un quart du biais.</p>
 </div>
 
 

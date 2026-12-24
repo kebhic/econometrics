@@ -255,6 +255,45 @@
       trace();
     },
 
+    /* faible : 5 000 tirages de la loi limite (4.5), vrai effet 1 ; couverture des intervalles (4.8) et d'Anderson et Rubin */
+    faible(fig) {
+      const W = 560, H = 330, b = 52, A = -2, L = 6, K = 60, top = 14, px = v => 14 + (v - A) / L * (W - 28), svg = cadre(fig, W, H, "Répartition des estimations par instrument ; un trait marque la vraie valeur, un autre la valeur visée par les moindres carrés sans instrument utile");
+      const G = Array.from({ length: K }, (_, k) => el("rect", { x: px(A + k * L / K) + 0.5, width: (W - 28) / K - 1, class: "barres" }, svg)); el("line", { x1: 14, x2: W - 14, y1: H - b, y2: H - b, class: "axe" }, svg);
+      for (let k = A; k <= A + L; k++) txt(svg, px(k), H - b + 18, fr(k, 0), { "text-anchor": k === A ? "start" : k === A + L ? "end" : "middle" }); txt(svg, W - 14, H - 9, "estimation", { "text-anchor": "end" });
+      el("line", { x1: px(1), x2: px(1), y1: top, y2: H - b, class: "vrai" }, svg); const mc = el("line", { y1: top, y2: H - b, class: "reference" }, svg);
+      let h = 20261224; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; }, z = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u()), N = 5000, T = Array.from({ length: N }, () => [z(), z()]), c = 3.841458820694124;
+      const d = commandes(fig); let f = 3, r = 0.9; curseur(d, "Valeur moyenne de F", 1, 50, 0.5, 3, 1, v => { f = v; trace(); }); curseur(d, "Lien entre les deux erreurs", 0, 0.99, 0.01, 0.9, 2, v => { r = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const mu = Math.sqrt(f - 1), s = Math.sqrt(1 - r * r), C = new Array(K).fill(0); let wa = 0, ar = 0, hors = 0; const E = T.map(([v, e]) => { const w = r * v + s * e, q = w / (mu + v), y = q * (mu + v); if (y * y <= c * (1 - 2 * r * q + q * q)) wa++; if (w * w <= c) ar++; const k = Math.floor((1 + q - A) / L * K); if (k >= 0 && k < K) C[k]++; else hors++; return 1 + q; });
+        const M = Math.max(...C); C.forEach((v, k) => { const t = v / M * (H - b - top); G[k].setAttribute("height", t.toFixed(1)); G[k].setAttribute("y", (H - b - t).toFixed(1)); }); mc.setAttribute("x1", px(1 + r)); mc.setAttribute("x2", px(1 + r)); E.sort((x, y) => x - y);
+        o.textContent = `Vrai effet : 1. Estimation médiane : ${fr((E[N / 2 - 1] + E[N / 2]) / 2, 2)}. Intervalles à 95\u00a0% qui contiennent 1 : habituel ${fr(100 * wa / N, 1)}\u00a0%, Anderson et Rubin ${fr(100 * ar / N, 1)}\u00a0%. ` + (f === 1 ? "L'instrument est inutile : les estimations se placent autour de la réponse des moindres carrés." : f < 10 ? "L'instrument est faible." : "L'instrument est assez fort pour que le biais soit petit.") + (hors ? ` ${hors} estimation${hors > 1 ? "s" : ""} sur 5\u00a0000 hors du cadre.` : "");
+      }
+      trace();
+    },
+
+    /* robuste : intervalle d'Anderson et Rubin à partir des chiffres publiés, un seul instrument ; C se déduit de (4.8) */
+    robuste(fig) {
+      const W = 560, H = 330, g = 44, b = 52, h0 = 34, c = 3.841458820694124, cp = "coupe-robuste", svg = cadre(fig, W, H, "Statistique d'Anderson et Rubin selon la valeur testée ; les valeurs sous la limite de 3,84 sont acceptées");
+      const cl = el("clipPath", { id: cp }, svg); el("rect", { x: g, y: h0, width: W - g - 14, height: H - b - h0 }, cl); const G = el("g", {}, svg), Z = el("g", { "clip-path": `url(#${cp})` }, svg), cb = el("path", { class: "droite" }, Z), d = commandes(fig), v = {}, py = y => H - b - Math.min(y, 12) / 10 * (H - b - h0);
+      txt(svg, g + 4, 20, "statistique AR(b)"); txt(svg, W - 14, H - 7, "valeur testée b", { "text-anchor": "end" });
+      [["e", "Estimation", "0,1315"], ["s", "Son écart-type", "0,0541"], ["p", "Effet de z sur x", "0,3199"], ["sp", "Écart-type de cet effet", "0,0851"], ["sr", "Écart-type de l'effet de z sur y", "0,0175"]].forEach(([k, n, x]) => { v[k] = champ(d, n, x, t => { v[k] = t; trace(); }); }); const o = sortie(d);
+      const sg = t => fr(t, Math.min(5, Math.max(0, 3 - Math.ceil(Math.log10(Math.abs(t) || 1)))));
+      function trace() {
+        G.replaceChildren(); cb.setAttribute("d", ""); const { e, s, p, sp, sr } = v;
+        if (![e, s, p, sp, sr].every(isFinite) || p === 0 || s <= 0 || sp <= 0 || sr <= 0 || e === 0) { o.textContent = "Entrez cinq nombres. Les écarts-types doivent être positifs, l'estimation et l'effet sur x différents de zéro."; return; }
+        const r = e * p, Vr = sr * sr, Vp = sp * sp, C = (Vr + e * e * Vp - p * p * s * s) / (2 * e);
+        if (C * C > Vr * Vp) { o.textContent = "Ces cinq nombres ne vont pas ensemble. Vérifiez qu'ils viennent de la même étude, avec un seul instrument, et qu'ils ne sont pas trop arrondis."; return; }
+        const F = p * p / Vp, a2 = p * p - c * Vp, a1 = r * p - c * C, a0 = r * r - c * Vr, D = a1 * a1 - a2 * a0, w = [e - 1.96 * s, e + 1.96 * s], R = D >= 0 ? [(a1 - Math.sqrt(D)) / a2, (a1 + Math.sqrt(D)) / a2].sort((x, y) => x - y) : [], AR = t => (r - t * p) ** 2 / (Vr - 2 * t * C + t * t * Vp);
+        let lo = Math.min(0, w[0], ...R), hi = Math.max(0, w[1], ...R); const mg = (hi - lo) * 0.15; lo -= mg; hi += mg; const px = t => g + (t - lo) / (hi - lo) * (W - g - 14);
+        [0, 5, 10].forEach(y => { el("line", { x1: g, x2: W - 14, y1: py(y), y2: py(y), class: y ? "grille" : "axe" }, G); txt(G, g - 6, py(y) + 4, fr(y, 0), { "text-anchor": "end" }); });
+        const pas = 10 ** Math.floor(Math.log10(hi - lo)), q = (hi - lo) / pas < 2 ? pas / 2 : (hi - lo) / pas < 5 ? pas : 2 * pas, dc = Math.max(0, -Math.floor(Math.log10(q))); for (let t = Math.ceil(lo / q) * q; t <= hi; t += q) { const X = px(t); el("line", { x1: X, x2: X, y1: h0, y2: H - b, class: "grille" }, G); if (X > g + 14 && X < W - 34) txt(G, X, H - b + 18, fr(Math.abs(t) < q / 1e6 ? 0 : t, dc), { "text-anchor": "middle" }); }
+        el("line", { x1: g, x2: W - 14, y1: py(c), y2: py(c), class: "vrai" }, G); const bande = (x, y) => el("line", { x1: px(x), x2: px(y), y1: py(0), y2: py(0), class: "accepte" }, G); if (a2 > 0) bande(R[0], R[1]); else if (D < 0) bande(lo, hi); else { bande(lo, R[0]); bande(R[1], hi); }
+        let t = ""; for (let k = 0; k <= 400; k++) { const x = lo + (hi - lo) * k / 400; t += (k ? "L" : "M") + px(x).toFixed(1) + " " + py(AR(x)).toFixed(1); } cb.setAttribute("d", t);
+        o.textContent = `F de la première étape : ${fr(F, 1)}. Intervalle habituel : de ${sg(w[0])} à ${sg(w[1])}. Ensemble d'Anderson et Rubin : ` + (a2 > 0 ? `de ${sg(R[0])} à ${sg(R[1])}. ` : D < 0 ? "toutes les valeurs. Les données ne disent rien de la taille de l'effet. " : `tout ce qui est plus petit que ${sg(R[0])}, ou plus grand que ${sg(R[1])}. La taille de l'effet n'est pas bornée. `) + (AR(0) > c ? "Zéro est exclu." : "Zéro n'est pas exclu.");
+      }
+      trace();
+    },
+
     /* étapes : on fait glisser chaque point de x vers x chapeau ; la droite passe des moindres carrés aux doubles moindres carrés */
     etapes(fig) {
       const W = 560, H = 390, g = 40, b = 48, h0 = 34, A = 4, px = v => g + (v + A) / (2 * A) * (W - g - 14), py = v => H - b - (v + 5) / 10 * (H - b - h0), svg = cadre(fig, W, H, "Nuage de points ; chaque point glisse de sa vraie valeur x vers la valeur expliquée par les instruments, et la droite estimée tourne");
