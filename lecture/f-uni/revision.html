@@ -396,6 +396,10 @@ window.Quarto = {
  <span class="dropdown-text">Données</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../algerie.html">
+ <span class="dropdown-text">L’Algérie en données</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../mediatheque.html">
  <span class="dropdown-text">Médiathèque</span></a>
   </li>  
@@ -465,6 +469,7 @@ window.Quarto = {
   <li><a href="#fiche-01" id="toc-fiche-01" class="nav-link active" data-scroll-target="#fiche-01">1. Processus stochastiques et stationnarité</a></li>
   <li><a href="#fiche-02" id="toc-fiche-02" class="nav-link" data-scroll-target="#fiche-02">2. Autocorrélations</a></li>
   <li><a href="#fiche-03" id="toc-fiche-03" class="nav-link" data-scroll-target="#fiche-03">3. Modèles ARMA</a></li>
+  <li><a href="#fiche-04" id="toc-fiche-04" class="nav-link" data-scroll-target="#fiche-04">4. ARIMA et SARIMA</a></li>
   </ul>
 </nav>
     </div>
@@ -565,6 +570,30 @@ y_t = c + \sum_{i=1}^{p}\varphi_iy_{t-i} + \varepsilon_t + \sum_{j=1}^{q}\theta_
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Un AR(1) a <span class="insecable"><span class="math inline">\(\mu = 100\)</span>,</span> <span class="insecable"><span class="math inline">\(\varphi = 0{,}8\)</span>,</span> <span class="insecable"><span class="math inline">\(\sigma = 5\)</span>.</span> Il vaut 120 aujourd’hui. Prévoir à 1 et 2 dates, avec l’écart-type des erreurs.</p>
 <p><strong>Réponse.</strong> 116, écart-type 5. Puis 112,8, écart-type <span class="insecable"><span class="math inline">\(5\sqrt{1{,}64} = 6{,}4\)</span>.</span></p>
+</div>
+</section>
+<section id="fiche-04" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-04">4. ARIMA et SARIMA</h2>
+<p><strong>La question.</strong> Comment prévoir une série qui monte et qui a des saisons ?</p>
+<p><strong>L’idée.</strong> On prend des différences jusqu’à obtenir une série stable, puis on applique un petit modèle. Le coefficient saisonnier dit à quelle vitesse on oublie les saisons passées.</p>
+<p><span class="math display">\[
+\Delta\Delta_{12}\,y_t = (1 + \theta L)(1 + \Theta L^{12})\,\varepsilon_t \qquad\qquad w_t = (y_t - y_{t-1}) - (y_{t-12} - y_{t-13})
+\]</span></p>
+<p><span class="math display">\[
+\hat x_{t+12} = \hat x_t + (1 - \lambda)(x_t - \hat x_t) , \quad \lambda = -\Theta \qquad\qquad \operatorname{Var}(\text{erreur à } h) = h\,\sigma^2 \ \text{ si } h \leq 12
+\]</span></p>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Calculer une différence simple, saisonnière, puis double.</li>
+<li>Prévoir un mois avec la règle d’apprentissage.</li>
+<li>Suivre les cinq étapes, et recommencer si les résidus gardent une mémoire.</li>
+</ul>
+<p><strong>L’exemple.</strong> Prix à Alger&nbsp;: <span class="insecable"><span class="math inline">\(\hat\Theta = -0{,}86\)</span>.</span> Pendant le Ramadan, l’indice est plus haut de 0,9&nbsp;%. Avec cet effet, les résidus n’ont plus de mémoire.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> L’écart-type a-t-il baissé après la différence ? Le modèle bat-il deux règles simples, hors échantillon ?</p>
+<p><strong>Le piège.</strong> Croire à une prévision à un an&nbsp;: fin 2023, le modèle annonçait 5,6&nbsp;% de hausse pour 2024 ; il y en a eu 3,0&nbsp;%.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> Trois hausses de janvier&nbsp;: 0,5, puis 1,0, puis 2,0&nbsp;%. Prévoir la prochaine avec <span class="insecable"><span class="math inline">\(\lambda = 0{,}8\)</span>,</span> en partant de 0,5.</p>
+<p><strong>Réponse.</strong> <span class="insecable"><span class="math inline">\(0{,}5 + 0{,}2 \times 0{,}5 = 0{,}6\)</span>,</span> puis <span class="insecable"><span class="math inline">\(0{,}6 + 0{,}2 \times 1{,}4 = 0{,}88\)</span>&nbsp;%.</span></p>
 </div>
 
 

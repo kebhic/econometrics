@@ -1,0 +1,423 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- transformer une série qui monte et qui a des saisons ;
+- écrire un modèle SARIMA et comprendre comment il apprend la saison ;
+- suivre les cinq étapes de Box et Jenkins ;
+- tenir compte d'une fête qui se déplace, et vérifier que l'effet est réel.
+:::
+
+## Le problème économique {#sec-04-probleme}
+
+De combien les prix vont-ils monter à Alger le mois prochain ? Les chapitres précédents ont donné trois indices.
+
+- L'indice des prix **monte** : il n'est pas stationnaire (chapitre 1).
+- La hausse mensuelle a des **saisons** : 1,03 % en août, $-0{,}17$ % en juillet (chapitre 2).
+- Après le retrait des saisons, **quelque chose reste**. Les autocorrélations sont trop fortes aux retards 11 et 13. Le chapitre 2 proposait une piste : le mois de **Ramadan**, qui avance d'environ onze jours par an.
+
+Un modèle ARMA ne sait traiter ni la tendance, ni la saison. Ce chapitre ajoute les deux. Puis il teste la piste du Ramadan.
+
+## Le modèle {#sec-04-modele}
+
+### ARIMA : modéliser les variations
+
+Si une série n'est pas stationnaire, mais que sa variation l'est, on dit qu'elle est **intégrée** d'ordre 1. On note $\Delta = 1 - L$ la différence : $\Delta y_t = y_t - y_{t-1}$. Un ARIMA($p, d, q$) est un ARMA($p, q$) sur la série différenciée $d$ fois :
+
+$$
+\varphi(L)\,\Delta^dy_t = c + \theta(L)\,\varepsilon_t .
+\tag{4.1}
+$$
+
+Le « I » vient de *integrated*. En économie, $d$ vaut 0 ou 1, très rarement 2.
+
+### SARIMA : ajouter la saison
+
+Pour des données mensuelles, la **différence saisonnière** compare chaque mois au même mois de l'année précédente : $\Delta_{12}y_t = y_t - y_{t-12}$. Le modèle complet a deux étages, un pour les mois voisins, un pour les années voisines :
+
+$$
+\varphi(L)\,\Phi(L^{12})\,\Delta^d\Delta_{12}^D\,y_t = \theta(L)\,\Theta(L^{12})\,\varepsilon_t .
+\tag{4.2}
+$$
+
+On le note SARIMA$(p, d, q)(P, D, Q)_{12}$. Le plus utilisé est celui que Box et Jenkins ont appliqué au nombre de passagers aériens [@boxjenkins2015] :
+
+$$
+\Delta\Delta_{12}\,y_t = (1 + \theta L)(1 + \Theta L^{12})\,\varepsilon_t .
+\tag{4.3}
+$$
+
+Il n'a que deux coefficients et la variance. La série de gauche, notée $w_t$, est la double différence :
+
+$$
+w_t = \Delta\Delta_{12}\,y_t = (y_t - y_{t-1}) - (y_{t-12} - y_{t-13}) .
+\tag{4.4}
+$$
+
+C'est la hausse de ce mois-ci, moins la hausse du même mois l'an dernier.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $y_t$ | 100 fois le logarithme de l'indice ; un écart de 1 est à peu près 1 % |
+| $d,\ D$ | nombre de différences simples ; saisonnières |
+| $x_t = \Delta y_t$ | hausse du mois, en % |
+| $w_t$ | double différence |
+| $\theta,\ \Theta$ | coefficient du choc du mois dernier ; du choc de l'an dernier |
+| $\lambda = -\Theta$ | poids du passé dans la saison apprise |
+| $\Gamma$ | matrice des covariances de $w$, divisée par $\sigma^2$ |
+| $R_t$ | part du mois de Ramadan tombée dans le mois $t$ |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-04-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| la série différenciée est stationnaire | les outils du chapitre 3 s'appliquent |
+| la saison change lentement, sans rupture | le passé renseigne sur la saison prochaine |
+| chocs indépendants, normaux, de même variance | vraisemblance, tests, intervalles |
+| les dates du Ramadan sont connues à l'avance | on peut s'en servir pour prévoir |
+
+: Ce que l'on suppose {tbl-colwidths="[48,52]"}
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## La méthode {#sec-04-methode}
+
+### Ce que retire une différence
+
+::: {#prp-differences}
+## Tendances et saisons effacées
+
+- $\Delta$ efface une constante, et change une droite $a + b\,t$ en constante $b$.
+- $\Delta_{12}$ efface toute saison fixe, et change une droite en constante $12\,b$.
+- $\Delta\Delta_{12}$ efface à la fois une droite et une saison fixe.
+:::
+
+::: {.proof}
+$a + b\,t - a - b(t - 1) = b$ et $a + b\,t - a - b(t - 12) = 12\,b$. Une saison fixe $s_t$ vérifie $s_t = s_{t-12}$, donc $\Delta_{12}s_t = 0$. On compose les deux.
+:::
+
+Mais une différence n'est jamais gratuite. Le chapitre 1 l'a montré : différencier un bruit blanc double sa variance et crée une mémoire négative. **On différencie juste assez.** Deux signes d'excès : l'écart-type augmente, et une autocorrélation voisine de $-0{,}5$ apparaît au premier retard, ou au retard 12.
+
+### Comment le modèle apprend la saison
+
+Prenons (4.3) avec $\theta = 0$, et posons $\lambda = -\Theta$, entre 0 et 1.
+
+::: {#prp-lissage}
+## La saison est une moyenne pondérée
+
+Si $\Delta_{12}x_t = \varepsilon_t - \lambda\,\varepsilon_{t-12}$ avec $0 \leq \lambda < 1$, la prévision de la hausse d'un mois est une moyenne des hausses du même mois, les années passées :
+
+$$
+\hat x_t = (1 - \lambda)\big(x_{t-12} + \lambda\,x_{t-24} + \lambda^2x_{t-36} + \dots\big) .
+\tag{4.5}
+$$
+
+On peut la calculer d'une année à l'autre : $\ \hat x_{t+12} = \hat x_t + (1 - \lambda)(x_t - \hat x_t)$.
+:::
+
+::: {.proof}
+$\varepsilon_t = \frac{1 - L^{12}}{1 - \lambda L^{12}}x_t$. Or $\frac{1 - z}{1 - \lambda z} = 1 - (1 - \lambda)(z + \lambda z^2 + \lambda^2z^3 + \dots)$. Donc $x_t = \hat x_t + \varepsilon_t$, avec $\hat x_t$ donné par (4.5), qui ne dépend que du passé. En écrivant (4.5) pour $t + 12$, on obtient $(1 - \lambda)x_t + \lambda\hat x_t$.
+:::
+
+Le coefficient $\Theta$ a donc un sens simple.
+
+| Valeur de $\lambda$ | Ce que fait le modèle |
+|:--|:------|
+| 0 | il recopie l'an dernier |
+| 0,5 | il oublie vite : l'an dernier compte pour la moitié |
+| 0,87 | il apprend lentement : l'an dernier compte pour 13 % |
+| proche de 1 | la saison est fixe : c'est la moyenne de toutes les années |
+
+: Lire le coefficient saisonnier {tbl-colwidths="[24,76]"}
+
+La méthode du chapitre 2, une moyenne par mois, est le cas limite $\lambda = 1$.
+
+### L'incertitude grandit avec l'horizon
+
+::: {#prp-horizon}
+## Erreur de prévision
+
+Pour le modèle (4.3) avec $\theta = 0$, un choc d'aujourd'hui change le niveau $j$ mois plus tard de
+
+$$
+\psi_j = 1 + \Big\lfloor\frac{j}{12}\Big\rfloor(1 - \lambda) , \qquad \operatorname{Var}(y_{n+h} - \hat y_{n+h}) = \sigma^2\sum_{j=0}^{h-1}\psi_j^2 .
+\tag{4.6}
+$$
+
+Pour $h \leq 12$, c'est $h\,\sigma^2$, comme pour une marche au hasard.
+:::
+
+::: {.proof}
+$y_t$ s'obtient en appliquant à $\varepsilon_t$ le filtre $\frac{1}{1 - L} \times \frac{1 - \lambda L^{12}}{1 - L^{12}}$. Le premier facteur donne à chaque choc le poids 1, pour toujours. Le second vaut $1 + (1 - \lambda)(L^{12} + L^{24} + \dots)$. Le poids au retard $j$ est donc 1, plus $(1 - \lambda)$ pour chaque année complète contenue dans $j$. La variance suit, comme au chapitre 3.
+:::
+
+Contrairement à un ARMA, l'erreur ne se stabilise jamais. **Une série intégrée n'a pas de niveau habituel où revenir.**
+
+### Estimer sans négliger le début
+
+Le chapitre 3 supposait nuls les chocs d'avant l'échantillon. Ici, ce serait une grosse erreur : il faudrait supposer nuls les treize premiers, et leur trace s'efface très lentement quand $\lambda$ est proche de 1. On utilise donc la **vraisemblance exacte**. Si les chocs sont normaux, le vecteur $w$ des $m$ doubles différences suit une loi normale de covariance $\sigma^2\Gamma$, où
+
+$$
+\Gamma_{ij} = g_{|i - j|} , \qquad g_k = \sum_{l}c_l\,c_{l+k} , \qquad c = (1, \theta, 0, \dots, 0, \Theta, \theta\Theta) .
+\tag{4.7}
+$$
+
+En remplaçant $\sigma^2$ par sa meilleure valeur, $\hat\sigma^2 = w'\Gamma^{-1}w/m$, il reste à maximiser
+
+$$
+\ell(\theta, \Theta) = -\frac m2\big(\ln 2\pi\hat\sigma^2 + 1\big) - \frac12\ln\det\Gamma .
+\tag{4.8}
+$$
+
+On annule sa dérivée par étapes, comme avec Gauss et Newton. En notant $\Gamma_b$ la dérivée de $\Gamma$ par rapport au coefficient $b$, et $u = \Gamma^{-1}w$ :
+
+$$
+\frac{\partial\ell}{\partial b} = \frac{u'\,\Gamma_b\,u}{2\hat\sigma^2} - \frac12\operatorname{tr}\big(\Gamma^{-1}\Gamma_b\big) .
+\tag{4.9}
+$$
+
+Le premier terme pousse vers les coefficients qui expliquent bien les données ; le second corrige pour la forme de $\Gamma$. L'AIC et le BIC deviennent $-2\ell + 2k$ et $-2\ell + k\ln m$.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Les cinq étapes de Box et Jenkins
+
+| Étape | Question | Outil |
+|:--|:-----|:-----|
+| 1. Transformer | la série est-elle stationnaire ? | logarithme, $\Delta$, $\Delta_{12}$, écart-type |
+| 2. Identifier | quels coefficients essayer ? | corrélogrammes, surtout 1, 2, 12, 13, 24 |
+| 3. Estimer | que valent-ils ? | vraisemblance |
+| 4. Vérifier | reste-t-il de la mémoire ? | résidus, test de Ljung et Box |
+| 5. Prévoir | que se passera-t-il ? | (4.5), (4.6), et un test hors échantillon |
+
+: La démarche {tbl-colwidths="[20,40,40]"}
+
+Si l'étape 4 échoue, on revient à l'étape 2. **Cette boucle est l'essentiel de la méthode.**
+
+### Une fête qui se déplace
+
+L'année musulmane a 354 ou 355 jours. Le Ramadan, son neuvième mois, avance donc de dix ou onze jours par an dans notre calendrier. Une règle de calcul simple donne, à un jour près, le premier jour du mois $m$ de l'année $a$, en numéro de jour :
+
+$$
+J(a, m) = \lceil 29{,}5\,(m - 1)\rceil + 354\,(a - 1) + \Big\lfloor\frac{3 + 11a}{30}\Big\rfloor + 1948440 .
+\tag{4.10}
+$$
+
+On en tire $R_t$, la part du Ramadan tombée dans le mois $t$ :
+
+$$
+R_t = \frac{\text{jours de Ramadan dans le mois } t}{\text{jours de Ramadan}} , \qquad 0 \leq R_t \leq 1 .
+\tag{4.11}
+$$
+
+Puis on ajoute cet effet au modèle :
+
+$$
+y_t = \beta\,R_t + u_t , \qquad \Delta\Delta_{12}\,u_t = (1 + \Theta L^{12})\,\varepsilon_t .
+\tag{4.12}
+$$
+
+Ainsi, $\beta$ mesure de combien de pour cent les prix sont plus hauts pendant le Ramadan. Ensuite, l'effet disparaît. Pour l'estimer, on applique $\Delta\Delta_{12}$ des deux côtés : c'est une régression aux moindres carrés généralisés (D-DIA, chapitre 4), avec la matrice $\Gamma$.
+
+## Le calcul à la main {#sec-04-main}
+
+**Étape 1. La double différence.** L'indice, en 100 fois le logarithme, vaut 106 ce mois-ci et 104 le mois dernier. Un an plus tôt, il valait 101 et 100. Donc
+
+$$
+w_t = (106 - 104) - (101 - 100) = 2 - 1 = 1 .
+$$
+
+Les prix ont monté d'un point de plus que l'an dernier à la même époque.
+
+**Étape 2. Apprendre la saison.** Les trois dernières hausses d'août sont 0,4, puis 1,0, puis 1,6 %. Que prévoir pour août prochain ?
+
+- Avec $\lambda = 0$, on recopie : 1,6 %.
+- Avec $\lambda$ proche de 1, on prend la moyenne : 1,0 %.
+- Avec $\lambda = 0{,}6$, on part de 0,4 et on corrige chaque année de 40 % de l'erreur :
+
+$$
+0{,}4 + 0{,}4 \times (1{,}0 - 0{,}4) = 0{,}64 , \qquad\quad 0{,}64 + 0{,}4 \times (1{,}6 - 0{,}64) = 1{,}02 .
+$$
+
+**Étape 3. L'incertitude**, avec $\lambda = 0{,}6$ et $\sigma^2 = 1$. À 12 mois, la variance est 12. À 13 mois, le choc d'il y a un an compte pour $\psi_{12} = 1 + 0{,}4 = 1{,}4$, et la variance est $12 + 1{,}96 = 13{,}96$.
+
+**Étape 4. Le Ramadan.** Supposons $\beta = 0{,}9$. En 2024, le Ramadan va du 11 mars au 9 avril, soit 30 jours : 21 en mars et 9 en avril. Donc $R_{\text{mars}} = 0{,}7$ et $R_{\text{avril}} = 0{,}3$. Son effet sur la **hausse** est
+
+$$
+\text{mars : } 0{,}9 \times 0{,}7 = +0{,}63 , \qquad \text{avril : } 0{,}9 \times (0{,}3 - 0{,}7) = -0{,}36 , \qquad \text{mai : } 0{,}9 \times (0 - 0{,}3) = -0{,}27 .
+$$
+
+La somme est nulle : les prix montent, puis redescendent.
+
+## La vérification dans trois langages {#sec-04-codes}
+
+Le programme suit les cinq étapes sur l'indice des prix d'Alger. Il teste le Ramadan, puis les onze autres mois lunaires. Enfin, il prévoit les années 2019 à 2024 sans les avoir vues.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="sarima.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="sarima.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="sarima.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-04-interpretation}
+
+### Étapes 1 et 2 : transformer, identifier
+
+| Série | Écart-type | Autocorrélation à 12 mois |
+|:-----|--:|--:|
+| niveau $y_t$ | 30,8 | sans objet |
+| hausse du mois $\Delta y_t$ | 0,86 | 0,31 |
+| double différence $w_t$ | 1,01 | $-0{,}44$ |
+
+: Trois transformations, Alger, 2002 à 2024 {tbl-colwidths="[44,26,30]"}
+
+La seconde différence **augmente** l'écart-type, et l'autocorrélation à 12 mois est proche de $-0{,}5$. On a trop différencié, si la saison est presque fixe. Le coefficient $\Theta$ va corriger cet excès. Au retard 1, l'autocorrélation n'est que de 0,04 : on n'attend rien de $\theta$.
+
+### Étapes 3 et 4 : estimer, vérifier
+
+| Modèle pour $w_t$ | AIC | BIC | Écart-type $\hat\sigma$ | $Q_{LB}(25)$ des résidus |
+|:-----|--:|--:|--:|--:|
+| aucun coefficient | 752,5 | 756,1 | 1,01 | 89,7 |
+| $\theta$ seul | 753,8 | 761,0 | 1,01 | 87,5 |
+| $\Theta$ seul | 647,7 | 654,8 | 0,80 | 57,8 |
+| $\theta$ et $\Theta$ | 649,6 | 660,4 | 0,80 | 58,3 |
+| **$\Theta$ et Ramadan** | **616,6** | **627,3** | **0,75** | **26,3** |
+
+: Cinq modèles ; à 5 %, le seuil du test est 36,4 pour 24 degrés {tbl-colwidths="[32,15,15,15,23]"}
+
+Le coefficient saisonnier fait presque tout le travail : $\hat\Theta = -0{,}86$. Le modèle apprend lentement : la dernière année ne compte que pour 14 %. Le coefficient $\theta$ ne sert à rien.
+
+Mais, sans le Ramadan, **l'étape 4 échoue** : la statistique est de 57,8, très au-dessus du seuil. Il reste de la mémoire. On revient donc à l'étape 2, avec notre piste.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+### Le Ramadan fait monter les prix
+
+$$
+\hat\beta = 0{,}90 \qquad (\text{écart-type } 0{,}15) .
+$$
+
+Quand le Ramadan occupe tout un mois, l'indice des prix d'Alger est plus haut d'environ **0,9 %**, avec un intervalle à 95 % de 0,6 à 1,2 %. Ensuite, l'effet s'efface. L'AIC baisse de 31 points, et le test des résidus ne rejette plus (probabilité critique de 0,34).
+
+Est-ce un hasard ? On refait exactement le même calcul en remplaçant le Ramadan par chacun des onze autres mois lunaires. C'est un test **placebo**.
+
+![À gauche : statistique $t$ de l'effet de chaque mois lunaire sur les prix à Alger ; le neuvième est le Ramadan. À droite : l'année 2024, prévue fin 2023, et ce qui s'est passé.](../../commun/figures/sarima){#fig-sarima fig-alt="À gauche, douze barres : la neuvième atteint 5,9 ; la première est à moins 3,6 et les autres entre moins 2,8 et 2,5. À droite, la prévision monte de 275 à 291, la vraie courbe finit à 283, à l'intérieur de la bande qui va de 276 à 306." width=100%}
+
+Le Ramadan est très loin devant, avec $t = 5{,}9$. Quatre autres mois dépassent pourtant 2 en valeur absolue. Deux explications sont possibles. Les douze calculs sont liés : si un mois est cher, les autres paraissent bon marché. Et d'autres fêtes comptent peut-être : le douzième mois, celui de l'Aïd el-Adha, a un effet positif ($t = 2{,}5$), suivi d'une baisse ($t = -3{,}6$ pour le premier mois). C'est une question ouverte.
+
+**Ce résultat a une valeur particulière : l'hypothèse avait été écrite avant le test**, au chapitre 2. Chercher parmi cent variables celle qui marche aurait été bien moins convaincant.
+
+### Étape 5 : prévoir
+
+On réestime les modèles chaque année à partir de 2019, avec le passé seul.
+
+| Erreur typique, en % | 1 mois | 3 mois | 12 mois |
+|:------|--:|--:|--:|
+| SARIMA et Ramadan | **0,63** | **1,31** | 3,35 |
+| SARIMA | 0,71 | 1,35 | **3,34** |
+| moyenne de chaque mois | 0,73 | 1,41 | 3,48 |
+| « comme l'an dernier » | 0,84 | 1,53 | 3,43 |
+| hausse moyenne, sans saison | 0,87 | 1,61 | 3,47 |
+
+: Racine de l'erreur quadratique moyenne, hors échantillon ; 72, 70 et 61 prévisions {tbl-colwidths="[43,19,19,19]"}
+
+- **À un mois**, connaître la saison et le Ramadan réduit l'erreur d'un quart par rapport à la hausse moyenne.
+- **À un an**, toutes les méthodes se valent. La saison et les fêtes se compensent sur douze mois ; il ne reste que la tendance, que personne ne prévoit bien.
+
+L'année 2024 le montre. Fin 2023, le modèle prévoyait une hausse de 5,6 %. Les prix ont monté de 3,0 %. La vraie valeur est restée dans l'intervalle, mais cet intervalle allait de 276 à 306 : il était à peine utile. **Un SARIMA prolonge le passé récent. Il ne voit pas venir un ralentissement.**
+
+### Que faire en pratique ?
+
+1. **Écrire ses hypothèses avant** de regarder les résultats, comme pour le Ramadan.
+2. **Différencier peu**, et comparer les écarts-types.
+3. **Commencer par** SARIMA$(0, 1, 1)(0, 1, 1)_{12}$, puis retirer ce qui ne sert pas.
+4. **Ajouter le calendrier** : fêtes mobiles, nombre de jours ouvrables. Ces variables sont connues d'avance.
+5. **Toujours comparer** à deux prévisions simples, à l'horizon qui vous intéresse.
+
+## Les limites {#sec-04-limites}
+
+1. **Les dates du Ramadan sont calculées**, et non observées. Le vrai début peut différer d'un jour. L'effet sur $R_t$ est faible.
+2. **En 23 ans, le Ramadan n'a pas parcouru toute l'année.** Il est passé de novembre à mars, à reculons. Son effet pourrait être différent en hiver.
+3. **On mesure un effet total.** Le modèle ne dit pas s'il vient de la demande, des marges ou de la composition des achats. L'indice global mélange l'alimentation et le reste.
+4. **L'effet est supposé constant** depuis 2002. Des mesures de contrôle des prix ont pu le changer.
+5. **Quand $\lambda$ est proche de 1, l'estimation devient délicate.** Sur les seules années 2002 à 2016, la meilleure valeur est à la limite, $\lambda = 1$ : la saison paraît tout à fait fixe.
+6. **On a choisi $d = 1$ sans test formel.** Le chapitre 5 donne les tests de racine unitaire.
+7. **Cet indice ne couvre que la ville d'Alger.**
+
+## Exercices {#sec-04-exercices}
+
+::: {#exr-trimestres}
+## Application : différencier des trimestres
+
+Une série trimestrielle vaut 10, 14, 12, 16, 13, 18, 15, 20. Calculer $\Delta_4y_t$, puis $\Delta\Delta_4y_t$. Que reste-t-il de la tendance et de la saison ?
+:::
+
+::: {#exr-apprendre}
+## Application : apprendre une saison
+
+Les hausses des trois derniers mois de janvier sont 0,5, puis 1,0, puis 2,0 %. Prévoir le prochain janvier avec $\lambda = 0{,}8$, en partant de 0,5. Comparer avec $\lambda = 0$.
+:::
+
+::: {#exr-erreur}
+## Application : l'erreur à deux ans
+
+Avec $\lambda = 0{,}87$ et $\sigma = 0{,}75$, donner l'écart-type de l'erreur de prévision à 1, 12 et 24 mois.
+:::
+
+::: {#exr-exces}
+## Avancé : une différence de trop
+
+Soit $x_t = s_t + \varepsilon_t$, où $s_t$ est une saison fixe et $\varepsilon_t$ un bruit blanc. Écrire $\Delta_{12}x_t$. Quel est son coefficient $\Theta$ ? Pourquoi est-ce un problème ?
+:::
+
+::: {#exr-exponentiel}
+## Avancé : le lissage exponentiel
+
+Montrer que, pour un ARIMA(0,1,1), $\Delta y_t = \varepsilon_t - \lambda\varepsilon_{t-1}$, la prévision à une date vérifie $\hat y_{t+1} = \hat y_t + (1 - \lambda)(y_t - \hat y_t)$.
+:::
+
+## Corrigés {#sec-04-corriges}
+
+**@Exr-trimestres.** $\Delta_4y$ : $3, 4, 3, 4$. Puis $\Delta\Delta_4y$ : $1, -1, 1$. La saison a disparu dès la première opération, et la tendance est devenue une hausse annuelle de 3 ou 4. La seconde différence ne laisse qu'un aller-retour : elle était peut-être de trop.
+
+**@Exr-apprendre.** $0{,}5 + 0{,}2 \times 0{,}5 = 0{,}6$, puis $0{,}6 + 0{,}2 \times 1{,}4 = 0{,}88$ %. Avec $\lambda = 0$, on prévoirait 2,0 %. Le modèle prudent traite le dernier janvier comme un accident, en grande partie.
+
+**@Exr-erreur.** À 1 mois : 0,75. À 12 mois : $0{,}75\sqrt{12} = 2{,}60$. À 24 mois, $\psi_j = 1{,}13$ pour les mois 12 à 23. La somme des carrés est $12 + 12 \times 1{,}277 = 27{,}3$, et l'écart-type $0{,}75\sqrt{27{,}3} = 3{,}92$.
+
+**@Exr-exces.** $\Delta_{12}x_t = \varepsilon_t - \varepsilon_{t-12}$, donc $\Theta = -1$. Le modèle n'est pas inversible : on ne peut pas reconstruire les chocs à partir du passé. Il ne fallait pas différencier, mais retirer la moyenne de chaque mois. Trouver $\hat\Theta$ très proche de $-1$ est donc un message.
+
+**@Exr-exponentiel.** On a $y_t = y_{t-1} + \varepsilon_t - \lambda\varepsilon_{t-1}$, donc $\hat y_{t+1} = y_t - \lambda\varepsilon_t$. Or $\varepsilon_t = y_t - \hat y_t$. Donc $\hat y_{t+1} = y_t - \lambda(y_t - \hat y_t) = \hat y_t + (1 - \lambda)(y_t - \hat y_t)$. C'est la règle d'apprentissage de la saison, appliquée d'une date à la suivante.
+
+## Synthèse {#sec-04-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| ARIMA | ARMA sur $\Delta^dy_t$ | différencier juste assez |
+| SARIMA | $\Delta\Delta_{12}y_t = (1 + \theta L)(1 + \Theta L^{12})\varepsilon_t$ | deux étages : mois et années |
+| Sens de $\Theta$ | $\lambda = -\Theta$ | vitesse d'apprentissage de la saison |
+| Incertitude | $h\sigma^2$ jusqu'à un an | elle grandit sans limite |
+| Démarche | transformer, identifier, estimer, vérifier, prévoir | si la vérification échoue, recommencer |
+| Prix à Alger | $\hat\Theta = -0{,}86$, Ramadan : $+0{,}9$ % | utile à un mois, pas à un an |
+
+: Ce qu'il faut retenir {tbl-colwidths="[20,44,36]"}
+
+On a différencié l'indice des prix parce qu'il « monte ». Mais une tendance fixe monte aussi, et il aurait suffi de la retirer. Comment choisir ? Le chapitre 5 donne les **tests de racine unitaire**.

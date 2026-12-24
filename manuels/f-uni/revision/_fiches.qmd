@@ -93,3 +93,35 @@ $$
 
 **Réponse.** 116, écart-type 5. Puis 112,8, écart-type $5\sqrt{1{,}64} = 6{,}4$.
 :::
+
+## 4. ARIMA et SARIMA {#fiche-04}
+
+**La question.** Comment prévoir une série qui monte et qui a des saisons ?
+
+**L'idée.** On prend des différences jusqu'à obtenir une série stable, puis on applique un petit modèle. Le coefficient saisonnier dit à quelle vitesse on oublie les saisons passées.
+
+$$
+\Delta\Delta_{12}\,y_t = (1 + \theta L)(1 + \Theta L^{12})\,\varepsilon_t \qquad\qquad w_t = (y_t - y_{t-1}) - (y_{t-12} - y_{t-13})
+$$
+
+$$
+\hat x_{t+12} = \hat x_t + (1 - \lambda)(x_t - \hat x_t) , \quad \lambda = -\Theta \qquad\qquad \operatorname{Var}(\text{erreur à } h) = h\,\sigma^2 \ \text{ si } h \leq 12
+$$
+
+**À savoir faire**
+
+- Calculer une différence simple, saisonnière, puis double.
+- Prévoir un mois avec la règle d'apprentissage.
+- Suivre les cinq étapes, et recommencer si les résidus gardent une mémoire.
+
+**L'exemple.** Prix à Alger : $\hat\Theta = -0{,}86$. Pendant le Ramadan, l'indice est plus haut de 0,9 %. Avec cet effet, les résidus n'ont plus de mémoire.
+
+**Ce qu'il faut vérifier.** L'écart-type a-t-il baissé après la différence ? Le modèle bat-il deux règles simples, hors échantillon ?
+
+**Le piège.** Croire à une prévision à un an : fin 2023, le modèle annonçait 5,6 % de hausse pour 2024 ; il y en a eu 3,0 %.
+
+::: {.a-refaire}
+**À refaire sans regarder.** Trois hausses de janvier : 0,5, puis 1,0, puis 2,0 %. Prévoir la prochaine avec $\lambda = 0{,}8$, en partant de 0,5.
+
+**Réponse.** $0{,}5 + 0{,}2 \times 0{,}5 = 0{,}6$, puis $0{,}6 + 0{,}2 \times 1{,}4 = 0{,}88$ %.
+:::

@@ -138,6 +138,8 @@ LEG = {
     "barres": "Ces séries n'ont aucune mémoire : toute barre hors de la bande est un accident. Avant de cliquer, pariez : combien de fois sur cent verra-t-on au moins une barre dépasser ?",
     "choc": "Au départ, les coefficients du prix du poisson. Avec les curseurs, déplacez le point dans le triangle, puis faites-le sortir. En bas, sous φ₁² + 4φ₂ = 0, le retour se fait par vagues.",
     "attente": "Le modèle est l'AR(2) estimé dans ce chapitre sur 97 jours de marché à Fulton, en 1991 et 1992. Choisissez les deux derniers prix et le temps d'attente. La zone contient le vrai prix 95 % du temps, si le modèle est juste.",
+    "saison": "Barres : la hausse des prix à Alger pour un même mois, chaque année. Courbe : ce que le modèle a appris avant de voir l'année. Les poids sont ramenés à une somme de 1. Cherchez la valeur de λ qui donne la plus petite erreur, puis comparez-la à celle du chapitre, 0,86.",
+    "ramadan": "Effet estimé dans ce chapitre sur les prix à Alger de 2002 à 2024, appliqué à d'autres années. Les prix montent quand le mois commence, puis redescendent. Après 2024, c'est une extrapolation. Avancez année par année.",
     "types": "Recopiez quatre nombres d'une étude dont l'instrument et le traitement valent 0 ou 1. Au départ, le troisième enfant et les semaines de travail des mères. Le calcul suppose qu'il n'y a pas de rebelles.",
     "rebelles": "Les parts et les effets sont inventés : dans une vraie étude, on ne voit pas les rebelles. Donnez aux deux groupes un effet positif, puis augmentez la part des rebelles : l'instrument peut trouver zéro, ou un effet négatif.",
     "gain": "La courbe suit la formule du chapitre, pour deux équations avec une variable explicative chacune. Au départ, les valeurs des deux entreprises. Portez à 1 le lien entre les variables explicatives : le gain disparaît, même quand les erreurs sont très liées.",
@@ -172,7 +174,7 @@ LEG = {
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "choc": "F-UNI-INT-06", "attente": "F-UNI-INT-07", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "choc": "F-UNI-INT-06", "attente": "F-UNI-INT-07", "saison": "F-UNI-INT-08", "ramadan": "F-UNI-INT-09", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -502,6 +504,21 @@ def donnees():
     ecrire("donnees.qmd", s)
 
 
+def algerie():
+    """Résultats sur l'Algérie, avec leur limite et le chapitre qui les démontre."""
+    pub, L, th = publies(), lire("algerie")["resultat"], ""
+    s = f'---\ntitle: "L\'Algérie en données"\nsubtitle: "Ce que les chapitres déjà écrits disent de l\'économie algérienne, avec les limites de chaque résultat."\nsidebar: false\n---\n\n{NOTE}\nChaque nombre est calculé dans le chapitre indiqué, avec les données publiées sur ce site et dans trois langages. Ce sont des exemples de cours : aucun n\'a encore été relu par un spécialiste.\n\n'
+    for r in L:
+        vol, k = r["chapitre"].rsplit(".", 1)
+        if (vol, int(k)) not in pub:
+            raise SystemExit(f"registre/algerie.toml : {r['chapitre']} n'est pas publié.")
+        if r["theme"] != th:
+            th = r["theme"]; s += f"## {th}\n\n"
+        s += f"### {r['question']}\n\n{r['reponse']}\n\n**Limite.** {r['limite']}\n\n" + brut(f'<p class="provenance">{E(r["source"])}. <a href="{pub[vol, int(k)]}">{E(V[vol]["chapitres"][int(k) - 1])}</a> <span>({vol}, chapitre {k})</span></p>') + "\n"
+    s += "## Les données\n\nLes séries et leurs sources sont décrites sur la [page des données](donnees.qmd).\n"
+    ecrire("algerie.qmd", s)
+
+
 def references():
     ecrire("references.qmd", f'---\ntitle: "Références"\nsubtitle: "Toute la bibliographie de la plateforme. Chaque entrée a été contrôlée dans une base indépendante ou sur le site de son éditeur."\nsidebar: false\ntoc: false\nnocite: |\n  @*\n---\n\n{NOTE}\n::: {{#refs}}\n:::\n')
 
@@ -571,7 +588,7 @@ def guide_couleurs():
 
 
 def tout():
-    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); donnees(); references(); catalogue(); guide_couleurs()
+    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); donnees(); algerie(); references(); catalogue(); guide_couleurs()
     print(f"interface : {len(S)} sections, {len(R)} fiches, {len(N)} niveaux ; {caches} ménage(s) hors cadre")
 
 

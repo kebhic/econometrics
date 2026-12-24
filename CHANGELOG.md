@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.29.0, 24 décembre 2026
+
+- F-UNI, chapitre 4, « ARIMA et SARIMA : démarche de Box et Jenkins » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Effet du Ramadan sur les prix à Alger, avec test placebo.
+- Figures interactives « Apprendre une saison » et « Le Ramadan et les prix, année par année ».
+- Site : page « L'Algérie en données », qui réunit les résultats sur l'Algérie avec leurs limites.
+
 ## 0.28.0, 24 décembre 2026
 
 - F-UNI, chapitre 3, « Modèles ARMA » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision, sur le prix quotidien du poisson à Fulton et sur les prix à Alger.
