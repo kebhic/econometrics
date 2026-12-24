@@ -93,6 +93,10 @@ def main():
     for f in (pathlib.Path(__file__).resolve().parent.parent / "manuels").glob("*/code/*.py"):
         if 'open("../donnees' in f.read_text(encoding="utf-8"):
             err.append(f"{f.name} : lire les données avec NumPy, open() échoue dans le carnet en ligne")
+    # Un chemin local restant (« $f.csv » en Julia, par exemple) rend le carnet inutilisable en ligne.
+    for f in (pathlib.Path(__file__).resolve().parent.parent / "manuels").glob("*/carnets/*.ipynb"):
+        if "../donnees" in f.read_text(encoding="utf-8"):
+            err.append(f"{f.name} : un chemin local reste dans le carnet, écrire le nom du fichier en toutes lettres")
 
     import site_web
     err += site_web.controle_contrastes()

@@ -1,8 +1,8 @@
 # Tests d'exogénéité et de suridentification, équations (5.3) à (5.9), bibliothèque standard
 using LinearAlgebra, DelimitedFiles, Printf
 
-lire(f) = readdlm("../donnees/$f.csv", ',', Float64, header = true)[1]
-d, m = lire("etudes"), lire("poisson"); ex = d[:, 3] / 10; W = [ex ex .^ 2 d[:, 5:8] reduce(hcat, [Float64.(d[:, 9] .== r) for r in 2:9])]
+lire(f) = readdlm(f, ',', Float64, header = true)[1]
+d, m = lire("../donnees/etudes.csv"), lire("../donnees/poisson.csv"); ex = d[:, 3] / 10; W = [ex ex .^ 2 d[:, 5:8] reduce(hcat, [Float64.(d[:, 9] .== r) for r in 2:9])]
 q, p, J, M = log.(m[:, 3]), log.(m[:, 2]), m[:, 4:7], m[:, 8:11]
 reste(v, W) = (B = [ones(size(v, 1)) W]; v - B * ((B'B) \ (B'v)))
 function tests(nom, y, x, Z, W = zeros(length(y), 0))

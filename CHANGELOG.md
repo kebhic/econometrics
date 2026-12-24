@@ -5,6 +5,7 @@
 - D-END, chapitre 5, « Tests d'exogénéité et de suridentification » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision.
 - Outil « Avait-on besoin d'un instrument ? » et figure interactive « Deux instruments d'accord disent-ils la vérité ? ».
 - Correction typographique sur toutes les pages : une formule et la ponctuation qui la suit restent sur la même ligne.
+- Correction du carnet Julia du chapitre 5, qui cherchait ses données sur l'ordinateur du lecteur ; le vérificateur refuse désormais ce défaut.
 
 ## 0.21.0, 24 décembre 2026
 
