@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Une forte hausse des prix ce mois-ci annonce-t-elle une forte hausse le mois prochain ?">
+
+<title>Autocorrélations – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../lecture/index.html"> 
+<span class="menu-text">Lire</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../donnees.html">
+ <span class="dropdown-text">Données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-02-probleme" id="toc-sec-02-probleme" class="nav-link active" data-scroll-target="#sec-02-probleme">Le problème économique</a></li>
+  <li><a href="#sec-02-modele" id="toc-sec-02-modele" class="nav-link" data-scroll-target="#sec-02-modele">Le modèle</a></li>
+  <li><a href="#sec-02-hypotheses" id="toc-sec-02-hypotheses" class="nav-link" data-scroll-target="#sec-02-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-02-methode" id="toc-sec-02-methode" class="nav-link" data-scroll-target="#sec-02-methode">La méthode</a>
+  <ul class="collapse">
+  <li><a href="#ce-que-lestimation-impose" id="toc-ce-que-lestimation-impose" class="nav-link" data-scroll-target="#ce-que-lestimation-impose">Ce que l’estimation impose</a></li>
+  <li><a href="#quand-une-barre-est-elle-trop-haute" id="toc-quand-une-barre-est-elle-trop-haute" class="nav-link" data-scroll-target="#quand-une-barre-est-elle-trop-haute">Quand une barre est-elle trop haute ?</a></li>
+  <li><a href="#le-lien-direct-et-le-lien-transmis" id="toc-le-lien-direct-et-le-lien-transmis" class="nav-link" data-scroll-target="#le-lien-direct-et-le-lien-transmis">Le lien direct et le lien transmis</a></li>
+  <li><a href="#deux-signatures" id="toc-deux-signatures" class="nav-link" data-scroll-target="#deux-signatures">Deux signatures</a></li>
+  <li><a href="#un-seul-test-pour-toutes-les-barres" id="toc-un-seul-test-pour-toutes-les-barres" class="nav-link" data-scroll-target="#un-seul-test-pour-toutes-les-barres">Un seul test pour toutes les barres</a></li>
+  </ul></li>
+  <li><a href="#sec-02-main" id="toc-sec-02-main" class="nav-link" data-scroll-target="#sec-02-main">Le calcul à la main</a></li>
+  <li><a href="#sec-02-codes" id="toc-sec-02-codes" class="nav-link" data-scroll-target="#sec-02-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-02-interpretation" id="toc-sec-02-interpretation" class="nav-link" data-scroll-target="#sec-02-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#la-série-brute-a-de-la-mémoire" id="toc-la-série-brute-a-de-la-mémoire" class="nav-link" data-scroll-target="#la-série-brute-a-de-la-mémoire">La série brute a de la mémoire</a></li>
+  <li><a href="#on-retire-la-saison" id="toc-on-retire-la-saison" class="nav-link" data-scroll-target="#on-retire-la-saison">On retire la saison</a></li>
+  <li><a href="#que-reste-t-il" id="toc-que-reste-t-il" class="nav-link" data-scroll-target="#que-reste-t-il">Que reste-t-il ?</a></li>
+  <li><a href="#linflation-sur-douze-mois" id="toc-linflation-sur-douze-mois" class="nav-link" data-scroll-target="#linflation-sur-douze-mois">L’inflation sur douze mois</a></li>
+  <li><a href="#le-hasard-compté" id="toc-le-hasard-compté" class="nav-link" data-scroll-target="#le-hasard-compté">Le hasard, compté</a></li>
+  <li><a href="#que-faire-en-pratique" id="toc-que-faire-en-pratique" class="nav-link" data-scroll-target="#que-faire-en-pratique">Que faire en pratique ?</a></li>
+  </ul></li>
+  <li><a href="#sec-02-limites" id="toc-sec-02-limites" class="nav-link" data-scroll-target="#sec-02-limites">Les limites</a></li>
+  <li><a href="#sec-02-exercices" id="toc-sec-02-exercices" class="nav-link" data-scroll-target="#sec-02-exercices">Exercices</a></li>
+  <li><a href="#sec-02-corriges" id="toc-sec-02-corriges" class="nav-link" data-scroll-target="#sec-02-corriges">Corrigés</a></li>
+  <li><a href="#sec-02-synthese" id="toc-sec-02-synthese" class="nav-link" data-scroll-target="#sec-02-synthese">Synthèse</a></li>
+  <li><a href="#sec-02-quiz" id="toc-sec-02-quiz" class="nav-link" data-scroll-target="#sec-02-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-02-figure" id="toc-sec-02-figure" class="nav-link" data-scroll-target="#sec-02-figure">À manipuler</a>
+  <ul class="collapse">
+  <li><a href="#reconnaître-un-ar-et-un-ma" id="toc-reconnaître-un-ar-et-un-ma" class="nav-link" data-scroll-target="#reconnaître-un-ar-et-un-ma">Reconnaître un AR et un MA</a></li>
+  <li><a href="#vingt-quatre-barres-et-du-hasard" id="toc-vingt-quatre-barres-et-du-hasard" class="nav-link" data-scroll-target="#vingt-quatre-barres-et-du-hasard">Vingt-quatre barres et du hasard</a></li>
+  </ul></li>
+  <li><a href="#citer-ce-chapitre" id="toc-citer-ce-chapitre" class="nav-link" data-scroll-target="#citer-ce-chapitre">Citer ce chapitre</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Autocorrélations</h1>
+<p class="subtitle lead"><a href="../../lecture/f-uni/index.html">Séries temporelles univariées</a>, chapitre 2 sur 8. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    Une forte hausse des prix ce mois-ci annonce-t-elle une forte hausse le mois prochain ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/F-UNI-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/F-UNI-BEA-02-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/F-UNI-BEA-02-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/02-autocorrelations-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/02-autocorrelations-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/02-autocorrelations-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-02">fiche de révision</a></li></ul></div>
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../f-uni/01-processus-stochastiques.html">Processus stochastiques et stationnarité</a> <span>(F-UNI, chapitre 1)</span></li><li><a href="../d-reg/04-multiple.html">Régression multiple et théorème de Frisch-Waugh-Lovell</a> <span>(D-REG, chapitre 4)</span></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>estimer les autocorrélations d’une série et les lire sur un graphique ;</li>
+<li>séparer le lien direct du lien transmis, avec l’autocorrélation partielle ;</li>
+<li>dire si une série a de la mémoire, sans vous laisser tromper par le hasard ;</li>
+<li>repérer une saison, la retirer, et mesurer ce qui reste.</li>
+</ul>
+</div>
+<section id="sec-02-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-probleme">Le problème économique</h2>
+<p>Ce mois-ci, les prix à Alger ont beaucoup monté. <strong>Faut-il s’attendre à une forte hausse le mois prochain ?</strong> Un commerçant qui fixe ses prix, un ménage qui prépare ses achats et une banque centrale se posent la même question.</p>
+<p>Si la hausse des prix a de la mémoire, le passé aide à prévoir. Si elle n’en a pas, une forte hausse n’annonce rien&nbsp;: elle est déjà passée.</p>
+<p>Le chapitre 1 a donné un premier indice. Entre un mois et le suivant, l’autocorrélation est presque nulle&nbsp;: 0,02. Entre un mois et le même mois de l’année suivante, elle est de 0,31. Mais il y a beaucoup de retards à regarder. À partir de quelle valeur faut-il y croire ? Et que reste-t-il si l’on tient compte des saisons ?</p>
+</section>
+<section id="sec-02-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-modele">Le modèle</h2>
+<p>La série <span class="math inline">\(y_t\)</span> est stationnaire. Sa mémoire est décrite par ses autocorrélations, <span class="insecable"><span class="math inline">\(\rho_l = \gamma_l/\gamma_0\)</span>.</span> On ne les connaît pas&nbsp;: on les estime.</p>
+<div id="def-acf" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 1 (Autocorrélation estimée)</strong></span> <span class="math display">\[
+\hat\gamma_l = \frac 1n\sum_{t=l+1}^{n}(y_t - \bar y)(y_{t-l} - \bar y) , \qquad\qquad \hat\rho_l = \frac{\hat\gamma_l}{\hat\gamma_0} .
+\tag{2.1}
+\]</span></p>
+<p>Le graphique des <span class="math inline">\(\hat\rho_l\)</span> en fonction de <span class="math inline">\(l\)</span> s’appelle le <strong>corrélogramme</strong> (<em>correlogram</em>, ou ACF pour <em>autocorrelation function</em>).</p>
+</div>
+<p>On divise par <span class="insecable"><span class="math inline">\(n\)</span>,</span> et non par le nombre <span class="math inline">\(n - l\)</span> de termes de la somme. Ce n’est pas une erreur&nbsp;: la suite montre pourquoi.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Symboles du chapitre</caption>
+<colgroup>
+<col style="width: 22%">
+<col style="width: 78%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(l,\ m\)</span></td>
+<td style="text-align: left;">retard ; nombre de retards étudiés</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\rho_l,\ \hat\rho_l\)</span></td>
+<td style="text-align: left;">autocorrélation vraie ; estimée</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\varphi_{kj}\)</span></td>
+<td style="text-align: left;">coefficient de <span class="math inline">\(y_{t-j}\)</span> quand on utilise les <span class="math inline">\(k\)</span> derniers retards</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\varphi_{kk}\)</span></td>
+<td style="text-align: left;">autocorrélation partielle au retard <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\varphi,\ \theta\)</span></td>
+<td style="text-align: left;">coefficient d’un AR(1) ; d’un MA(1)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(Q\)</span></td>
+<td style="text-align: left;">statistique globale des <span class="math inline">\(m\)</span> premières autocorrélations</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-02-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-hypotheses">Les hypothèses</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce que l’on suppose</caption>
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hypothèse</th>
+<th style="text-align: left;">Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">stationnarité</td>
+<td style="text-align: left;"><span class="math inline">\(\rho_l\)</span> existe, et ne dépend que de l’écart</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mémoire qui s’efface</td>
+<td style="text-align: left;"><span class="math inline">\(\hat\rho_l\)</span> converge vers <span class="math inline">\(\rho_l\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">chocs indépendants, de même loi</td>
+<td style="text-align: left;">donne la bande et les tests, sous l’hypothèse nulle</td>
+</tr>
+</tbody>
+</table></div>
+<p>La troisième ligne est plus forte que le bruit blanc du chapitre 1. Des chocs sans corrélation peuvent encore être liés, par exemple si les périodes agitées se suivent. La bande est alors trop étroite.</p>
+</section>
+<section id="sec-02-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-methode">La méthode</h2>
+<section id="ce-que-lestimation-impose" class="level3">
+<h3 class="anchored" data-anchor-id="ce-que-lestimation-impose">Ce que l’estimation impose</h3>
+<div id="prp-contraintes" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Deux contraintes sur les autocorrélations estimées)</strong></span> Avec la définition (2.1), pour toute série non constante de <span class="math inline">\(n\)</span> dates&nbsp;:</p>
+<ul>
+<li>toute matrice d’autocorrélations estimées est semi-définie positive ; en particulier <span class="insecable"><span class="math inline">\(|\hat\rho_l| \leq 1\)</span> ;</span></li>
+<li>la somme <span class="math inline">\(\hat\rho_1 + \hat\rho_2 + \dots + \hat\rho_{n-1}\)</span> vaut toujours <span class="insecable"><span class="math inline">\(-\frac12\)</span>.</span></li>
+</ul>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Notons <span class="math inline">\(c_t = y_t - \bar y\)</span> pour <span class="insecable"><span class="math inline">\(1 \leq t \leq n\)</span>,</span> et <span class="math inline">\(c_t = 0\)</span> ailleurs. Alors <span class="insecable"><span class="math inline">\(n\hat\gamma_l = \sum_tc_tc_{t-l}\)</span>,</span> somme sur tous les entiers. Pour tous nombres <span class="insecable"><span class="math inline">\(a_1, \dots, a_k\)</span>,</span> <span class="insecable"><span class="math inline">\(\ n\sum_i\sum_ja_ia_j\hat\gamma_{|i-j|} = \sum_t\big(\sum_ia_ic_{t-i}\big)^2 \geq 0\)</span>.</span> Avec <span class="math inline">\(n - l\)</span> au dénominateur, cette écriture en somme de carrés est perdue. Pour la seconde contrainte, <span class="insecable"><span class="math inline">\(0 = \big(\sum_tc_t\big)^2 = \sum_tc_t^2 + 2\sum_{l=1}^{n-1}n\hat\gamma_l\)</span>.</span> On divise par <span class="insecable"><span class="math inline">\(n\hat\gamma_0\)</span>.</span></p>
+</div>
+<p>La seconde contrainte surprend. Même si la vraie mémoire est positive partout, les autocorrélations estimées ne peuvent pas l’être toutes. <strong>Aux grands retards, un corrélogramme ne montre plus l’économie&nbsp;: il montre cette contrainte.</strong> On s’arrête donc loin avant <span class="insecable"><span class="math inline">\(n\)</span>,</span> souvent vers <span class="math inline">\(n/4\)</span> au plus.</p>
+</section>
+<section id="quand-une-barre-est-elle-trop-haute" class="level3">
+<h3 class="anchored" data-anchor-id="quand-une-barre-est-elle-trop-haute">Quand une barre est-elle trop haute ?</h3>
+<div id="prp-bande" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (La bande du hasard)</strong></span> Si les <span class="math inline">\(y_t\)</span> sont indépendants et de même loi, de variance finie, alors pour <span class="math inline">\(n\)</span> grand <span class="math inline">\(\sqrt n\,\hat\rho_1, \dots, \sqrt n\,\hat\rho_m\)</span> se comportent comme <span class="math inline">\(m\)</span> variables normales centrées réduites indépendantes. Environ 95&nbsp;% des barres tombent dans la bande</p>
+<p><span class="math display">\[
+\pm\frac{1{,}96}{\sqrt n} .
+\tag{2.2}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Supposons la moyenne nulle ; l’estimer ne change rien à la limite. Posons <span class="insecable"><span class="math inline">\(w_{t,l} = y_ty_{t-l}\)</span>.</span> Par indépendance, <span class="insecable"><span class="math inline">\(\mathbb E(w_{t,l}) = 0\)</span>,</span> <span class="insecable"><span class="math inline">\(\operatorname{Var}(w_{t,l}) = \sigma^4\)</span>,</span> et deux de ces produits différents ne sont pas corrélés, car il reste toujours une date qui n’apparaît qu’une fois. Un théorème limite central pour des variables dépendantes seulement à distance finie donne <span class="insecable"><span class="math inline">\(\frac{1}{\sqrt n}\sum_tw_{t,l} \to \mathcal N(0, \sigma^4)\)</span>,</span> sans corrélation entre les retards. On divise par <span class="insecable"><span class="math inline">\(\hat\gamma_0\)</span>,</span> qui tend vers <span class="insecable"><span class="math inline">\(\sigma^2\)</span>.</span></p>
+</div>
+<p>Cette bande répond à une seule question&nbsp;: «&nbsp;la série est-elle un pur hasard ?&nbsp;» Si l’on sait déjà que les <span class="math inline">\(q\)</span> premières autocorrélations ne sont pas nulles, et que les suivantes le sont, <span class="citation" data-cites="bartlett1946">Bartlett (<a href="#ref-bartlett1946" role="doc-biblioref">1946</a>)</span> donne une bande plus large pour <span class="insecable"><span class="math inline">\(l &gt; q\)</span>&nbsp;:</span></p>
+<p><span class="math display">\[
+\pm 1{,}96\,\sqrt{\frac{1 + 2(\rho_1^2 + \dots + \rho_q^2)}{n}} .
+\tag{2.3}
+\]</span></p>
+</section>
+<section id="le-lien-direct-et-le-lien-transmis" class="level3">
+<h3 class="anchored" data-anchor-id="le-lien-direct-et-le-lien-transmis">Le lien direct et le lien transmis</h3>
+<p>Dans un AR(1) avec <span class="insecable"><span class="math inline">\(\varphi = 0{,}8\)</span>,</span> <span class="insecable"><span class="math inline">\(\rho_2 = 0{,}64\)</span>.</span> Pourtant, <span class="math inline">\(y_{t-2}\)</span> n’agit pas directement sur <span class="insecable"><span class="math inline">\(y_t\)</span>&nbsp;:</span> il agit sur <span class="insecable"><span class="math inline">\(y_{t-1}\)</span>,</span> qui agit sur <span class="insecable"><span class="math inline">\(y_t\)</span>.</span> Pour isoler le lien direct, on fait une régression sur les <span class="math inline">\(k\)</span> derniers retards&nbsp;:</p>
+<p><span class="math display">\[
+y_t = \varphi_{k1}\,y_{t-1} + \varphi_{k2}\,y_{t-2} + \dots + \varphi_{kk}\,y_{t-k} + \text{erreur} .
+\tag{2.4}
+\]</span></p>
+<p>Le dernier coefficient, <span class="insecable"><span class="math inline">\(\varphi_{kk}\)</span>,</span> est l’<strong>autocorrélation partielle</strong> (<em>partial autocorrelation</em>, ou PACF). C’est l’effet de <span class="math inline">\(y_{t-k}\)</span> une fois les dates intermédiaires prises en compte, comme dans toute régression multiple (D-REG, chapitre 4).</p>
+<p>Les équations normales de (2.4) ne contiennent que des autocorrélations. On les appelle équations de <strong>Yule et Walker</strong>&nbsp;:</p>
+<p><span class="math display">\[
+\begin{pmatrix} 1 &amp; \rho_1 &amp; \cdots &amp; \rho_{k-1} \\ \rho_1 &amp; 1 &amp; \cdots &amp; \rho_{k-2} \\ \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\ \rho_{k-1} &amp; \rho_{k-2} &amp; \cdots &amp; 1 \end{pmatrix}\begin{pmatrix} \varphi_{k1} \\ \varphi_{k2} \\ \vdots \\ \varphi_{kk} \end{pmatrix} = \begin{pmatrix} \rho_1 \\ \rho_2 \\ \vdots \\ \rho_k \end{pmatrix} .
+\tag{2.5}
+\]</span></p>
+<p>Inutile de résoudre un système pour chaque <span class="insecable"><span class="math inline">\(k\)</span>.</span> <span class="citation" data-cites="durbin1960">Durbin (<a href="#ref-durbin1960" role="doc-biblioref">1960</a>)</span> donne une récurrence.</p>
+<div id="prp-durbin" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (La récurrence de Durbin et Levinson)</strong></span> On part de <span class="insecable"><span class="math inline">\(\varphi_{11} = \rho_1\)</span>.</span> Puis, pour <span class="insecable"><span class="math inline">\(k \geq 2\)</span>,</span></p>
+<p><span class="math display">\[
+\varphi_{kk} = \frac{\rho_k - \sum_{j=1}^{k-1}\varphi_{k-1,j}\,\rho_{k-j}}{1 - \sum_{j=1}^{k-1}\varphi_{k-1,j}\,\rho_j} , \qquad \varphi_{kj} = \varphi_{k-1,j} - \varphi_{kk}\,\varphi_{k-1,k-j} .
+\tag{2.6}
+\]</span></p>
+<p>La part de la variance de <span class="math inline">\(y_t\)</span> que l’on peut prévoir avec les <span class="math inline">\(k\)</span> derniers retards est</p>
+<p><span class="math display">\[
+1 - (1 - \varphi_{11}^2)(1 - \varphi_{22}^2)\cdots(1 - \varphi_{kk}^2) .
+\tag{2.7}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Soit <span class="math inline">\(e\)</span> le résidu de <span class="insecable"><span class="math inline">\(y_t\)</span>,</span> et <span class="math inline">\(b\)</span> celui de <span class="insecable"><span class="math inline">\(y_{t-k}\)</span>,</span> tous deux régressés sur les <span class="math inline">\(k - 1\)</span> dates intermédiaires. Les autocorrélations sont les mêmes quand on lit le temps à l’envers. Donc <span class="math inline">\(e\)</span> et <span class="math inline">\(b\)</span> ont la même variance <span class="insecable"><span class="math inline">\(v_{k-1}\)</span>,</span> et les coefficients de <span class="math inline">\(b\)</span> sont ceux de <span class="math inline">\(e\)</span> dans l’ordre inverse. Le théorème de Frisch, Waugh et Lovell donne <span class="insecable"><span class="math inline">\(\varphi_{kk} = \operatorname{Cov}(e, y_{t-k})/v_{k-1}\)</span>.</span> En divisant par <span class="insecable"><span class="math inline">\(\gamma_0\)</span>,</span> le numérateur et le dénominateur sont ceux de (2.6). Ajouter <span class="math inline">\(\varphi_{kk}\,b\)</span> à l’ancienne prévision change les coefficients comme annoncé. Enfin, <span class="insecable"><span class="math inline">\(v_k = v_{k-1} - \varphi_{kk}^2v_{k-1}\)</span>.</span></p>
+</div>
+<p>Pour <span class="insecable"><span class="math inline">\(k = 2\)</span>,</span> on obtient la formule la plus utile&nbsp;: <span class="insecable"><span class="math inline">\(\varphi_{22} = \dfrac{\rho_2 - \rho_1^2}{1 - \rho_1^2}\)</span>.</span></p>
+</section>
+<section id="deux-signatures" class="level3">
+<h3 class="anchored" data-anchor-id="deux-signatures">Deux signatures</h3>
+<p>Un <strong>MA(1)</strong>, ou moyenne mobile d’ordre 1, garde un seul choc passé&nbsp;: <span class="insecable"><span class="math inline">\(y_t = \varepsilon_t + \theta\,\varepsilon_{t-1}\)</span>.</span> Plus généralement, un AR(<span class="insecable"><span class="math inline">\(p\)</span>)</span> dépend de ses <span class="math inline">\(p\)</span> dernières valeurs, et un MA(<span class="insecable"><span class="math inline">\(q\)</span>)</span> de ses <span class="math inline">\(q\)</span> derniers chocs.</p>
+<div id="prp-signatures" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (Ce qui s’arrête net)</strong></span> <span class="math display">\[
+\text{AR}(p) : \ \varphi_{kk} = 0 \ \text{ si } k &gt; p , \qquad\qquad \text{MA}(q) : \ \rho_l = 0 \ \text{ si } l &gt; q .
+\tag{2.8}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Pour l’AR(<span class="insecable"><span class="math inline">\(p\)</span>),</span> le choc <span class="math inline">\(\varepsilon_t\)</span> n’est corrélé avec aucune valeur passée. La régression de <span class="math inline">\(y_t\)</span> sur <span class="math inline">\(k &gt; p\)</span> retards redonne donc l’équation du modèle, avec un coefficient nul au retard <span class="insecable"><span class="math inline">\(k\)</span>.</span> Pour le MA(<span class="insecable"><span class="math inline">\(q\)</span>),</span> <span class="math inline">\(y_t\)</span> et <span class="math inline">\(y_{t-l}\)</span> n’ont aucun choc en commun dès que <span class="insecable"><span class="math inline">\(l &gt; q\)</span>.</span></p>
+</div>
+<div class="defile"><table class="caption-top table">
+<caption>Lire un corrélogramme</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 36%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Série</th>
+<th style="text-align: left;">Autocorrélations</th>
+<th style="text-align: left;">Autocorrélations partielles</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">bruit blanc</td>
+<td style="text-align: left;">toutes nulles</td>
+<td style="text-align: left;">toutes nulles</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AR(<span class="insecable"><span class="math inline">\(p\)</span>)</span></td>
+<td style="text-align: left;">s’effacent peu à peu</td>
+<td style="text-align: left;"><strong>s’arrêtent après <span class="math inline">\(p\)</span></strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MA(<span class="insecable"><span class="math inline">\(q\)</span>)</span></td>
+<td style="text-align: left;"><strong>s’arrêtent après <span class="math inline">\(q\)</span></strong></td>
+<td style="text-align: left;">s’effacent peu à peu</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">saison annuelle, données mensuelles</td>
+<td style="text-align: left;">hautes à 12, 24, 36</td>
+<td style="text-align: left;">haute à 12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">marche au hasard</td>
+<td style="text-align: left;">proches de 1, baissent très lentement</td>
+<td style="text-align: left;">proche de 1 au retard 1, puis presque nulles</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="un-seul-test-pour-toutes-les-barres" class="level3">
+<h3 class="anchored" data-anchor-id="un-seul-test-pour-toutes-les-barres">Un seul test pour toutes les barres</h3>
+<p>Avec 24 barres et un seuil de 5&nbsp;%, on attend <span class="math inline">\(24 \times 0{,}05 = 1{,}2\)</span> barre hors de la bande <strong>par pur hasard</strong>. La probabilité d’en voir au moins une est, pour des barres indépendantes,</p>
+<p><span class="math display">\[
+1 - 0{,}95^{24} = 0{,}71 .
+\tag{2.9}
+\]</span></p>
+<p>Une barre qui dépasse n’est donc pas une découverte. Il faut un test global. <span class="citation" data-cites="boxpierce1970">Box &amp; Pierce (<a href="#ref-boxpierce1970" role="doc-biblioref">1970</a>)</span> additionnent les carrés, et <span class="citation" data-cites="ljungbox1978">Ljung &amp; Box (<a href="#ref-ljungbox1978" role="doc-biblioref">1978</a>)</span> corrigent chaque terme pour les petits échantillons&nbsp;:</p>
+<p><span class="math display">\[
+Q_{BP} = n\sum_{l=1}^{m}\hat\rho_l^2 , \qquad\qquad Q_{LB} = n(n + 2)\sum_{l=1}^{m}\frac{\hat\rho_l^2}{n - l} .
+\tag{2.10}
+\]</span></p>
+<p>Si la série est un pur hasard, chacune suit à peu près un khi-deux à <span class="math inline">\(m\)</span> degrés de liberté&nbsp;: d’après la proposition sur la bande, c’est une somme de <span class="math inline">\(m\)</span> carrés de variables normales réduites indépendantes. Pour les <strong>résidus</strong> d’un modèle à <span class="math inline">\(p + q\)</span> coefficients, on prend <span class="math inline">\(m - p - q\)</span> degrés (chapitre 4).</p>
+<p>Quand <span class="math inline">\(m\)</span> est pair, la probabilité critique se calcule sans table&nbsp;: <span class="insecable"><span class="math inline">\(\ e^{-Q/2}\sum_{k=0}^{m/2-1}\frac{(Q/2)^k}{k!}\)</span>.</span> Pour <span class="insecable"><span class="math inline">\(m = 2\)</span>,</span> c’est simplement <span class="insecable"><span class="math inline">\(e^{-Q/2}\)</span>.</span></p>
+</section>
+</section>
+<section id="sec-02-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-main">Le calcul à la main</h2>
+<p>Six mois de hausses, en dixièmes de point&nbsp;: 3, 6, 4, 7, 5, 5. La moyenne est 5.</p>
+<p><strong>Étape 1. Les écarts et leurs produits.</strong></p>
+<div class="defile"><table class="caption-top table">
+<caption>Les produits décalés</caption>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Mois</th>
+<th style="text-align: right;">Écart <span class="math inline">\(c_t\)</span></th>
+<th style="text-align: right;">Carré <span class="math inline">\(c_t^2\)</span></th>
+<th style="text-align: right;">Retard 1&nbsp;: <span class="math inline">\(c_tc_{t-1}\)</span></th>
+<th style="text-align: right;">Retard 2&nbsp;: <span class="math inline">\(c_tc_{t-2}\)</span></th>
+<th style="text-align: right;">Retard 3&nbsp;: <span class="math inline">\(c_tc_{t-3}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><span class="math inline">\(-2\)</span></td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">aucun</td>
+<td style="text-align: right;">aucun</td>
+<td style="text-align: right;">aucun</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><span class="math inline">\(-2\)</span></td>
+<td style="text-align: right;">aucun</td>
+<td style="text-align: right;">aucun</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><span class="math inline">\(-1\)</span></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><span class="math inline">\(-1\)</span></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">aucun</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><span class="math inline">\(-2\)</span></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><span class="math inline">\(-4\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">Somme</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>10</strong></td>
+<td style="text-align: right;"><span class="math inline">\(-\mathbf 5\)</span></td>
+<td style="text-align: right;"><strong>4</strong></td>
+<td style="text-align: right;"><span class="math inline">\(-\mathbf 4\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Étape 2. Les autocorrélations.</strong> <span class="insecable"><span class="math inline">\(\hat\rho_1 = -5/10 = -0{,}5\)</span>,</span> <span class="insecable"><span class="math inline">\(\ \hat\rho_2 = 0{,}4\)</span>,</span> <span class="insecable"><span class="math inline">\(\ \hat\rho_3 = -0{,}4\)</span>,</span> et 0 ensuite. La somme est bien <span class="insecable"><span class="math inline">\(-0{,}5\)</span>.</span></p>
+<p><strong>Étape 3. L’autocorrélation partielle au retard 2.</strong></p>
+<p><span class="math display">\[
+\hat\varphi_{22} = \frac{0{,}4 - 0{,}25}{1 - 0{,}25} = 0{,}2 .
+\]</span></p>
+<p>Sur 0,4, le mois intermédiaire transmet <span class="insecable"><span class="math inline">\((-0{,}5)^2 = 0{,}25\)</span>.</span> Le reste vient d’un lien direct, de coefficient 0,2. Avec deux retards, la part prévisible (2.7) est <span class="insecable"><span class="math inline">\(1 - 0{,}75 \times 0{,}96 = 0{,}28\)</span>.</span></p>
+<p><strong>Étape 4. La bande.</strong> <span class="insecable"><span class="math inline">\(1{,}96/\sqrt 6 = 0{,}80\)</span>.</span> Aucune barre ne dépasse.</p>
+<p><strong>Étape 5. Le test global</strong>, avec <span class="insecable"><span class="math inline">\(m = 2\)</span>&nbsp;:</span></p>
+<p><span class="math display">\[
+Q_{LB} = 6 \times 8 \times \Big(\frac{0{,}25}{5} + \frac{0{,}16}{4}\Big) = 4{,}32 , \qquad p = e^{-2{,}16} = 0{,}12 .
+\]</span></p>
+<p>On ne rejette pas le hasard. Six mois ne suffisent pas pour prouver une mémoire, même avec <span class="insecable"><span class="math inline">\(\hat\rho_1 = -0{,}5\)</span>.</span></p>
+</section>
+<section id="sec-02-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-codes">La vérification dans trois langages</h2>
+<p>Le programme refait le calcul à la main. Puis il étudie la hausse mensuelle des prix, avant et après le retrait des saisons, et la hausse sur douze mois. Il simule enfin 2 000 bruits blancs.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">R : autocorrelations.R</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Autocorrélations, équations (2.1) à (2.10) : hausse mensuelle des prix à Alger et bruits blancs simulés, R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/algerie_mensuel.csv"</span>); p <span class="ot">&lt;-</span> <span class="fu">log</span>(d<span class="sc">$</span>ipc); x <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">diff</span>(p); mois <span class="ot">&lt;-</span> d<span class="sc">$</span>mois[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>acf1 <span class="ot">&lt;-</span> <span class="cf">function</span>(v, m) { y <span class="ot">&lt;-</span> v <span class="sc">-</span> <span class="fu">mean</span>(v); n <span class="ot">&lt;-</span> <span class="fu">length</span>(v); <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span>m, <span class="cf">function</span>(l) <span class="fu">sum</span>(y[(l <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">:</span>n] <span class="sc">*</span> y[<span class="dv">1</span><span class="sc">:</span>(n <span class="sc">-</span> l)])) <span class="sc">/</span> <span class="fu">sum</span>(y<span class="sc">^</span><span class="dv">2</span>) }        <span class="co"># autocorrélations estimées (2.1)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pacf1 <span class="ot">&lt;-</span> <span class="cf">function</span>(r) {                                               <span class="co"># récurrence de Durbin et Levinson (2.6)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> a <span class="ot">&lt;-</span> r[<span class="dv">1</span>]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_along</span>(r)[<span class="sc">-</span><span class="dv">1</span>]) { w <span class="ot">&lt;-</span> r[<span class="dv">1</span><span class="sc">:</span>(k <span class="sc">-</span> <span class="dv">1</span>)]; b <span class="ot">&lt;-</span> (r[k] <span class="sc">-</span> <span class="fu">sum</span>(f <span class="sc">*</span> <span class="fu">rev</span>(w))) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(f <span class="sc">*</span> w)); f <span class="ot">&lt;-</span> <span class="fu">c</span>(f <span class="sc">-</span> b <span class="sc">*</span> <span class="fu">rev</span>(f), b); a[k] <span class="ot">&lt;-</span> b }</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  a</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>portemanteau <span class="ot">&lt;-</span> <span class="cf">function</span>(r, n) <span class="fu">c</span>(n <span class="sc">*</span> <span class="fu">sum</span>(r<span class="sc">^</span><span class="dv">2</span>), n <span class="sc">*</span> (n <span class="sc">+</span> <span class="dv">2</span>) <span class="sc">*</span> <span class="fu">sum</span>(r<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (n <span class="sc">-</span> <span class="fu">seq_along</span>(r))))           <span class="co"># Box-Pierce et Ljung-Box (2.10)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>queue <span class="ot">&lt;-</span> <span class="cf">function</span>(q, m) <span class="fu">exp</span>(<span class="sc">-</span>q <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">*</span> <span class="fu">sum</span>((q <span class="sc">/</span> <span class="dv">2</span>)<span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span>(m <span class="sc">/</span> <span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>)) <span class="sc">/</span> <span class="fu">factorial</span>(<span class="dv">0</span><span class="sc">:</span>(m <span class="sc">/</span> <span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>)))         <span class="co"># P(khi-deux à m degrés &gt; q), m pair</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>sans_saison <span class="ot">&lt;-</span> <span class="cf">function</span>(v, mois) v <span class="sc">-</span> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="cf">function</span>(k) <span class="fu">mean</span>(v[mois <span class="sc">==</span> k]))[mois]               <span class="co"># écart à la moyenne de chaque mois</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">list</span>(); r <span class="ot">&lt;-</span> <span class="fu">acf1</span>(<span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">7</span>, <span class="dv">5</span>, <span class="dv">5</span>), <span class="dv">3</span>); q <span class="ot">&lt;-</span> <span class="fu">portemanteau</span>(r[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="dv">6</span>)                          <span class="co"># calcul à la main</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>main <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">r1 =</span> r[<span class="dv">1</span>], <span class="at">r2 =</span> r[<span class="dv">2</span>], <span class="at">r3 =</span> r[<span class="dv">3</span>], <span class="at">phi22 =</span> <span class="fu">pacf1</span>(r)[<span class="dv">2</span>], <span class="at">bp =</span> q[<span class="dv">1</span>], <span class="at">lb =</span> q[<span class="dv">2</span>], <span class="at">p =</span> <span class="fu">queue</span>(q[<span class="dv">2</span>], <span class="dv">2</span>))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">sans_saison</span>(x, mois); n <span class="ot">&lt;-</span> <span class="fu">length</span>(x); R<span class="sc">$</span>saison <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">part =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(s<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>((x <span class="sc">-</span> <span class="fu">mean</span>(x))<span class="sc">^</span><span class="dv">2</span>), <span class="at">bande =</span> <span class="fl">1.96</span> <span class="sc">/</span> <span class="fu">sqrt</span>(n))</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">brute =</span> x, <span class="at">corrigee =</span> s, <span class="at">annuelle =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">diff</span>(p, <span class="at">lag =</span> <span class="dv">12</span>))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom <span class="cf">in</span> <span class="fu">names</span>(S)) {</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> S[[nom]]; r <span class="ot">&lt;-</span> <span class="fu">acf1</span>(v, <span class="dv">24</span>); a <span class="ot">&lt;-</span> <span class="fu">pacf1</span>(r); i <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">6</span>, <span class="dv">11</span>, <span class="dv">12</span>, <span class="dv">13</span>); j <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">12</span>, <span class="dv">13</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  t <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">setNames</span>(r[i], <span class="fu">paste0</span>(<span class="st">"r"</span>, i)), <span class="fu">setNames</span>(a[j], <span class="fu">paste0</span>(<span class="st">"phi"</span>, j)), <span class="at">hors =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(r) <span class="sc">&gt;</span> <span class="fl">1.96</span> <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">length</span>(v))), <span class="at">prevu12 =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">prod</span>(<span class="dv">1</span> <span class="sc">-</span> a[<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>]<span class="sc">^</span><span class="dv">2</span>))                    <span class="co"># part prévisible (2.7)</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (m <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">12</span>, <span class="dv">24</span>)) { q <span class="ot">&lt;-</span> <span class="fu">portemanteau</span>(r[<span class="dv">1</span><span class="sc">:</span>m], <span class="fu">length</span>(v))[<span class="dv">2</span>]; t[<span class="fu">paste0</span>(<span class="st">"lb"</span>, m)] <span class="ot">&lt;-</span> q; <span class="cf">if</span> (nom <span class="sc">!=</span> <span class="st">"annuelle"</span>) t[<span class="fu">paste0</span>(<span class="st">"p"</span>, m)] <span class="ot">&lt;-</span> <span class="fu">queue</span>(q, m) }</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  R[[nom]] <span class="ot">&lt;-</span> t</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="dv">20261227</span>; u <span class="ot">&lt;-</span> <span class="cf">function</span>() { h <span class="ot">&lt;&lt;-</span> (h <span class="sc">*</span> <span class="dv">1664525</span> <span class="sc">+</span> <span class="dv">1013904223</span>) <span class="sc">%%</span> <span class="dv">4294967296</span>; (h <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">4294967296</span> }</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="cf">function</span>(n) { e <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n); <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n) { a <span class="ot">&lt;-</span> <span class="fu">u</span>(); e[i] <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">log</span>(a)) <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fu">u</span>()) }; e }</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>une <span class="ot">&lt;-</span> hors <span class="ot">&lt;-</span> l24 <span class="ot">&lt;-</span> sais <span class="ot">&lt;-</span> bp <span class="ot">&lt;-</span> lb <span class="ot">&lt;-</span> <span class="dv">0</span>                          <span class="co"># 2 000 bruits blancs : 275 dates, puis 50 dates</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2000</span>) {</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  e <span class="ot">&lt;-</span> <span class="fu">z</span>(n); r <span class="ot">&lt;-</span> <span class="fu">acf1</span>(e, <span class="dv">24</span>); k <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">abs</span>(r) <span class="sc">&gt;</span> <span class="fl">1.96</span> <span class="sc">/</span> <span class="fu">sqrt</span>(n)); une <span class="ot">&lt;-</span> une <span class="sc">+</span> (k <span class="sc">&gt;</span> <span class="dv">0</span>); hors <span class="ot">&lt;-</span> hors <span class="sc">+</span> k</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  l24 <span class="ot">&lt;-</span> l24 <span class="sc">+</span> (<span class="fu">queue</span>(<span class="fu">portemanteau</span>(r, n)[<span class="dv">2</span>], <span class="dv">24</span>) <span class="sc">&lt;</span> <span class="fl">0.05</span>); sais <span class="ot">&lt;-</span> sais <span class="sc">+</span> (<span class="fu">portemanteau</span>(<span class="fu">acf1</span>(<span class="fu">sans_saison</span>(e, mois), <span class="dv">12</span>), n)[<span class="dv">2</span>] <span class="sc">&gt;</span> R<span class="sc">$</span>corrigee[[<span class="st">"lb12"</span>]])</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  q <span class="ot">&lt;-</span> <span class="fu">portemanteau</span>(<span class="fu">acf1</span>(<span class="fu">z</span>(<span class="dv">50</span>), <span class="dv">12</span>), <span class="dv">50</span>); bp <span class="ot">&lt;-</span> bp <span class="sc">+</span> (<span class="fu">queue</span>(q[<span class="dv">1</span>], <span class="dv">12</span>) <span class="sc">&lt;</span> <span class="fl">0.05</span>); lb <span class="ot">&lt;-</span> lb <span class="sc">+</span> (<span class="fu">queue</span>(q[<span class="dv">2</span>], <span class="dv">12</span>) <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>hasard <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">une_barre =</span> une, <span class="at">nombre =</span> hors, <span class="at">rejet24 =</span> l24, <span class="at">p_saison =</span> sais, <span class="at">bp50 =</span> bp, <span class="at">lb50 =</span> lb) <span class="sc">/</span> <span class="dv">2000</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">names</span>(R)) <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-20s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste0</span>(k, <span class="st">"_"</span>, <span class="fu">names</span>(R[[k]])), R[[k]]), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie R (66 lignes)</summary>
+<pre class="sortie"><code>main_r1              -0.5
+main_r2              0.4
+main_r3              -0.4
+main_phi22           0.2
+main_bp              2.46
+main_lb              4.32
+main_p               0.115325121
+saison_part          0.224528356
+saison_bande         0.1181924471
+brute_r1             0.01663768071
+brute_r2             -0.1393989309
+brute_r6             0.1700479311
+brute_r11            0.1317960771
+brute_r12            0.3090687426
+brute_r13            -0.1690078
+brute_phi1           0.01663768071
+brute_phi2           -0.139714418
+brute_phi12          0.2312085258
+brute_phi13          -0.1887003041
+brute_hors           14
+brute_prevu12        0.1777273509
+brute_lb6            30.55402379
+brute_p6             3.083425962e-05
+brute_lb12           76.04488969
+brute_p12            2.330502844e-11
+brute_lb24           147.3174894
+brute_p24            1.041827561e-19
+corrigee_r1          0.0107026397
+corrigee_r2          -0.1177517371
+corrigee_r6          0.1037919989
+corrigee_r11         0.1606972673
+corrigee_r12         0.1072094469
+corrigee_r13         -0.2251238489
+corrigee_phi1        0.0107026397
+corrigee_phi2        -0.1178797863
+corrigee_phi12       0.07806471198
+corrigee_phi13       -0.192853209
+corrigee_hors        4
+corrigee_prevu12     0.07518085886
+corrigee_lb6         8.972344596
+corrigee_p6          0.1751393758
+corrigee_lb12        21.68016706
+corrigee_p12         0.04126467902
+corrigee_lb24        52.58637444
+corrigee_p24         0.0006557050928
+annuelle_r1          0.9098692806
+annuelle_r2          0.8172876582
+annuelle_r6          0.5883520258
+annuelle_r11         0.2660336327
+annuelle_r12         0.1619787886
+annuelle_r13         0.1363912204
+annuelle_phi1        0.9098692806
+annuelle_phi2        -0.06143010952
+annuelle_phi12       -0.2023689898
+annuelle_phi13       0.3828132122
+annuelle_hors        17
+annuelle_prevu12     0.84393179
+annuelle_lb6         876.5009948
+annuelle_lb12        1126.055
+annuelle_lb24        1167.805178
+hasard_une_barre     0.6455
+hasard_nombre        1.06
+hasard_rejet24       0.061
+hasard_p_saison      0.072
+hasard_bp50          0.0335
+hasard_lb50          0.078</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Python : autocorrelations.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Autocorrélations, équations (2.1) à (2.10) : hausse mensuelle des prix à Alger et bruits blancs simulés, NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/algerie_mensuel.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> p <span class="op">=</span> np.log(d[<span class="st">"ipc"</span>])<span class="op">;</span> x <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> np.diff(p)<span class="op">;</span> mois <span class="op">=</span> d[<span class="st">"mois"</span>][<span class="dv">1</span>:]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> acf(v, m):                                                       <span class="co"># autocorrélations estimées (2.1)</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> v <span class="op">-</span> v.mean()<span class="op">;</span> <span class="cf">return</span> np.array([c[l:] <span class="op">@</span> c[:<span class="op">-</span>l] <span class="cf">for</span> l <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, m <span class="op">+</span> <span class="dv">1</span>)]) <span class="op">/</span> (c <span class="op">@</span> c)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pacf(r):                                                         <span class="co"># récurrence de Durbin et Levinson (2.6)</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> np.array([])<span class="op">;</span> a <span class="op">=</span> []</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(r)):</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        b <span class="op">=</span> (r[k] <span class="op">-</span> f <span class="op">@</span> r[:k][::<span class="op">-</span><span class="dv">1</span>]) <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> f <span class="op">@</span> r[:k])<span class="op">;</span> f <span class="op">=</span> np.append(f <span class="op">-</span> b <span class="op">*</span> f[::<span class="op">-</span><span class="dv">1</span>], b)<span class="op">;</span> a.append(b)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array(a)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> portemanteau(r, n):                                              <span class="co"># Box-Pierce et Ljung-Box (2.10)</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">*</span> np.<span class="bu">sum</span>(r<span class="op">**</span><span class="dv">2</span>), n <span class="op">*</span> (n <span class="op">+</span> <span class="dv">2</span>) <span class="op">*</span> np.<span class="bu">sum</span>(r<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (n <span class="op">-</span> np.arange(<span class="dv">1</span>, <span class="bu">len</span>(r) <span class="op">+</span> <span class="dv">1</span>)))</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> queue(q, m):                                                     <span class="co"># P(khi-deux à m degrés &gt; q), m pair</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> math.exp(<span class="op">-</span>q <span class="op">/</span> <span class="dv">2</span>) <span class="op">*</span> <span class="bu">sum</span>((q <span class="op">/</span> <span class="dv">2</span>)<span class="op">**</span>k <span class="op">/</span> math.factorial(k) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(m <span class="op">//</span> <span class="dv">2</span>))</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sans_saison(v, mois):                                            <span class="co"># écart à la moyenne de chaque mois</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> v <span class="op">-</span> np.array([v[mois <span class="op">==</span> k].mean() <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">13</span>)])[mois.astype(<span class="bu">int</span>) <span class="op">-</span> <span class="dv">1</span>]</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> {}</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> acf(np.array([<span class="dv">3</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">7</span>, <span class="dv">5</span>, <span class="fl">5.0</span>]), <span class="dv">3</span>)<span class="op">;</span> a <span class="op">=</span> pacf(r)<span class="op">;</span> q <span class="op">=</span> portemanteau(r[:<span class="dv">2</span>], <span class="dv">6</span>)       <span class="co"># calcul à la main</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"main"</span>] <span class="op">=</span> <span class="bu">dict</span>(r1<span class="op">=</span>r[<span class="dv">0</span>], r2<span class="op">=</span>r[<span class="dv">1</span>], r3<span class="op">=</span>r[<span class="dv">2</span>], phi22<span class="op">=</span>a[<span class="dv">1</span>], bp<span class="op">=</span>q[<span class="dv">0</span>], lb<span class="op">=</span>q[<span class="dv">1</span>], p<span class="op">=</span>queue(q[<span class="dv">1</span>], <span class="dv">2</span>))</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> sans_saison(x, mois)<span class="op">;</span> n <span class="op">=</span> <span class="bu">len</span>(x)<span class="op">;</span> R[<span class="st">"saison"</span>] <span class="op">=</span> <span class="bu">dict</span>(part<span class="op">=</span><span class="dv">1</span> <span class="op">-</span> s <span class="op">@</span> s <span class="op">/</span> np.<span class="bu">sum</span>((x <span class="op">-</span> x.mean())<span class="op">**</span><span class="dv">2</span>), bande<span class="op">=</span><span class="fl">1.96</span> <span class="op">/</span> math.sqrt(n))</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, v <span class="kw">in</span> {<span class="st">"brute"</span>: x, <span class="st">"corrigee"</span>: s, <span class="st">"annuelle"</span>: <span class="dv">100</span> <span class="op">*</span> (p[<span class="dv">12</span>:] <span class="op">-</span> p[:<span class="op">-</span><span class="dv">12</span>])}.items():</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> acf(v, <span class="dv">24</span>)<span class="op">;</span> a <span class="op">=</span> pacf(r)<span class="op">;</span> R[nom] <span class="op">=</span> {<span class="ss">f"r</span><span class="sc">{</span>l<span class="sc">}</span><span class="ss">"</span>: r[l <span class="op">-</span> <span class="dv">1</span>] <span class="cf">for</span> l <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">6</span>, <span class="dv">11</span>, <span class="dv">12</span>, <span class="dv">13</span>)} <span class="op">|</span> {<span class="ss">f"phi</span><span class="sc">{</span>l<span class="sc">}</span><span class="ss">"</span>: a[l <span class="op">-</span> <span class="dv">1</span>] <span class="cf">for</span> l <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">12</span>, <span class="dv">13</span>)}</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    R[nom][<span class="st">"hors"</span>] <span class="op">=</span> np.<span class="bu">sum</span>(np.<span class="bu">abs</span>(r) <span class="op">&gt;</span> <span class="fl">1.96</span> <span class="op">/</span> math.sqrt(<span class="bu">len</span>(v)))<span class="op">;</span> R[nom][<span class="st">"prevu12"</span>] <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> np.prod(<span class="dv">1</span> <span class="op">-</span> a[:<span class="dv">12</span>]<span class="op">**</span><span class="dv">2</span>)                <span class="co"># part prévisible (2.7)</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> m <span class="kw">in</span> (<span class="dv">6</span>, <span class="dv">12</span>, <span class="dv">24</span>):</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>        q <span class="op">=</span> portemanteau(r[:m], <span class="bu">len</span>(v))[<span class="dv">1</span>]<span class="op">;</span> R[nom][<span class="ss">f"lb</span><span class="sc">{</span>m<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> q</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> nom <span class="op">!=</span> <span class="st">"annuelle"</span>: R[nom][<span class="ss">f"p</span><span class="sc">{</span>m<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> queue(q, m)</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> <span class="dv">20261227</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> u():</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    <span class="kw">global</span> h</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> (h <span class="op">*</span> <span class="dv">1664525</span> <span class="op">+</span> <span class="dv">1013904223</span>) <span class="op">%</span> <span class="dv">4294967296</span><span class="op">;</span> <span class="cf">return</span> (h <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="dv">4294967296</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> z():</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> math.sqrt(<span class="op">-</span><span class="dv">2</span> <span class="op">*</span> math.log(u())) <span class="op">*</span> math.cos(<span class="dv">2</span> <span class="op">*</span> math.pi <span class="op">*</span> u())</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>une <span class="op">=</span> hors <span class="op">=</span> l24 <span class="op">=</span> sais <span class="op">=</span> bp <span class="op">=</span> lb <span class="op">=</span> <span class="dv">0</span>                                <span class="co"># 2 000 bruits blancs : 275 dates, puis 50 dates</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2000</span>):</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    e <span class="op">=</span> np.array([z() <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n)])<span class="op">;</span> r <span class="op">=</span> acf(e, <span class="dv">24</span>)<span class="op">;</span> k <span class="op">=</span> np.<span class="bu">sum</span>(np.<span class="bu">abs</span>(r) <span class="op">&gt;</span> <span class="fl">1.96</span> <span class="op">/</span> math.sqrt(n))<span class="op">;</span> une <span class="op">+=</span> k <span class="op">&gt;</span> <span class="dv">0</span><span class="op">;</span> hors <span class="op">+=</span> k</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    l24 <span class="op">+=</span> queue(portemanteau(r, n)[<span class="dv">1</span>], <span class="dv">24</span>) <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">;</span> sais <span class="op">+=</span> portemanteau(acf(sans_saison(e, mois), <span class="dv">12</span>), n)[<span class="dv">1</span>] <span class="op">&gt;</span> R[<span class="st">"corrigee"</span>][<span class="st">"lb12"</span>]</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>    q <span class="op">=</span> portemanteau(acf(np.array([z() <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">50</span>)]), <span class="dv">12</span>), <span class="dv">50</span>)<span class="op">;</span> bp <span class="op">+=</span> queue(q[<span class="dv">0</span>], <span class="dv">12</span>) <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">;</span> lb <span class="op">+=</span> queue(q[<span class="dv">1</span>], <span class="dv">12</span>) <span class="op">&lt;</span> <span class="fl">0.05</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"hasard"</span>] <span class="op">=</span> <span class="bu">dict</span>(une_barre<span class="op">=</span>une <span class="op">/</span> <span class="dv">2000</span>, nombre<span class="op">=</span>hors <span class="op">/</span> <span class="dv">2000</span>, rejet24<span class="op">=</span>l24 <span class="op">/</span> <span class="dv">2000</span>, p_saison<span class="op">=</span>sais <span class="op">/</span> <span class="dv">2000</span>, bp50<span class="op">=</span>bp <span class="op">/</span> <span class="dv">2000</span>, lb50<span class="op">=</span>lb <span class="op">/</span> <span class="dv">2000</span>)</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, t <span class="kw">in</span> R.items():</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c, val <span class="kw">in</span> t.items():</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom <span class="op">+</span> <span class="st">'_'</span> <span class="op">+</span> c<span class="sc">:&lt;20}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Python (66 lignes)</summary>
+<pre class="sortie"><code>main_r1              -0.5
+main_r2              0.4
+main_r3              -0.4
+main_phi22           0.2
+main_bp              2.46
+main_lb              4.32
+main_p               0.115325121
+saison_part          0.224528356
+saison_bande         0.1181924471
+brute_r1             0.01663768071
+brute_r2             -0.1393989309
+brute_r6             0.1700479311
+brute_r11            0.1317960771
+brute_r12            0.3090687426
+brute_r13            -0.1690078
+brute_phi1           0.01663768071
+brute_phi2           -0.139714418
+brute_phi12          0.2312085258
+brute_phi13          -0.1887003041
+brute_hors           14
+brute_prevu12        0.1777273509
+brute_lb6            30.55402379
+brute_p6             3.083425962e-05
+brute_lb12           76.04488969
+brute_p12            2.330502844e-11
+brute_lb24           147.3174894
+brute_p24            1.041827561e-19
+corrigee_r1          0.0107026397
+corrigee_r2          -0.1177517371
+corrigee_r6          0.1037919989
+corrigee_r11         0.1606972673
+corrigee_r12         0.1072094469
+corrigee_r13         -0.2251238489
+corrigee_phi1        0.0107026397
+corrigee_phi2        -0.1178797863
+corrigee_phi12       0.07806471198
+corrigee_phi13       -0.192853209
+corrigee_hors        4
+corrigee_prevu12     0.07518085886
+corrigee_lb6         8.972344596
+corrigee_p6          0.1751393758
+corrigee_lb12        21.68016706
+corrigee_p12         0.04126467902
+corrigee_lb24        52.58637444
+corrigee_p24         0.0006557050928
+annuelle_r1          0.9098692806
+annuelle_r2          0.8172876582
+annuelle_r6          0.5883520258
+annuelle_r11         0.2660336327
+annuelle_r12         0.1619787886
+annuelle_r13         0.1363912204
+annuelle_phi1        0.9098692806
+annuelle_phi2        -0.06143010952
+annuelle_phi12       -0.2023689898
+annuelle_phi13       0.3828132122
+annuelle_hors        17
+annuelle_prevu12     0.84393179
+annuelle_lb6         876.5009948
+annuelle_lb12        1126.055
+annuelle_lb24        1167.805178
+hasard_une_barre     0.6455
+hasard_nombre        1.06
+hasard_rejet24       0.061
+hasard_p_saison      0.072
+hasard_bp50          0.0335
+hasard_lb50          0.078</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Julia : autocorrelations.jl</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Autocorrélations, équations (2.1) à (2.10) : hausse mensuelle des prix à Alger et bruits blancs simulés, bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">DelimitedFiles</span>, <span class="bu">Printf</span>, <span class="bu">Statistics</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/algerie_mensuel.csv"</span>, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>)[<span class="fl">1</span>]; p <span class="op">=</span> <span class="fu">log</span>.(d[<span class="op">:</span>, <span class="fl">3</span>]); x <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu">diff</span>(p); mois <span class="op">=</span> <span class="fu">Int</span>.(d[<span class="fl">2</span><span class="op">:</span><span class="kw">end</span>, <span class="fl">2</span>])</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(v, m) <span class="op">=</span> (c <span class="op">=</span> v <span class="op">.-</span> <span class="fu">mean</span>(v); [c[l<span class="op">+</span><span class="fl">1</span><span class="op">:</span><span class="kw">end</span>]<span class="ch">'c[1:end-l] for l in 1:m] / c'</span>c)                <span class="co"># autocorrélations estimées (2.1)</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>function <span class="fu">pacf</span>(r)                                                     <span class="co"># récurrence de Durbin et Levinson (2.6)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    f, a <span class="op">=</span> [r[<span class="fl">1</span>]], [r[<span class="fl">1</span>]]</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    for k <span class="kw">in</span> <span class="fl">2</span><span class="op">:</span><span class="fu">length</span>(r)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        w <span class="op">=</span> r[<span class="fl">1</span><span class="op">:</span>k<span class="op">-</span><span class="fl">1</span>]; b <span class="op">=</span> (r[k] <span class="op">-</span> f<span class="op">'</span><span class="fu">reverse</span>(w)) <span class="op">/</span> (<span class="fl">1</span> <span class="op">-</span> f<span class="op">'</span>w); f <span class="op">=</span> [f <span class="op">-</span> b <span class="op">*</span> <span class="fu">reverse</span>(f); b]; <span class="fu">push!</span>(a, b)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    a</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">portemanteau</span>(r, n) <span class="op">=</span> (n <span class="op">*</span> <span class="fu">sum</span>(r <span class="op">.^</span> <span class="fl">2</span>), n <span class="op">*</span> (n <span class="op">+</span> <span class="fl">2</span>) <span class="op">*</span> <span class="fu">sum</span>(r <span class="op">.^</span> <span class="fl">2</span> <span class="op">./</span> (n <span class="op">.-</span> (<span class="fl">1</span><span class="op">:</span><span class="fu">length</span>(r)))))  <span class="co"># Box-Pierce et Ljung-Box (2.10)</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="fu">queue</span>(q, m) <span class="op">=</span> <span class="fu">exp</span>(<span class="op">-</span>q <span class="op">/</span> <span class="fl">2</span>) <span class="op">*</span> <span class="fu">sum</span>((q <span class="op">/</span> <span class="fl">2</span>)<span class="op">^</span>k <span class="op">/</span> <span class="fu">factorial</span>(k) for k <span class="kw">in</span> <span class="fl">0</span><span class="op">:</span>m<span class="op">÷</span><span class="fl">2</span><span class="op">-</span><span class="fl">1</span>)                <span class="co"># P(khi-deux à m degrés &gt; q), m pair</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="fu">sans_saison</span>(v, mois) <span class="op">=</span> v <span class="op">-</span> [<span class="fu">mean</span>(v[mois <span class="op">.==</span> k]) for k <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">12</span>][mois]                      <span class="co"># écart à la moyenne de chaque mois</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(nom, t) <span class="op">=</span> for (c, val) <span class="kw">in</span> t; <span class="pp">@printf</span>(<span class="st">"%-20s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="st">"</span><span class="sc">$</span>(nom)<span class="st">_</span><span class="sc">$</span>c<span class="st">"</span>, val); <span class="kw">end</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> <span class="fu">acf</span>([<span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">4</span>, <span class="fl">7</span>, <span class="fl">5</span>, <span class="fl">5</span>], <span class="fl">3</span>); q <span class="op">=</span> <span class="fu">portemanteau</span>(r[<span class="fl">1</span><span class="op">:</span><span class="fl">2</span>], <span class="fl">6</span>)          <span class="co"># calcul à la main</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"main"</span>, [<span class="st">"r1"</span> <span class="op">=&gt;</span> r[<span class="fl">1</span>], <span class="st">"r2"</span> <span class="op">=&gt;</span> r[<span class="fl">2</span>], <span class="st">"r3"</span> <span class="op">=&gt;</span> r[<span class="fl">3</span>], <span class="st">"phi22"</span> <span class="op">=&gt;</span> <span class="fu">pacf</span>(r)[<span class="fl">2</span>], <span class="st">"bp"</span> <span class="op">=&gt;</span> q[<span class="fl">1</span>], <span class="st">"lb"</span> <span class="op">=&gt;</span> q[<span class="fl">2</span>], <span class="st">"p"</span> <span class="op">=&gt;</span> <span class="fu">queue</span>(q[<span class="fl">2</span>], <span class="fl">2</span>)])</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> <span class="fu">sans_saison</span>(x, mois); n <span class="op">=</span> <span class="fu">length</span>(x); <span class="fu">sortir</span>(<span class="st">"saison"</span>, [<span class="st">"part"</span> <span class="op">=&gt;</span> <span class="fl">1</span> <span class="op">-</span> s<span class="op">'</span>s <span class="op">/</span> <span class="fu">sum</span>((x <span class="op">.-</span> <span class="fu">mean</span>(x)) <span class="op">.^</span> <span class="fl">2</span>), <span class="st">"bande"</span> <span class="op">=&gt;</span> <span class="fl">1.96</span> <span class="op">/</span> <span class="fu">sqrt</span>(n)])</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>function <span class="fu">decrire</span>(nom, v)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> <span class="fu">acf</span>(v, <span class="fl">24</span>); a <span class="op">=</span> <span class="fu">pacf</span>(r); t <span class="op">=</span> <span class="dt">Pair</span>{<span class="dt">String</span>,<span class="dt">Float64</span>}[[<span class="st">"r</span><span class="sc">$</span>l<span class="st">"</span> <span class="op">=&gt;</span> r[l] for l <span class="kw">in</span> (<span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">6</span>, <span class="fl">11</span>, <span class="fl">12</span>, <span class="fl">13</span>)]; [<span class="st">"phi</span><span class="sc">$</span>l<span class="st">"</span> <span class="op">=&gt;</span> a[l] for l <span class="kw">in</span> (<span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">12</span>, <span class="fl">13</span>)]]</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">push!</span>(t, <span class="st">"hors"</span> <span class="op">=&gt;</span> <span class="fu">count</span>(<span class="fu">abs</span>.(r) <span class="op">.&gt;</span> <span class="fl">1.96</span> <span class="op">/</span> <span class="fu">sqrt</span>(<span class="fu">length</span>(v))), <span class="st">"prevu12"</span> <span class="op">=&gt;</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu">prod</span>(<span class="fl">1</span> <span class="op">.-</span> a[<span class="fl">1</span><span class="op">:</span><span class="fl">12</span>] <span class="op">.^</span> <span class="fl">2</span>))                                           <span class="co"># part prévisible (2.7)</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    for m <span class="kw">in</span> (<span class="fl">6</span>, <span class="fl">12</span>, <span class="fl">24</span>)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        g <span class="op">=</span> <span class="fu">portemanteau</span>(r[<span class="fl">1</span><span class="op">:</span>m], <span class="fu">length</span>(v))[<span class="fl">2</span>]; <span class="fu">push!</span>(t, <span class="st">"lb</span><span class="sc">$</span>m<span class="st">"</span> <span class="op">=&gt;</span> g); nom <span class="op">==</span> <span class="st">"annuelle"</span> <span class="op">||</span> <span class="fu">push!</span>(t, <span class="st">"p</span><span class="sc">$</span>m<span class="st">"</span> <span class="op">=&gt;</span> <span class="fu">queue</span>(g, m))</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sortir</span>(nom, t)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="fu">decrire</span>(<span class="st">"brute"</span>, x); <span class="fu">decrire</span>(<span class="st">"corrigee"</span>, s); <span class="fu">decrire</span>(<span class="st">"annuelle"</span>, <span class="fl">100</span> <span class="op">*</span> (p[<span class="fl">13</span><span class="op">:</span><span class="kw">end</span>] <span class="op">-</span> p[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">12</span>]))</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>etat <span class="op">=</span> <span class="fu">Ref</span>(<span class="fl">20261227</span>); <span class="fu">u</span>() <span class="op">=</span> (etat[] <span class="op">=</span> <span class="fu">mod</span>(etat[] <span class="op">*</span> <span class="fl">1664525</span> <span class="op">+</span> <span class="fl">1013904223</span>, <span class="fl">4294967296</span>); (etat[] <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="fl">4294967296</span>)</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="fu">z</span>() <span class="op">=</span> (a <span class="op">=</span> <span class="fu">u</span>(); <span class="fu">sqrt</span>(<span class="op">-</span><span class="fl">2</span> <span class="op">*</span> <span class="fu">log</span>(a)) <span class="op">*</span> <span class="fu">cos</span>(<span class="fl">2</span> <span class="op">*</span> <span class="cn">pi</span> <span class="op">*</span> <span class="fu">u</span>()))</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>function <span class="fu">hasard</span>(seuil)                                               <span class="co"># 2 000 bruits blancs : 275 dates, puis 50 dates</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    une <span class="op">=</span> hors <span class="op">=</span> l24 <span class="op">=</span> sais <span class="op">=</span> bp <span class="op">=</span> lb <span class="op">=</span> <span class="fl">0</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2000</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>        <span class="cn">e</span> <span class="op">=</span> [<span class="fu">z</span>() for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n]; r <span class="op">=</span> <span class="fu">acf</span>(<span class="cn">e</span>, <span class="fl">24</span>); k <span class="op">=</span> <span class="fu">count</span>(<span class="fu">abs</span>.(r) <span class="op">.&gt;</span> <span class="fl">1.96</span> <span class="op">/</span> <span class="fu">sqrt</span>(n)); une <span class="op">+=</span> k <span class="op">&gt;</span> <span class="fl">0</span>; hors <span class="op">+=</span> k</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>        l24 <span class="op">+=</span> <span class="fu">queue</span>(<span class="fu">portemanteau</span>(r, n)[<span class="fl">2</span>], <span class="fl">24</span>) <span class="op">&lt;</span> <span class="fl">0.05</span>; sais <span class="op">+=</span> <span class="fu">portemanteau</span>(<span class="fu">acf</span>(<span class="fu">sans_saison</span>(<span class="cn">e</span>, mois), <span class="fl">12</span>), n)[<span class="fl">2</span>] <span class="op">&gt;</span> seuil</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>        g <span class="op">=</span> <span class="fu">portemanteau</span>(<span class="fu">acf</span>([<span class="fu">z</span>() for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">50</span>], <span class="fl">12</span>), <span class="fl">50</span>); bp <span class="op">+=</span> <span class="fu">queue</span>(g[<span class="fl">1</span>], <span class="fl">12</span>) <span class="op">&lt;</span> <span class="fl">0.05</span>; lb <span class="op">+=</span> <span class="fu">queue</span>(g[<span class="fl">2</span>], <span class="fl">12</span>) <span class="op">&lt;</span> <span class="fl">0.05</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sortir</span>(<span class="st">"hasard"</span>, [<span class="st">"une_barre"</span> <span class="op">=&gt;</span> une <span class="op">/</span> <span class="fl">2000</span>, <span class="st">"nombre"</span> <span class="op">=&gt;</span> hors <span class="op">/</span> <span class="fl">2000</span>, <span class="st">"rejet24"</span> <span class="op">=&gt;</span> l24 <span class="op">/</span> <span class="fl">2000</span>, <span class="st">"p_saison"</span> <span class="op">=&gt;</span> sais <span class="op">/</span> <span class="fl">2000</span>, <span class="st">"bp50"</span> <span class="op">=&gt;</span> bp <span class="op">/</span> <span class="fl">2000</span>, <span class="st">"lb50"</span> <span class="op">=&gt;</span> lb <span class="op">/</span> <span class="fl">2000</span>])</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="fu">hasard</span>(<span class="fu">portemanteau</span>(<span class="fu">acf</span>(s, <span class="fl">12</span>), n)[<span class="fl">2</span>])</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Julia (66 lignes)</summary>
+<pre class="sortie"><code>main_r1              -0.5
+main_r2              0.4
+main_r3              -0.4
+main_phi22           0.2
+main_bp              2.46
+main_lb              4.32
+main_p               0.115325121
+saison_part          0.224528356
+saison_bande         0.1181924471
+brute_r1             0.01663768071
+brute_r2             -0.1393989309
+brute_r6             0.1700479311
+brute_r11            0.1317960771
+brute_r12            0.3090687426
+brute_r13            -0.1690078
+brute_phi1           0.01663768071
+brute_phi2           -0.139714418
+brute_phi12          0.2312085258
+brute_phi13          -0.1887003041
+brute_hors           14
+brute_prevu12        0.1777273509
+brute_lb6            30.55402379
+brute_p6             3.083425962e-05
+brute_lb12           76.04488969
+brute_p12            2.330502844e-11
+brute_lb24           147.3174894
+brute_p24            1.041827561e-19
+corrigee_r1          0.0107026397
+corrigee_r2          -0.1177517371
+corrigee_r6          0.1037919989
+corrigee_r11         0.1606972673
+corrigee_r12         0.1072094469
+corrigee_r13         -0.2251238489
+corrigee_phi1        0.0107026397
+corrigee_phi2        -0.1178797863
+corrigee_phi12       0.07806471198
+corrigee_phi13       -0.192853209
+corrigee_hors        4
+corrigee_prevu12     0.07518085886
+corrigee_lb6         8.972344596
+corrigee_p6          0.1751393758
+corrigee_lb12        21.68016706
+corrigee_p12         0.04126467902
+corrigee_lb24        52.58637444
+corrigee_p24         0.0006557050928
+annuelle_r1          0.9098692806
+annuelle_r2          0.8172876582
+annuelle_r6          0.5883520258
+annuelle_r11         0.2660336327
+annuelle_r12         0.1619787886
+annuelle_r13         0.1363912204
+annuelle_phi1        0.9098692806
+annuelle_phi2        -0.06143010952
+annuelle_phi12       -0.2023689898
+annuelle_phi13       0.3828132122
+annuelle_hors        17
+annuelle_prevu12     0.84393179
+annuelle_lb6         876.5009948
+annuelle_lb12        1126.055
+annuelle_lb24        1167.805178
+hasard_une_barre     0.6455
+hasard_nombre        1.06
+hasard_rejet24       0.061
+hasard_p_saison      0.072
+hasard_bp50          0.0335
+hasard_lb50          0.078</code></pre>
+</details>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-02-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-interpretation">L’interprétation économique</h2>
+<section id="la-série-brute-a-de-la-mémoire" class="level3">
+<h3 class="anchored" data-anchor-id="la-série-brute-a-de-la-mémoire">La série brute a de la mémoire</h3>
+<p>On a 275 hausses mensuelles. La bande est <span class="insecable"><span class="math inline">\(\pm 0{,}118\)</span>.</span> Sur 24 barres, <strong>14 en sortent</strong>, alors que le hasard en expliquerait une ou deux. Le test global est sans appel&nbsp;: <span class="insecable"><span class="math inline">\(Q_{LB}(12) = 76\)</span>,</span> pour un khi-deux à 12 degrés dont le seuil à 5&nbsp;% est 21.</p>
+<p>Mais où est cette mémoire ? Pas au retard 1&nbsp;: <span class="insecable"><span class="math inline">\(\hat\rho_1 = 0{,}02\)</span>.</span> Les plus hautes barres sont aux retards 12 et 24. C’est la signature d’une saison.</p>
+</section>
+<section id="on-retire-la-saison" class="level3">
+<h3 class="anchored" data-anchor-id="on-retire-la-saison">On retire la saison</h3>
+<p>On soustrait à chaque hausse la moyenne de son mois&nbsp;: à chaque mois d’août, la moyenne des mois d’août. Ces douze moyennes expliquent 22&nbsp;% de la variance. On recommence.</p>
+<div class="defile"><table class="caption-top table">
+<caption>La mémoire de la hausse mensuelle, Alger, 2002 à 2024</caption>
+<colgroup>
+<col style="width: 46%">
+<col style="width: 27%">
+<col style="width: 27%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hausse mensuelle des prix</th>
+<th style="text-align: right;">Série brute</th>
+<th style="text-align: right;">Sans les saisons</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\hat\rho_1\)</span></td>
+<td style="text-align: right;">0,02</td>
+<td style="text-align: right;">0,01</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\hat\rho_2\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}14\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}12\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\hat\rho_{12}\)</span></td>
+<td style="text-align: right;"><strong>0,31</strong></td>
+<td style="text-align: right;">0,11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">barres hors de la bande, sur 24</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(Q_{LB}(6)\)</span> et sa probabilité critique</td>
+<td style="text-align: right;">30,6 (moins de 0,0001)</td>
+<td style="text-align: right;">9,0 (0,18)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(Q_{LB}(12)\)</span> et sa probabilité critique</td>
+<td style="text-align: right;">76,0 (moins de 0,0001)</td>
+<td style="text-align: right;">21,7 (0,04)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(Q_{LB}(24)\)</span> et sa probabilité critique</td>
+<td style="text-align: right;">147,3 (moins de 0,0001)</td>
+<td style="text-align: right;">52,6 (0,0007)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">part prévisible avec douze retards, (2.7)</td>
+<td style="text-align: right;">18&nbsp;%</td>
+<td style="text-align: right;">8&nbsp;%</td>
+</tr>
+</tbody>
+</table></div>
+<div id="fig-autocorrelations" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Deux diagrammes en barres, retards 1 à 24. À gauche, quatorze barres sortent de la bande, les plus hautes aux retards 12 et 24, à 0,31 et 0,25. À droite, quatre barres sortent, la plus grande au retard 13, à moins 0,23.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-autocorrelations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/autocorrelations.svg" class="img-fluid figure-img" style="width:100.0%" alt="Deux diagrammes en barres, retards 1 à 24. À gauche, quatorze barres sortent de la bande, les plus hautes aux retards 12 et 24, à 0,31 et 0,25. À droite, quatre barres sortent, la plus grande au retard 13, à moins 0,23.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-autocorrelations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Autocorrélations de la hausse mensuelle des prix à Alger. À gauche, la série brute ; à droite, après retrait de la moyenne de chaque mois. La bande contient environ 95&nbsp;% des barres d’un pur hasard.
+</figcaption>
+</figure>
+</div>
+<p><strong>La réponse au commerçant.</strong> Une forte hausse ce mois-ci n’annonce presque rien pour le mois prochain. Ce qui aide à prévoir, c’est le calendrier.</p>
+</section>
+<section id="que-reste-t-il" class="level3">
+<h3 class="anchored" data-anchor-id="que-reste-t-il">Que reste-t-il ?</h3>
+<p>Retirer douze moyennes change un peu la loi du test. En simulant 2 000 bruits blancs que l’on traite de la même façon, une statistique <span class="math inline">\(Q_{LB}(12)\)</span> d’au moins 21,7 apparaît dans 7&nbsp;% des cas, et non 4&nbsp;%. <strong>À un an, on ne peut plus rejeter le hasard au seuil de 5&nbsp;%.</strong></p>
+<p>À deux ans, on le rejette encore. La barre la plus forte est au retard 13&nbsp;: <span class="insecable"><span class="math inline">\(-0{,}23\)</span>.</span> Aux retards 11 et 12, on trouve <span class="math inline">\(0{,}16\)</span> et <span class="insecable"><span class="math inline">\(0{,}11\)</span>.</span> Une piste, que nous n’avons pas testée&nbsp;: le mois de Ramadan avance d’environ onze jours chaque année. Une moyenne par mois civil ne peut pas suivre une fête qui se déplace.</p>
+<p>La part prévisible, 8&nbsp;%, est elle aussi flatteuse. Avec 275 dates, douze retards inutiles «&nbsp;expliquent&nbsp;» déjà environ <span class="insecable"><span class="math inline">\(12/275 = 4\)</span>&nbsp;%</span> de la variance.</p>
+</section>
+<section id="linflation-sur-douze-mois" class="level3">
+<h3 class="anchored" data-anchor-id="linflation-sur-douze-mois">L’inflation sur douze mois</h3>
+<p>Pour la hausse sur douze mois, <span class="insecable"><span class="math inline">\(\hat\rho_1 = 0{,}91\)</span>,</span> et 84&nbsp;% de la variance paraît prévisible. La PACF dit d’où cela vient&nbsp;: 0,91 au retard 1, presque rien ensuite, puis <span class="math inline">\(-0{,}20\)</span> au retard 12 et <strong>0,38 au retard 13</strong>. Le mois qui entre dans la somme et celui qui en sort laissent leur trace. On ne prévoit pas l’économie&nbsp;: on prévoit surtout onze hausses déjà connues.</p>
+</section>
+<section id="le-hasard-compté" class="level3">
+<h3 class="anchored" data-anchor-id="le-hasard-compté">Le hasard, compté</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Ce que fait le hasard seul</caption>
+<colgroup>
+<col style="width: 72%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">2 000 bruits blancs</th>
+<th style="text-align: right;">Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">275 dates, 24 barres&nbsp;: au moins une hors de la bande</td>
+<td style="text-align: right;">65&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">275 dates&nbsp;: nombre moyen de barres hors de la bande</td>
+<td style="text-align: right;">1,06</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">275 dates&nbsp;: rejet par <span class="math inline">\(Q_{LB}(24)\)</span> à 5&nbsp;%</td>
+<td style="text-align: right;">6&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">50 dates&nbsp;: rejet par <span class="math inline">\(Q_{BP}(12)\)</span> à 5&nbsp;%</td>
+<td style="text-align: right;">3&nbsp;%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">50 dates&nbsp;: rejet par <span class="math inline">\(Q_{LB}(12)\)</span> à 5&nbsp;%</td>
+<td style="text-align: right;">8&nbsp;%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Deux fois sur trois, une série sans mémoire montre une barre «&nbsp;significative&nbsp;». Avec 50 dates, aucun des deux tests n’a exactement le bon taux&nbsp;: l’un rejette trop peu, l’autre un peu trop.</p>
+</section>
+<section id="que-faire-en-pratique" class="level3">
+<h3 class="anchored" data-anchor-id="que-faire-en-pratique">Que faire en pratique ?</h3>
+<ol type="1">
+<li><strong>Vérifier d’abord la stationnarité</strong> (chapitre 1). Le corrélogramme d’un niveau qui monte ne dit rien d’autre que&nbsp;: «&nbsp;il monte&nbsp;».</li>
+<li><strong>Tracer les deux corrélogrammes</strong>, avec la bande, jusqu’à deux ans pour des données mensuelles.</li>
+<li><strong>Regarder les retards 12 et 24.</strong> S’ils dépassent, traiter la saison, puis recommencer.</li>
+<li><strong>Faire le test global</strong> avant de commenter une barre isolée.</li>
+<li><strong>Fixer <span class="math inline">\(m\)</span> avant de regarder les résultats</strong>, et montrer deux ou trois valeurs.</li>
+</ol>
+</section>
+</section>
+<section id="sec-02-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-limites">Les limites</h2>
+<ol type="1">
+<li><strong>Pas de corrélation ne veut pas dire pas de lien.</strong> Une série peut avoir des autocorrélations nulles et des périodes calmes qui alternent avec des périodes agitées. Le volume F-VOL traite ce cas.</li>
+<li><strong>La bande suppose des chocs de même loi.</strong> Des valeurs extrêmes ou une variance qui change la rendent fausse.</li>
+<li><strong>Les barres voisines sont liées entre elles</strong> quand la série a de la mémoire. Une suite de barres hautes n’est pas une suite de preuves.</li>
+<li><strong>Le choix de <span class="math inline">\(m\)</span> compte.</strong> Ici, <span class="math inline">\(m = 6\)</span> et <span class="math inline">\(m = 24\)</span> ne donnent pas la même réponse.</li>
+<li><strong>Les moyennes par mois sont supposées fixes</strong> pendant 23 ans. Le chapitre 4 permet une saison qui évolue.</li>
+<li><strong>Cet indice ne couvre que la ville d’Alger.</strong></li>
+</ol>
+</section>
+<section id="sec-02-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-exercices">Exercices</h2>
+<div id="exr-quatre" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application&nbsp;: quatre dates)</strong></span> La série est 1, 2, 4, 5. Calculer <span class="insecable"><span class="math inline">\(\hat\rho_1\)</span>,</span> <span class="insecable"><span class="math inline">\(\hat\rho_2\)</span>,</span> <span class="insecable"><span class="math inline">\(\hat\rho_3\)</span>.</span> Vérifier la somme. Calculer <span class="insecable"><span class="math inline">\(\hat\varphi_{22}\)</span>.</span></p>
+</div>
+<div id="exr-global2" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application&nbsp;: le test global)</strong></span> Sur 100 trimestres, <span class="math inline">\(\hat\rho_1 = 0{,}25\)</span> et <span class="insecable"><span class="math inline">\(\hat\rho_2 = 0{,}10\)</span>.</span> Donner la bande, <span class="insecable"><span class="math inline">\(Q_{BP}\)</span>,</span> <span class="math inline">\(Q_{LB}\)</span> et la probabilité critique, avec <span class="insecable"><span class="math inline">\(m = 2\)</span>.</span></p>
+</div>
+<div id="exr-ma" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: la signature d’un MA(1))</strong></span> Soit <span class="insecable"><span class="math inline">\(y_t = \varepsilon_t + 0{,}5\,\varepsilon_{t-1}\)</span>.</span> Calculer <span class="insecable"><span class="math inline">\(\rho_1\)</span>,</span> <span class="math inline">\(\rho_2\)</span> et <span class="insecable"><span class="math inline">\(\varphi_{22}\)</span>.</span> Lequel des deux corrélogrammes s’arrête net ?</p>
+</div>
+<div id="exr-ar2" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé&nbsp;: un AR(2))</strong></span> Soit <span class="insecable"><span class="math inline">\(y_t = 0{,}5\,y_{t-1} + 0{,}3\,y_{t-2} + \varepsilon_t\)</span>.</span> Trouver <span class="math inline">\(\rho_1\)</span> et <span class="math inline">\(\rho_2\)</span> avec les équations de Yule et Walker. Vérifier que <span class="insecable"><span class="math inline">\(\varphi_{22} = 0{,}3\)</span>.</span> Quelle part de la variance peut-on prévoir ?</p>
+</div>
+<div id="exr-diviseur" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: pourquoi diviser par <span class="math inline">\(n\)</span>)</strong></span> On observe <span class="insecable"><span class="math inline">\(-1, 0, 1\)</span>.</span> Calculer <span class="math inline">\(\hat\rho_2\)</span> avec (2.1), puis en divisant chaque somme par son nombre de termes. Que remarque-t-on ?</p>
+</div>
+</section>
+<section id="sec-02-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-corriges">Corrigés</h2>
+<p><strong><a href="#exr-quatre" class="quarto-xref">Exercice&nbsp;1</a>.</strong> Les écarts sont <span class="insecable"><span class="math inline">\(-2, -1, 1, 2\)</span>,</span> et la somme des carrés est 10. Les produits donnent <span class="insecable"><span class="math inline">\(2 - 1 + 2 = 3\)</span>,</span> puis <span class="insecable"><span class="math inline">\(-2 - 2 = -4\)</span>,</span> puis <span class="insecable"><span class="math inline">\(-4\)</span>.</span> Donc <span class="insecable"><span class="math inline">\(\hat\rho_1 = 0{,}3\)</span>,</span> <span class="insecable"><span class="math inline">\(\hat\rho_2 = \hat\rho_3 = -0{,}4\)</span>.</span> La somme est <span class="insecable"><span class="math inline">\(-0{,}5\)</span>.</span> Enfin, <span class="insecable"><span class="math inline">\(\hat\varphi_{22} = \frac{-0{,}4 - 0{,}09}{1 - 0{,}09} = -0{,}54\)</span>.</span></p>
+<p><strong><a href="#exr-global2" class="quarto-xref">Exercice&nbsp;2</a>.</strong> La bande est <span class="insecable"><span class="math inline">\(\pm 0{,}196\)</span>&nbsp;:</span> seule la première barre dépasse. <span class="insecable"><span class="math inline">\(Q_{BP} = 100(0{,}0625 + 0{,}01) = 7{,}25\)</span>.</span> <span class="insecable"><span class="math inline">\(Q_{LB} = 100 \times 102 \times \big(\frac{0{,}0625}{99} + \frac{0{,}01}{98}\big) = 7{,}48\)</span>.</span> La probabilité critique est <span class="insecable"><span class="math inline">\(e^{-3{,}74} = 0{,}024\)</span>&nbsp;:</span> on rejette le hasard à 5&nbsp;%.</p>
+<p><strong><a href="#exr-ma" class="quarto-xref">Exercice&nbsp;3</a>.</strong> <span class="math inline">\(\gamma_0 = 1{,}25\,\sigma^2\)</span> et <span class="insecable"><span class="math inline">\(\gamma_1 = 0{,}5\,\sigma^2\)</span>,</span> donc <span class="math inline">\(\rho_1 = 0{,}4\)</span> et <span class="insecable"><span class="math inline">\(\rho_2 = 0\)</span>.</span> Mais <span class="insecable"><span class="math inline">\(\varphi_{22} = \frac{0 - 0{,}16}{1 - 0{,}16} = -0{,}19\)</span>.</span> L’autocorrélation s’arrête net ; l’autocorrélation partielle continue.</p>
+<p><strong><a href="#exr-ar2" class="quarto-xref">Exercice&nbsp;4</a>.</strong> La première équation donne <span class="insecable"><span class="math inline">\(\rho_1 = 0{,}5 + 0{,}3\rho_1\)</span>,</span> donc <span class="insecable"><span class="math inline">\(\rho_1 = \frac{0{,}5}{0{,}7} = 0{,}714\)</span>.</span> La seconde donne <span class="insecable"><span class="math inline">\(\rho_2 = 0{,}5 \times 0{,}714 + 0{,}3 = 0{,}657\)</span>.</span> Alors <span class="insecable"><span class="math inline">\(\varphi_{22} = \frac{0{,}657 - 0{,}510}{1 - 0{,}510} = 0{,}3\)</span>.</span> La part prévisible est <span class="insecable"><span class="math inline">\(1 - (1 - 0{,}510)(1 - 0{,}09) = 0{,}55\)</span>.</span></p>
+<p><strong><a href="#exr-diviseur" class="quarto-xref">Exercice&nbsp;5</a>.</strong> Avec (2.1), <span class="insecable"><span class="math inline">\(\hat\rho_2 = -1/2\)</span>.</span> En divisant par le nombre de termes, <span class="math inline">\(\hat\gamma_0 = 2/3\)</span> et <span class="insecable"><span class="math inline">\(\hat\gamma_2 = -1\)</span>,</span> donc <span class="insecable"><span class="math inline">\(\hat\rho_2 = -1{,}5\)</span>&nbsp;:</span> une corrélation plus petite que <span class="insecable"><span class="math inline">\(-1\)</span> !</span> Diviser par <span class="math inline">\(n\)</span> évite ce résultat impossible.</p>
+</section>
+<section id="sec-02-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir</caption>
+<colgroup>
+<col style="width: 26%">
+<col style="width: 40%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Corrélogramme</td>
+<td style="text-align: left;"><span class="insecable"><span class="math inline">\(\hat\rho_l = \hat\gamma_l/\hat\gamma_0\)</span>,</span> en divisant par <span class="math inline">\(n\)</span></td>
+<td style="text-align: left;">la carte de la mémoire</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bande</td>
+<td style="text-align: left;"><span class="math inline">\(\pm 1{,}96/\sqrt n\)</span></td>
+<td style="text-align: left;">valable pour un pur hasard</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Autocorrélation partielle</td>
+<td style="text-align: left;"><span class="insecable"><span class="math inline">\(\varphi_{kk}\)</span>,</span> dernier coefficient</td>
+<td style="text-align: left;">le lien direct</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Signatures</td>
+<td style="text-align: left;">AR&nbsp;: PACF ; MA&nbsp;: ACF</td>
+<td style="text-align: left;">laquelle s’arrête net ?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Test global</td>
+<td style="text-align: left;"><span class="math inline">\(Q_{LB}\)</span> comparé à un khi-deux à <span class="math inline">\(m\)</span> degrés</td>
+<td style="text-align: left;">avant de commenter une barre</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prix à Alger</td>
+<td style="text-align: left;"><span class="insecable"><span class="math inline">\(\hat\rho_1 = 0{,}02\)</span>,</span> <span class="math inline">\(\hat\rho_{12} = 0{,}31\)</span></td>
+<td style="text-align: left;">la mémoire est dans le calendrier</td>
+</tr>
+</tbody>
+</table></div>
+<p>On sait lire la mémoire d’une série. Le chapitre 3 apprend à la résumer par un petit modèle, puis à s’en servir pour prévoir&nbsp;: les modèles <strong>ARMA</strong>.</p>
+</section>
+<section id="sec-02-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="1"><legend>1. On a 400 dates. Une barre du corrélogramme vaut 0,07. Que peut-on dire&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Elle est dans la bande du hasard</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Elle prouve une mémoire faible</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Elle prouve que la série n'est pas stationnaire</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>2. Les autocorrélations partielles s'arrêtent net après 2, les autocorrélations s'effacent peu à peu. Quel modèle&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Un MA(2)</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Un AR(2)</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Un bruit blanc</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>3. Pour des prix mensuels, les plus hautes barres sont aux retards 12 et 24. Que faire d'abord&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Traiter la saison, puis recommencer</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Retirer ces deux barres du graphique</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Conclure que l'inflation dure deux ans</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>4. Sur 24 barres, une seule sort de la bande, de peu. Quelle est la bonne conclusion&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>La série a de la mémoire à ce retard</span></label><label><input type="radio" name="quiz-4" value="2"> <span>La bande est mal calculée</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Le hasard suffit à l'expliquer&nbsp;; on regarde le test global</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Elle est dans la bande du hasard.</strong> <span class="pourquoi">La bande est <span class="math inline">\(1{,}96/\sqrt{400} = 0{,}098\)</span>.</span></li><li><strong>Un AR(2).</strong> <span class="pourquoi">Dans un AR(<span class="math inline">\(p\)</span>), seuls les <span class="math inline">\(p\)</span> derniers retards ont un effet direct.</span></li><li><strong>Traiter la saison, puis recommencer.</strong> <span class="pourquoi">Un mois ressemble au même mois des autres années&nbsp;: c'est une saison.</span></li><li><strong>Le hasard suffit à l'expliquer&nbsp;; on regarde le test global.</strong> <span class="pourquoi">Sans aucune mémoire, on voit au moins une barre dehors deux fois sur trois.</span></li></ol></details></form>
+</section>
+<section id="sec-02-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-02-figure">À manipuler</h2>
+<section id="reconnaître-un-ar-et-un-ma" class="level3">
+<h3 class="anchored" data-anchor-id="reconnaître-un-ar-et-un-ma">Reconnaître un AR et un MA</h3>
+<figure class="demo figure" id="demo-signature" data-demo="signature"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Barres : valeurs exactes. Points : valeurs estimées sur 200 dates simulées. La zone grisée est la bande du hasard. Changez de modèle et cherchez, à chaque fois, le graphique qui s'arrête net.</figcaption></figure>
+</section>
+<section id="vingt-quatre-barres-et-du-hasard" class="level3">
+<h3 class="anchored" data-anchor-id="vingt-quatre-barres-et-du-hasard">Vingt-quatre barres et du hasard</h3>
+<figure class="demo figure" id="demo-barres" data-demo="barres"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Ces séries n'ont aucune mémoire : toute barre hors de la bande est un accident. Avant de cliquer, pariez : combien de fois sur cent verra-t-on au moins une barre dépasser ?</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+</section>
+<section id="citer-ce-chapitre" class="level2">
+<h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
+<div class="citer"><p>Kebieche, H. (2026). Autocorrélations. Dans <cite>Séries temporelles univariées</cite> (F-UNI, chapitre 2, version 0.2.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/f-uni/02-autocorrelations.html">https://kebhic.github.io/econometrics/lecture/f-uni/02-autocorrelations.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_funi_02,
+  author    = {Kebieche, Hicham},
+  title     = {Autocorrélations},
+  booktitle = {Séries temporelles univariées},
+  chapter   = {2},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.2.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/f-uni/02-autocorrelations.html}
+}</code></pre></details></div>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-bartlett1946" class="csl-entry" role="listitem">
+Bartlett, M. S. (1946). On the theoretical specification and sampling properties of autocorrelated time-series. <em>Supplement to the Journal of the Royal Statistical Society</em>, <em>8</em>(1), 27‑41. <a href="https://doi.org/10.2307/2983611">https://doi.org/10.2307/2983611</a>
+</div>
+<div id="ref-boxpierce1970" class="csl-entry" role="listitem">
+Box, G. E. P., &amp; Pierce, D. A. (1970). Distribution of residual autocorrelations in autoregressive-integrated moving average time series models. <em>Journal of the American Statistical Association</em>, <em>65</em>(332), 1509‑1526. <a href="https://doi.org/10.1080/01621459.1970.10481180">https://doi.org/10.1080/01621459.1970.10481180</a>
+</div>
+<div id="ref-durbin1960" class="csl-entry" role="listitem">
+Durbin, J. (1960). The fitting of time-series models. <em>Revue de l’Institut International de Statistique</em>, <em>28</em>(3), 233‑244. <a href="https://doi.org/10.2307/1401322">https://doi.org/10.2307/1401322</a>
+</div>
+<div id="ref-ljungbox1978" class="csl-entry" role="listitem">
+Ljung, G. M., &amp; Box, G. E. P. (1978). On a measure of lack of fit in time series models. <em>Biometrika</em>, <em>65</em>(2), 297‑303. <a href="https://doi.org/10.1093/biomet/65.2.297">https://doi.org/10.1093/biomet/65.2.297</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="01-processus-stochastiques.html"><span>Chapitre précédent</span>Processus stochastiques et stationnarité</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Textes et figures&nbsp;: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Détail des licences</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

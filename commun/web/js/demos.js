@@ -287,6 +287,41 @@
       tirer(1);
     },
 
+    /* signature : ACF et PACF théoriques d'un AR(1) ou d'un MA(1), récurrence (2.6) ; points : estimation sur 200 dates simulées */
+    signature(fig) {
+      const W = 560, H = 396, g = 44, m = 12, n = 200, B = 1.96 / Math.sqrt(n), px = l => g + (l - 0.35) / m * (W - g - 12), hauts = [104, 280], py = (k, v) => hauts[k] - v * 72, svg = cadre(fig, W, H, "Autocorrélations et autocorrélations partielles, retards 1 à 12"), V = [], O = [];
+      hauts.forEach((c, k) => {
+        el("rect", { x: g, width: W - g - 12, y: py(k, B), height: 144 * B, class: "zone-hasard" }, svg); el("line", { x1: g, x2: W - 12, y1: c, y2: c, class: "axe" }, svg); for (const v of [-1, 1]) { el("line", { x1: g, x2: W - 12, y1: py(k, v), y2: py(k, v), class: "grille" }, svg); txt(svg, g - 6, py(k, v) + 4, fr(v, 0), { "text-anchor": "end" }); }
+        txt(svg, g, c - 82, k ? "Autocorrélations partielles" : "Autocorrélations"); V[k] = []; O[k] = []; for (let l = 1; l <= m; l++) { V[k].push(el("rect", { x: px(l) - 9, width: 18, class: "barre-acf" }, svg)); O[k].push(el("circle", { cx: px(l), r: 3.5, class: "point-est" }, svg)); if (k) txt(svg, px(l), H - 28, fr(l, 0), { "text-anchor": "middle" }); }
+      });
+      txt(svg, W - 12, H - 9, "retard", { "text-anchor": "end" }); let h = 20261228; const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; }, e = Array.from({ length: n + 50 }, () => { const a = u(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * u()); });
+      const partielles = r => { let f = [], P = []; r.forEach((x, k) => { let a = x, b = 1; f.forEach((c, j) => { a -= c * r[k - 1 - j]; b -= c * r[j]; }); const p = b > 1e-12 ? a / b : 0; f = f.map((c, j) => c - p * f[k - 1 - j]).concat(p); P.push(p); }); return P; };
+      const d = commandes(fig); let type = 0, c = 0.7; const A = [bouton(d, "AR(1)", () => choisir(0)), bouton(d, "MA(1)", () => choisir(1))]; curseur(d, "Coefficient", -0.9, 0.9, 0.05, 0.7, 2, v => { c = v; trace(); }); const o = sortie(d);
+      function choisir(k) { type = k; A.forEach((b, i) => b.setAttribute("aria-pressed", i === k)); trace(); }
+      function trace() {
+        const r = Array.from({ length: m }, (_, i) => type ? (i ? 0 : c / (1 + c * c)) : Math.pow(c, i + 1)), y = []; let p = 0; e.forEach((v, t) => { p = type ? v + c * (t ? e[t - 1] : 0) : c * p + v; if (t >= 50) y.push(p); });
+        const M = y.reduce((s, v) => s + v, 0) / n, S = y.reduce((s, v) => s + (v - M) ** 2, 0), q = r.map((_, i) => { let s = 0; for (let t = i + 1; t < n; t++) s += (y[t] - M) * (y[t - i - 1] - M); return s / S; }), T = [[r, q], [partielles(r), partielles(q)]];
+        T.forEach(([v, w], k) => v.forEach((x, i) => { V[k][i].setAttribute("y", py(k, Math.max(x, 0))); V[k][i].setAttribute("height", Math.abs(x) * 72); O[k][i].setAttribute("cy", py(k, w[i])); }));
+        o.textContent = `Retard 1 : ${fr(r[0], 2)}. Retard 2 : autocorrélation ${fr(r[1], 2)}, partielle ${fr(T[1][0][1], 2)}. ` + (Math.abs(c) < 1e-9 ? "Coefficient nul : un pur hasard, sans aucune mémoire." : type ? "MA(1) : les autocorrélations s'arrêtent net après 1, les partielles s'effacent peu à peu." : "AR(1) : les autocorrélations s'effacent peu à peu, les partielles s'arrêtent net après 1.");
+      }
+      choisir(0);
+    },
+
+    /* barres : corrélogrammes de bruits blancs de 275 dates, bande (2.2), probabilité (2.9) */
+    barres(fig) {
+      const W = 560, H = 258, g = 44, m = 24, n = 275, B = 1.96 / Math.sqrt(n), px = l => g + (l - 0.4) / m * (W - g - 12), py = v => 118 - v * 380, svg = cadre(fig, W, H, "Corrélogramme d'une série sans mémoire, vingt-quatre retards");
+      el("rect", { x: g, width: W - g - 12, y: py(B), height: 760 * B, class: "zone-hasard" }, svg); for (const v of [-0.2, 0, 0.2]) { el("line", { x1: g, x2: W - 12, y1: py(v), y2: py(v), class: v ? "grille" : "axe" }, svg); txt(svg, g - 6, py(v) + 4, fr(v, 1), { "text-anchor": "end" }); }
+      for (const l of [1, 6, 12, 18, 24]) txt(svg, px(l), H - 32, fr(l, 0), { "text-anchor": "middle" }); txt(svg, W - 12, H - 10, "retard", { "text-anchor": "end" }); const V = Array.from({ length: m }, (_, i) => el("rect", { x: px(i + 1) - 6, width: 12 }, svg)), d = commandes(fig); let h = 20261229, N = 0, une = 0, tot = 0;
+      const u = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return (h + 0.5) / 4294967296; }, z = () => { const a = u(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * u()); };
+      bouton(d, "Nouveau tirage", () => tirer(1)); bouton(d, "Cent tirages", () => tirer(100)); const o = sortie(d);
+      function tirer(k) {
+        let r, s; for (let i = 0; i < k; i++) { const y = Array.from({ length: n }, z), M = y.reduce((a, v) => a + v, 0) / n, S = y.reduce((a, v) => a + (v - M) ** 2, 0); r = V.map((_, j) => { let a = 0; for (let t = j + 1; t < n; t++) a += (y[t] - M) * (y[t - j - 1] - M); return a / S; }); s = r.filter(v => Math.abs(v) > B).length; N++; une += s > 0; tot += s; }
+        r.forEach((v, j) => { V[j].setAttribute("y", py(Math.max(v, 0))); V[j].setAttribute("height", Math.abs(v) * 380); V[j].setAttribute("class", Math.abs(v) > B ? "barre-acf alerte" : "barre-acf"); });
+        o.textContent = `Dernier tirage : ${s === 0 ? "aucune barre hors de la bande" : s === 1 ? "1 barre hors de la bande" : fr(s, 0) + " barres hors de la bande"}. Sur ${fr(N, 0)} tirage${N > 1 ? "s" : ""} : au moins une barre dans ${fr(100 * une / N, 0)}\u00a0% des cas, ${fr(tot / N, 2)} en moyenne.`;
+      }
+      tirer(1);
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

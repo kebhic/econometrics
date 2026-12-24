@@ -1,0 +1,67 @@
+---
+title: "Autocorrélations"
+subtitle: "[Séries temporelles univariées](index.qmd), chapitre 2 sur 8. Première version, en attente de relecture."
+description: "Une forte hausse des prix ce mois-ci annonce-t-elle une forte hausse le mois prochain ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/F-UNI-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/F-UNI-BEA-02-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/F-UNI-BEA-02-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/02-autocorrelations-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/02-autocorrelations-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-uni/carnets/02-autocorrelations-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-02">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../f-uni/01-processus-stochastiques.html">Processus stochastiques et stationnarité</a> <span>(F-UNI, chapitre 1)</span></li><li><a href="../d-reg/04-multiple.html">Régression multiple et théorème de Frisch-Waugh-Lovell</a> <span>(D-REG, chapitre 4)</span></li></ul></div>
+```
+
+{{< include ../../manuels/f-uni/chapitres/_02-autocorrelations.qmd >}}
+
+## Vérifiez vos acquis {#sec-02-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="1"><legend>1. On a 400 dates. Une barre du corrélogramme vaut 0,07. Que peut-on dire ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Elle est dans la bande du hasard</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Elle prouve une mémoire faible</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Elle prouve que la série n'est pas stationnaire</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>2. Les autocorrélations partielles s'arrêtent net après 2, les autocorrélations s'effacent peu à peu. Quel modèle ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Un MA(2)</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Un AR(2)</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Un bruit blanc</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>3. Pour des prix mensuels, les plus hautes barres sont aux retards 12 et 24. Que faire d'abord ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Traiter la saison, puis recommencer</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Retirer ces deux barres du graphique</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Conclure que l'inflation dure deux ans</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>4. Sur 24 barres, une seule sort de la bande, de peu. Quelle est la bonne conclusion ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>La série a de la mémoire à ce retard</span></label><label><input type="radio" name="quiz-4" value="2"> <span>La bande est mal calculée</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Le hasard suffit à l'expliquer ; on regarde le test global</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Elle est dans la bande du hasard.</strong> <span class="pourquoi">La bande est <span class="math inline">\(1{,}96/\sqrt{400} = 0{,}098\)</span>.</span></li><li><strong>Un AR(2).</strong> <span class="pourquoi">Dans un AR(<span class="math inline">\(p\)</span>), seuls les <span class="math inline">\(p\)</span> derniers retards ont un effet direct.</span></li><li><strong>Traiter la saison, puis recommencer.</strong> <span class="pourquoi">Un mois ressemble au même mois des autres années : c'est une saison.</span></li><li><strong>Le hasard suffit à l'expliquer ; on regarde le test global.</strong> <span class="pourquoi">Sans aucune mémoire, on voit au moins une barre dehors deux fois sur trois.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-02-figure}
+
+### Reconnaître un AR et un MA
+
+```{=html}
+<figure class="demo" id="demo-signature" data-demo="signature"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Barres : valeurs exactes. Points : valeurs estimées sur 200 dates simulées. La zone grisée est la bande du hasard. Changez de modèle et cherchez, à chaque fois, le graphique qui s'arrête net.</figcaption></figure>
+```
+
+### Vingt-quatre barres et du hasard
+
+```{=html}
+<figure class="demo" id="demo-barres" data-demo="barres"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Ces séries n'ont aucune mémoire : toute barre hors de la bande est un accident. Avant de cliquer, pariez : combien de fois sur cent verra-t-on au moins une barre dépasser ?</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Autocorrélations. Dans <cite>Séries temporelles univariées</cite> (F-UNI, chapitre 2, version 0.2.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/f-uni/02-autocorrelations.html">https://kebhic.github.io/econometrics/lecture/f-uni/02-autocorrelations.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_funi_02,
+  author    = {Kebieche, Hicham},
+  title     = {Autocorrélations},
+  booktitle = {Séries temporelles univariées},
+  chapter   = {2},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.2.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/f-uni/02-autocorrelations.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="01-processus-stochastiques.html"><span>Chapitre précédent</span>Processus stochastiques et stationnarité</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script>
+```

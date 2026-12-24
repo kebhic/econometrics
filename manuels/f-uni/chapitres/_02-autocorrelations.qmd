@@ -1,0 +1,397 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- estimer les autocorrélations d'une série et les lire sur un graphique ;
+- séparer le lien direct du lien transmis, avec l'autocorrélation partielle ;
+- dire si une série a de la mémoire, sans vous laisser tromper par le hasard ;
+- repérer une saison, la retirer, et mesurer ce qui reste.
+:::
+
+## Le problème économique {#sec-02-probleme}
+
+Ce mois-ci, les prix à Alger ont beaucoup monté. **Faut-il s'attendre à une forte hausse le mois prochain ?** Un commerçant qui fixe ses prix, un ménage qui prépare ses achats et une banque centrale se posent la même question.
+
+Si la hausse des prix a de la mémoire, le passé aide à prévoir. Si elle n'en a pas, une forte hausse n'annonce rien : elle est déjà passée.
+
+Le chapitre 1 a donné un premier indice. Entre un mois et le suivant, l'autocorrélation est presque nulle : 0,02. Entre un mois et le même mois de l'année suivante, elle est de 0,31. Mais il y a beaucoup de retards à regarder. À partir de quelle valeur faut-il y croire ? Et que reste-t-il si l'on tient compte des saisons ?
+
+## Le modèle {#sec-02-modele}
+
+La série $y_t$ est stationnaire. Sa mémoire est décrite par ses autocorrélations, $\rho_l = \gamma_l/\gamma_0$. On ne les connaît pas : on les estime.
+
+::: {#def-acf}
+## Autocorrélation estimée
+
+$$
+\hat\gamma_l = \frac 1n\sum_{t=l+1}^{n}(y_t - \bar y)(y_{t-l} - \bar y) , \qquad\qquad \hat\rho_l = \frac{\hat\gamma_l}{\hat\gamma_0} .
+\tag{2.1}
+$$
+
+Le graphique des $\hat\rho_l$ en fonction de $l$ s'appelle le **corrélogramme** (*correlogram*, ou ACF pour *autocorrelation function*).
+:::
+
+On divise par $n$, et non par le nombre $n - l$ de termes de la somme. Ce n'est pas une erreur : la suite montre pourquoi.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $l,\ m$ | retard ; nombre de retards étudiés |
+| $\rho_l,\ \hat\rho_l$ | autocorrélation vraie ; estimée |
+| $\varphi_{kj}$ | coefficient de $y_{t-j}$ quand on utilise les $k$ derniers retards |
+| $\varphi_{kk}$ | autocorrélation partielle au retard $k$ |
+| $\varphi,\ \theta$ | coefficient d'un AR(1) ; d'un MA(1) |
+| $Q$ | statistique globale des $m$ premières autocorrélations |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-02-hypotheses}
+
+| Hypothèse | Rôle |
+|:-----|:------|
+| stationnarité | $\rho_l$ existe, et ne dépend que de l'écart |
+| mémoire qui s'efface | $\hat\rho_l$ converge vers $\rho_l$ |
+| chocs indépendants, de même loi | donne la bande et les tests, sous l'hypothèse nulle |
+
+: Ce que l'on suppose {tbl-colwidths="[42,58]"}
+
+La troisième ligne est plus forte que le bruit blanc du chapitre 1. Des chocs sans corrélation peuvent encore être liés, par exemple si les périodes agitées se suivent. La bande est alors trop étroite.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## La méthode {#sec-02-methode}
+
+### Ce que l'estimation impose
+
+::: {#prp-contraintes}
+## Deux contraintes sur les autocorrélations estimées
+
+Avec la définition (2.1), pour toute série non constante de $n$ dates :
+
+- toute matrice d'autocorrélations estimées est semi-définie positive ; en particulier $|\hat\rho_l| \leq 1$ ;
+- la somme $\hat\rho_1 + \hat\rho_2 + \dots + \hat\rho_{n-1}$ vaut toujours $-\frac12$.
+:::
+
+::: {.proof}
+Notons $c_t = y_t - \bar y$ pour $1 \leq t \leq n$, et $c_t = 0$ ailleurs. Alors $n\hat\gamma_l = \sum_tc_tc_{t-l}$, somme sur tous les entiers. Pour tous nombres $a_1, \dots, a_k$, $\ n\sum_i\sum_ja_ia_j\hat\gamma_{|i-j|} = \sum_t\big(\sum_ia_ic_{t-i}\big)^2 \geq 0$. Avec $n - l$ au dénominateur, cette écriture en somme de carrés est perdue. Pour la seconde contrainte, $0 = \big(\sum_tc_t\big)^2 = \sum_tc_t^2 + 2\sum_{l=1}^{n-1}n\hat\gamma_l$. On divise par $n\hat\gamma_0$.
+:::
+
+La seconde contrainte surprend. Même si la vraie mémoire est positive partout, les autocorrélations estimées ne peuvent pas l'être toutes. **Aux grands retards, un corrélogramme ne montre plus l'économie : il montre cette contrainte.** On s'arrête donc loin avant $n$, souvent vers $n/4$ au plus.
+
+### Quand une barre est-elle trop haute ?
+
+::: {#prp-bande}
+## La bande du hasard
+
+Si les $y_t$ sont indépendants et de même loi, de variance finie, alors pour $n$ grand $\sqrt n\,\hat\rho_1, \dots, \sqrt n\,\hat\rho_m$ se comportent comme $m$ variables normales centrées réduites indépendantes. Environ 95 % des barres tombent dans la bande
+
+$$
+\pm\frac{1{,}96}{\sqrt n} .
+\tag{2.2}
+$$
+:::
+
+::: {.proof}
+Supposons la moyenne nulle ; l'estimer ne change rien à la limite. Posons $w_{t,l} = y_ty_{t-l}$. Par indépendance, $\mathbb E(w_{t,l}) = 0$, $\operatorname{Var}(w_{t,l}) = \sigma^4$, et deux de ces produits différents ne sont pas corrélés, car il reste toujours une date qui n'apparaît qu'une fois. Un théorème limite central pour des variables dépendantes seulement à distance finie donne $\frac{1}{\sqrt n}\sum_tw_{t,l} \to \mathcal N(0, \sigma^4)$, sans corrélation entre les retards. On divise par $\hat\gamma_0$, qui tend vers $\sigma^2$.
+:::
+
+Cette bande répond à une seule question : « la série est-elle un pur hasard ? » Si l'on sait déjà que les $q$ premières autocorrélations ne sont pas nulles, et que les suivantes le sont, @bartlett1946 donne une bande plus large pour $l > q$ :
+
+$$
+\pm 1{,}96\,\sqrt{\frac{1 + 2(\rho_1^2 + \dots + \rho_q^2)}{n}} .
+\tag{2.3}
+$$
+
+### Le lien direct et le lien transmis
+
+Dans un AR(1) avec $\varphi = 0{,}8$, $\rho_2 = 0{,}64$. Pourtant, $y_{t-2}$ n'agit pas directement sur $y_t$ : il agit sur $y_{t-1}$, qui agit sur $y_t$. Pour isoler le lien direct, on fait une régression sur les $k$ derniers retards :
+
+$$
+y_t = \varphi_{k1}\,y_{t-1} + \varphi_{k2}\,y_{t-2} + \dots + \varphi_{kk}\,y_{t-k} + \text{erreur} .
+\tag{2.4}
+$$
+
+Le dernier coefficient, $\varphi_{kk}$, est l'**autocorrélation partielle** (*partial autocorrelation*, ou PACF). C'est l'effet de $y_{t-k}$ une fois les dates intermédiaires prises en compte, comme dans toute régression multiple (D-REG, chapitre 4).
+
+Les équations normales de (2.4) ne contiennent que des autocorrélations. On les appelle équations de **Yule et Walker** :
+
+$$
+\begin{pmatrix} 1 & \rho_1 & \cdots & \rho_{k-1} \\ \rho_1 & 1 & \cdots & \rho_{k-2} \\ \vdots & \vdots & \ddots & \vdots \\ \rho_{k-1} & \rho_{k-2} & \cdots & 1 \end{pmatrix}\begin{pmatrix} \varphi_{k1} \\ \varphi_{k2} \\ \vdots \\ \varphi_{kk} \end{pmatrix} = \begin{pmatrix} \rho_1 \\ \rho_2 \\ \vdots \\ \rho_k \end{pmatrix} .
+\tag{2.5}
+$$
+
+Inutile de résoudre un système pour chaque $k$. @durbin1960 donne une récurrence.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+::: {#prp-durbin}
+## La récurrence de Durbin et Levinson
+
+On part de $\varphi_{11} = \rho_1$. Puis, pour $k \geq 2$,
+
+$$
+\varphi_{kk} = \frac{\rho_k - \sum_{j=1}^{k-1}\varphi_{k-1,j}\,\rho_{k-j}}{1 - \sum_{j=1}^{k-1}\varphi_{k-1,j}\,\rho_j} , \qquad \varphi_{kj} = \varphi_{k-1,j} - \varphi_{kk}\,\varphi_{k-1,k-j} .
+\tag{2.6}
+$$
+
+La part de la variance de $y_t$ que l'on peut prévoir avec les $k$ derniers retards est
+
+$$
+1 - (1 - \varphi_{11}^2)(1 - \varphi_{22}^2)\cdots(1 - \varphi_{kk}^2) .
+\tag{2.7}
+$$
+:::
+
+::: {.proof}
+Soit $e$ le résidu de $y_t$, et $b$ celui de $y_{t-k}$, tous deux régressés sur les $k - 1$ dates intermédiaires. Les autocorrélations sont les mêmes quand on lit le temps à l'envers. Donc $e$ et $b$ ont la même variance $v_{k-1}$, et les coefficients de $b$ sont ceux de $e$ dans l'ordre inverse. Le théorème de Frisch, Waugh et Lovell donne $\varphi_{kk} = \operatorname{Cov}(e, y_{t-k})/v_{k-1}$. En divisant par $\gamma_0$, le numérateur et le dénominateur sont ceux de (2.6). Ajouter $\varphi_{kk}\,b$ à l'ancienne prévision change les coefficients comme annoncé. Enfin, $v_k = v_{k-1} - \varphi_{kk}^2v_{k-1}$.
+:::
+
+Pour $k = 2$, on obtient la formule la plus utile : $\varphi_{22} = \dfrac{\rho_2 - \rho_1^2}{1 - \rho_1^2}$.
+
+### Deux signatures
+
+Un **MA(1)**, ou moyenne mobile d'ordre 1, garde un seul choc passé : $y_t = \varepsilon_t + \theta\,\varepsilon_{t-1}$. Plus généralement, un AR($p$) dépend de ses $p$ dernières valeurs, et un MA($q$) de ses $q$ derniers chocs.
+
+::: {#prp-signatures}
+## Ce qui s'arrête net
+
+$$
+\text{AR}(p) : \ \varphi_{kk} = 0 \ \text{ si } k > p , \qquad\qquad \text{MA}(q) : \ \rho_l = 0 \ \text{ si } l > q .
+\tag{2.8}
+$$
+:::
+
+::: {.proof}
+Pour l'AR($p$), le choc $\varepsilon_t$ n'est corrélé avec aucune valeur passée. La régression de $y_t$ sur $k > p$ retards redonne donc l'équation du modèle, avec un coefficient nul au retard $k$. Pour le MA($q$), $y_t$ et $y_{t-l}$ n'ont aucun choc en commun dès que $l > q$.
+:::
+
+| Série | Autocorrélations | Autocorrélations partielles |
+|:-----|:-----|:-----|
+| bruit blanc | toutes nulles | toutes nulles |
+| AR($p$) | s'effacent peu à peu | **s'arrêtent après $p$** |
+| MA($q$) | **s'arrêtent après $q$** | s'effacent peu à peu |
+| saison annuelle, données mensuelles | hautes à 12, 24, 36 | haute à 12 |
+| marche au hasard | proches de 1, baissent très lentement | proche de 1 au retard 1, puis presque nulles |
+
+: Lire un corrélogramme {tbl-colwidths="[28,36,36]"}
+
+### Un seul test pour toutes les barres
+
+Avec 24 barres et un seuil de 5 %, on attend $24 \times 0{,}05 = 1{,}2$ barre hors de la bande **par pur hasard**. La probabilité d'en voir au moins une est, pour des barres indépendantes,
+
+$$
+1 - 0{,}95^{24} = 0{,}71 .
+\tag{2.9}
+$$
+
+Une barre qui dépasse n'est donc pas une découverte. Il faut un test global. @boxpierce1970 additionnent les carrés, et @ljungbox1978 corrigent chaque terme pour les petits échantillons :
+
+$$
+Q_{BP} = n\sum_{l=1}^{m}\hat\rho_l^2 , \qquad\qquad Q_{LB} = n(n + 2)\sum_{l=1}^{m}\frac{\hat\rho_l^2}{n - l} .
+\tag{2.10}
+$$
+
+Si la série est un pur hasard, chacune suit à peu près un khi-deux à $m$ degrés de liberté : d'après la proposition sur la bande, c'est une somme de $m$ carrés de variables normales réduites indépendantes. Pour les **résidus** d'un modèle à $p + q$ coefficients, on prend $m - p - q$ degrés (chapitre 4).
+
+Quand $m$ est pair, la probabilité critique se calcule sans table : $\ e^{-Q/2}\sum_{k=0}^{m/2-1}\frac{(Q/2)^k}{k!}$. Pour $m = 2$, c'est simplement $e^{-Q/2}$.
+
+## Le calcul à la main {#sec-02-main}
+
+Six mois de hausses, en dixièmes de point : 3, 6, 4, 7, 5, 5. La moyenne est 5.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+**Étape 1. Les écarts et leurs produits.**
+
+| Mois | Écart $c_t$ | Carré $c_t^2$ | Retard 1 : $c_tc_{t-1}$ | Retard 2 : $c_tc_{t-2}$ | Retard 3 : $c_tc_{t-3}$ |
+|--:|--:|--:|--:|--:|--:|
+| 1 | $-2$ | 4 | aucun | aucun | aucun |
+| 2 | 1 | 1 | $-2$ | aucun | aucun |
+| 3 | $-1$ | 1 | $-1$ | 2 | aucun |
+| 4 | 2 | 4 | $-2$ | 2 | $-4$ |
+| 5 | 0 | 0 | 0 | 0 | 0 |
+| 6 | 0 | 0 | 0 | 0 | 0 |
+| Somme | 0 | **10** | $-\mathbf 5$ | **4** | $-\mathbf 4$ |
+
+: Les produits décalés {tbl-colwidths="[12,14,14,20,20,20]"}
+
+**Étape 2. Les autocorrélations.** $\hat\rho_1 = -5/10 = -0{,}5$, $\ \hat\rho_2 = 0{,}4$, $\ \hat\rho_3 = -0{,}4$, et 0 ensuite. La somme est bien $-0{,}5$.
+
+**Étape 3. L'autocorrélation partielle au retard 2.**
+
+$$
+\hat\varphi_{22} = \frac{0{,}4 - 0{,}25}{1 - 0{,}25} = 0{,}2 .
+$$
+
+Sur 0,4, le mois intermédiaire transmet $(-0{,}5)^2 = 0{,}25$. Le reste vient d'un lien direct, de coefficient 0,2. Avec deux retards, la part prévisible (2.7) est $1 - 0{,}75 \times 0{,}96 = 0{,}28$.
+
+**Étape 4. La bande.** $1{,}96/\sqrt 6 = 0{,}80$. Aucune barre ne dépasse.
+
+**Étape 5. Le test global**, avec $m = 2$ :
+
+$$
+Q_{LB} = 6 \times 8 \times \Big(\frac{0{,}25}{5} + \frac{0{,}16}{4}\Big) = 4{,}32 , \qquad p = e^{-2{,}16} = 0{,}12 .
+$$
+
+On ne rejette pas le hasard. Six mois ne suffisent pas pour prouver une mémoire, même avec $\hat\rho_1 = -0{,}5$.
+
+## La vérification dans trois langages {#sec-02-codes}
+
+Le programme refait le calcul à la main. Puis il étudie la hausse mensuelle des prix, avant et après le retrait des saisons, et la hausse sur douze mois. Il simule enfin 2 000 bruits blancs.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="autocorrelations.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="autocorrelations.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="autocorrelations.jl"}
+:::
+:::
+
+## L'interprétation économique {#sec-02-interpretation}
+
+### La série brute a de la mémoire
+
+On a 275 hausses mensuelles. La bande est $\pm 0{,}118$. Sur 24 barres, **14 en sortent**, alors que le hasard en expliquerait une ou deux. Le test global est sans appel : $Q_{LB}(12) = 76$, pour un khi-deux à 12 degrés dont le seuil à 5 % est 21.
+
+Mais où est cette mémoire ? Pas au retard 1 : $\hat\rho_1 = 0{,}02$. Les plus hautes barres sont aux retards 12 et 24. C'est la signature d'une saison.
+
+### On retire la saison
+
+On soustrait à chaque hausse la moyenne de son mois : à chaque mois d'août, la moyenne des mois d'août. Ces douze moyennes expliquent 22 % de la variance. On recommence.
+
+| Hausse mensuelle des prix | Série brute | Sans les saisons |
+|:------|--:|--:|
+| $\hat\rho_1$ | 0,02 | 0,01 |
+| $\hat\rho_2$ | $-0{,}14$ | $-0{,}12$ |
+| $\hat\rho_{12}$ | **0,31** | 0,11 |
+| barres hors de la bande, sur 24 | 14 | 4 |
+| $Q_{LB}(6)$ et sa probabilité critique | 30,6 (moins de 0,0001) | 9,0 (0,18) |
+| $Q_{LB}(12)$ et sa probabilité critique | 76,0 (moins de 0,0001) | 21,7 (0,04) |
+| $Q_{LB}(24)$ et sa probabilité critique | 147,3 (moins de 0,0001) | 52,6 (0,0007) |
+| part prévisible avec douze retards, (2.7) | 18 % | 8 % |
+
+: La mémoire de la hausse mensuelle, Alger, 2002 à 2024 {tbl-colwidths="[46,27,27]"}
+
+![Autocorrélations de la hausse mensuelle des prix à Alger. À gauche, la série brute ; à droite, après retrait de la moyenne de chaque mois. La bande contient environ 95 % des barres d'un pur hasard.](../../commun/figures/autocorrelations){#fig-autocorrelations fig-alt="Deux diagrammes en barres, retards 1 à 24. À gauche, quatorze barres sortent de la bande, les plus hautes aux retards 12 et 24, à 0,31 et 0,25. À droite, quatre barres sortent, la plus grande au retard 13, à moins 0,23." width=100%}
+
+**La réponse au commerçant.** Une forte hausse ce mois-ci n'annonce presque rien pour le mois prochain. Ce qui aide à prévoir, c'est le calendrier.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+### Que reste-t-il ?
+
+Retirer douze moyennes change un peu la loi du test. En simulant 2 000 bruits blancs que l'on traite de la même façon, une statistique $Q_{LB}(12)$ d'au moins 21,7 apparaît dans 7 % des cas, et non 4 %. **À un an, on ne peut plus rejeter le hasard au seuil de 5 %.**
+
+À deux ans, on le rejette encore. La barre la plus forte est au retard 13 : $-0{,}23$. Aux retards 11 et 12, on trouve $0{,}16$ et $0{,}11$. Une piste, que nous n'avons pas testée : le mois de Ramadan avance d'environ onze jours chaque année. Une moyenne par mois civil ne peut pas suivre une fête qui se déplace.
+
+La part prévisible, 8 %, est elle aussi flatteuse. Avec 275 dates, douze retards inutiles « expliquent » déjà environ $12/275 = 4$ % de la variance.
+
+### L'inflation sur douze mois
+
+Pour la hausse sur douze mois, $\hat\rho_1 = 0{,}91$, et 84 % de la variance paraît prévisible. La PACF dit d'où cela vient : 0,91 au retard 1, presque rien ensuite, puis $-0{,}20$ au retard 12 et **0,38 au retard 13**. Le mois qui entre dans la somme et celui qui en sort laissent leur trace. On ne prévoit pas l'économie : on prévoit surtout onze hausses déjà connues.
+
+### Le hasard, compté
+
+| 2 000 bruits blancs | Résultat |
+|:--------|--:|
+| 275 dates, 24 barres : au moins une hors de la bande | 65 % |
+| 275 dates : nombre moyen de barres hors de la bande | 1,06 |
+| 275 dates : rejet par $Q_{LB}(24)$ à 5 % | 6 % |
+| 50 dates : rejet par $Q_{BP}(12)$ à 5 % | 3 % |
+| 50 dates : rejet par $Q_{LB}(12)$ à 5 % | 8 % |
+
+: Ce que fait le hasard seul {tbl-colwidths="[72,28]"}
+
+Deux fois sur trois, une série sans mémoire montre une barre « significative ». Avec 50 dates, aucun des deux tests n'a exactement le bon taux : l'un rejette trop peu, l'autre un peu trop.
+
+### Que faire en pratique ?
+
+1. **Vérifier d'abord la stationnarité** (chapitre 1). Le corrélogramme d'un niveau qui monte ne dit rien d'autre que : « il monte ».
+2. **Tracer les deux corrélogrammes**, avec la bande, jusqu'à deux ans pour des données mensuelles.
+3. **Regarder les retards 12 et 24.** S'ils dépassent, traiter la saison, puis recommencer.
+4. **Faire le test global** avant de commenter une barre isolée.
+5. **Fixer $m$ avant de regarder les résultats**, et montrer deux ou trois valeurs.
+
+## Les limites {#sec-02-limites}
+
+1. **Pas de corrélation ne veut pas dire pas de lien.** Une série peut avoir des autocorrélations nulles et des périodes calmes qui alternent avec des périodes agitées. Le volume F-VOL traite ce cas.
+2. **La bande suppose des chocs de même loi.** Des valeurs extrêmes ou une variance qui change la rendent fausse.
+3. **Les barres voisines sont liées entre elles** quand la série a de la mémoire. Une suite de barres hautes n'est pas une suite de preuves.
+4. **Le choix de $m$ compte.** Ici, $m = 6$ et $m = 24$ ne donnent pas la même réponse.
+5. **Les moyennes par mois sont supposées fixes** pendant 23 ans. Le chapitre 4 permet une saison qui évolue.
+6. **Cet indice ne couvre que la ville d'Alger.**
+
+## Exercices {#sec-02-exercices}
+
+::: {#exr-quatre}
+## Application : quatre dates
+
+La série est 1, 2, 4, 5. Calculer $\hat\rho_1$, $\hat\rho_2$, $\hat\rho_3$. Vérifier la somme. Calculer $\hat\varphi_{22}$.
+:::
+
+::: {#exr-global2}
+## Application : le test global
+
+Sur 100 trimestres, $\hat\rho_1 = 0{,}25$ et $\hat\rho_2 = 0{,}10$. Donner la bande, $Q_{BP}$, $Q_{LB}$ et la probabilité critique, avec $m = 2$.
+:::
+
+::: {#exr-ma}
+## Application : la signature d'un MA(1)
+
+Soit $y_t = \varepsilon_t + 0{,}5\,\varepsilon_{t-1}$. Calculer $\rho_1$, $\rho_2$ et $\varphi_{22}$. Lequel des deux corrélogrammes s'arrête net ?
+:::
+
+::: {#exr-ar2}
+## Avancé : un AR(2)
+
+Soit $y_t = 0{,}5\,y_{t-1} + 0{,}3\,y_{t-2} + \varepsilon_t$. Trouver $\rho_1$ et $\rho_2$ avec les équations de Yule et Walker. Vérifier que $\varphi_{22} = 0{,}3$. Quelle part de la variance peut-on prévoir ?
+:::
+
+::: {#exr-diviseur}
+## Avancé : pourquoi diviser par $n$
+
+On observe $-1, 0, 1$. Calculer $\hat\rho_2$ avec (2.1), puis en divisant chaque somme par son nombre de termes. Que remarque-t-on ?
+:::
+
+## Corrigés {#sec-02-corriges}
+
+**@Exr-quatre.** Les écarts sont $-2, -1, 1, 2$, et la somme des carrés est 10. Les produits donnent $2 - 1 + 2 = 3$, puis $-2 - 2 = -4$, puis $-4$. Donc $\hat\rho_1 = 0{,}3$, $\hat\rho_2 = \hat\rho_3 = -0{,}4$. La somme est $-0{,}5$. Enfin, $\hat\varphi_{22} = \frac{-0{,}4 - 0{,}09}{1 - 0{,}09} = -0{,}54$.
+
+**@Exr-global2.** La bande est $\pm 0{,}196$ : seule la première barre dépasse. $Q_{BP} = 100(0{,}0625 + 0{,}01) = 7{,}25$. $Q_{LB} = 100 \times 102 \times \big(\frac{0{,}0625}{99} + \frac{0{,}01}{98}\big) = 7{,}48$. La probabilité critique est $e^{-3{,}74} = 0{,}024$ : on rejette le hasard à 5 %.
+
+**@Exr-ma.** $\gamma_0 = 1{,}25\,\sigma^2$ et $\gamma_1 = 0{,}5\,\sigma^2$, donc $\rho_1 = 0{,}4$ et $\rho_2 = 0$. Mais $\varphi_{22} = \frac{0 - 0{,}16}{1 - 0{,}16} = -0{,}19$. L'autocorrélation s'arrête net ; l'autocorrélation partielle continue.
+
+**@Exr-ar2.** La première équation donne $\rho_1 = 0{,}5 + 0{,}3\rho_1$, donc $\rho_1 = \frac{0{,}5}{0{,}7} = 0{,}714$. La seconde donne $\rho_2 = 0{,}5 \times 0{,}714 + 0{,}3 = 0{,}657$. Alors $\varphi_{22} = \frac{0{,}657 - 0{,}510}{1 - 0{,}510} = 0{,}3$. La part prévisible est $1 - (1 - 0{,}510)(1 - 0{,}09) = 0{,}55$.
+
+**@Exr-diviseur.** Avec (2.1), $\hat\rho_2 = -1/2$. En divisant par le nombre de termes, $\hat\gamma_0 = 2/3$ et $\hat\gamma_2 = -1$, donc $\hat\rho_2 = -1{,}5$ : une corrélation plus petite que $-1$ ! Diviser par $n$ évite ce résultat impossible.
+
+## Synthèse {#sec-02-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Corrélogramme | $\hat\rho_l = \hat\gamma_l/\hat\gamma_0$, en divisant par $n$ | la carte de la mémoire |
+| Bande | $\pm 1{,}96/\sqrt n$ | valable pour un pur hasard |
+| Autocorrélation partielle | $\varphi_{kk}$, dernier coefficient | le lien direct |
+| Signatures | AR : PACF ; MA : ACF | laquelle s'arrête net ? |
+| Test global | $Q_{LB}$ comparé à un khi-deux à $m$ degrés | avant de commenter une barre |
+| Prix à Alger | $\hat\rho_1 = 0{,}02$, $\hat\rho_{12} = 0{,}31$ | la mémoire est dans le calendrier |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,40,34]"}
+
+On sait lire la mémoire d'une série. Le chapitre 3 apprend à la résumer par un petit modèle, puis à s'en servir pour prévoir : les modèles **ARMA**.

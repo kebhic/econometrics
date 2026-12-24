@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.27.0, 24 décembre 2026
+
+- F-UNI, chapitre 2, « Autocorrélations » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision, sur la hausse mensuelle des prix à Alger.
+- Figures interactives « Reconnaître un AR et un MA » et « Vingt-quatre barres et du hasard ».
+- Site : une page « Quiz du volume » réunit toutes les questions de chaque volume, avec un lien vers le chapitre à relire.
+
 ## 0.26.0, 24 décembre 2026
 
 - **Ouverture du volume F-UNI, « Séries temporelles univariées ».**

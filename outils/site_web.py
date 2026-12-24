@@ -134,6 +134,8 @@ LEG = {
     "regles": "Simulation sur les revenus des 235 ménages d'Engel. À chaque tirage, on fabrique de nouvelles dépenses avec une vraie pente de 0,485 et des erreurs normales de même variance, puis on applique les trois règles. Toutes visent juste en moyenne ; la première se disperse le moins.",
     "histoires": "Le même processus aurait pu donner quarante histoires différentes. On n'en observe qu'une : le trait épais. Toutes partent de zéro et reçoivent des chocs d'écart-type 1. À chaque date, environ 95 % des histoires passent dans la bande. Descendez lentement le curseur depuis 1.",
     "nonsens": "Deux marches au hasard tirées séparément : aucun lien n'existe. Chaque courbe a sa propre échelle, comme sur beaucoup de graphiques de presse. Cherchez combien de tirages il faut pour croire à une relation.",
+    "signature": "Barres : valeurs exactes. Points : valeurs estimées sur 200 dates simulées. La zone grisée est la bande du hasard. Changez de modèle et cherchez, à chaque fois, le graphique qui s'arrête net.",
+    "barres": "Ces séries n'ont aucune mémoire : toute barre hors de la bande est un accident. Avant de cliquer, pariez : combien de fois sur cent verra-t-on au moins une barre dépasser ?",
     "types": "Recopiez quatre nombres d'une étude dont l'instrument et le traitement valent 0 ou 1. Au départ, le troisième enfant et les semaines de travail des mères. Le calcul suppose qu'il n'y a pas de rebelles.",
     "rebelles": "Les parts et les effets sont inventés : dans une vraie étude, on ne voit pas les rebelles. Donnez aux deux groupes un effet positif, puis augmentez la part des rebelles : l'instrument peut trouver zéro, ou un effet négatif.",
     "gain": "La courbe suit la formule du chapitre, pour deux équations avec une variable explicative chacune. Au départ, les valeurs des deux entreprises. Portez à 1 le lien entre les variables explicatives : le gain disparaît, même quand les erreurs sont très liées.",
@@ -168,7 +170,7 @@ LEG = {
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -302,7 +304,7 @@ def sommaire(vol, d="", court=False):
     return f'<ol class="sommaire">{li}</ol>'
 
 
-def quiz(cle):
+def quiz(cle, suf=""):
     """Questions d'un chapitre. Sans JavaScript, les réponses se lisent dans un bloc repliable."""
     m = lambda t: re.sub(r"\$([^$]+)\$", r'<span class="math inline">\\(\1\\)</span>', E(re.sub(r" (?=[?!:;%»])|(?<=«) ", "\u00a0", t), quote=False))
     Q, s, rep = QUIZ[cle]["q"], "", ""
@@ -312,7 +314,7 @@ def quiz(cle):
         if any(not re.sub(r"\$[^$]+\$", "", c).strip() for c in q["choix"]):
             raise SystemExit(f"registre/quiz.toml : {cle}, question {i}, une réponse n'a aucun mot (illisible pour un lecteur d'écran).")
         s += (f'<fieldset data-bonne="{q["bonne"]}"><legend>{i}. {m(q["question"])}</legend>'
-              + "".join(f'<label><input type="radio" name="quiz-{i}" value="{k}"> <span>{m(c)}</span></label>' for k, c in enumerate(q["choix"], 1))
+              + "".join(f'<label><input type="radio" name="quiz{suf}-{i}" value="{k}"> <span>{m(c)}</span></label>' for k, c in enumerate(q["choix"], 1))
               + f'<div class="retour" role="status"></div></fieldset>')
         rep += f'<li><strong>{m(q["choix"][q["bonne"]-1])}.</strong> <span class="pourquoi">{m(q["explication"])}</span></li>'
     return f'<form class="quiz">{s}<p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol>{rep}</ol></details></form>'
@@ -375,7 +377,7 @@ def lecture():
         t += brut(f'<nav class="fil" aria-label="Fil d\'Ariane"><a href="../../index.html">Accueil</a> › <a href="../../sections/{section_de[vol[0]]}.html">{E(S[section_de[vol[0]]]["titre"])}</a> › {vol}</nav>'
                   f'<titre-page>{E(v["titre"])}</titre-page><p class="chapeau">{n} chapitre{"s" if n > 1 else ""} rédigé{"s" if n > 1 else ""} sur {N2}, en première version. Chaque chapitre part d\'une question économique, démontre, calcule à la main, puis vérifie sur des données réelles.</p>'
                   + barre(faits, N2) +
-                  f'<div class="actions"><a class="bouton" href="{pathlib.Path(pub[vol, faits[0]]).name}">Commencer la lecture {icone("arrow-right")}</a><a class="bouton second" href="../../telechargements/{man}.pdf">Manuel PDF</a>' + ('<a class="bouton second" href="revision.html">Fiches de révision</a>' if rev else "") + "</div>")
+                  f'<div class="actions"><a class="bouton" href="{pathlib.Path(pub[vol, faits[0]]).name}">Commencer la lecture {icone("arrow-right")}</a><a class="bouton second" href="../../telechargements/{man}.pdf">Manuel PDF</a>' + ('<a class="bouton second" href="revision.html">Fiches de révision</a>' if rev else "") + ('<a class="bouton second" href="quiz.html">Quiz du volume</a>' if any(f"{vol}.{k}" in QUIZ for k in faits) else "") + "</div>")
         if (racine / f"manuels/{dos}/_guide.qmd").exists():
             t += f"\n## Quel chapitre pour votre problème ?\n\n{{{{< include ../../manuels/{dos}/_guide.qmd >}}}}\n"
         if (outil := racine / f"manuels/{dos}/_outil.html").exists():
@@ -384,6 +386,12 @@ def lecture():
         t += "\n## Avant de commencer\n\n" + "Ce volume demande : " + ", ".join(f"[{p}, {V[p]['titre']}](../../{url_vol(p)})" for p in v["prerequis"]) + ".\n"
         t += "\n## Présentations, codes et carnets\n\n" + brut(liste_ressources([r for r in R.values() if r["volume"] == vol and r["type"] != "MAN"], "../../"))
         ecrire(f"lecture/{dos}/index.qmd", t)
+        cles = [k for k in faits if f"{vol}.{k}" in QUIZ]
+        if cles:
+            q = sum(len(QUIZ[f"{vol}.{k}"]["q"]) for k in cles)
+            ecrire(f"lecture/{dos}/quiz.qmd", f'---\ntitle: "Quiz du volume"\nsubtitle: "[{v["titre"]}](index.qmd). {q} questions, chapitre par chapitre. Une seule bonne réponse à chaque fois."\ndescription-meta: "Quiz du volume {v["titre"]} : {q} questions avec leurs explications."\nsidebar: false\nbody-classes: lecture\n---\n\n{NOTE}\nSeul le premier essai compte. Rien n\'est enregistré ni envoyé.\n\n'
+                   + "".join(f"## {k}. {v['chapitres'][k - 1]} {{#quiz-{k:02d}}}\n\n[Relire le chapitre]({pathlib.Path(pub[vol, k]).stem}.qmd)\n\n" + brut(quiz(f"{vol}.{k}", f"-{k}")) + "\n" for k in cles)
+                   + brut('<script src="../../commun/web/js/lecture.js"></script>'))
         if rev:
             ecrire(f"lecture/{dos}/revision.qmd", f'---\ntitle: "Fiches de révision"\nsubtitle: "[{v["titre"]}](index.qmd). Une page par chapitre : la question, les formules, un exemple, le piège."\ndescription-meta: "Fiches de révision du volume {v["titre"]}, une page par chapitre."\nsidebar: false\nbody-classes: lecture revision\n---\n\n{NOTE}\n'
                    + brut(f'<div class="actions"><a class="bouton" href="../../telechargements/{vol}-FIC-01.pdf">Les fiches en PDF, à imprimer</a><a class="bouton second" href="index.html">Sommaire du volume</a></div>')
