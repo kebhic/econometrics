@@ -1,4 +1,4 @@
-/* Examiner un panel : trous, partage de la variance et trois pentes (E-STA, chapitre 1), régression empilée et grappes (chapitre 2), effets fixes (chapitre 3), effets aléatoires (chapitre 4).
+/* Examiner un panel : trous, partage de la variance et trois pentes (E-STA, chapitre 1), régression empilée et grappes (chapitre 2), effets fixes (chapitre 3), effets aléatoires (chapitre 4), modèle de Mundlak (chapitre 5).
    Panel équilibré ou non. Tout est calculé dans la page ; rien n'est envoyé ni enregistré. */
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
@@ -49,6 +49,16 @@ document.addEventListener("DOMContentLoaded", function () {
       const Z = g.map((v, i) => v.map(r => [1 - lam[i], r[3] - lam[i] * ax[i], r[2] - lam[i] * ay[i]])), z = Z.flat(), S = (a, c) => som(z.map(r => r[a] * r[c])), det = S(0, 0) * S(1, 1) - S(0, 1) ** 2, br = (S(0, 0) * S(1, 2) - S(0, 1) * S(0, 2)) / det, mr = (S(1, 1) * S(0, 2) - S(0, 1) * S(1, 2)) / det, k0 = S(0, 1) / S(0, 0), D1 = S(1, 1) - S(0, 1) ** 2 / S(0, 0), gr = Math.sqrt(N / (N - 1) * (n - 1) / (n - 2) * som(Z.map(l => som(l.map(r => (r[1] - k0 * r[0]) * (r[2] - mr * r[0] - br * r[1]))) ** 2))) / D1, poids = 1 - (Sxx - Bxx) / D1, lm = lam.slice().sort((p, r) => p - r)[Math.floor(N / 2)];
       bloc("6. Effets aléatoires", `Pente : ${signif(br)}, écart-type par grappes ${signif(gr)}, t = ${fr(br / gr, 1)}. On retire ${fr(100 * lm, 0)}\u00a0% de la moyenne de chaque individu${trous ? " (valeur médiane)" : ""}, et la comparaison entre individus pèse ${fr(100 * poids, 0)}\u00a0%. ` + (pb * bw < 0 ? "Attention : c'est la moyenne de deux réponses de signes contraires. Ne l'utilisez pas sans expliquer cette contradiction." : Math.abs(pb - bw) > 0.25 * Math.max(Math.abs(pb), Math.abs(bw)) ? "Les deux comparaisons sont assez différentes : cette moyenne est difficile à lire." : "Les deux comparaisons sont proches : cette moyenne a un sens.") + (sa === 0 ? " La variance de l'effet individuel est estimée à zéro : c'est la régression empilée." : ""), "04-effets-aleatoires.html", "Chapitre 4");
       f.dataset.alea = JSON.stringify({ br, gr, su, sa, poids, lam: lm });
+      {
+        /* modèle de Mundlak (5.6) : constante, x et moyenne de x, transformés avec le même lambda ; test par grappes (5.9) */
+        const K = g.map((v, i) => v.map(r => [1 - lam[i], r[3] - lam[i] * ax[i], (1 - lam[i]) * ax[i], r[2] - lam[i] * ay[i]])), L = K.flat(), reste = (a, c) => { const q0 = som(L.map(r => r[a] * r[c])) / som(L.map(r => r[c] * r[c])); return K.map(l => l.map(r => r[a] - q0 * r[c])); };
+        const c1 = reste(1, 0), c2 = reste(2, 0), c3 = reste(3, 0), P2 = (u, v) => som(u.map((l, i) => som(l.map((a, j) => a * v[i][j])))), a11 = P2(c1, c1), a12 = P2(c1, c2), a22 = P2(c2, c2), dt = a11 * a22 - a12 * a12;
+        if (dt > 1e-9 * a11 * a22) {
+          const y1 = P2(c1, c3), y2 = P2(c2, c3), be = (a22 * y1 - a12 * y2) / dt, pi = (a11 * y2 - a12 * y1) / dt, gp = Math.sqrt(N / (N - 1) * (n - 1) / (n - 3) * som(c1.map((l, i) => som(l.map((a, j) => (a11 * c2[i][j] - a12 * a) / dt * (c3[i][j] - be * a - pi * c2[i][j]))) ** 2))), tp = pi / gp, vu = 2.8 * gp;
+          bloc("7. Faut-il croire les effets aléatoires ?", `Modèle de Mundlak : pente dans le temps ${signif(be)}, pente entre individus ${signif(be + pi)}. Écart : ${signif(pi)}, écart-type par grappes ${signif(gp)}, t = ${fr(tp, 1)}, pour un seuil de ${fr(crit, 2)}. ` + (Math.abs(tp) > crit ? "L'écart est net : l'effet individuel est lié à x, et les effets aléatoires sont faux. Donnez les deux pentes." : `L'écart ne se distingue pas du hasard. Ce n'est pas une preuve : le test ne voit bien que des écarts de plus de ${signif(vu)}` + (vu > Math.abs(be) ? ", ce qui dépasse la pente elle-même." : ".")) + (N < 40 ? ` Avec ${N} individus, ce test est fragile.` : ""), "05-specification-mundlak.html", "Chapitre 5");
+          f.dataset.mundlak = JSON.stringify({ be, pi, gp });
+        }
+      }
     }
     apres.hidden = false;
     f.dataset.brut = JSON.stringify({ N, n, trous, q, qy, b, bi, bw, s, c, rho, crit });

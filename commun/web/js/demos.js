@@ -609,6 +609,26 @@
       trace();
     },
 
+    /* deuxpentes : modèle de Mundlak (5.6), six individus et cinq dates */
+    deuxpentes(fig) {
+      const W = 560, H = 330, g = 20, svg = cadre(fig, W, H, "Six individus, leurs pentes dans le temps et la droite entre leurs moyennes"), px = x => g + x / 14 * (W - 2 * g), py = y => 165 - y * 12.5; el("line", { x1: g, x2: W - g, y1: H - 34, y2: H - 34, class: "axe" }, svg); txt(svg, g, 25, "y"); txt(svg, W - g, H - 10, "x", { "text-anchor": "end" });
+      const E = el("line", { class: "droite" }, svg), I = el("g", { class: "histoire-forte" }, svg), Q = el("path", { class: "nuage" }, svg), M = el("path", { class: "nuage-fort" }, svg); Q.style.strokeWidth = 7; Q.style.strokeOpacity = 0.7; M.style.strokeWidth = 12; const d = commandes(fig); let b = 0.5, p = -1; curseur(d, "Pente dans le temps (bêta)", -1.5, 1.5, 0.1, b, 1, v => { b = v; trace(); }); curseur(d, "Écart entre les deux pentes (pi)", -2, 2, 0.1, p, 1, v => { p = v; trace(); }); const o = sortie(d), ax = [2, 4, 6, 8, 10, 12];
+      function trace() {
+        const s = b + p, my = ax.map(a => s * (a - 7)); I.replaceChildren(); let q = ""; ax.forEach((a, i) => { el("line", { x1: px(a - 1.4), x2: px(a + 1.4), y1: py(my[i] - 1.4 * b), y2: py(my[i] + 1.4 * b), class: "courbe" }, I); for (const u of [-1.2, -0.6, 0, 0.6, 1.2]) q += `M${px(a + u).toFixed(1)} ${py(my[i] + b * u).toFixed(1)}h.01`; }); Q.setAttribute("d", q); M.setAttribute("d", ax.map((a, i) => `M${px(a)} ${py(my[i]).toFixed(1)}h.01`).join("")); const m = Math.min(6.6, Math.abs(s) > 0 ? 10 / Math.abs(s) : 9); E.setAttribute("x1", px(7 - m)); E.setAttribute("x2", px(7 + m)); E.setAttribute("y1", py(-m * s)); E.setAttribute("y2", py(m * s)); s0(s);
+      }
+      function s0(s) { const z = v => Math.abs(v) < 0.05 ? 0 : v; o.textContent = `Pente dans le temps : ${fr(z(b), 1)}. Pente entre individus : ${fr(z(s), 1)}. ` + (Math.abs(p) < 0.05 ? "Les deux sont égales : les effets aléatoires conviennent." : b * s < -0.001 ? "Les deux comparaisons ont des signes contraires. Une moyenne des deux n'aurait pas de sens." : "Les deux sont différentes : l'effet individuel est lié à x. Les effets aléatoires seraient faux."); }
+      trace();
+    },
+
+    /* ecartvisible : ce que le test de pi = 0 peut voir (5.10) */
+    ecartvisible(fig) {
+      const W = 560, H = 290, g = 44, svg = cadre(fig, W, H, "Chances de voir l'écart selon sa taille réelle"), px = v => g + v * (W - g - 14), py = v => 246 - v / 100 * 206; for (const v of [0, 25, 50, 75, 100]) { el("line", { x1: g, x2: W - 14, y1: py(v), y2: py(v), class: v ? "grille" : "axe" }, svg); txt(svg, g - 6, py(v) + 4, fr(v, 0), { "text-anchor": "end" }); } for (const v of [0, 0.25, 0.5, 0.75, 1]) txt(svg, px(v), 264, fr(v, v * 4 % 2 ? 2 : v % 1 ? 1 : 0), { "text-anchor": v === 1 ? "end" : "middle" }); txt(svg, W - 14, 282, "écart réel entre les deux pentes", { "text-anchor": "end" }); txt(svg, g, 25, "chances de rejeter, en %"); el("line", { x1: g, x2: W - 14, y1: py(80), y2: py(80), class: "reference" }, svg);
+      const C = el("path", { class: "courbe" }, svg), Q = el("circle", { r: 6, class: "point-est" }, svg), d = commandes(fig); let s = 0.14, p = 0.26; const B = [["2 ans", 0.3], ["5 ans, sans les années", 0.14], ["30 ans, sans les années", 0.05]].map(([n, v]) => [v, bouton(d, n, () => { s = v; trace(); })]); curseur(d, "Écart réel", 0, 1, 0.01, p, 2, v => { p = v; trace(); }); const o = sortie(d);
+      const phi = z => { const n = 400, h = z / n; let q = 1 + Math.exp(-z * z / 2); for (let i = 1; i < n; i++) q += (i % 2 ? 4 : 2) * Math.exp(-((i * h) ** 2) / 2); return 0.5 + q * h / 3 / Math.sqrt(2 * Math.PI); }, f = v => 100 * (1 - (v / s > 9 ? 0 : phi(1.96 - v / s)) + phi(Math.max(-9, -1.96 - v / s)));
+      function trace() { B.forEach(([v, n]) => n.setAttribute("aria-pressed", v === s)); C.setAttribute("d", chemin(Array.from({ length: 201 }, (_, i) => [px(i / 200), py(f(i / 200))]))); Q.setAttribute("cx", px(p)); Q.setAttribute("cy", py(f(p))); o.textContent = `Écart-type de l'écart : ${fr(s, 2)}. Chances de le voir : ${fr(f(p), 0)}\u00a0%. Pour avoir 80 chances sur 100, l'écart réel doit dépasser ${fr(2.8 * s, 2)}. ` + (p === 0 ? "Ici l'écart est nul : le test rejette à tort 5 fois sur 100." : f(p) < 50 ? "Si le test ne rejette pas, cela ne prouve rien." : f(p) < 80 ? "Le test voit l'écart un peu plus d'une fois sur deux." : "Ici, un test qui ne rejette pas est une vraie information."); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
