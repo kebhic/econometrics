@@ -539,6 +539,32 @@
       panel(trace);
     },
 
+    /* ecartpays : la régression empilée (2.2) et les trente années d'un pays ; Venezuela écarté, comme dans le chapitre */
+    ecartpays(fig) {
+      const W = 560, H = 378, g = 46, svg = cadre(fig, W, H, "Capital et production par travailleur, 143 pays, et droite empilée"), px = v => g + (v - 7) / 7.4 * (W - g - 14), py = v => H - 60 - (v - 6.7) / 5.7 * (H - 96), C = el("path", { class: "nuage" }, svg), L = el("line", { class: "droite" }, svg), S = el("path", { class: "nuage-fort" }, svg);
+      txt(svg, g, 24, "production par travailleur, milliers de dollars"); txt(svg, W - 14, H - 9, "capital par travailleur, milliers de dollars", { "text-anchor": "end" }); el("line", { x1: g, x2: W - 14, y1: H - 60, y2: H - 60, class: "axe" }, svg); for (const v of [1, 10, 100]) { el("line", { x1: g, x2: W - 14, y1: py(Math.log(1000 * v)), y2: py(Math.log(1000 * v)), class: "grille" }, svg); txt(svg, g - 6, py(Math.log(1000 * v)) + 4, fr(v, 0), { "text-anchor": "end" }); } for (const v of [3, 10, 30, 100, 300, 1000]) txt(svg, px(Math.log(1000 * v)), H - 36, fr(v, 0), { "text-anchor": "middle" });
+      const d = commandes(fig); let code = "DZA"; const A = ["DZA", "EGY", "KOR", "CHN", "UKR", "TJK"].map(c => [c, bouton(d, { DZA: "Algérie", EGY: "Égypte", KOR: "Corée du Sud", CHN: "Chine", UKR: "Ukraine", TJK: "Tadjikistan" }[c], () => { code = c; trace(); })]), o = sortie(d); let a, b, fait = false;
+      function trace() {
+        if (!window.PANEL) return; const garde = PANEL.codes.map(c => c !== "VEN"), ln = n => PANEL[n].filter((_, i) => garde[i]).map(v => v.map(Math.log)), codes = PANEL.codes.filter(c => c !== "VEN"), K = ln("capital"), Y = ln("travail"), moy = v => v.reduce((s, x) => s + x, 0) / v.length;
+        if (!fait) { const x = K.flat(), y = Y.flat(), mx = moy(x), my = moy(y); let q = 0, r = 0; x.forEach((v, i) => { q += (v - mx) ** 2; r += (v - mx) * (y[i] - my); }); b = r / q; a = my - b * mx; C.setAttribute("d", x.map((v, i) => `M${px(v).toFixed(1)} ${py(y[i]).toFixed(1)}h.01`).join("")); C.style.strokeWidth = 2.8; const u = Math.min(...x), w = Math.max(...x); L.setAttribute("x1", px(u)); L.setAttribute("x2", px(w)); L.setAttribute("y1", py(a + b * u)); L.setAttribute("y2", py(a + b * w)); fait = true; }
+        A.forEach(([c, n]) => n.setAttribute("aria-pressed", c === code)); const i = codes.indexOf(code), e = K[i].map((k, t) => Y[i][t] - a - b * k), h = e.filter(v => v > 0).length, f = Math.exp(moy(e)); S.setAttribute("d", K[i].map((k, t) => `M${px(k).toFixed(1)} ${py(Y[i][t]).toFixed(1)}h.01`).join(""));
+        o.textContent = `Pente empilée : ${fr(b, 2)}. ${A.find(([c]) => c === code)[1].textContent} : ${h === 30 ? "au-dessus de la droite pendant les 30 années" : h === 0 ? "en dessous de la droite pendant les 30 années" : `${h} année${h > 1 ? "s" : ""} au-dessus de la droite, ${30 - h} en dessous`}. Résidu moyen : ${fr(moy(e), 2)}. La production vaut en moyenne ${fr(f, 2)} fois la prévision.`;
+      }
+      panel(trace);
+    },
+
+    /* trompeur : facteur (2.7) et vrai risque d'un test à 5 % */
+    trompeur(fig) {
+      const W = 560, H = 290, g = 44, svg = cadre(fig, W, H, "Risque réel d'un test à 5 pour cent selon le nombre de dates"), px = t => g + (t - 2) / 48 * (W - g - 14), py = v => 246 - v / 100 * 206; for (const v of [0, 25, 50, 75, 100]) { el("line", { x1: g, x2: W - 14, y1: py(v), y2: py(v), class: v ? "grille" : "axe" }, svg); txt(svg, g - 6, py(v) + 4, fr(v, 0), { "text-anchor": "end" }); } for (const t of [2, 10, 20, 30, 40, 50]) txt(svg, px(t), 264, String(t), { "text-anchor": t === 50 ? "end" : "middle" }); txt(svg, W - 14, 282, "nombre de dates T", { "text-anchor": "end" }); txt(svg, g, 25, "fausses découvertes, en %");
+      el("line", { x1: g, x2: W - 14, y1: py(5), y2: py(5), class: "reference" }, svg); const C = el("path", { class: "courbe" }, svg), P = el("circle", { r: 6, class: "point-est" }, svg), d = commandes(fig); let T = 30, q = 0.97, r = 0.85; curseur(d, "Nombre de dates T", 2, 50, 1, T, 0, v => { T = v; trace(); }); curseur(d, "Part inter de x", 0, 1, 0.01, q, 2, v => { q = v; trace(); }); curseur(d, "Corrélation des erreurs", 0, 0.99, 0.01, r, 2, v => { r = v; trace(); }); const o = sortie(d);
+      const phi = z => { const n = 400, h = z / n; let s = 1 + Math.exp(-z * z / 2); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * Math.exp(-((i * h) ** 2) / 2); return 0.5 + s * h / 3 / Math.sqrt(2 * Math.PI); }, risque = f => { const z = 1.96 / f; return z > 8 ? 0 : 200 * (1 - phi(z)); }, fa = t => Math.sqrt(1 + (t * q - 1) * r);
+      function trace() {
+        C.setAttribute("d", chemin(Array.from({ length: 49 }, (_, i) => [px(i + 2), py(risque(fa(i + 2)))]))); const f = fa(T), R = risque(f); P.setAttribute("cx", px(T)); P.setAttribute("cy", py(R));
+        o.textContent = `Le vrai écart-type vaut ${fr(f, 2)} fois l'écart-type classique. Un test à 5\u00a0% se trompe en réalité dans ${fr(R, 1)}\u00a0% des cas. ` + (f > 1.02 ? "On annonce trop d'effets qui n'existent pas." : f < 0.98 ? "Ici, le test est trop prudent : il manque de vrais effets." : "Ici, la formule classique convient.");
+      }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

@@ -479,6 +479,7 @@ window.Quarto = {
    
   <ul>
   <li><a href="#fiche-01" id="toc-fiche-01" class="nav-link active" data-scroll-target="#fiche-01">1. Structure et décomposition de la variance</a></li>
+  <li><a href="#fiche-02" id="toc-fiche-02" class="nav-link" data-scroll-target="#fiche-02">2. Moindres carrés empilés</a></li>
   </ul>
 </nav>
     </div>
@@ -531,6 +532,30 @@ window.Quarto = {
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Pays A&nbsp;: 2, puis 4. Pays B&nbsp;: 8, puis 10. Partager la variance.</p>
 <p><strong>Réponse.</strong> Total&nbsp;: 40. Entre pays&nbsp;: 36, soit 90&nbsp;%. Entre années&nbsp;: 4, soit 10&nbsp;%. Reste&nbsp;: 0.</p>
+</div>
+</section>
+<section id="fiche-02" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-02">2. Moindres carrés empilés</h2>
+<p><strong>La question.</strong> Peut-on faire une seule régression sur toutes les lignes d’un panel ?</p>
+<p><strong>L’idée.</strong> Oui, mais elle oublie l’effet individuel <span class="insecable"><span class="math inline">\(\alpha_i\)</span>.</span> Ses écarts-types classiques sont trop petits. Et si <span class="math inline">\(\alpha_i\)</span> est lié à <span class="insecable"><span class="math inline">\(x\)</span>,</span> sa pente est fausse.</p>
+<p><span class="math display">\[
+\hat\beta \to \beta + \frac{\operatorname{Cov}(x_{it}, \alpha_i)}{\operatorname{Var}(x_{it})} \qquad\qquad \text{facteur sur la variance} : 1 + (T\theta - 1)\rho
+\]</span></p>
+<p><span class="math display">\[
+\widehat{\operatorname{Var}}(\hat\beta) = c\,(X'X)^{-1}\Big(\sum_iX_i'\hat v_i\hat v_i'X_i\Big)(X'X)^{-1} \qquad\qquad t \text{ à } N - 1 \text{ degrés de liberté}
+\]</span></p>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Prévoir de combien l’écart-type classique est trop petit.</li>
+<li>Calculer un écart-type par grappes sur trois individus.</li>
+<li>Dire dans quel sens va le biais.</li>
+</ul>
+<p><strong>L’exemple.</strong> Production et capital par travailleur, 143 pays, 30 ans&nbsp;: pente 0,76, écart-type classique 0,0043, par grappes 0,019. Pour le capital humain, <span class="math inline">\(t\)</span> passe de 13,3 à 2,8.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> Combien d’individus y a-t-il ? Avec dix, les grappes ne suffisent pas.</p>
+<p><strong>Le piège.</strong> Croire que les grappes corrigent la pente. Elles ne corrigent que l’écart-type.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> 48 wilayas, 10 ans, <span class="math inline">\(x\)</span> fixe dans le temps, <span class="insecable"><span class="math inline">\(\rho = 0{,}6\)</span>.</span> Le <span class="math inline">\(t\)</span> classique est 4. Que devient-il ?</p>
+<p><strong>Réponse.</strong> Facteur&nbsp;: <span class="insecable"><span class="math inline">\(1 + 9 \times 0{,}6 = 6{,}4\)</span>.</span> Racine&nbsp;: 2,53. Donc <span class="insecable"><span class="math inline">\(t = 1{,}58\)</span>.</span></p>
 </div>
 
 
