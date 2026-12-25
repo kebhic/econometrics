@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.36.0, 25 décembre 2026
+
+- E-STA, chapitre 3, « Effets fixes » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Effets de pays, effets de pays et d'année, premières différences, poids de chaque pays et erreurs de mesure.
+- Figures interactives « Faire glisser les pays vers leur moyenne » et « Le signal et le bruit ».
+- Site : « Examiner votre panel » calcule aussi les effets fixes d'individu et de date, pour un panel équilibré ou non, et donne le programme R à recopier.
+
 ## 0.35.0, 25 décembre 2026
 
 - E-STA, chapitre 2, « Moindres carrés empilés » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Production et capital par travailleur, 143 pays, 1990 à 2019.

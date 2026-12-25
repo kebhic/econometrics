@@ -1,0 +1,369 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- éliminer un effet individuel que l'on ne mesure pas ;
+- montrer que deux calculs différents donnent la même pente ;
+- compter les bons degrés de liberté ;
+- retirer aussi ce qui est commun à une année ;
+- dire ce que l'on perd en échange.
+:::
+
+## Le problème économique {#sec-03-probleme}
+
+Au chapitre 2, un pays qui a 10 % de capital en plus par travailleur produit environ 7,5 % de plus. Mais cette pente compare surtout des pays entre eux. Un pays bien organisé peut avoir beaucoup de capital **et** bien l'utiliser. Nous ne mesurons pas cette organisation. La pente peut donc être fausse.
+
+**Peut-on se débarrasser d'une chose que l'on ne mesure pas ?** Oui, si elle ne change pas dans le temps. Il suffit de comparer chaque pays **à lui-même**. Quand l'Algérie a plus de capital que d'habitude, produit-elle plus que d'habitude ?
+
+L'idée est simple et très utilisée. Elle a un prix, et il est souvent oublié.
+
+## Le modèle {#sec-03-modele}
+
+On garde le modèle du chapitre 2, mais $\alpha_i$ devient un paramètre, un par individu :
+
+$$
+y_{it} = x_{it}'\beta + \alpha_i + u_{it} .
+$$
+
+Sous forme matricielle, avec deux individus et trois dates :
+
+$$
+\begin{pmatrix} y_{11} \\ y_{12} \\ y_{13} \\ y_{21} \\ y_{22} \\ y_{23} \end{pmatrix} = \begin{pmatrix} x_{11} \\ x_{12} \\ x_{13} \\ x_{21} \\ x_{22} \\ x_{23} \end{pmatrix}\beta + \underbrace{\begin{pmatrix} 1 & 0 \\ 1 & 0 \\ 1 & 0 \\ 0 & 1 \\ 0 & 1 \\ 0 & 1 \end{pmatrix}}_{D}\begin{pmatrix} \alpha_1 \\ \alpha_2 \end{pmatrix} + u , \qquad y = X\beta + D\alpha + u .
+\tag{3.1}
+$$
+
+La matrice $D$ contient une indicatrice par individu. Avec 143 pays, elle a 143 colonnes. **Rien n'est supposé sur le lien entre $\alpha_i$ et $x_{it}$** : c'est toute la force du modèle.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $D$ | matrice des indicatrices, une colonne par individu |
+| $\bar x_{i\cdot},\ \bar y_{i\cdot}$ | moyennes de l'individu $i$ |
+| $Q$ | matrice $T \times T$ qui retire la moyenne |
+| $\lambda_t$ | effet commun à tous les individus à la date $t$ |
+| $k$ | nombre de variables, sans compter les $\alpha_i$ |
+| $\Delta$ | différence entre deux dates voisines |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-03-hypotheses}
+
+| Hypothèse | Si elle est fausse |
+|:-----|:-----|
+| $\alpha_i$ ne change pas dans le temps | elle n'est pas éliminée |
+| **exogénéité stricte** : $u_{it}$ sans lien avec $x_{i1}, \dots, x_{iT}$ | la pente est fausse |
+| $x$ change dans le temps pour assez d'individus | la pente est imprécise, ou n'existe pas |
+| individus indépendants entre eux | l'écart-type par grappes est faux |
+
+: Ce que demandent les effets fixes {tbl-colwidths="[56,44]"}
+
+La deuxième hypothèse est plus forte qu'elle n'en a l'air. Le choc d'aujourd'hui ne doit être lié ni au $x$ d'aujourd'hui, ni à celui d'hier, **ni à celui de demain**. Or, un pays qui a eu une bonne année investit souvent plus l'année suivante.
+
+## La méthode {#sec-03-methode}
+
+### Retirer la moyenne
+
+On fait la moyenne du modèle sur les $T$ dates d'un individu, puis on soustrait :
+
+$$
+y_{it} - \bar y_{i\cdot} = (x_{it} - \bar x_{i\cdot})'\beta + (u_{it} - \bar u_{i\cdot}) .
+\tag{3.2}
+$$
+
+Comme $\alpha_i$ est égal à sa propre moyenne, **il a disparu**. C'est la **transformation intra** (*within*). Pour trois dates, elle s'écrit $Qy_i$, avec
+
+$$
+Q = I - \tfrac13\iota\iota' = \begin{pmatrix} 2/3 & -1/3 & -1/3 \\ -1/3 & 2/3 & -1/3 \\ -1/3 & -1/3 & 2/3 \end{pmatrix} , \qquad Q\iota = 0 , \quad QQ = Q .
+\tag{3.3}
+$$
+
+L'estimateur des effets fixes est celui des moindres carrés sur ces écarts :
+
+$$
+\hat\beta = \Big(\sum_{i=1}^N X_i'QX_i\Big)^{-1}\sum_{i=1}^N X_i'Qy_i .
+\tag{3.4}
+$$
+
+::: {#prp-egalite}
+## Deux calculs, une seule pente
+
+La régression sur les écarts (3.4) et la régression avec une indicatrice par individu (3.1) donnent le même $\hat\beta$ et les mêmes résidus. L'effet estimé est
+
+$$
+\hat\alpha_i = \bar y_{i\cdot} - \bar x_{i\cdot}'\hat\beta .
+\tag{3.5}
+$$
+:::
+
+::: {.proof}
+On applique le théorème de Frisch, Waugh et Lovell (D-REG, chapitre 4) à (3.1) [@frisch1933 ; @lovell1963] : $\hat\beta$ s'obtient en retirant de $y$ et de $X$ leur projection sur $D$. Or $D'D = T\,I_N$, donc la projection sur $D$ remplace chaque valeur par la moyenne de l'individu. Le reste est l'écart à cette moyenne. Enfin, la condition $D'\hat u = 0$ dit que les résidus de chaque individu ont une somme nulle, ce qui donne (3.5).
+:::
+
+Cette égalité est précieuse. Avec 143 pays, on pourrait encore ajouter 143 colonnes. Avec 100 000 entreprises, on ne le peut plus. Retirer des moyennes reste facile.
+
+### Compter les degrés de liberté
+
+La variance de $u_{it}$ s'estime par
+
+$$
+s^2 = \frac{\sum_{i,t}\hat u_{it}^2}{N(T - 1) - k} , \qquad \widehat{\operatorname{Var}}(\hat\beta) = s^2\Big(\sum_iX_i'QX_i\Big)^{-1} .
+\tag{3.6}
+$$
+
+On divise par $NT - N - k$, car on a estimé $N$ effets. **Le piège** : si l'on retire soi-même les moyennes, puis que l'on lance une régression ordinaire, le logiciel divise par environ $NT - k$. Il ne sait pas que $N$ moyennes ont été calculées. L'écart-type affiché est alors trop petit, d'un facteur proche de $\sqrt{(T - 1)/T}$. Avec deux dates, l'erreur est de 29 %.
+
+### Les effets sont-ils utiles ?
+
+On compare la somme des carrés des résidus sans effets ($S_0$, régression empilée) et avec effets ($S_1$) :
+
+$$
+F = \frac{(S_0 - S_1)/(N - 1)}{S_1/\big(N(T - 1) - k\big)} , \quad \text{comparé à une loi } F\big(N - 1,\ N(T - 1) - k\big) .
+\tag{3.7}
+$$
+
+### Garder les grappes
+
+Les effets fixes retirent $\alpha_i$. **Ils ne retirent pas la ressemblance entre deux années voisines.** Il faut donc encore des écarts-types par grappes [@arellano1987] :
+
+$$
+\widehat{\operatorname{Var}}(\hat\beta) = c\,A^{-1}\Big(\sum_iX_i'Q\hat u_i\hat u_i'QX_i\Big)A^{-1} , \qquad A = \sum_iX_i'QX_i .
+\tag{3.8}
+$$
+
+### Une autre route : les différences
+
+On peut aussi soustraire l'année précédente :
+
+$$
+\Delta y_{it} = \Delta x_{it}'\beta + \Delta u_{it} , \qquad t = 2, \dots, T .
+\tag{3.9}
+$$
+
+L'effet $\alpha_i$ disparaît aussi. Avec deux dates, les deux méthodes donnent exactement la même pente. Avec plus de deux dates, elles diffèrent. Si le modèle est juste, elles visent la même valeur. **Un grand écart entre elles est un signal d'alarme.**
+
+### Retirer aussi les années
+
+Une crise mondiale, un progrès technique partagé : certains chocs touchent tous les pays. On ajoute un effet par date, $\lambda_t$ :
+
+$$
+y_{it} = x_{it}'\beta + \alpha_i + \lambda_t + u_{it} , \qquad \tilde x_{it} = x_{it} - \bar x_{i\cdot} - \bar x_{\cdot t} + \bar x .
+\tag{3.10}
+$$
+
+Dans un panel équilibré, il suffit de faire la régression sur $\tilde y_{it}$ et $\tilde x_{it}$. C'est le modèle à **deux effets fixes** (*two-way fixed effects*). La question devient : quand un pays accumule **plus vite que les autres**, sa production monte-t-elle plus vite que celle des autres ?
+
+### Le prix à payer
+
+**Premier prix : ce qui ne change pas disparaît.** L'accès à la mer, le climat, la langue : leur écart à la moyenne est nul. Leur effet ne peut pas être estimé.
+
+**Deuxième prix : l'information diminue.** On n'utilise plus que la variance intra.
+
+**Troisième prix : les erreurs de mesure pèsent plus lourd.** Supposons $x$ mesurée avec une erreur de variance $\sigma_e^2$, tirée à nouveau chaque année. La pente des effets fixes tend alors vers
+
+$$
+\beta \times \frac{\sigma^2_{\text{intra}}}{\sigma^2_{\text{intra}} + \sigma_e^2} ,
+\tag{3.11}
+$$
+
+où $\sigma^2_{\text{intra}}$ est la variance de ce qui bouge vraiment dans le temps. La régression empilée aurait au dénominateur toute la variance de $x$, bien plus grande [@griliches1986]. **En retirant la moyenne, on retire beaucoup de signal, et presque pas de bruit.**
+
+### Qui décide de la pente ?
+
+Avec une seule variable, la pente des effets fixes est une moyenne des pentes de chaque individu :
+
+$$
+\hat\beta = \sum_{i=1}^Nw_i\,b_i , \qquad w_i = \frac{\sum_t(x_{it} - \bar x_{i\cdot})^2}{\sum_j\sum_t(x_{jt} - \bar x_{j\cdot})^2} .
+\tag{3.12}
+$$
+
+Un pays où $x$ bouge beaucoup compte beaucoup. Un pays où $x$ ne bouge pas ne compte pas.
+
+## Le calcul à la main {#sec-03-main}
+
+Deux pays, trois années.
+
+| Pays | Valeur $x$ | Valeur $y$ | Écart $x - \bar x_i$ | Écart $y - \bar y_i$ | Produit |
+|:--|--:|--:|--:|--:|--:|
+| A | 1 | 8 | $-1$ | $-1$ | 1 |
+| A | 2 | 10 | 0 | 1 | 0 |
+| A | 3 | 9 | 1 | 0 | 0 |
+| B | 4 | 4 | $-1$ | $-1$ | 1 |
+| B | 5 | 6 | 0 | 1 | 0 |
+| B | 6 | 5 | 1 | 0 | 0 |
+
+: Deux pays, et leurs écarts à leur moyenne {tbl-colwidths="[11,15,15,22,22,15]"}
+
+**Étape 1. La régression empilée.** $\bar x = 3{,}5$ et $\bar y = 7$. On trouve $S_{xx} = 17{,}5$ et $S_{xy} = -16$. La pente est $-16/17{,}5 = -0{,}91$. On conclurait que $x$ fait **baisser** $y$.
+
+**Étape 2. Les effets fixes.** Somme des produits : 2. Somme des carrés des écarts de $x$ : $1 + 0 + 1 + 1 + 0 + 1 = 4$. La pente est $2/4 = +0{,}5$. **Le signe a changé.**
+
+**Étape 3. Les effets.** $\hat\alpha_A = 9 - 0{,}5 \times 2 = 8$ et $\hat\alpha_B = 5 - 0{,}5 \times 5 = 2{,}5$. Le pays B a plus de $x$, mais un effet bien plus bas. C'est ce qui trompait la régression empilée.
+
+**Étape 4. L'écart-type.** Les résidus sont $-0{,}5$ ; 1 ; $-0{,}5$ dans chaque pays. Somme des carrés : 3. Degrés de liberté : $2 \times 2 - 1 = 3$. Donc $s^2 = 1$ et l'écart-type est $\sqrt{1/4} = 0{,}50$. Avec le mauvais compte, $6 - 1 = 5$, on aurait annoncé $\sqrt{0{,}6/4} = 0{,}39$.
+
+**Étape 5. Le test.** Sans effets, $S_0 = 28 - 16^2/17{,}5 = 13{,}37$. Donc $F = \frac{(13{,}37 - 3)/1}{3/3} = 10{,}4$. Le seuil à 5 % d'une loi $F(1, 3)$ est 10,1 : on rejette de peu l'absence d'effets.
+
+## La vérification dans trois langages {#sec-03-codes}
+
+Le programme refait ce calcul, avec et sans indicatrices. Il estime ensuite quatre régressions sur 143 pays, puis simule trois situations : effet lié à $x$, retour de $y$ vers $x$, erreur de mesure.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="fixes.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="fixes.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="fixes.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-03-interpretation}
+
+Comme au chapitre 2, nous suivons 143 pays de 1990 à 2019, sans le Venezuela.
+
+### Le capital : une pente qui baisse, mais qui résiste
+
+| Régression | Pente | Écart-type par grappes | Rapport $t$ |
+|:------|--:|--:|--:|
+| empilée | 0,76 | 0,019 | 40 |
+| effets fixes de pays | 0,67 | 0,037 | 18 |
+| effets fixes de pays et d'année | **0,51** | 0,046 | 11 |
+| premières différences | 0,59 | 0,030 | 20 |
+
+: Production et capital par travailleur, en logarithme {tbl-colwidths="[42,16,26,16]"}
+
+Pour un même pays, 10 % de capital en plus vont avec 6,6 % de production en plus. Si l'on retire aussi les années, il ne reste que 4,9 %.
+
+La pente empilée était donc trop grande. L'explication est celle du chapitre 2 : les effets $\hat\alpha_i$ sont liés au capital, avec une corrélation de 0,34. Et ces effets existent bien : $F = 177$, pour un seuil proche de 1,2.
+
+L'écart-type a doublé, puis encore augmenté. C'est le deuxième prix : seulement 3,5 % de la variance du capital est intra. Quand on retire aussi les années, il reste 2,1 %.
+
+![À gauche : le calcul à la main ; la droite empilée descend, alors que $y$ monte avec $x$ dans chaque pays. À droite : les pentes du capital et du capital humain selon la méthode, avec leur intervalle à 95 %.](../../commun/figures/fixes){#fig-fixes fig-alt="À gauche, deux groupes de trois points. La droite empilée descend de gauche à droite ; dans chaque groupe, une droite monte. À droite, huit intervalles. Pour le capital, les pentes 0,76, 0,67, 0,51 et 0,59 sont toutes loin de zéro. Pour le capital humain, 0,40 et 0,56 sont au-dessus de zéro ; moins 0,26 et 0,12 ont un intervalle qui contient zéro." width=100%}
+
+### L'éducation : un effet qui s'efface
+
+Ajoutons le capital humain à chaque régression.
+
+| Régression | Pente du capital humain | Rapport $t$, grappes |
+|:------|--:|--:|
+| empilée | 0,40 | 2,8 |
+| effets fixes de pays | **0,56** | **3,7** |
+| effets fixes de pays et d'année | **$-0{,}26$** | **$-1{,}1$** |
+| premières différences | 0,12 | 1,0 |
+
+: Le même lien, quatre réponses {tbl-colwidths="[46,30,24]"}
+
+Avec les effets de pays, le lien semble même plus fort. Il disparaît quand on retire les années. Pourquoi ? Parce que l'éducation progresse presque partout, chaque année, et que la production aussi. Deux variables qui montent ensemble ont l'air liées (F-UNI, chapitre 5). **Les effets de pays ne protègent pas contre une tendance commune.**
+
+**Cela ne prouve pas que l'éducation est inutile.** L'intervalle à 95 % va de $-0{,}73$ à $+0{,}20$ : il est très large. Les données ne permettent pas de répondre avec cette méthode. L'éducation change lentement, et ses effets arrivent des années plus tard.
+
+**Un piège de plus.** Avec la formule classique, ce même coefficient aurait $t = -5{,}1$. On publierait que l'éducation **réduit** la production, avec une preuve très forte. Par grappes, $t = -1{,}1$ : il n'y a rien.
+
+### Quatorze pays font la moitié du résultat
+
+D'après (3.12), chaque pays a un poids. Le Myanmar pèse 14 %, la Chine 8 %. **Quatorze pays sur 143 pèsent 52 %** : ceux où le capital a le plus changé. Sans le Myanmar, la pente passe de 0,67 à 0,69 ; avec les années, elle reste à 0,51. Le résultat ne tient donc pas à ce seul pays.
+
+**L'Algérie pèse 0,08 %.** Son capital par travailleur a trop peu bougé en trente ans. La pente « des pays du monde » ne dit presque rien d'elle. C'est vrai de beaucoup d'études : il faut toujours demander **qui** a fait le résultat.
+
+### Quand le remède échoue
+
+| Situation simulée | Vraie pente | Empilée | Effets fixes |
+|:------|--:|--:|--:|
+| effet individuel lié à $x$ | 0 | **0,49** | 0,00 |
+| $y$ d'hier agit sur $x$ d'aujourd'hui | 0 | *non calculée* | **$-0{,}10$** |
+| $x$ mal mesurée | 1 | 0,95 | **0,66** |
+
+: Moyenne de mille panels, 50 individus et 5 dates {tbl-colwidths="[46,18,18,18]"}
+
+**Première ligne.** Le remède marche parfaitement. Avec les bons degrés de liberté, le test se trompe dans 4,8 % des cas. Avec le mauvais compte, 8 %.
+
+**Deuxième ligne.** L'exogénéité stricte est fausse, et la pente aussi. L'erreur diminue quand $T$ augmente. @nickell1981 l'a étudiée quand la variable expliquée passée est elle-même dans le modèle. C'est le sujet du volume E-DYN.
+
+**Troisième ligne.** L'erreur de mesure est petite : 5 % de la variance de $x$. La régression empilée perd 5 %. Les effets fixes perdent **un tiers**, comme le prévoit (3.11) : $0{,}10/(0{,}10 + 0{,}05) = 0{,}67$.
+
+Ce dernier point compte ici. Le capital est mal mesuré. Une partie de la baisse de 0,76 à 0,51 peut donc venir de là, et non d'un biais corrigé. **Une pente plus petite n'est pas toujours une pente plus juste.**
+
+### Que faire en pratique ?
+
+1. **Calculer la part intra de $x$** avant tout. Si elle est minuscule, la méthode aura peu à dire.
+2. **Montrer plusieurs régressions** : empilée, effets de pays, effets de pays et d'année, différences.
+3. **Garder les grappes**, même avec des effets fixes.
+4. **Regarder les poids** (3.12) : qui fait le résultat ?
+5. **Dire la question posée** : « quand un pays change plus que les autres », et non « entre un pays riche et un pays pauvre ».
+
+## Les limites {#sec-03-limites}
+
+1. **Ce qui change dans le temps n'est pas éliminé.** Une réforme, une guerre, un nouveau gisement restent dans $u_{it}$.
+2. **La causalité n'est pas acquise.** Une bonne année peut attirer du capital, et non l'inverse.
+3. **Les effets $\hat\alpha_i$ sont mal connus.** Chacun repose sur $T$ dates seulement. Ajouter des individus n'y change rien [@neyman1948].
+4. **Une seule pente pour tous.** La pente médiane des pays est 0,77, mais la moyenne pondérée est 0,67. Les pays n'ont pas tous le même rendement du capital.
+5. **Avec une réforme adoptée à des dates différentes**, le modèle à deux effets peut faire de mauvaises comparaisons [@goodmanbacon2021]. Le volume sur la causalité y reviendra.
+
+## Exercices {#sec-03-exercices}
+
+::: {#exr-deux-dates}
+## Application : deux individus, deux dates
+
+Pour A, $x$ passe de 1 à 3 et $y$ de 2 à 5. Pour B, $x$ passe de 2 à 3 et $y$ de 6 à 5. Calculer la pente des effets fixes, puis celle des premières différences.
+:::
+
+::: {#exr-ddl}
+## Application : corriger un écart-type
+
+Un étudiant suit 48 wilayas pendant 4 ans, avec une seule variable. Il retire lui-même les moyennes, puis lance une régression sans constante. Le logiciel affiche un écart-type de 0,12. Quelle est la bonne valeur de l'écart-type classique ?
+:::
+
+::: {#exr-port}
+## Application : la distance au port
+
+On veut savoir si la distance au port le plus proche explique le revenu des wilayas. On a dix ans de données. Que se passe-t-il avec des effets fixes de wilaya ? Que peut-on faire ?
+:::
+
+::: {#exr-t-deux}
+## Avancé : avec deux dates, c'est pareil
+
+Démontrer qu'avec $T = 2$ et une seule variable, (3.4) et la régression sans constante de $\Delta y_i$ sur $\Delta x_i$ donnent la même pente.
+:::
+
+::: {#exr-attenuation}
+## Avancé : deux erreurs opposées
+
+La vraie pente est 0,6. La variance de $x$ vaut 1, dont 0,8 entre individus et 0,2 dans le temps. L'erreur de mesure a une variance de 0,1, et $\operatorname{Cov}(x, \alpha) = 0{,}11$. Vers quoi tendent la pente empilée et celle des effets fixes ? Laquelle est la plus proche de la vérité ?
+:::
+
+## Corrigés {#sec-03-corriges}
+
+**@Exr-deux-dates.** Écarts de A : $x$ : $-1, 1$ ; $y$ : $-1{,}5 ; 1{,}5$. Écarts de B : $x$ : $-0{,}5 ; 0{,}5$ ; $y$ : $0{,}5 ; -0{,}5$. Somme des produits : $3 - 0{,}5 = 2{,}5$. Somme des carrés : $2 + 0{,}5 = 2{,}5$. Pente : 1. En différences : $(2 \times 3 + 1 \times (-1))/(4 + 1) = 5/5 = 1$. C'est la même.
+
+**@Exr-ddl.** Le logiciel divise par $192 - 1 = 191$. Il fallait $48 \times 3 - 1 = 143$. On multiplie par $\sqrt{191/143} = 1{,}156$ : l'écart-type est 0,139. Il faudrait ensuite utiliser des grappes.
+
+**@Exr-port.** La distance ne change pas : son écart à la moyenne est toujours nul, et $\sum_iX_i'QX_i = 0$ ne s'inverse pas. Le logiciel retire la variable. On peut comparer les wilayas entre elles, avec le risque du chapitre 2, ou utiliser les méthodes des chapitres 4 et 5. On peut aussi demander si l'effet de la distance **change** dans le temps, par exemple après l'ouverture d'une route.
+
+**@Exr-t-deux.** Avec deux dates, $x_{i1} - \bar x_{i\cdot} = -\Delta x_i/2$ et $x_{i2} - \bar x_{i\cdot} = \Delta x_i/2$. Donc $\sum_t(x_{it} - \bar x_{i\cdot})^2 = \Delta x_i^2/2$ et, de même, la somme des produits est $\Delta x_i\Delta y_i/2$. Les deux moitiés se simplifient : $\hat\beta = \sum_i\Delta x_i\Delta y_i/\sum_i\Delta x_i^2$.
+
+**@Exr-attenuation.** Empilée : $(0{,}6 \times 1 + 0{,}11)/(1 + 0{,}1) = 0{,}645$. Effets fixes : $0{,}6 \times 0{,}2/(0{,}2 + 0{,}1) = 0{,}40$. Ici, la pente empilée est plus proche de 0,6 : ses deux erreurs se compensent presque. C'est un hasard, mais il montre que les effets fixes ne donnent pas toujours la meilleure réponse.
+
+## Synthèse {#sec-03-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Transformation | $x_{it} - \bar x_{i\cdot}$ | $\alpha_i$ disparaît |
+| Égalité | écarts ou indicatrices | la même pente |
+| Degrés de liberté | $N(T - 1) - k$ | les moyennes comptent |
+| Deux effets | (3.10) | plus vite que les autres |
+| Erreur de mesure | (3.11) | elle pèse plus lourd |
+| Poids | $w_i$ | 14 pays font la moitié du résultat |
+
+: Ce qu'il faut retenir {tbl-colwidths="[25,35,40]"}
+
+Les effets fixes jettent toute la comparaison entre pays. C'est prudent, mais c'est beaucoup : ici, plus de 96 % de la variance du capital. Si $\alpha_i$ n'était **pas** lié à $x$, ce serait du gaspillage. Peut-on garder les deux comparaisons à la fois ? C'est le sujet du chapitre 4, **« Effets aléatoires »**.

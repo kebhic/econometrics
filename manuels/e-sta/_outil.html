@@ -1,5 +1,5 @@
 <!-- titre : Examiner votre panel -->
-<p>Collez un tableau : une ligne par individu et par date. L'examen refait les calculs des chapitres 1 et 2, puis vous dit quoi lire. Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<p>Collez un tableau : une ligne par individu et par date. L'examen refait les calculs des chapitres 1 à 3, puis vous dit quoi lire. Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
 <form class="examen" data-panel-examen>
 <label for="ex-panel">Votre tableau, quatre colonnes : individu, date, y, x</label>
 <textarea id="ex-panel" rows="7" spellcheck="false" autocomplete="off" aria-describedby="ex-panel-aide"></textarea>
@@ -8,6 +8,23 @@
 <div class="actions"><button type="submit" class="bouton">Examiner</button><button type="button" class="bouton second" data-exemple="travail,capital">Exemple : production et capital</button><button type="button" class="bouton second" data-exemple="revenu,population">Exemple : revenu et population</button></div>
 <div class="resultat" role="status" aria-live="polite"></div>
 </form>
-<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 et 2.</p></noscript>
+<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 à 3.</p></noscript>
+<details class="code-r"><summary>Refaire ce calcul en R</summary>
+<p>Avec R de base, sans autre package. Le fichier a quatre colonnes, séparées par des points-virgules, avec une première ligne pour les noms et la virgule pour les décimales.</p>
+<pre tabindex="0" aria-label="Programme R"><code>d &lt;- read.csv2("panel.csv")
+names(d) &lt;- c("individu", "date", "y", "x")
+
+# On retire les moyennes : individus et dates (chapitre 3)
+y &lt;- resid(lm(y ~ factor(individu) + factor(date), data = d))
+x &lt;- resid(lm(x ~ factor(individu) + factor(date), data = d))
+pente &lt;- sum(x * y) / sum(x^2)
+
+# Écart-type par grappes : une grappe par individu (chapitre 2)
+e &lt;- y - pente * x
+N &lt;- length(unique(d$individu))
+ecart_type &lt;- sqrt(N / (N - 1) * sum(tapply(x * e, d$individu, sum)^2)) / sum(x^2)
+round(c(pente = pente, ecart_type = ecart_type, t = pente / ecart_type), 4)</code></pre>
+<p>Pour les seuls effets d'individu, retirez <code>+ factor(date)</code> des deux lignes. Pour travailler en logarithme, ajoutez <code>d$y &lt;- log(d$y)</code> et <code>d$x &lt;- log(d$x)</code> après la deuxième ligne.</p>
+</details>
 <p class="note">C'est un premier examen, avec une seule variable x. Aucune de ces pentes n'est un effet causal par elle-même.</p>
 <script src="../../commun/web/js/examen-panel.js"></script>
