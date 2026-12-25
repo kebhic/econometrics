@@ -588,6 +588,27 @@
       trace();
     },
 
+    /* reglage : pente (4.7) selon la part lambda de la moyenne retirée */
+    reglage(fig) {
+      const W = 560, H = 310, g = 48, svg = cadre(fig, W, H, "Pente selon la part de la moyenne retirée"), px = l => g + l * (W - g - 14); let py = v => v; const G = el("g", {}, svg), I = el("line", { class: "reference" }, svg), J = el("line", { class: "reference" }, svg), ti = txt(svg, W - 16, 0, "intra", { "text-anchor": "end" }), tj = txt(svg, W - 16, 0, "inter", { "text-anchor": "end" }), C = el("path", { class: "courbe" }, svg), E = el("circle", { r: 7, class: "entoure" }, svg), P = el("circle", { r: 6, class: "point-est" }, svg); txt(svg, g, 24, "pente"); for (const l of [0, 0.5, 1]) txt(svg, px(l), 276, fr(l, l % 1 ? 1 : 0), { "text-anchor": l === 1 ? "end" : "middle" }); txt(svg, W - 14, 299, "part de la moyenne retirée (lambda)", { "text-anchor": "end" });
+      const d = commandes(fig), D = { capital: ["capital", "travail", "VEN"], population: ["population", "revenu", ""] }, M = {}; let paire = "capital", lam = 0.92; const B = [["capital", bouton(d, "Production et capital", () => { paire = "capital"; trace(); })], ["population", bouton(d, "Revenu et population", () => { paire = "population"; trace(); })]]; curseur(d, "Part de la moyenne retirée", 0, 1, 0.01, lam, 2, v => { lam = v; trace(); }); const o = sortie(d), moy = v => v.reduce((a, b) => a + b, 0) / v.length;
+      function calcul(p) { const [x, y, sans] = D[p], g_ = PANEL.codes.map((c, i) => i).filter(i => PANEL.codes[i] !== sans), X = g_.map(i => PANEL[x][i].map(Math.log)), Y = g_.map(i => PANEL[y][i].map(Math.log)), N = X.length, T = 30, ax = X.map(moy), ay = Y.map(moy), mx = moy(ax), my = moy(ay); let ww = 0, wy = 0, yy = 0, bb = 0, by = 0, cc = 0; X.forEach((l, i) => { bb += T * (ax[i] - mx) ** 2; by += T * (ax[i] - mx) * (ay[i] - my); cc += T * (ay[i] - my) ** 2; l.forEach((v, t) => { ww += (v - ax[i]) ** 2; wy += (v - ax[i]) * (Y[i][t] - ay[i]); yy += (Y[i][t] - ay[i]) ** 2; }); }); const su = (yy - wy * wy / ww) / (N * (T - 1) - 1), s1 = (cc - by * by / bb) / (N - 2); return { ww, wy, bb, by, lam: 1 - Math.sqrt(su / s1) }; }
+      function trace() {
+        if (!window.PANEL) return; const m = M[paire] || (M[paire] = calcul(paire)), f = l => { const q = (1 - l) ** 2; return [(m.wy + q * m.by) / (m.ww + q * m.bb), q * m.bb / (m.ww + q * m.bb)]; }, w = m.wy / m.ww, b = m.by / m.bb, bas = Math.min(w, b), haut = Math.max(w, b), e = (haut - bas) * 0.18; py = v => 252 - (v - bas + e) / (haut - bas + 2 * e) * 206; B.forEach(([p, n]) => n.setAttribute("aria-pressed", p === paire));
+        G.replaceChildren(); el("line", { x1: g, x2: W - 14, y1: 254, y2: 254, class: "axe" }, G); [[I, ti, w], [J, tj, b]].forEach(([l, t, v]) => { l.setAttribute("x1", g); l.setAttribute("x2", W - 14); l.setAttribute("y1", py(v)); l.setAttribute("y2", py(v)); t.setAttribute("y", py(v) + (v === haut ? -7 : 18)); txt(G, g - 6, py(v) + 4, fr(v, 2), { "text-anchor": "end" }); });
+        C.setAttribute("d", chemin(Array.from({ length: 201 }, (_, i) => [px(i / 200), py(f(i / 200)[0])]))); E.setAttribute("cx", px(m.lam)); E.setAttribute("cy", py(f(m.lam)[0])); const [v, p] = f(lam); P.setAttribute("cx", px(lam)); P.setAttribute("cy", py(v)); o.textContent = `Pente : ${fr(v, 2)}. Poids de la comparaison entre pays : ${fr(100 * p, 0)}\u00a0%. ` + (lam === 0 ? "C'est la régression empilée. " : lam === 1 ? "Ce sont les effets fixes. " : "") + `Les données donnent lambda = ${fr(m.lam, 2)}, donc une pente de ${fr(f(m.lam)[0], 2)}.`;
+      }
+      panel(trace);
+    },
+
+    /* verszero : effets prédits (4.10) */
+    verszero(fig) {
+      const W = 560, H = 250, svg = cadre(fig, W, H, "Résidus moyens et effets prédits, ramenés vers zéro"), V = [-14, -9, -6, -3, -1, 2, 4, 7, 10, 15], px = v => W / 2 + v / 16 * (W / 2 - 24), T = el("g", {}, svg); txt(svg, 14, 26, "résidu moyen observé"); txt(svg, 14, 172, "effet prédit"); for (const y of [56, 200]) el("line", { x1: 14, x2: W - 14, y1: y, y2: y, class: "axe" }, svg); el("line", { x1: px(0), x2: px(0), y1: 40, y2: 214, class: "reference" }, svg); txt(svg, px(0), 238, "0", { "text-anchor": "middle" });
+      const d = commandes(fig); let n = 3, r = 0.25; curseur(d, "Nombre de dates T", 1, 30, 1, n, 0, v => { n = v; trace(); }); curseur(d, "Part de l'effet individuel dans la variance", 0, 1, 0.05, r, 2, v => { r = v; trace(); }); const o = sortie(d);
+      function trace() { const f = r === 0 ? 0 : n * r / (n * r + 1 - r); T.replaceChildren(); V.forEach(v => { el("line", { x1: px(v), y1: 56, x2: px(f * v), y2: 200, class: "axe" }, T); el("circle", { cx: px(v), cy: 56, r: 5, class: "point" }, T); el("circle", { cx: px(f * v), cy: 200, r: 5.5, class: "point-est" }, T); }); o.textContent = `On garde ${fr(100 * f, 0)}\u00a0% de chaque résidu moyen. Un individu à +10 reçoit un effet de ${fr(10 * f, 1)}. ` + (f < 0.35 ? "Ces écarts peuvent venir surtout du hasard." : f > 0.85 ? "Ces écarts sont presque sûrement réels." : "Une partie seulement de ces écarts est réelle."); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

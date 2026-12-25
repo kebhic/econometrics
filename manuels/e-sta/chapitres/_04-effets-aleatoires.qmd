@@ -1,0 +1,374 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire un modèle où l'effet individuel est tiré au hasard ;
+- garder la comparaison entre individus **et** la comparaison dans le temps ;
+- montrer que le résultat est une moyenne des deux ;
+- estimer l'effet d'une variable qui ne change pas ;
+- dire quelle hypothèse il faut accepter pour cela.
+:::
+
+## Le problème économique {#sec-04-probleme}
+
+Les effets fixes comparent chaque pays à lui-même. C'est prudent, mais cela coûte cher. Au chapitre 3, plus de 96 % de la variance du capital a été jetée. Et toute question sur ce qui ne change pas est interdite : on ne peut pas demander si les pays africains produisent moins que les autres avec le même capital.
+
+**Peut-on garder les deux comparaisons à la fois ?** Oui, avec les effets aléatoires. Mais il faut accepter une hypothèse forte : ce que chaque pays a de particulier n'a **aucun lien** avec son capital.
+
+## Le modèle {#sec-04-modele}
+
+$$
+y_{it} = \mu + x_{it}'\beta + \alpha_i + u_{it} , \qquad \operatorname{E}(\alpha_i \mid x_{i1}, \dots, x_{iT}) = 0 .
+\tag{4.1}
+$$
+
+L'écriture est presque celle du chapitre 3. Mais $\alpha_i$ n'est plus un paramètre à estimer. C'est un **tirage au hasard**, de moyenne nulle et de variance $\sigma_\alpha^2$. Au lieu de 143 effets, on n'estime qu'un seul nombre : cette variance. @balestranerlove1966 ont utilisé cette idée pour la demande de gaz naturel.
+
+Comme $\alpha_i$ est dans l'erreur, les erreurs d'un même individu sont liées. Pour trois dates, comme en (2.5) :
+
+$$
+\Omega = \begin{pmatrix} \sigma_\alpha^2 + \sigma_u^2 & \sigma_\alpha^2 & \sigma_\alpha^2 \\ \sigma_\alpha^2 & \sigma_\alpha^2 + \sigma_u^2 & \sigma_\alpha^2 \\ \sigma_\alpha^2 & \sigma_\alpha^2 & \sigma_\alpha^2 + \sigma_u^2 \end{pmatrix} .
+\tag{4.2}
+$$
+
+Le chapitre 2 corrigeait l'écart-type et gardait la pente des moindres carrés. Ici, on utilise $\Omega$ pour obtenir une **meilleure pente**. C'est la méthode des moindres carrés généralisés (D-DIA, chapitre 4).
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $P,\ Q$ | matrices qui gardent la moyenne, et l'écart à la moyenne |
+| $\sigma_1^2$ | $\sigma_u^2 + T\sigma_\alpha^2$ |
+| $\lambda$ | part de la moyenne que l'on retire, entre 0 et 1 |
+| $S_w,\ S_b$ | sommes des carrés de $x$, intra et inter |
+| $\hat\beta_w,\ \hat\beta_b$ | pentes intra et inter |
+| $w$ | poids de la comparaison entre individus |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-04-hypotheses}
+
+| Hypothèse | Si elle est fausse |
+|:-----|:-----|
+| $\alpha_i$ sans lien avec $x_{it}$, à toutes les dates | **la pente est fausse** |
+| $u_{it}$ sans lien avec $x_{i1}, \dots, x_{iT}$ | la pente est fausse |
+| $\Omega$ a la forme (4.2) | la pente reste bonne, mais moins précise ; l'écart-type classique est faux |
+| individus indépendants entre eux | l'écart-type par grappes est faux |
+
+: Ce que demandent les effets aléatoires {tbl-colwidths="[46,54]"}
+
+**Le mot « aléatoire » trompe.** La vraie question n'est pas « ces pays sont-ils tirés au hasard ? ». La vraie question est : « **leur effet est-il lié à $x$ ?** »
+
+## La méthode {#sec-04-methode}
+
+### Séparer la moyenne et l'écart
+
+Soit $P = \frac1T\iota\iota'$, qui remplace chaque valeur par la moyenne, et $Q = I - P$, qui donne l'écart. Alors
+
+$$
+\Omega = \sigma_u^2\,Q + \sigma_1^2\,P , \qquad \sigma_1^2 = \sigma_u^2 + T\sigma_\alpha^2 .
+\tag{4.3}
+$$
+
+On vérifie : $\sigma_u^2(I - P) + (\sigma_u^2 + T\sigma_\alpha^2)P = \sigma_u^2I + \sigma_\alpha^2\iota\iota'$. L'écart et la moyenne sont donc deux morceaux séparés, avec chacun sa variance. **La moyenne d'un individu est plus bruitée, car elle contient $\alpha_i$.**
+
+::: {#prp-lambda}
+## Retirer une partie de la moyenne
+
+Les moindres carrés généralisés sont les moindres carrés ordinaires sur
+
+$$
+y_{it} - \lambda\bar y_{i\cdot} \quad\text{et}\quad x_{it} - \lambda\bar x_{i\cdot} , \qquad \lambda = 1 - \sqrt{\frac{\sigma_u^2}{\sigma_u^2 + T\sigma_\alpha^2}} .
+\tag{4.4}
+$$
+:::
+
+::: {.proof}
+Comme $PQ = 0$, $PP = P$ et $QQ = Q$, les puissances de $\Omega$ se calculent morceau par morceau :
+
+$$
+\Omega^{-1/2} = \frac{1}{\sigma_u}Q + \frac{1}{\sigma_1}P = \frac{1}{\sigma_u}\Big(I - P + \frac{\sigma_u}{\sigma_1}P\Big) = \frac{1}{\sigma_u}(I - \lambda P) .
+\tag{4.5}
+$$
+
+Multiplier $y_i$ par $I - \lambda P$ donne $y_{it} - \lambda\bar y_{i\cdot}$. Après cette multiplication, les erreurs ont une matrice de variance proportionnelle à l'identité : les moindres carrés ordinaires sont donc les meilleurs (théorème d'Aitken).
+:::
+
+La constante devient $1 - \lambda$. On obtient, avec $\tilde X$ et $\tilde y$ les données transformées,
+
+$$
+\hat\beta = (\tilde X'\tilde X)^{-1}\tilde X'\tilde y , \qquad \widehat{\operatorname{Var}}(\hat\beta) = \hat\sigma_u^2(\tilde X'\tilde X)^{-1} .
+\tag{4.6}
+$$
+
+- Si $\sigma_\alpha^2 = 0$, alors $\lambda = 0$ : c'est la régression empilée.
+- Si $T\sigma_\alpha^2$ est très grand, $\lambda$ s'approche de 1 : ce sont les effets fixes.
+
+### Une moyenne de deux réponses
+
+::: {#prp-moyenne}
+## La pente est une moyenne pondérée
+
+Avec une seule variable,
+
+$$
+\hat\beta = (1 - w)\,\hat\beta_w + w\,\hat\beta_b , \qquad w = \frac{\omega S_b}{S_w + \omega S_b} , \quad \omega = \frac{\sigma_u^2}{\sigma_1^2} ,
+\tag{4.7}
+$$
+
+où $S_w = \sum_{i,t}(x_{it} - \bar x_{i\cdot})^2$ et $S_b = T\sum_i(\bar x_{i\cdot} - \bar x)^2$.
+:::
+
+::: {.proof}
+La variable transformée est $x_{it} - \lambda\bar x_{i\cdot} = (x_{it} - \bar x_{i\cdot}) + (1 - \lambda)\bar x_{i\cdot}$. Les deux morceaux sont orthogonaux. Autour de la moyenne, la somme des carrés est donc $S_w + (1 - \lambda)^2S_b$, et la somme des produits $S_w\hat\beta_w + (1 - \lambda)^2S_b\hat\beta_b$. Or $(1 - \lambda)^2 = \sigma_u^2/\sigma_1^2 = \omega$.
+:::
+
+C'est la formule la plus importante du chapitre. **Les effets aléatoires ne donnent pas une troisième réponse. Ils mélangent les deux premières**, et chacune compte selon sa précision. Si les deux pentes visent la même valeur, ce mélange est excellent. Si elles disent deux choses différentes, leur moyenne ne veut rien dire.
+
+### Estimer les deux variances
+
+On ne connaît pas $\sigma_u^2$ et $\sigma_1^2$. On suit @swamyarora1972 : les résidus de la régression intra ($\hat u$) donnent la première, ceux de la régression entre les moyennes ($\hat e$) donnent la seconde.
+
+$$
+\hat\sigma_u^2 = \frac{\sum_{i,t}\hat u_{it}^2}{N(T - 1) - k} , \qquad \hat\sigma_1^2 = \frac{T\sum_i\hat e_i^2}{N - k - 1} , \qquad \hat\sigma_\alpha^2 = \frac{\hat\sigma_1^2 - \hat\sigma_u^2}{T} .
+\tag{4.8}
+$$
+
+Le dernier calcul peut donner un nombre négatif. On le remplace alors par zéro, et l'on retrouve la régression empilée.
+
+### Ce que l'on gagne
+
+Si les hypothèses sont vraies,
+
+$$
+\operatorname{Var}(\hat\beta) = \frac{\sigma_u^2}{S_w + \omega S_b} \ \leq\ \frac{\sigma_u^2}{S_w} = \operatorname{Var}(\hat\beta_w) .
+\tag{4.9}
+$$
+
+On ajoute l'information $\omega S_b$ sans rien perdre. Le gain est grand quand $x$ change peu dans le temps et que $T$ est petit. En pratique, on garde des écarts-types par grappes, car la forme (4.2) est rarement exacte.
+
+### Prédire l'effet d'un individu
+
+L'effet $\alpha_i$ n'est pas un paramètre, mais on peut le prédire :
+
+$$
+\hat\alpha_i = \frac{T\sigma_\alpha^2}{\sigma_u^2 + T\sigma_\alpha^2}\ \big(\bar y_{i\cdot} - \hat\mu - \bar x_{i\cdot}'\hat\beta\big) .
+\tag{4.10}
+$$
+
+Le facteur est toujours plus petit que 1. On ramène donc chaque effet **vers zéro**. C'est raisonnable : un résultat extrême vu sur deux dates vient souvent en partie du hasard. @robinson1991 montre que cette même formule apparaît dans plusieurs domaines de la statistique.
+
+### Ce que l'on risque
+
+Si $\alpha_i$ est lié à $x$, la pente inter est fausse, et elle entre dans la moyenne. Pour $N$ grand, la pente tend vers
+
+$$
+\beta + w\,\frac{\operatorname{Cov}(\bar x_{i\cdot}, \alpha_i)}{\operatorname{Var}(\bar x_{i\cdot})} .
+\tag{4.11}
+$$
+
+### Une variable qui ne change pas
+
+Soit $z_i$ une variable fixe dans le temps. On peut maintenant l'ajouter :
+
+$$
+y_{it} = \mu + x_{it}'\beta + z_i'\gamma + \alpha_i + u_{it} .
+\tag{4.12}
+$$
+
+Après la transformation (4.4), $z_i$ devient $(1 - \lambda)z_i$ : elle ne disparaît pas. Mais $\gamma$ repose **entièrement** sur la comparaison entre individus, donc sur l'hypothèse (4.1).
+
+## Le calcul à la main {#sec-04-main}
+
+Trois individus, deux dates.
+
+| Individu | Valeurs de $x$ | Valeurs de $y$ | Moyenne $\bar x_i$ | Moyenne $\bar y_i$ |
+|:--|--:|--:|--:|--:|
+| A | 1 ; 3 | 3 ; 7 | 2 | 5 |
+| B | 3 ; 5 | 5 ; 5 | 4 | 5 |
+| C | 5 ; 7 | 7 ; 9 | 6 | 8 |
+
+: Trois individus et leurs moyennes {tbl-colwidths="[16,21,21,21,21]"}
+
+**Étape 1. La pente intra.** Les écarts de $x$ sont $-1$ et $1$ partout, donc $S_w = 6$. Les écarts de $y$ sont $\mp2$ pour A, 0 pour B, $\mp1$ pour C. Somme des produits : $4 + 0 + 2 = 6$. Donc $\hat\beta_w = 1$.
+
+**Étape 2. La pente inter.** $\bar x = 4$, $\bar y = 6$. $S_b = 2 \times (4 + 0 + 4) = 16$. Somme des produits : $2 \times \big[(-2)(-1) + 0 + (2)(2)\big] = 12$. Donc $\hat\beta_b = 0{,}75$.
+
+**Étape 3. Les variances.** Résidus intra : $\mp1$ pour A, $\pm1$ pour B, 0 pour C. Leur somme des carrés est 4, avec $3 \times 1 - 1 = 2$ degrés de liberté : $\hat\sigma_u^2 = 2$. Résidus inter : $0{,}5$ ; $-1$ ; $0{,}5$. Leur somme des carrés est 1,5, donc $\hat\sigma_1^2 = 2 \times 1{,}5/1 = 3$. Et $\hat\sigma_\alpha^2 = (3 - 2)/2 = 0{,}5$.
+
+**Étape 4. La moyenne pondérée.** $\omega = 2/3$, donc $\omega S_b = 10{,}67$ et $w = 10{,}67/(6 + 10{,}67) = 0{,}64$. La pente est
+
+$$
+0{,}36 \times 1 + 0{,}64 \times 0{,}75 = 0{,}84 .
+$$
+
+**Étape 5. L'écart-type.** $\sqrt{2/16{,}67} = 0{,}35$, contre $\sqrt{2/6} = 0{,}58$ pour les effets fixes.
+
+**Étape 6. L'effet de B.** $\hat\mu = 6 - 0{,}84 \times 4 = 2{,}64$. Le résidu moyen de B est $5 - 2{,}64 - 0{,}84 \times 4 = -1$. Le facteur est $2 \times 0{,}5/3 = 1/3$. On prédit donc $\hat\alpha_B = -0{,}33$, et non $-1$.
+
+## La vérification dans trois langages {#sec-04-codes}
+
+Le programme refait ce calcul. Il estime ensuite le modèle sur 143 pays, avec et sans les années, puis simule mille panels courts.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="aleatoires.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="aleatoires.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="aleatoires.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-04-interpretation}
+
+Nous gardons les mêmes 143 pays, de 1990 à 2019, sans le Venezuela.
+
+### Le capital : entre les deux, mais où ?
+
+| Régression | Pente intra | Pente inter | Poids de l'inter | Effets aléatoires |
+|:-----|--:|--:|--:|--:|
+| sans retirer les années | 0,67 | 0,77 | 13 % | **0,68** |
+| en retirant les années | 0,51 | 0,77 | 18 % | **0,55** |
+
+: Production et capital par travailleur {tbl-colwidths="[30,16,16,18,20]"}
+
+Les variances estimées sont $\hat\sigma_\alpha^2 = 0{,}143$ et $\hat\sigma_u^2 = 0{,}024$. Avec trente ans, $\hat\lambda = 0{,}92$ : on retire presque toute la moyenne. **Les effets aléatoires sont ici tout près des effets fixes.** Ce n'est pas une preuve que $\alpha_i$ n'est pas lié au capital. C'est l'effet d'un panel long.
+
+L'écart-type classique est 0,008, et celui par grappes 0,033, quatre fois plus grand. Même avec le bon $\lambda$, la forme (4.2) est fausse : deux années voisines se ressemblent plus que deux années éloignées.
+
+### Le même pays, plus ou moins longtemps
+
+Refaisons le calcul avec les premières années seulement.
+
+| Années utilisées | Valeur de $\hat\lambda$ | Poids de l'inter | Pente intra | Effets aléatoires |
+|:-----|--:|--:|--:|--:|
+| 2 (1990 et 1991) | 0,85 | **99 %** | 0,48 | 0,74 |
+| 5 | 0,89 | 90 % | 0,47 | 0,72 |
+| 10 | 0,92 | 60 % | 0,59 | 0,69 |
+| 30 | 0,92 | **13 %** | 0,67 | 0,68 |
+
+: Le poids de la comparaison entre pays baisse avec la durée {tbl-colwidths="[24,18,19,17,22]"}
+
+Avec deux années, on retire 85 % de la moyenne, et pourtant le résultat est presque entièrement une comparaison entre pays. **$\lambda$ n'est pas le poids.** En un an, le capital bouge si peu que la comparaison dans le temps ne pèse presque rien.
+
+![À gauche : ce que trouvent trois méthodes sur mille panels courts, quand la vraie pente est nulle (moyenne, et intervalle de deux écarts-types de part et d'autre). À droite : le poids de la comparaison entre pays selon le nombre d'années.](../../commun/figures/aleatoires){#fig-aleatoires fig-alt="À gauche, six intervalles. Quand l'effet n'est pas lié à x, les trois méthodes sont centrées sur zéro, et les effets aléatoires ont l'intervalle le plus court. Quand il est lié, la régression empilée est centrée sur 0,44, les effets aléatoires sur 0,34, et seuls les effets fixes restent centrés sur zéro. À droite, quatre barres : 99, 90, 60 et 13 pour cent pour 2, 5, 10 et 30 années." width=100%}
+
+### Quand la moyenne ne veut rien dire
+
+Reprenons la population et le revenu par habitant du chapitre 1. Dans chaque pays, la pente est $+1{,}07$. Entre les pays, elle est $-0{,}15$. Les effets aléatoires donnent $+0{,}87$, avec un poids de 16 % pour l'inter.
+
+**Que mesure ce 0,87 ?** Rien de clair. Les deux comparaisons répondent à deux questions différentes, et l'on a fait la moyenne des réponses. Un logiciel donnera toujours ce chiffre, avec un écart-type et une étoile. Il ne dira pas qu'il n'a pas de sens.
+
+### Les pays africains produisent-ils moins avec le même capital ?
+
+Les effets fixes ne peuvent pas répondre : un pays ne change pas de continent. Les effets aléatoires le peuvent. Ajoutons une indicatrice « Afrique » (41 pays, dont l'Algérie).
+
+| Régression | Coefficient de l'indicatrice | Écart de production |
+|:------|--:|--:|
+| comparaison des seules moyennes | $-0{,}14$ | 13 % de moins |
+| effets aléatoires | $-0{,}26$ | 23 % de moins |
+| effets aléatoires, sans les années | $-0{,}54$ | 41 % de moins |
+
+: Production par travailleur en Afrique, à capital égal {tbl-colwidths="[46,30,24]"}
+
+**Trois calculs, trois réponses, du simple au triple.** Quand la pente du capital baisse, une plus grande part de l'écart entre pays est attribuée au continent. Le chiffre dépend donc beaucoup du modèle. Et ce n'est pas un effet « du continent » : l'indicatrice résume tout ce qui distingue ces pays, et que l'on n'a pas mesuré.
+
+### Ce que montre la simulation
+
+Mille panels de 50 individus et **3 dates**. La vraie pente est nulle.
+
+| Méthode | Écart-type réel, sans lien | Moyenne, sans lien | Moyenne, avec lien |
+|:-----|--:|--:|--:|
+| empilée | 0,16 | 0,00 | **0,44** |
+| effets fixes | 0,22 | 0,00 | 0,00 |
+| effets aléatoires | **0,14** | 0,00 | **0,34** |
+
+: Trois méthodes, avec et sans lien entre $\alpha_i$ et $x$ {tbl-colwidths="[25,27,24,24]"}
+
+**Sans lien**, les effets aléatoires sont les plus précis. Pour faire aussi bien avec des effets fixes, il faudrait 2,4 fois plus d'individus. Leur test se trompe dans 4,9 % des cas : c'est ce qu'on veut.
+
+**Avec un lien**, ils se trompent, et ils annoncent un effet qui n'existe pas dans **71 %** des cas. Ce n'est pas un détail : ici, une corrélation de 0,5 suffit.
+
+### Que faire en pratique ?
+
+1. **Donner les trois pentes** : intra, inter, et effets aléatoires.
+2. **Donner le poids $w$**, et pas seulement $\hat\lambda$.
+3. **Si l'intra et l'inter se contredisent, ne pas faire de moyenne.**
+4. **Garder les grappes.**
+5. **Pour une variable fixe, dire que la réponse vient de la seule comparaison entre individus.**
+
+## Les limites {#sec-04-limites}
+
+1. **L'hypothèse centrale est souvent douteuse.** Un pays bien organisé a aussi plus de capital. Le chapitre 5 apprend à la tester, et à la remplacer.
+2. **Les variances sont estimées.** Avec peu d'individus, $\hat\lambda$ est lui-même imprécis.
+3. **Un panel long cache le problème.** Quand $T$ est grand, le biais (4.11) devient petit pour $\beta$, mais il reste entier pour les variables fixes.
+4. **La forme (4.2) est simple.** Elle ne permet ni une corrélation qui baisse avec le temps, ni un effet de $x$ différent selon les pays (chapitre 7).
+
+## Exercices {#sec-04-exercices}
+
+::: {#exr-lambda}
+## Application : combien retirer ?
+
+$\sigma_u^2 = 1$ et $\sigma_\alpha^2 = 2$. Calculer $\lambda$ avec 4 dates, puis avec 40 dates. Commenter.
+:::
+
+::: {#exr-melange}
+## Application : faire le mélange
+
+$S_w = 30$, $S_b = 200$, $\sigma_u^2 = 4$, $\sigma_1^2 = 40$. La pente intra est 0,5 et la pente inter 1. Calculer le poids $w$, la pente des effets aléatoires et les deux écarts-types de (4.9).
+:::
+
+::: {#exr-prediction}
+## Application : une très bonne wilaya
+
+Une wilaya dépasse la prévision de 10 points en moyenne sur 3 ans. On a $\sigma_\alpha^2 = 4$ et $\sigma_u^2 = 12$. Quel effet prédit-on ? Et si ces 10 points étaient une moyenne sur 30 ans ?
+:::
+
+::: {#exr-omega}
+## Avancé : inverser $\Omega$ sans calcul lourd
+
+À partir de (4.3), montrer que $\Omega^{-1} = \frac{1}{\sigma_u^2}Q + \frac{1}{\sigma_1^2}P$. En déduire l'inverse de $\begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix}$, puis vérifier.
+:::
+
+::: {#exr-negative}
+## Avancé : une variance négative
+
+Dans un panel, toutes les moyennes $(\bar x_{i\cdot}, \bar y_{i\cdot})$ sont exactement sur une droite, mais les points ne le sont pas dans chaque individu. Que vaut $\hat\sigma_\alpha^2$ d'après (4.8) ? Que fait le logiciel ? Quelle régression obtient-on ?
+:::
+
+## Corrigés {#sec-04-corriges}
+
+**@Exr-lambda.** Avec 4 dates : $\sigma_1^2 = 1 + 8 = 9$, donc $\lambda = 1 - 1/3 = 0{,}67$. Avec 40 dates : $\sigma_1^2 = 81$, donc $\lambda = 1 - 1/9 = 0{,}89$. Plus le panel est long, plus on s'approche des effets fixes.
+
+**@Exr-melange.** $\omega = 0{,}1$, donc $\omega S_b = 20$ et $w = 20/50 = 0{,}4$. Pente : $0{,}6 \times 0{,}5 + 0{,}4 \times 1 = 0{,}7$. Écarts-types : $\sqrt{4/50} = 0{,}28$ pour les effets aléatoires et $\sqrt{4/30} = 0{,}37$ pour les effets fixes.
+
+**@Exr-prediction.** Sur 3 ans : le facteur est $12/(12 + 12) = 0{,}5$, et l'on prédit $+5$. Sur 30 ans : $120/132 = 0{,}91$, et l'on prédit $+9{,}1$. Une bonne performance qui dure mérite plus de confiance.
+
+**@Exr-omega.** Le produit est $\big(\sigma_u^2Q + \sigma_1^2P\big)\big(\frac{1}{\sigma_u^2}Q + \frac{1}{\sigma_1^2}P\big) = QQ + PP = Q + P = I$, car $PQ = QP = 0$. Ici, $T = 2$, $\sigma_\alpha^2 = 1$, $\sigma_u^2 = 2$, donc $\sigma_1^2 = 4$. Avec $P = \frac12\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ et $Q = \frac12\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$, on trouve $\frac12Q + \frac14P = \begin{pmatrix} 3/8 & -1/8 \\ -1/8 & 3/8 \end{pmatrix}$. Vérification : $3 \times \frac38 - \frac18 = 1$ et $-\frac38 + \frac38 = 0$.
+
+**@Exr-negative.** Les résidus inter sont nuls, donc $\hat\sigma_1^2 = 0$ et $\hat\sigma_\alpha^2 = -\hat\sigma_u^2/T < 0$. Le logiciel met zéro à la place, donc $\lambda = 0$ : on obtient la régression empilée. Une variance estimée négative n'est pas une erreur de programme. Elle dit que les moyennes varient **moins** que le hasard seul ne le ferait attendre.
+
+## Synthèse {#sec-04-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Modèle | $\operatorname{E}(\alpha_i \mid x_i) = 0$ | l'hypothèse qui décide de tout |
+| Transformation | $x_{it} - \lambda\bar x_{i\cdot}$ | entre l'empilée et les effets fixes |
+| Pente | $(1 - w)\hat\beta_w + w\hat\beta_b$ | une moyenne de deux réponses |
+| Gain | $S_w + \omega S_b$ | grand si le panel est court |
+| Prédiction | facteur (4.10) | on ramène vers zéro |
+| Variable fixe | $\gamma$ | possible, mais fragile |
+
+: Ce qu'il faut retenir {tbl-colwidths="[22,36,42]"}
+
+Il faut donc savoir si $\alpha_i$ est lié à $x$. On ne voit pas $\alpha_i$, mais on voit autre chose : si le lien existe, les pentes intra et inter doivent être différentes. C'est l'idée du chapitre 5, **« Tests de spécification et approche de Mundlak »**.

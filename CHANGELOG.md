@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.37.0, 25 décembre 2026
+
+- E-STA, chapitre 4, « Effets aléatoires » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Moyenne pondérée des deux comparaisons, durée du panel, variable fixe et prédiction des effets.
+- Figures interactives « Combien de moyenne faut-il retirer ? » et « Ramener vers zéro ».
+- Site : « Examiner votre panel » calcule aussi les effets aléatoires et le poids de la comparaison entre individus ; un bouton copie les résultats.
+- E-STA, chapitre 3 : le programme Julia n'affiche plus d'avertissement.
+
 ## 0.36.0, 25 décembre 2026
 
 - E-STA, chapitre 3, « Effets fixes » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Effets de pays, effets de pays et d'année, premières différences, poids de chaque pays et erreurs de mesure.
