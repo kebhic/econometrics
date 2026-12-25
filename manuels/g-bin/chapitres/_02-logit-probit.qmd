@@ -1,0 +1,379 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire une probabilité qui reste toujours entre 0 et 1 ;
+- estimer cette courbe par le maximum de vraisemblance ;
+- lire un rapport de cotes, sans le confondre avec une probabilité ;
+- comparer un logit, un probit et une droite ;
+- reconnaître les cas où le calcul n'a pas de solution.
+:::
+
+## Le problème économique {#sec-02-probleme}
+
+Au chapitre 1, une droite prévoyait 173 % de refus pour un client très endetté. Une banque ne peut pas utiliser un tel nombre. Elle a besoin d'une **vraie probabilité** pour chaque client : pour fixer un taux, pour garder une réserve, ou pour dire non.
+
+Il y a un second problème. La droite donne le même effet à tout le monde. Dix points de dettes en plus ajoutent toujours six points de refus. Or, un client sans dettes ne risque presque rien, et un client déjà refusé ne peut pas l'être davantage. **L'effet doit être fort au milieu, et faible aux deux bouts.**
+
+Une courbe en forme de S règle les deux problèmes. Il en existe deux très connues : le **logit** et le **probit**.
+
+## Le modèle {#sec-02-modele}
+
+### Une courbe entre 0 et 1
+
+On garde la somme $x_i'\beta = \beta_0 + \beta_1x_{i1} + \dots$, qui peut prendre toutes les valeurs. On la fait passer dans une fonction $F$ qui monte de 0 à 1 :
+
+$$
+P(y_i = 1 \mid x_i) = F(x_i'\beta) .
+\tag{2.1}
+$$
+
+Le **logit** [@berkson1944] prend la courbe logistique :
+
+$$
+\Lambda(z) = \frac{e^z}{1 + e^z} = \frac{1}{1 + e^{-z}} , \qquad \Lambda'(z) = \Lambda(z)\big(1 - \Lambda(z)\big) .
+\tag{2.2}
+$$
+
+Le **probit** [@bliss1934] prend la loi normale :
+
+$$
+\Phi(z) = \int_{-\infty}^z\frac{1}{\sqrt{2\pi}}\,e^{-t^2/2}\,dt , \qquad \Phi'(z) = \varphi(z) .
+\tag{2.3}
+$$
+
+Dans les deux cas, $F(0) = 0{,}5$.
+
+### D'où vient cette courbe ?
+
+Imaginons une envie de travailler que l'on ne voit pas, notée $y_i^*$. On voit seulement la décision :
+
+$$
+y_i^* = x_i'\beta + \varepsilon_i , \qquad y_i = 1 \ \text{ si } \ y_i^* > 0 , \ \text{ et } 0 \text{ sinon}.
+\tag{2.4}
+$$
+
+::: {#prp-latente}
+## La courbe est la loi du hasard
+
+Si $\varepsilon_i$ ne dépend pas de $x_i$, et si sa loi est symétrique autour de zéro, de fonction de répartition $F$, alors $P(y_i = 1 \mid x_i) = F(x_i'\beta)$.
+:::
+
+::: {.proof}
+$P(y_i = 1 \mid x_i) = P(\varepsilon_i > -x_i'\beta) = 1 - F(-x_i'\beta)$. La symétrie donne $1 - F(-z) = F(z)$.
+:::
+
+Un hasard normal donne le probit. Un hasard logistique donne le logit. En économie, $y^*$ est souvent une **différence d'utilité** : on dit oui si le oui rapporte plus que le non.
+
+**L'unité de $y^*$ est inconnue.** Multiplier $\beta$ et $\varepsilon$ par 2 ne change aucune décision. On fixe donc la dispersion de $\varepsilon$ : variance 1 pour le probit, $\pi^2/3 \approx 3{,}3$ pour le logit. C'est pourquoi les coefficients du logit sont plus grands, sans dire autre chose.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $F$ | courbe en S : $\Lambda$ pour le logit, $\Phi$ pour le probit |
+| $y_i^*$ | envie cachée ; on voit seulement si elle est positive |
+| $p/(1 - p)$ | cote : probabilité du oui divisée par celle du non |
+| $e^{\beta_j}$ | rapport de cotes |
+| $\ell(\beta)$ | log-vraisemblance |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-02-hypotheses}
+
+| Hypothèse | En mots simples | Si elle est fausse |
+|:-----|:------|:------|
+| les personnes sont indépendantes | la réponse de l'une ne change pas celle de l'autre | écarts-types faux ; prendre des grappes |
+| le hasard ne dépend pas de $x$ | aucune variable cachée liée à $x$ | coefficients faux, comme pour la droite |
+| la dispersion du hasard est la même pour tous | les gens sont aussi imprévisibles les uns que les autres | **coefficients faux** ; pour la droite, seuls les écarts-types changeaient |
+| la courbe a la bonne forme | $x'\beta$ contient les bonnes variables | probabilités fausses par endroits |
+
+: Ce que supposent logit et probit {tbl-colwidths="[29,36,35]"}
+
+La troisième ligne est importante. Une courbe demande **plus** d'hypothèses qu'une droite. Elle donne de meilleures probabilités si elles sont vraies.
+
+## La méthode {#sec-02-methode}
+
+### La cote et le rapport de cotes
+
+La **cote** (*odds*) compare le oui au non. Si 80 personnes sur 100 disent oui, la cote est $80/20 = 4$ : quatre oui pour un non.
+
+::: {#prp-cotes}
+## Dans un logit, le rapport de cotes est constant
+
+Dans le modèle logit,
+
+$$
+\ln\frac{p_i}{1 - p_i} = x_i'\beta .
+\tag{2.5}
+$$
+
+Si $x_j$ augmente de 1, la cote est multipliée par $e^{\beta_j}$, quelle que soit la personne.
+:::
+
+::: {.proof}
+D'après (2.2), $1 - \Lambda(z) = \frac{1}{1 + e^z}$. Donc $\frac{p}{1 - p} = e^z$, avec $z = x'\beta$. Ajouter 1 à $x_j$ ajoute $\beta_j$ à $z$, et multiplie $e^z$ par $e^{\beta_j}$.
+:::
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Attention : une cote n'est pas une probabilité.** Diviser une cote par 4 ne divise pas la probabilité par 4.
+
+| Probabilité de départ | Cote | Cote divisée par 4 | Nouvelle probabilité | Écart |
+|--:|--:|--:|--:|--:|
+| 90 % | 9 | 2,25 | 69 % | 21 points |
+| 50 % | 1 | 0,25 | 20 % | **30 points** |
+| 10 % | 0,11 | 0,028 | 3 % | 7 points |
+
+: Le même rapport de cotes, trois effets différents {tbl-colwidths="[24,12,22,24,18]"}
+
+### Le maximum de vraisemblance
+
+Quels coefficients choisir ? **Ceux qui rendent les réponses observées les plus probables.** Une personne qui a dit oui compte pour $p_i$, une autre pour $1 - p_i$. On prend le logarithme du produit :
+
+$$
+\ell(\beta) = \sum_i\Big[y_i\ln F(x_i'\beta) + (1 - y_i)\ln\big(1 - F(x_i'\beta)\big)\Big] .
+\tag{2.6}
+$$
+
+Pour le logit, la dérivée est très simple :
+
+$$
+\frac{\partial\ell}{\partial\beta} = \sum_i(y_i - p_i)\,x_i = 0 .
+\tag{2.7}
+$$
+
+Ces équations ressemblent à celles des moindres carrés. Avec une constante, la première dit : **la moyenne des probabilités estimées est la part observée de oui.**
+
+Il n'y a pas de formule pour $\hat\beta$. On avance pas à pas avec la méthode de Newton :
+
+$$
+\hat\beta_{\text{suivant}} = \hat\beta + H^{-1}\sum_i(y_i - p_i)x_i , \qquad H = \sum_ip_i(1 - p_i)\,x_ix_i' .
+\tag{2.8}
+$$
+
+À l'arrivée, $H^{-1}$ estime la matrice des variances. Le probit suit la même démarche, avec d'autres poids.
+
+::: {#prp-concave}
+## Il n'y a qu'un seul sommet
+
+Si aucune colonne de $X$ n'est une combinaison des autres, la log-vraisemblance du logit est strictement concave. Si elle a un maximum, il est unique.
+:::
+
+::: {.proof}
+La matrice des dérivées secondes est $-H$. Pour tout vecteur $c$ non nul, $c'Hc = \sum_ip_i(1 - p_i)(x_i'c)^2$. Chaque terme est positif ou nul, car $0 < p_i < 1$. La somme est nulle seulement si $x_i'c = 0$ pour tous les $i$, c'est-à-dire si $Xc = 0$, ce qui est exclu. Donc $-H$ est définie négative.
+:::
+
+Le probit a la même propriété. En pratique, le calcul trouve le sommet en moins de dix pas.
+
+### Tester
+
+Pour un seul coefficient, on compare $z = \hat\beta_j/\text{écart-type}$ à la loi normale. Pour plusieurs à la fois, on compare deux modèles, l'un contenu dans l'autre :
+
+$$
+LR = 2\big[\ell(\text{grand modèle}) - \ell(\text{petit modèle})\big] .
+\tag{2.9}
+$$
+
+Si le petit modèle suffit, $LR$ suit à peu près une loi du khi-deux. Ses degrés de liberté sont le nombre de coefficients retirés.
+
+### Quand il n'y a pas de solution
+
+Supposons que toutes les personnes avec $x > 3$ disent oui, et toutes les autres non. La meilleure courbe est alors une marche verticale : le coefficient part vers l'infini. **Le maximum n'existe pas.** C'est la **séparation**, étudiée par @albert1984. Elle arrive dans deux cas : très peu de personnes, ou une indicatrice pour un petit groupe où tout le monde a répondu pareil.
+
+## Le calcul à la main {#sec-02-main}
+
+Reprenons l'exemple du chapitre 1. Sans jeune enfant, 16 femmes sur 20 travaillent. Avec un jeune enfant, 5 sur 10.
+
+**Étape 1. Les cotes.** $16/4 = 4$ et $5/5 = 1$.
+
+**Étape 2. Le logit.** Avec une seule indicatrice, la courbe passe exactement par les deux proportions. Donc $\hat\beta_0 = \ln 4 = 1{,}386$ et $\hat\beta_1 = \ln 1 - \ln 4 = -1{,}386$. Le rapport de cotes est $e^{-1{,}386} = \frac14$ : **la cote est divisée par quatre.**
+
+**Étape 3. L'écart-type.** Dans ce cas, la formule (2.8) devient une somme de quatre inverses, un par case du tableau :
+
+$$
+\sqrt{\tfrac1{16} + \tfrac14 + \tfrac15 + \tfrac15} = \sqrt{0{,}7125} = 0{,}844 .
+$$
+
+Donc $z = -1{,}386/0{,}844 = -1{,}64$.
+
+**Étape 4. Le test du rapport de vraisemblance.** Grand modèle : $16\ln 0{,}8 + 4\ln 0{,}2 + 10\ln 0{,}5 = -16{,}94$. Petit modèle, avec une seule part de $21/30 = 0{,}7$ : $21\ln 0{,}7 + 9\ln 0{,}3 = -18{,}33$. Donc $LR = 2 \times 1{,}39 = 2{,}77$. Le seuil du khi-deux à un degré de liberté est 3,84 : on ne rejette pas.
+
+**Étape 5. Le probit.** Dans la table de la loi normale, $\Phi(0{,}842) = 0{,}80$ et $\Phi(0) = 0{,}50$. Donc $\hat\beta_0 = 0{,}842$ et $\hat\beta_1 = -0{,}842$. **Les coefficients sont différents, les probabilités sont les mêmes.**
+
+La droite du chapitre 1 donnait $-0{,}30$ et $t = -1{,}6$. Les trois méthodes disent la même chose, dans trois langues.
+
+## La vérification dans trois langages {#sec-02-codes}
+
+Le programme écrit la méthode de Newton en entier, sans aucun package. Il estime ensuite les deux courbes sur l'activité et sur le crédit, puis simule de petits et de grands échantillons.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="logit.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="logit.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="logit.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-02-interpretation}
+
+### Qui travaille ? Trois modèles, une réponse
+
+| Variable | Logit | Écart-type | Rapport de cotes | Probit |
+|:-----|--:|--:|--:|--:|
+| un enfant de moins de six ans | **$-1{,}443$** | 0,204 | **0,24** | $-0{,}868$ |
+| un enfant de six ans ou plus | 0,060 | 0,075 | 1,06 | 0,036 |
+| âge | $-0{,}088$ | 0,015 | 0,92 | $-0{,}053$ |
+| études | **0,221** | 0,043 | **1,25** | 0,131 |
+| expérience | 0,206 | 0,032 | 1,23 | 0,123 |
+| expérience au carré | $-0{,}0032$ | 0,0010 | 1,00 | $-0{,}0019$ |
+| autre revenu, milliers de dollars | $-0{,}021$ | 0,008 | 0,98 | $-0{,}012$ |
+
+: Activité de 753 femmes mariées {tbl-colwidths="[36,16,16,18,14]"}
+
+**Lire un signe** est facile : un jeune enfant réduit la probabilité, les études l'augmentent.
+
+**Lire une taille** est plus difficile. Un jeune enfant divise la cote par $1/0{,}24 = 4{,}2$. Pour une femme qui avait 90 % de chances de travailler, cela donne 68 %. Pour une femme à 50 %, cela donne 19 %. Pour une femme à 10 %, il reste 3 %. Un seul coefficient, trois histoires.
+
+**En moyenne sur les 753 femmes**, l'effet est de $-25{,}8$ points avec le logit, et de $-26{,}1$ points avec le probit. La droite donnait $-26{,}2$ points. Le chapitre 3 explique ce calcul.
+
+**Logit ou probit ?** Les coefficients du logit sont environ 1,7 fois plus grands. Mais les probabilités ne diffèrent jamais de plus de 2,4 points. Le choix entre les deux n'a presque aucune importance ici. Et toutes les probabilités sont possibles : de 0,9 % à 97 %.
+
+Ensemble, les sept variables sont utiles : $LR = 2 \times (514{,}9 - 401{,}8) = 226$, pour un seuil de 14,1 à sept degrés de liberté.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Le crédit : une courbe, mais pas un miracle
+
+Expliquons le refus par les charges. La courbe donne 50 % de refus quand les charges atteignent 68 % du revenu. Le client dont les dettes dépassent trois fois le revenu a maintenant une probabilité de presque 100 %, et non de 173 %.
+
+| Charges, en part du revenu | Refus observés | Droite | Logit |
+|:-----|--:|--:|--:|
+| moins de 20 % | **11 %** | 1 % | **4 %** |
+| 20 à 30 % | 7 % | 8 % | 8 % |
+| 30 à 40 % | 10 % | 13 % | 12 % |
+| 40 à 50 % | 27 % | 18 % | 18 % |
+| 50 % et plus | **55 %** | 35 % | **45 %** |
+
+: La droite et la courbe face aux données {tbl-colwidths="[37,22,19,22]"}
+
+**La courbe est meilleure aux deux bouts. Elle reste fausse au milieu.** Entre 40 et 50 %, elle annonce 18 % de refus, comme la droite, alors que la banque en refuse 27 %.
+
+On peut le tester avec (2.9). On ajoute quatre indicatrices de tranche à la courbe : $LR = 41$, pour un seuil de 9,5. **Les données refusent la courbe simple.** Une courbe en S impose une montée douce. Or la banque semble suivre une règle : peu de questions avant 40 %, beaucoup après.
+
+La leçon est générale. **Un logit garantit des probabilités possibles. Il ne garantit pas des probabilités justes.** Il faut encore choisir les bonnes variables et la bonne forme.
+
+![À gauche : refus observés, droite et logit. À droite : probabilité de travailler avec un jeune enfant de plus, selon la probabilité de départ.](../../commun/figures/logit){#fig-logit fig-alt="À gauche, cinq points montrent la part de refus. La droite et la courbe logit passent près des trois premiers points du milieu. La courbe monte plus vite à droite, mais reste sous les deux derniers points. À droite, une courbe sous la diagonale : elle passe par 90 et 68 pour cent, 50 et 19 pour cent, 10 et 3 pour cent. L'écart avec la diagonale est le plus grand au milieu." width=100%}
+
+### Un calcul sans solution
+
+Dans nos données, trois femmes ont trois jeunes enfants. Aucune ne travaille. Ajoutons une indicatrice pour ces trois femmes. R affiche un coefficient de $-15$, avec un écart-type de **507**. Ce n'est pas un résultat. Le calcul est parti vers l'infini, puis s'est arrêté en chemin.
+
+**Un très grand coefficient avec un écart-type énorme est le signe d'une séparation.** On regroupe alors les catégories, ici « deux jeunes enfants ou plus ». Une autre voie est la méthode de @firth1993, qui donne toujours un nombre fini.
+
+### Combien de personnes faut-il ?
+
+On simule des réponses dont la vraie courbe est un logit.
+
+| Échantillon | Vraie pente | Pente moyenne | Pente médiane | Sans solution |
+|:-----|--:|--:|--:|--:|
+| 50 personnes | 1 | 1,06 | 0,99 | 0 % |
+| 30 personnes, effet très fort | 3 | **4,32** | 3,47 | **2,6 %** |
+| 500 personnes | 1 | 1,01 | 1,01 | 0 % |
+| 500 personnes, oui rare, $x$ asymétrique | 1 | 1,02 | 1,01 | 0 % |
+
+: 500 échantillons par ligne {tbl-colwidths="[38,14,17,17,14]"}
+
+1. **Le maximum de vraisemblance exagère dans les petits échantillons.** Avec trente personnes et un effet fort, la pente moyenne est 44 % trop grande.
+2. **Avec 500 personnes, l'erreur disparaît presque.**
+3. **La dernière ligne reprend le pire cas du chapitre 1.** La droite trouvait un effet moyen de 0,081 au lieu de 0,039. Le logit trouve 0,039. Quand la courbe est la bonne, elle répare l'erreur.
+
+### Que faire en pratique ?
+
+1. **Estimer la droite et le logit.** Si les effets moyens sont proches, le dire et garder le plus simple.
+2. **Choisir logit ou probit sans hésiter longtemps.** Le logit est plus courant, et ses coefficients ont un sens : des rapports de cotes.
+3. **Ne jamais comparer les coefficients d'un logit et d'un probit.** Comparer les probabilités.
+4. **Ne pas écrire « quatre fois moins de chances ».** Écrire « la cote est divisée par quatre », ou mieux : donner deux probabilités.
+5. **Vérifier par tranche**, comme au chapitre 1.
+
+## Les limites {#sec-02-limites}
+
+1. **Une courbe ne rend pas un lien causal.** Les problèmes du chapitre 1 restent entiers.
+2. **Une dispersion différente selon les groupes fausse les coefficients.** Comparer le logit des hommes et celui des femmes est donc délicat : les coefficients mélangent l'effet et l'unité cachée.
+3. **Ajouter une variable change les autres coefficients, même si elle ne leur est pas liée.** Cela n'arrive pas avec une droite. L'unité de $y^*$ change quand on explique une plus grande part du hasard.
+4. **Les écarts-types supposent la bonne courbe.** Si la forme est fausse, des écarts-types robustes décrivent la précision d'un mauvais modèle.
+5. **Les données sont anciennes et américaines.** Elles servent à apprendre.
+
+## Exercices {#sec-02-exercices}
+
+::: {#exr-cotes}
+## Application : cotes et probabilités
+
+Dans une étude, une formation multiplie par 2 la cote de trouver un emploi. Calculer la nouvelle probabilité pour trois jeunes dont la probabilité de départ est 20 %, 50 % et 80 %. Peut-on écrire « deux fois plus de chances » ?
+:::
+
+::: {#exr-tableau}
+## Application : un logit sans ordinateur
+
+Avec un stage, 35 diplômés sur 50 ont un emploi. Sans stage, 25 sur 50. Calculer $\hat\beta_0$, $\hat\beta_1$, le rapport de cotes, l'écart-type et $z$. Comparer avec la droite, qui donnait $t = 2{,}06$.
+:::
+
+::: {#exr-prevoir}
+## Application : prévoir
+
+Un logit sur le crédit donne $\hat p = \Lambda(-4{,}03 + 5{,}88\,x)$, où $x$ est la part des charges. Calculer la probabilité de refus pour $x = 0{,}3$ et $x = 0{,}5$. Où la courbe est-elle la plus raide ? Quelle est cette pente ?
+:::
+
+::: {#exr-pente-max}
+## Avancé : diviser par quatre
+
+Montrer que, dans un logit, l'effet d'une petite hausse de $x_j$ sur la probabilité vaut $p(1 - p)\beta_j$, et qu'il ne dépasse jamais $\beta_j/4$ en valeur absolue. Appliquer à l'enfant de moins de six ans. Que vaut cette borne pour un probit ?
+:::
+
+::: {#exr-omise}
+## Avancé : une variable oubliée qui n'est liée à rien
+
+Soit $y^* = \beta x + \gamma w + \varepsilon$, où $w$ est normale, de variance 1, indépendante de $x$, et $\varepsilon$ normale de variance 1. On oublie $w$ et l'on estime un probit de $y$ sur $x$. Vers quelle valeur va le coefficient de $x$ ? Application : $\beta = 1$ et $\gamma = 1$.
+:::
+
+## Corrigés {#sec-02-corriges}
+
+**@Exr-cotes.** 20 % : la cote passe de 0,25 à 0,50, et la probabilité à $0{,}5/1{,}5 = 33$ %. 50 % : de 1 à 2, donc 67 %. 80 % : de 4 à 8, donc 89 %. Les hausses sont de 13, 17 et 9 points. **Aucune de ces probabilités n'est doublée.** On écrit : « la cote double ».
+
+**@Exr-tableau.** Les cotes sont $35/15 = 2{,}333$ et $25/25 = 1$. Donc $\hat\beta_0 = \ln 1 = 0$, $\hat\beta_1 = \ln 2{,}333 = 0{,}847$, et le rapport de cotes est 2,33. L'écart-type est $\sqrt{\frac1{35} + \frac1{15} + \frac1{25} + \frac1{25}} = \sqrt{0{,}1752} = 0{,}419$. Donc $z = 2{,}02$ : presque le même résultat qu'avec la droite.
+
+**@Exr-prevoir.** Pour $x = 0{,}3$ : $-4{,}03 + 1{,}764 = -2{,}266$, et $\Lambda = 1/(1 + e^{2{,}266}) = 9{,}4$ %. Pour $x = 0{,}5$ : $-1{,}09$, et $\Lambda = 25$ %. La courbe est la plus raide quand $p = 0{,}5$, donc en $x = 4{,}03/5{,}88 = 0{,}69$. La pente y est $5{,}88/4 = 1{,}47$ : un point de charges en plus donne environ 1,5 point de refus en plus.
+
+**@Exr-pente-max.** La dérivée de $\Lambda(x'\beta)$ est $\Lambda(1 - \Lambda)\beta_j = p(1 - p)\beta_j$. Le produit $p(1 - p)$ est maximal en $p = \frac12$, où il vaut $\frac14$. Pour l'enfant : $1{,}443/4 = 0{,}36$. L'effet ne peut pas dépasser environ 36 points ; la moyenne est 26. Pour un probit, $\varphi(z) \leq \varphi(0) = 0{,}399$, donc la borne est $0{,}4\,\beta_j$ : ici $0{,}4 \times 0{,}868 = 0{,}35$.
+
+**@Exr-omise.** Sans $w$, le hasard est $\gamma w + \varepsilon$, de variance $1 + \gamma^2$. Donc $P(y = 1 \mid x) = \Phi\Big(\frac{\beta x}{\sqrt{1 + \gamma^2}}\Big)$. Le coefficient va vers $\beta/\sqrt{1 + \gamma^2}$, c'est-à-dire $1/\sqrt2 = 0{,}71$ ici. Il est plus petit que 1, **alors que $w$ n'est pas liée à $x$**. Pourtant, cette courbe est la bonne probabilité quand on ne connaît que $x$. Le coefficient a changé d'unité, et non de sens.
+
+## Synthèse {#sec-02-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Courbe en S | $P = F(x'\beta)$ | toujours entre 0 et 1 |
+| Logit | $\ln\frac{p}{1 - p} = x'\beta$ | $e^\beta$ multiplie la **cote** |
+| Probit | $\Phi(x'\beta)$ | mêmes probabilités, autres coefficients |
+| Estimation | $\sum(y_i - p_i)x_i = 0$ | un seul sommet, ou aucun |
+| Test | $LR = 2(\ell_1 - \ell_0)$ | comparer deux modèles emboîtés |
+| Danger | coefficient et écart-type énormes | séparation : regrouper |
+
+: Ce qu'il faut retenir {tbl-colwidths="[22,36,42]"}
+
+Les coefficients d'un logit sont difficiles à lire. Un lecteur veut des points de probabilité. Il veut aussi savoir si le modèle prévoit bien. C'est le sujet du chapitre suivant, **« Effets marginaux et qualité de l'ajustement »**.

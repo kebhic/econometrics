@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.42.0, 25 décembre 2026
+
+- G-BIN, chapitre 2, « Logit et probit » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Envie cachée, rapport de cotes, maximum de vraisemblance écrit sans package, test de la forme de la courbe, séparation.
+- Figures interactives « Trouver le sommet » et « Une cote n'est pas une probabilité ».
+- Site : « Examiner une réponse par oui ou non » calcule aussi la courbe logit, la compare à la droite par tranche, et propose un second programme R.
+
 ## 0.41.0, 25 décembre 2026
 
 - **Ouverture du volume G-BIN, « Choix discrets et comptages ».**

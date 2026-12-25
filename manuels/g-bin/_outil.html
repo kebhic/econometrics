@@ -1,5 +1,5 @@
 <!-- titre : Examiner une réponse par oui ou non -->
-<p>Collez un tableau : une ligne par personne, avec la réponse puis une variable. L'examen trace la droite du chapitre 1 et vous dit si elle ressemble à vos données. Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<p>Collez un tableau : une ligne par personne, avec la réponse puis une variable. L'examen calcule la droite du chapitre 1 et la courbe du chapitre 2, puis vous dit si elles ressemblent à vos données. Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
 <form class="examen" data-binaire-examen>
 <label for="ex-binaire">Votre tableau, deux colonnes : réponse, x</label>
 <textarea id="ex-binaire" rows="7" spellcheck="false" autocomplete="off" aria-describedby="ex-binaire-aide"></textarea>
@@ -8,7 +8,7 @@
 <div class="resultat" role="status" aria-live="polite"></div>
 <div class="actions apres" hidden><button type="button" class="bouton second" data-copier>Copier ces résultats</button><span class="note-copie" role="status"></span></div>
 </form>
-<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez le carnet du chapitre 1.</p></noscript>
+<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 et 2.</p></noscript>
 <details class="code-r"><summary>Refaire ce calcul en R</summary>
 <p>Avec R de base, sans autre package. Le fichier a deux colonnes, séparées par des points-virgules, avec une première ligne pour les noms et la virgule pour les décimales. La réponse est codée 1 ou 0.</p>
 <pre tabindex="0" aria-label="Programme R"><code>d &lt;- read.csv2("reponses.csv")
@@ -26,6 +26,17 @@ c(sous_zero = sum(p &lt; 0), sur_un = sum(p &gt; 1))
 tranche &lt;- cut(d$x, unique(quantile(d$x, 0:5 / 5)), include.lowest = TRUE, right = FALSE)
 cbind(lignes = table(tranche), observes = tapply(d$y, tranche, mean), prevus = tapply(p, tranche, mean))</code></pre>
 <p>Avec moins de six valeurs différentes, remplacez la ligne <code>tranche</code> par <code>tranche &lt;- factor(d$x)</code>.</p>
+</details>
+<details class="code-r"><summary>La courbe logit en R</summary>
+<p>Ce programme continue le premier : il utilise <code>d</code> et <code>tranche</code> (chapitre 2).</p>
+<pre tabindex="0" aria-label="Programme R du logit"><code>l &lt;- glm(y ~ x, family = binomial, data = d)
+summary(l)$coefficients
+exp(coef(l)[["x"]])                      # rapport de cotes
+
+q &lt;- fitted(l)
+100 * mean(q * (1 - q)) * coef(l)[["x"]]  # effet moyen, en points
+tapply(q, tranche, mean)                 # part prévue par tranche</code></pre>
+<p>Pour un probit, écrivez <code>family = binomial("probit")</code>. L'effet moyen devient <code>100 * mean(dnorm(predict(l))) * coef(l)[["x"]]</code>.</p>
 </details>
 <p class="note">C'est un premier examen, avec une seule variable x. Cette pente n'est pas un effet causal par elle-même.</p>
 <script src="../../commun/web/js/examen-binaire.js"></script>
