@@ -1,0 +1,379 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- partager une variance entre plusieurs niveaux emboîtés ;
+- estimer une pente par groupe, et mesurer si ces pentes diffèrent vraiment ;
+- rapprocher une estimation fragile de la moyenne des autres ;
+- distinguer la précision de la moyenne et la diversité des groupes ;
+- vérifier une pente par groupe sur des années qu'elle n'a pas vues.
+:::
+
+## Le problème économique {#sec-07-probleme}
+
+Quand le capital par travailleur augmente de 1 %, de combien augmente la production ? Au chapitre 3, nous avons donné **un seul nombre** pour tous les pays. Faisons maintenant une régression par pays, avec 29 variations annuelles.
+
+- République centrafricaine : **3,60 %**.
+- Algérie : 0,97 %.
+- Chine : 0,42 %.
+- Russie : **$-1{,}42$ %**. Plus de capital, et moins de production ?
+
+Faut-il croire ces nombres ? Deux réponses simples existent, et les deux gênent. **Tout croire** : chaque pays a sa pente, même absurde. **Ne rien croire** : tous les pays ont la même pente, ce que personne ne pense vraiment.
+
+Un modèle multiniveau (*multilevel model*) donne une troisième réponse : on croit un pays **selon la précision de ses données**.
+
+## Le modèle {#sec-07-modele}
+
+### Des niveaux emboîtés
+
+Une observation appartient à un pays, et ce pays à un continent. On écrit
+
+$$
+y_{cit} = \mu + \gamma_c + \alpha_i + u_{it} ,
+\tag{7.1}
+$$
+
+où $\gamma_c$ est commun au continent $c$, $\alpha_i$ propre au pays $i$, et $u_{it}$ propre à l'année. Leurs variances sont $\sigma_\gamma^2$, $\sigma_\alpha^2$ et $\sigma_u^2$. La part de chaque niveau est, par exemple pour le continent,
+
+$$
+\frac{\sigma_\gamma^2}{\sigma_\gamma^2 + \sigma_\alpha^2 + \sigma_u^2} .
+\tag{7.2}
+$$
+
+C'est aussi la corrélation entre deux observations de deux pays du **même continent**. Le chapitre 4 avait deux niveaux ; en voici trois. On écrit de la même façon des élèves dans des écoles dans des wilayas.
+
+### Des pentes différentes
+
+Dans chaque pays, une régression sur ses $T$ années donne une pente et sa variance :
+
+$$
+\hat\beta_i = \frac{\sum_t(x_{it} - \bar x_{i\cdot})\,y_{it}}{S_i} , \qquad v_i = \frac{\hat\sigma_i^2}{S_i} , \qquad S_i = \sum_t(x_{it} - \bar x_{i\cdot})^2 .
+\tag{7.3}
+$$
+
+La **vraie** pente du pays n'est pas la même partout :
+
+$$
+\beta_i = \beta + b_i , \qquad \operatorname{E}(b_i) = 0 , \qquad \operatorname{Var}(b_i) = \tau^2 .
+\tag{7.4}
+$$
+
+Le nombre $\tau$ mesure la **diversité** des pays. Si $\tau = 0$, tous ont la même pente.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $\gamma_c,\ \alpha_i$ | effet du continent ; effet du pays |
+| $\beta,\ \beta_i$ | pente moyenne ; vraie pente du pays $i$ |
+| $\hat\beta_i,\ v_i$ | pente estimée avec le seul pays $i$ ; sa variance |
+| $\tau$ | écart-type des vraies pentes |
+| $p_i$ | confiance accordée au pays $i$, entre 0 et 1 |
+| $\tilde\beta_i$ | pente rapprochée de la moyenne |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-07-hypotheses}
+
+| Hypothèse | En mots simples | Si elle est fausse |
+|:-----|:------|:------|
+| les groupes se ressemblent | rien ne dit d'avance qu'un pays est à part | on rapproche un pays d'une moyenne qui ne le concerne pas |
+| les effets ne sont pas liés à $x$ | l'hypothèse du chapitre 4 | la pente moyenne est biaisée |
+| les pentes durent | la pente de 1995 vaut encore en 2015 | la pente d'un pays prévoit mal son avenir |
+| beaucoup de groupes | on estime $\tau$ avec les groupes | $\tau$ est très mal connu |
+
+: Ce que suppose un modèle multiniveau {tbl-colwidths="[27,36,37]"}
+
+La deuxième ligne ne disparaît pas avec les niveaux. Ici, chaque pays a sa propre constante dans (7.3) : les effets de pays sont donc retirés, comme au chapitre 3.
+
+## La méthode {#sec-07-methode}
+
+### Les pentes diffèrent-elles vraiment ?
+
+Les pentes estimées sont toujours différentes, même si les vraies sont égales : le hasard suffit.
+
+::: {#prp-swamy}
+## La dispersion que l'on voit est trop grande
+
+Si l'erreur d'estimation $e_i = \hat\beta_i - \beta_i$ est indépendante de $\beta_i$,
+
+$$
+\operatorname{Var}(\hat\beta_i) = \tau^2 + v_i , \quad \text{d'où l'estimation} \quad \hat\tau^2 = \text{variance des } \hat\beta_i - \text{moyenne des } v_i .
+\tag{7.5}
+$$
+:::
+
+::: {.proof}
+$\hat\beta_i = \beta + b_i + e_i$. Les deux derniers termes sont indépendants, donc leurs variances s'ajoutent. La variance observée entre pays vise la moyenne de $\tau^2 + v_i$ ; on retire la moyenne des $v_i$.
+:::
+
+C'est l'idée de @swamy1970. Si le résultat est négatif, on prend zéro. Cette formule est simple, mais un seul pays très imprécis peut la dominer. En pratique, on préfère la **vraisemblance restreinte** (*restricted maximum likelihood*, REML) de @patterson1971, qui donne moins de poids aux pays imprécis. C'est ce que font les logiciels.
+
+### Rapprocher de la moyenne
+
+::: {#prp-rapprocher}
+## La meilleure confiance
+
+Parmi les mélanges $p\,\hat\beta_i + (1 - p)\,\beta$, celui qui a la plus petite erreur quadratique moyenne est
+
+$$
+\tilde\beta_i = p_i\,\hat\beta_i + (1 - p_i)\,\beta , \qquad p_i = \frac{\tau^2}{\tau^2 + v_i} .
+\tag{7.6}
+$$
+:::
+
+::: {.proof}
+L'erreur du mélange est $p\,(\hat\beta_i - \beta_i) + (1 - p)(\beta - \beta_i) = p\,e_i - (1 - p)\,b_i$. Son carré vaut en moyenne $p^2v_i + (1 - p)^2\tau^2$. La dérivée est nulle si $p\,v_i = (1 - p)\,\tau^2$, ce qui donne $p_i$.
+:::
+
+Données précises ($v_i$ petit) : on croit le pays. Données fragiles ($v_i$ grand) : on se rapproche des autres. Le terme anglais est *shrinkage*. @efron1975 en ont donné des exemples célèbres, et @laird1982 l'ont étendu aux données suivies dans le temps.
+
+On ne connaît pas $\beta$. On l'estime par une moyenne qui donne plus de poids aux pays précis :
+
+$$
+\hat\beta = \frac{\sum_iw_i\hat\beta_i}{\sum_iw_i} , \qquad w_i = \frac{1}{\hat\tau^2 + v_i} , \qquad \text{écart-type} = \Big(\sum_iw_i\Big)^{-1/2} .
+\tag{7.7}
+$$
+
+### Expliquer les différences
+
+La pente peut dépendre d'une caractéristique $z_i$ du groupe, par exemple l'éducation :
+
+$$
+\beta_i = \beta + \delta\,(z_i - \bar z) + b_i .
+\tag{7.8}
+$$
+
+On régresse les $\hat\beta_i$ sur $z_i$, avec les poids $w_i$. **Le nombre d'observations est alors celui des groupes**, et non celui des lignes.
+
+### Deux incertitudes à ne pas confondre
+
+L'écart-type (7.7) dit si l'on connaît bien la **moyenne**. Pour un **nouveau pays**, il faut ajouter la diversité. Si les pentes suivent une loi normale et si $\beta$ est bien connue, la vraie pente d'un nouveau pays est, 95 fois sur 100, dans l'intervalle
+
+$$
+\hat\beta \pm 1{,}96\,\hat\tau .
+\tag{7.9}
+$$
+
+Ajouter des pays réduit le premier nombre. **Rien ne réduit le second** : la diversité n'est pas une erreur.
+
+## Le calcul à la main {#sec-07-main}
+
+Quatre pays, leurs pentes et leurs variances.
+
+| Pays | Pente $\hat\beta_i$ | Variance $v_i$ | Confiance $p_i$ | Pente rapprochée |
+|:--|--:|--:|--:|--:|
+| A | 0,2 | 0,04 | 0,75 | 0,26 |
+| B | 0,2 | 0,04 | 0,75 | 0,26 |
+| C | 0,5 | 0,04 | 0,75 | 0,49 |
+| D | **1,1** | **0,12** | **0,50** | **0,77** |
+
+: Un pays fragile et trois pays précis {tbl-colwidths="[14,21,21,21,23]"}
+
+**Étape 1. La dispersion.** La moyenne est 0,5. Les écarts sont $-0{,}3$, $-0{,}3$, 0 et 0,6. La variance est $(0{,}09 + 0{,}09 + 0 + 0{,}36)/3 = 0{,}18$.
+
+**Étape 2. La part du hasard.** La moyenne des $v_i$ est $0{,}24/4 = 0{,}06$. Donc $\hat\tau^2 = 0{,}18 - 0{,}06 = 0{,}12$.
+
+**Étape 3. La confiance.** Pour A, B et C : $0{,}12/0{,}16 = 0{,}75$. Pour D : $0{,}12/0{,}24 = 0{,}50$.
+
+**Étape 4. La moyenne.** Les poids sont $1/0{,}16$ et $1/0{,}24$, c'est-à-dire 3 pour A, B, C et 2 pour D. Donc $\hat\beta = \frac{3 \times 0{,}2 + 3 \times 0{,}2 + 3 \times 0{,}5 + 2 \times 1{,}1}{11} = \frac{4{,}9}{11} = 0{,}445$.
+
+**Étape 5. Le rapprochement.** Pour D : $0{,}5 \times 1{,}1 + 0{,}5 \times 0{,}445 = 0{,}77$. Pour A : $0{,}75 \times 0{,}2 + 0{,}25 \times 0{,}445 = 0{,}26$.
+
+D reste en tête, mais son avance est moins grande. C'était la pente la plus haute **et** la plus fragile : ce n'est pas un hasard. Les valeurs extrêmes viennent souvent des données les plus pauvres.
+
+## La vérification dans trois langages {#sec-07-codes}
+
+Le programme refait ce calcul. Il partage la variance entre continents, pays et années, estime 143 pentes, les rapproche, puis les juge sur des années nouvelles.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="multiniveaux.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="multiniveaux.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="multiniveaux.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-07-interpretation}
+
+### Le continent compte autant que le pays
+
+| Variable, en logarithme | Entre continents | Entre pays d'un continent | Dans le temps |
+|:-----|--:|--:|--:|
+| production par travailleur | **48 %** | **49 %** | 4 % |
+| capital par travailleur | 51 % | 46 % | 3 % |
+| éducation | **59 %** | 34 % | 7 % |
+| croissance de la production | 0 % | 4 % | **96 %** |
+
+: Où se trouve la variance ? 143 pays, cinq continents {tbl-colwidths="[34,20,25,21]"}
+
+Pour le **niveau** de production, savoir le continent apprend autant que savoir le pays dans ce continent. Pour la **croissance** d'une année, ni l'un ni l'autre n'apprend presque rien.
+
+Prudence avec la première colonne : elle repose sur **cinq continents** seulement. C'est très peu pour estimer une variance.
+
+### 143 pentes
+
+On travaille avec les variations annuelles, car les erreurs en niveau durent trop longtemps (chapitre 6). On retire aussi la moyenne mondiale de chaque année.
+
+| Mesure | Résultat |
+|:-------|--:|
+| pente moyenne $\hat\beta$ | **0,54** |
+| son écart-type | 0,035 |
+| diversité des vraies pentes $\hat\tau$ | **0,34** |
+| intervalle pour un nouveau pays | **$-0{,}12$ à 1,19** |
+| dispersion des pentes, avant puis après | 0,56 puis 0,27 |
+| pentes négatives, avant puis après | 21 puis 2 |
+
+: Production et capital par travailleur, une pente par pays {tbl-colwidths="[65,35]"}
+
+**La moyenne est connue avec précision, mais elle décrit mal chaque pays.** Dire « 0,54, à 0,07 près » est juste pour la moyenne. C'est faux pour un pays pris au hasard.
+
+La pente à effets fixes du chapitre 3 est 0,55 : presque la même. C'est aussi une moyenne des pentes, avec d'autres poids (exercice 5).
+
+| Pays | Pente seule | Écart-type | Confiance | Pente rapprochée |
+|:-----|--:|--:|--:|--:|
+| Algérie | 0,97 | 0,09 | 94 % | 0,94 |
+| Chine | 0,42 | 0,30 | 56 % | 0,47 |
+| Maroc | 1,17 | 0,51 | 30 % | 0,73 |
+| Russie | $-1{,}42$ | 0,45 | 35 % | $-0{,}15$ |
+| République centrafricaine | 3,60 | 1,36 | **6 %** | **0,71** |
+
+: Cinq pays, avant et après {tbl-colwidths="[34,16,16,16,18]"}
+
+La valeur absurde de 3,60 devient 0,71 : le pays n'apporte presque pas d'information. L'Algérie bouge à peine, car son écart-type est petit.
+
+![À gauche : chaque trait est un pays, de sa pente seule à sa pente rapprochée. À droite : l'erreur de prévision de 2006 à 2019, avec des pentes estimées de 1991 à 2005.](../../commun/figures/multiniveaux){#fig-multiniveaux fig-alt="À gauche, 143 traits partent de valeurs dispersées entre moins 1,4 et 3,6 et arrivent presque tous entre 0 et 1,3. L'Algérie, la Russie et la République centrafricaine sont mises en valeur. À droite, quatre points : pente de chaque pays 4,01, aucune pente 3,73, pente rapprochée 3,46, pente commune 3,44." width=100%}
+
+### L'Algérie : une pente précise, mais trompeuse
+
+Une confiance de 94 % ne veut pas dire que la pente est **juste**. Regardons d'où vient la variation. La production et le capital sont tous deux **divisés par l'emploi**. Si l'emploi bondit une année dans les données, les deux rapports baissent ensemble. On trouve alors une pente proche de 1, sans aucun rôle du capital.
+
+En Algérie, les variations de l'emploi représentent **87 %** de la variance du capital par travailleur. Pour le pays médian, c'est 68 %. Séparons l'emploi : on explique la production totale par le capital total **et** par l'emploi. **La pente algérienne du capital passe de 0,97 à 0,19, et son écart-type de 0,09 à 0,33** : elle n'est plus distinguable de zéro, ni de la moyenne. La précision venait de l'emploi, pas du capital.
+
+Pour tous les pays réunis, la même séparation donne 0,56. La moyenne résiste donc ; c'est la pente de l'Algérie qui ne résiste pas.
+
+Le modèle multiniveau corrige le hasard. **Il ne corrige pas une erreur de mesure**, ni un mauvais modèle. Un petit écart-type peut donner une grande confiance à un mauvais nombre.
+
+### La pente d'un pays prévoit-elle son avenir ?
+
+Estimons les pentes de 1991 à 2005, puis jugeons-les sur 2006 à 2019, des années qu'elles n'ont pas vues.
+
+| Pente utilisée | Erreur de prévision (points de croissance) |
+|:------|--:|
+| celle de chaque pays | **4,01** |
+| aucune (zéro partout) | 3,73 |
+| rapprochée | 3,46 |
+| la même pour tous | **3,44** |
+
+: Quatre pentes jugées sur des années nouvelles {tbl-colwidths="[55,45]"}
+
+1. **Les pentes par pays sont pires que rien.** Mieux vaut ignorer le capital que croire quinze observations. Avec vingt années au lieu de quinze, elles font à peine mieux que rien : 3,27 contre 3,39.
+2. **Le rapprochement évite cet accident.** L'erreur baisse de 4,01 à 3,46.
+3. **Mais il ne bat pas la pente commune.** Avec vingt années non plus (3,09 contre 3,08). La corrélation entre les pentes des deux périodes n'est que 0,23. La « diversité » mesurée est en partie passagère : un pays n'a pas une pente à lui, valable pour toujours.
+
+C'est la troisième hypothèse qui échoue. Le modèle ne pouvait pas nous le dire : **il fallait garder des années de côté.**
+
+### L'éducation explique-t-elle les différences ?
+
+L'équation (7.8), avec l'éducation moyenne du pays en logarithme, donne $\hat\delta = -0{,}26$, avec un écart-type de 0,12, donc $t = -2{,}2$. La production suit moins le capital dans les pays plus éduqués. Mais $\hat\tau$ passe seulement de 0,335 à 0,333 : **l'effet est significatif, et il n'explique presque rien.** De plus, les pays éduqués sont différents de bien d'autres façons : revenu, institutions, qualité des données. On ne peut donc pas conclure à un effet de l'éducation.
+
+### Quand le modèle est vrai
+
+On simule 500 panels où les hypothèses sont exactes : la pente moyenne est 0,5.
+
+| Situation | Pente seule | Pente commune | Pente rapprochée |
+|:------|--:|--:|--:|
+| 50 groupes, 8 dates, $\tau = 0{,}3$ | 0,45 | 0,30 | **0,27** |
+| 50 groupes, 29 dates, $\tau = 0{,}3$ | 0,20 | 0,30 | **0,17** |
+| 50 groupes, 8 dates, $\tau = 0$ | 0,45 | **0,06** | 0,14 |
+| 5 groupes, 8 dates, $\tau = 0{,}3$ | 0,44 | 0,33 | 0,33 |
+
+: Erreur moyenne sur la pente d'un groupe {tbl-colwidths="[40,20,20,20]"}
+
+Avec 50 groupes différents, la pente rapprochée est la meilleure. **Avec 5 groupes, elle n'apporte rien** : dans 34 % des cas, la diversité estimée est même exactement nulle, alors que la vraie est 0,3.
+
+### Que faire en pratique ?
+
+1. **Dessiner les niveaux** : qui est dans quoi ? Compter les groupes à chaque niveau.
+2. **Donner deux nombres** : la moyenne avec son écart-type, et la diversité $\hat\tau$.
+3. **Ne jamais classer des groupes sur leurs pentes seules.** Les premiers et les derniers sont souvent les plus fragiles.
+4. **Garder des années de côté**, et comparer à la pente commune.
+5. **Peu de groupes** (moins d'une quinzaine) : mettre une indicatrice par groupe, plutôt qu'une variance.
+
+## Les limites {#sec-07-limites}
+
+1. **Peu de groupes au dernier niveau.** @stegmueller2013 annonçait de graves erreurs avec moins de vingt pays. @elff2021 ont montré que la vraisemblance restreinte et une loi de Student avec peu de degrés de liberté en corrigent l'essentiel. Mais aucune méthode ne rend précise une variance estimée sur cinq continents.
+2. **Nous traitons les $v_i$ comme connus.** Avec huit dates, ils sont mal estimés, et la méthode invente un peu de diversité : 0,14 au lieu de 0,06 dans la troisième simulation.
+3. **Les logiciels font d'autres choix.** Le package `lme4` de R [@bates2015] donne la même variance d'erreur à tous les groupes. Avec ce choix, $\hat\tau$ devient 0,36, et la pente algérienne 0,84 au lieu de 0,94.
+4. **La loi normale est une hypothèse.** Quelques pays très différents gonflent $\hat\tau$ : la formule simple (7.5) donne 0,42 au lieu de 0,34.
+5. **Rapprocher n'est pas toujours juste.** Pour décider d'une aide à une wilaya, la rapprocher de la moyenne peut cacher sa vraie difficulté. Il faut le dire.
+
+## Exercices {#sec-07-exercices}
+
+::: {#exr-rapprocher}
+## Application : rapprocher une wilaya
+
+Dans une étude sur 48 wilayas, la pente moyenne est 0,5 et $\hat\tau = 0{,}3$. Une wilaya a une pente de 1,2, avec un écart-type de 0,4. Calculer la confiance $p$, puis la pente rapprochée. Et si l'écart-type était 0,1 ?
+:::
+
+::: {#exr-ecoles}
+## Application : élèves, écoles, wilayas
+
+Les notes d'élèves ont trois variances : 4 entre wilayas, 16 entre écoles d'une même wilaya, 80 entre élèves d'une même école. Calculer la part de chaque niveau. Quelle est la corrélation entre deux élèves de la même école ? De deux écoles d'une même wilaya ? Combien d'élèves « utiles » dans une école de 25, pour estimer une moyenne ?
+:::
+
+::: {#exr-nouveau-groupe}
+## Application : deux incertitudes
+
+Une étude sur 60 pays donne une pente moyenne de 0,40, un écart-type de 0,05 et $\hat\tau = 0{,}25$. Donner l'intervalle à 95 % de la moyenne, puis celui d'un nouveau pays. Un ministre lit : « l'effet est positif partout ». A-t-il raison ?
+:::
+
+::: {#exr-toujours-mieux}
+## Avancé : toujours mieux que les deux autres
+
+Montrer que l'erreur quadratique moyenne de $\tilde\beta_i$ est $\frac{\tau^2v_i}{\tau^2 + v_i}$, et qu'elle est plus petite que celles de la pente seule et de la pente commune. Pourquoi la simulation avec $\tau = 0$ donne-t-elle pourtant l'avantage à la pente commune ?
+:::
+
+::: {#exr-poids-fixes}
+## Avancé : la moyenne cachée des effets fixes
+
+Montrer que la pente à effets fixes est $\frac{\sum_iS_i\hat\beta_i}{\sum_iS_i}$. Deux pays ont $S_1 = 1$, $\hat\beta_1 = 1$, et $S_2 = 9$, $\hat\beta_2 = 0$. Comparer à la moyenne simple. Quel pays les effets fixes écoutent-ils ?
+:::
+
+## Corrigés {#sec-07-corriges}
+
+**@Exr-rapprocher.** $p = \frac{0{,}09}{0{,}09 + 0{,}16} = 0{,}36$. La pente rapprochée est $0{,}36 \times 1{,}2 + 0{,}64 \times 0{,}5 = 0{,}75$. Avec un écart-type de 0,1 : $p = 0{,}09/0{,}10 = 0{,}90$, et la pente devient 1,13. Les mêmes 1,2 ne méritent pas la même confiance.
+
+**@Exr-ecoles.** Le total est 100 : 4 %, 16 % et 80 %. Deux élèves de la même école partagent l'école et la wilaya : 0,20. Deux écoles de la même wilaya : 0,04. Pour la moyenne, la règle du chapitre 1 donne $\frac{25}{1 + 24 \times 0{,}20} = 4{,}3$ élèves utiles. Visiter plus d'écoles vaut mieux qu'interroger plus d'élèves dans chaque école.
+
+**@Exr-nouveau-groupe.** Moyenne : $0{,}40 \pm 0{,}10$, soit de 0,30 à 0,50. Nouveau pays : $0{,}40 \pm 0{,}49$, soit de $-0{,}09$ à 0,89. Le ministre a tort : l'effet est positif **en moyenne**, sans aucun doute, mais il peut être nul ou négatif dans quelques pays. Si les pentes sont normales, environ 5 % des pays ont une pente négative ($0{,}40/0{,}25 = 1{,}6$).
+
+**@Exr-toujours-mieux.** On remplace $p$ par sa valeur dans $p^2v_i + (1 - p)^2\tau^2$ : $\frac{\tau^4v_i + v_i^2\tau^2}{(\tau^2 + v_i)^2} = \frac{\tau^2v_i}{\tau^2 + v_i}$. La pente seule a pour erreur $v_i$, multipliée ici par $\frac{\tau^2}{\tau^2 + v_i} < 1$. La pente commune a pour erreur $\tau^2$, multipliée ici par $\frac{v_i}{\tau^2 + v_i} < 1$. Mais ce calcul suppose $\tau$ connu. Dans la simulation, on l'estime. Si la vraie valeur est zéro, l'estimation est souvent positive : on rapproche alors un peu trop peu.
+
+**@Exr-poids-fixes.** $\hat\beta_{\text{intra}} = \frac{\sum_i\sum_t\tilde x_{it}y_{it}}{\sum_iS_i}$, et $\sum_t\tilde x_{it}y_{it} = S_i\hat\beta_i$ d'après (7.3). Ici : $\frac{1 \times 1 + 9 \times 0}{10} = 0{,}1$, contre 0,5 pour la moyenne simple. Les effets fixes écoutent les pays où $x$ **change beaucoup**. Si ces pays ont une pente particulière, le résultat n'est pas la pente moyenne.
+
+## Synthèse {#sec-07-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Niveaux emboîtés | $\sigma_\gamma^2,\ \sigma_\alpha^2,\ \sigma_u^2$ | le continent compte autant que le pays |
+| Diversité | $\hat\tau^2 =$ variance $-$ hasard | ce n'est pas une erreur |
+| Confiance | $p_i = \tau^2/(\tau^2 + v_i)$ | données fragiles : on se rapproche |
+| Nouveau groupe | $\hat\beta \pm 1{,}96\,\hat\tau$ | bien plus large que pour la moyenne |
+| Vérification | années gardées de côté | les pentes seules : pires que rien |
+| Limite | nombre de groupes | cinq ne suffisent pas |
+
+: Ce qu'il faut retenir {tbl-colwidths="[25,36,39]"}
+
+**Ce chapitre termine le volume.** Un panel permet de comparer chacun à lui-même (chapitre 3), d'utiliser aussi les différences entre individus (chapitres 4 et 5), de mesurer honnêtement sa précision (chapitre 6), et de laisser les groupes être différents (chapitre 7). Une question reste ouverte : et si la production d'aujourd'hui dépend de celle d'hier ? Les effets fixes deviennent alors biaisés. C'est le sujet du volume E-DYN, **« Panels dynamiques »**, prévu plus tard.

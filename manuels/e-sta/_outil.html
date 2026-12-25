@@ -1,15 +1,15 @@
 <!-- titre : Examiner votre panel -->
-<p>Collez un tableau : une ligne par individu et par date. L'examen refait les calculs des chapitres 1 à 6, puis vous dit quoi lire. Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<p>Collez un tableau : une ligne par individu et par date. L'examen refait les calculs des sept chapitres, puis vous dit quoi lire. Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
 <form class="examen" data-panel-examen>
 <label for="ex-panel">Votre tableau, quatre colonnes : individu, date, y, x</label>
 <textarea id="ex-panel" rows="7" spellcheck="false" autocomplete="off" aria-describedby="ex-panel-aide"></textarea>
 <p class="note" id="ex-panel-aide">Copiez les colonnes d'un tableur, ou séparez-les par des points-virgules. Virgule ou point pour les décimales. La première ligne peut porter les noms. Au moins 5 individus et 2 dates.</p>
 <div class="reglages"><label for="ex-panel-log"><input type="checkbox" id="ex-panel-log"> Prendre le logarithme de y et de x</label></div>
-<div class="actions"><button type="submit" class="bouton">Examiner</button><button type="button" class="bouton second" data-exemple="travail,capital">Exemple : production et capital</button><button type="button" class="bouton second" data-exemple="revenu,population">Exemple : revenu et population</button><button type="button" class="bouton second" data-exemple="prix,revenu">Exemple : prix et revenu</button></div>
+<div class="actions"><button type="submit" class="bouton">Examiner</button><button type="button" class="bouton second" data-exemple="travail,capital">Exemple : production et capital</button><button type="button" class="bouton second" data-exemple="revenu,population">Exemple : revenu et population</button><button type="button" class="bouton second" data-exemple="prix,revenu">Exemple : prix et revenu</button><button type="button" class="bouton second" data-exemple="croissance">Exemple : croissance annuelle</button></div>
 <div class="resultat" role="status" aria-live="polite"></div>
 <div class="actions apres" hidden><button type="button" class="bouton second" data-copier>Copier ces résultats</button><span class="note-copie" role="status"></span></div>
 </form>
-<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 à 6.</p></noscript>
+<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des sept chapitres.</p></noscript>
 <details class="code-r"><summary>Refaire ce calcul en R</summary>
 <p>Avec R de base, sans autre package. Le fichier a quatre colonnes, séparées par des points-virgules, avec une première ligne pour les noms et la virgule pour les décimales.</p>
 <pre tabindex="0" aria-label="Programme R"><code>d &lt;- read.csv2("panel.csv")
@@ -48,6 +48,26 @@ par_date &lt;- T / (T - 1) * sum(tapply(x * e, d$date, sum)^2)
 deux &lt;- max(par_individu + par_date - sum((x * e)^2), par_individu, par_date)
 c(individu = sqrt(par_individu), date = sqrt(par_date), deux = sqrt(deux)) / sum(x^2)
 qt(0.975, min(N, T) - 1)             # seuil à 5 % pour t</code></pre>
+</details>
+<details class="code-r"><summary>Une pente par individu en R</summary>
+<p>Une régression par individu, puis des pentes rapprochées de la moyenne (chapitre 7). Il faut au moins quatre dates par individu, et de préférence des variations plutôt que des niveaux.</p>
+<pre tabindex="0" aria-label="Programme R des pentes par individu"><code>d &lt;- read.csv2("panel.csv")
+names(d) &lt;- c("individu", "date", "y", "x")
+d$y &lt;- d$y - ave(d$y, d$date)         # on retire la moyenne de chaque date
+d$x &lt;- d$x - ave(d$x, d$date)
+
+p &lt;- t(sapply(split(d, d$individu), function(z) coef(summary(lm(y ~ x, data = z)))["x", 1:2]))
+b &lt;- p[, 1]; v &lt;- p[, 2]^2             # pentes et variances
+
+# Diversité des pentes, par vraisemblance restreinte
+f &lt;- function(t) { w &lt;- 1 / (t + v); m &lt;- sum(w * b) / sum(w)
+  sum(log(t + v)) + log(sum(w)) + sum(w * (b - m)^2) }
+t &lt;- optimize(f, c(0, 10 * var(b)), tol = 1e-10)$minimum
+w &lt;- 1 / (t + v); m &lt;- sum(w * b) / sum(w)
+c(moyenne = m, ecart_type = sum(w)^-0.5, diversite = sqrt(t))
+
+confiance &lt;- t / (t + v)
+head(cbind(seule = b, confiance, rapprochee = confiance * b + (1 - confiance) * m), 10)</code></pre>
 </details>
 <p class="note">C'est un premier examen, avec une seule variable x. Aucune de ces pentes n'est un effet causal par elle-même.</p>
 <script src="../../commun/web/js/examen-panel.js"></script>

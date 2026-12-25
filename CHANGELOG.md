@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.40.0, 25 décembre 2026
+
+- E-STA, chapitre 7, « Modèles multiniveaux » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Trois niveaux, pentes par pays, estimation rapprochée, jugement sur des années nouvelles, rôle de l'emploi dans la pente algérienne. **Le volume E-STA est complet en première version.**
+- Figures interactives « Rapprocher les pentes de la moyenne » et « Quelle pente prévoit le mieux ? ».
+- Site : « Examiner votre panel » calcule une pente par individu et sa version rapprochée, propose un exemple en croissance annuelle et un quatrième programme R.
+
 ## 0.39.0, 25 décembre 2026
 
 - E-STA, chapitre 6, « Inférence en panel » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Grappes par date et à deux dimensions, Driscoll et Kraay, variable commune à tous, variables tirées au hasard, crise de 2009.

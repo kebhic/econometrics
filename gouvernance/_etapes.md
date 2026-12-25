@@ -8,7 +8,7 @@
 | 3. Volume D-DIA | huit chapitres sur huit en première version ; relecture à faire |
 | 4. Volume D-END | huit chapitres sur huit en première version ; relecture à faire |
 | 5. Volume F-UNI | huit chapitres sur huit en première version ; relecture à faire |
-| 6. Volume E-STA | six chapitres sur sept en première version |
+| 6. Volume E-STA | sept chapitres sur sept en première version ; relecture à faire |
 
 : Avancement des étapes {tbl-colwidths="[30,70]"}
 
@@ -16,5 +16,5 @@
 
 1. Sauvegarder les sources des manuels existants dans un dépôt privé.
 2. Faire compiler le dépôt par une personne extérieure, sous Windows.
-3. Relire les volumes D-REG, D-DIA, D-END et F-UNI (trente-deux chapitres).
-4. Poursuivre E-STA, chapitre 7 : modèles multiniveaux.
+3. Relire les volumes D-REG, D-DIA, D-END, F-UNI et E-STA (trente-neuf chapitres).
+4. Ouvrir le volume G-BIN, chapitre 1 : probabilité linéaire.

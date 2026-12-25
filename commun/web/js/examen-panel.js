@@ -1,4 +1,4 @@
-/* Examiner un panel : trous, partage de la variance et trois pentes (E-STA, chapitre 1), régression empilée et grappes (chapitre 2), effets fixes (chapitre 3), effets aléatoires (chapitre 4), modèle de Mundlak (chapitre 5), écarts-types à deux dimensions (chapitre 6).
+/* Examiner un panel : trous, partage de la variance et trois pentes (E-STA, chapitre 1), régression empilée et grappes (chapitre 2), effets fixes (chapitre 3), effets aléatoires (chapitre 4), modèle de Mundlak (chapitre 5), écarts-types à deux dimensions (chapitre 6), une pente par individu (chapitre 7).
    Panel équilibré ou non. Tout est calculé dans la page ; rien n'est envoyé ni enregistré. */
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
@@ -67,10 +67,21 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
     if (dernier) dernier();
+    if (!fixe) {
+      /* une pente par individu (7.3), diversité par vraisemblance restreinte (7.5), pentes rapprochées (7.6), après retrait de la moyenne de chaque date */
+      const M = new Map(); D.forEach(r => { const m = M.get(r[1]) || [0, 0, 0]; m[0]++; m[1] += r[2]; m[2] += r[3]; M.set(r[1], m); }); const ordre = new Intl.Collator("fr", { numeric: true }).compare, P = []; let r0 = 0, r1 = 0;
+      g.forEach(l0 => { if (l0.length < 4) return; const l = l0.slice().sort((p, r) => ordre(p[1], r[1])), k = l.length, X = l.map(r => r[3] - M.get(r[1])[2] / M.get(r[1])[0]), Y = l.map(r => r[2] - M.get(r[1])[1] / M.get(r[1])[0]), xm = som(X) / k, ym = som(Y) / k, S = som(X.map(a => (a - xm) ** 2)); if (S < 1e-9 * Sxx / N) return; const p = som(X.map((a, j) => (a - xm) * (Y[j] - ym))) / S, e = X.map((a, j) => Y[j] - ym - p * (a - xm)), s2 = som(e.map(a => a * a)); if (s2 <= 1e-12 * Syy / N) return; P.push([l[0][0], p, s2 / (k - 2) / S]); e.forEach((a, j) => { r0 += a * a; if (j) r1 += a * e[j - 1]; }); });
+      const nP = P.length; if (nP >= 5) {
+        const z = t => { const w = P.map(p => 1 / (t + p[2])), W = som(w), m = som(P.map((p, i) => w[i] * p[1])) / W; return { m, W, f: W - som(w.map(a => a * a)) / W - som(P.map((p, i) => (w[i] * (p[1] - m)) ** 2)) }; }, mb = som(P.map(p => p[1])) / nP; let bas = 0, haut = 10 * som(P.map(p => (p[1] - mb) ** 2)) / (nP - 1); if (z(0).f >= 0) haut = 0; for (let k = 0; haut > 0 && k < 80; k++) { const m = (bas + haut) / 2; if (z(m).f < 0) bas = m; else haut = m; }
+        const t = (bas + haut) / 2, q = z(t), ta = Math.sqrt(t), ex = P.reduce((p, r) => Math.abs(r[1] - q.m) > Math.abs(p[1] - q.m) ? r : p), cf = t / (t + ex[2]), rr = r1 / r0;
+        bloc("9. La pente change-t-elle d'un individu à l'autre ?", `Une pente pour chacun des ${nP} individus qui ont au moins 4 dates. Moyenne : ${signif(q.m)}, écart-type ${signif(q.W ** -0.5)}. ` + (t === 0 ? "Diversité estimée : zéro. Le hasard suffit à expliquer les différences entre ces pentes. " : `Diversité des vraies pentes : ${signif(ta)}, donc un nouvel individu serait entre ${signif(q.m - 1.96 * ta)} et ${signif(q.m + 1.96 * ta)}. `) + `La pente la plus éloignée est celle de « ${ex[0].slice(0, 30)} » : ${signif(ex[1])}. On lui fait confiance à ${fr(100 * cf, 0)}\u00a0%, et elle devient ${signif(cf * ex[1] + (1 - cf) * q.m)}. ` + (rr > 0.5 ? "Attention : les erreurs durent d'une date à l'autre, donc ces confiances sont trop grandes. Refaites l'examen avec des variations." : "") + (nP < 15 ? ` Avec ${nP} individus, cette diversité est mal connue.` : ""), "07-modeles-multiniveaux.html", "Chapitre 7");
+        f.dataset.pentes = JSON.stringify({ nP, m: q.m, se: q.W ** -0.5, ta, rr });
+      }
+    }
     apres.hidden = false;
     f.dataset.brut = JSON.stringify({ N, n, trous, q, qy, b, bi, bw, s, c, rho, crit });
   }
-  function exemple(noms) { const [v, w] = noms.split(","), P = window.PANEL, L = ["pays;année;y;x"]; P.codes.forEach((k, i) => { if (v !== "travail" || k !== "VEN") P[v][i].forEach((y, t) => L.push(`${k};${1990 + t};${String(y).replace(".", ",")};${String(P[w][i][t]).replace(".", ",")}`)); }); zone.value = L.join("\n"); log.checked = true; examiner(); }
+  function exemple(noms) { const [v, w] = noms.split(","), P = window.PANEL, L = ["pays;année;y;x"]; if (v === "croissance") { const D = s => s.slice(1).map((a, t) => (100 * Math.log(a / s[t])).toFixed(6).replace(".", ",")); P.codes.forEach((k, i) => { if (k === "VEN") return; const a = D(P.travail[i]), c = D(P.capital[i]); a.forEach((y, t) => L.push(`${k};${1991 + t};${y};${c[t]}`)); }); zone.value = L.join("\n"); log.checked = false; return examiner(); } P.codes.forEach((k, i) => { if (v !== "travail" || k !== "VEN") P[v][i].forEach((y, t) => L.push(`${k};${1990 + t};${String(y).replace(".", ",")};${String(P[w][i][t]).replace(".", ",")}`)); }); zone.value = L.join("\n"); log.checked = true; examiner(); }
   f.querySelector("[data-copier]").addEventListener("click", async () => {
     const t = [...sortie.querySelectorAll("div")].map(b => b.querySelector("h3").textContent + "\n" + b.querySelector("p").childNodes[0].textContent.trim()).join("\n\n") + (log.checked ? "\n\ny et x sont en logarithme." : "") + "\n\nCalculs : ECONOMETRICS, volume E-STA, " + location.origin + location.pathname;
     try { await navigator.clipboard.writeText(t); dit_copie.textContent = "Résultats copiés."; } catch (e) { const s = getSelection(), r = document.createRange(); r.selectNodeContents(sortie); s.removeAllRanges(); s.addRange(r); dit_copie.textContent = "Copie refusée par le navigateur : le texte est sélectionné, copiez-le avec le clavier."; }
