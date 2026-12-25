@@ -565,6 +565,29 @@
       trace();
     },
 
+    /* glisser : on retire peu à peu la moyenne de chaque pays (3.2), puis aussi celle des années (3.10) */
+    glisser(fig) {
+      const W = 560, H = 350, svg = cadre(fig, W, H, "Points avant et après le retrait des moyennes, et droite de régression"), C = el("path", { class: "nuage" }, svg), A = el("path", { class: "nuage-fort" }, svg), L = el("line", { class: "droite" }, svg); C.style.strokeWidth = 2.8; A.style.strokeWidth = 6; const tx = txt(svg, W - 14, H - 9, "", { "text-anchor": "end" }), ty = txt(svg, 14, 25, ""); el("line", { x1: 14, x2: W - 14, y1: H - 34, y2: H - 34, class: "axe" }, svg);
+      const d = commandes(fig), P = { capital: ["capital", "travail", "capital par travailleur", "production par travailleur", "VEN"], population: ["population", "revenu", "population", "revenu par habitant", ""] }; let paire = "capital", s = 0, an = false, M = {};
+      const B = [["capital", bouton(d, "Production et capital", () => { paire = "capital"; trace(); })], ["population", bouton(d, "Revenu et population", () => { paire = "population"; trace(); })]]; curseur(d, "Part de la moyenne du pays retirée, en %", 0, 100, 5, 0, 0, v => { s = v / 100; trace(); }); const Y = bouton(d, "Retirer aussi les années", () => { an = !an; trace(); }), o = sortie(d), moy = v => v.reduce((a, b) => a + b, 0) / v.length;
+      function prepare(p) { const [x, y, , , sans] = P[p], g = PANEL.codes.map((c, i) => i).filter(i => PANEL.codes[i] !== sans), f = n => { const Z = g.map(i => PANEL[n][i].map(Math.log)), m = moy(Z.flat()), I = Z.map(v => moy(v) - m), T = Z[0].map((_, t) => moy(Z.map(v => v[t])) - m); return { Z: Z.map(v => v.map(a => a - m)), I, T }; }; return { x: f(x), y: f(y), dz: g.indexOf(PANEL.codes.indexOf("DZA")) }; }
+      function trace() {
+        if (!window.PANEL) return; const D = M[paire] || (M[paire] = prepare(paire)), v = F => F.Z.map((l, i) => l.map((a, t) => a - s * F.I[i] - (an ? F.T[t] : 0))), X = v(D.x), Z = v(D.y); B.forEach(([p, b]) => b.setAttribute("aria-pressed", p === paire)); Y.setAttribute("aria-pressed", an);
+        let q = 0, r = 0, mx = 0, my = 0; X.forEach((l, i) => l.forEach((a, t) => { q += a * a; r += a * Z[i][t]; mx = Math.max(mx, Math.abs(a)); my = Math.max(my, Math.abs(Z[i][t])); })); const b = r / q, px = a => W / 2 + a / mx * (W / 2 - 20), py = a => 176 - a / my * 134, tr = (l, i) => l.map((a, t) => `M${px(a).toFixed(1)} ${py(Z[i][t]).toFixed(1)}h.01`).join("");
+        C.setAttribute("d", X.map(tr).join("")); A.setAttribute("d", tr(X[D.dz], D.dz)); const e = Math.min(mx, my / Math.abs(b)); L.setAttribute("x1", px(-e)); L.setAttribute("x2", px(e)); L.setAttribute("y1", py(-e * b)); L.setAttribute("y2", py(e * b)); tx.textContent = P[paire][2] + " (log)"; ty.textContent = P[paire][3] + " (log)";
+        o.textContent = `Pente : ${fr(b, 2)}. ` + (s === 0 ? (an ? "Régression empilée, sans les années." : "C'est la régression empilée.") : s === 1 ? (an ? "Ce sont les effets fixes de pays et d'année." : "Ce sont les effets fixes de pays.") : "On est entre les deux.") + ` L'échelle s'adapte : la dispersion de x est ${s === 0 && !an ? "entière" : "de " + fr(100 * q / D.x.Z.flat().reduce((a, c) => a + c * c, 0), 1) + "\u00a0% de la variance de départ"}.`;
+      }
+      panel(trace);
+    },
+
+    /* signalbruit : atténuation (3.11), régression empilée et effets fixes */
+    signalbruit(fig) {
+      const W = 560, H = 290, g = 44, svg = cadre(fig, W, H, "Pente trouvée selon la taille de l'erreur de mesure, vraie pente égale à 1"), px = e => g + e / 20 * (W - g - 14), py = v => 246 - v * 200; for (const v of [0, 0.25, 0.5, 0.75, 1]) { el("line", { x1: g, x2: W - 14, y1: py(v), y2: py(v), class: v ? "grille" : "axe" }, svg); txt(svg, g - 6, py(v) + 4, fr(v, v * 4 % 2 ? 2 : v % 1 ? 1 : 0), { "text-anchor": "end" }); } for (const e of [0, 5, 10, 15, 20]) txt(svg, px(e), 264, fr(e, 0), { "text-anchor": e === 20 ? "end" : "middle" }); txt(svg, W - 14, 282, "erreur, en % de la variance de x", { "text-anchor": "end" }); txt(svg, g, 25, "pente trouvée (vraie pente : 1)");
+      const E = el("path", { class: "reference" }, svg), F = el("path", { class: "courbe" }, svg), Q = el("circle", { r: 5, class: "point" }, svg), R = el("circle", { r: 6, class: "point-est" }, svg), d = commandes(fig); let w = 3.5, e = 2; curseur(d, "Part intra de x, en %", 1, 100, 0.5, w, 1, v => { w = v; trace(); }); curseur(d, "Erreur de mesure, en %", 0, 20, 0.5, e, 1, v => { e = v; trace(); }); const o = sortie(d), emp = z => 100 / (100 + z), fix = z => w / (w + z);
+      function trace() { const Z = Array.from({ length: 81 }, (_, i) => i / 4); E.setAttribute("d", chemin(Z.map(z => [px(z), py(emp(z))]))); F.setAttribute("d", chemin(Z.map(z => [px(z), py(fix(z))]))); Q.setAttribute("cx", px(e)); Q.setAttribute("cy", py(emp(e))); R.setAttribute("cx", px(e)); R.setAttribute("cy", py(fix(e))); o.textContent = `Pente empilée : ${fr(emp(e), 2)}. Pente des effets fixes : ${fr(fix(e), 2)}. ` + (e === 0 ? "Sans erreur, les deux sont justes." : `Les effets fixes perdent ${fr(100 * (1 - fix(e)), 0)}\u00a0% de la vraie pente, la régression empilée ${fr(100 * (1 - emp(e)), 0)}\u00a0%.`); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
