@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Combien de points, et le modèle prévoit-il bien ?">
+
+<title>Effets marginaux et qualité de l’ajustement – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../lecture/index.html"> 
+<span class="menu-text">Lire</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../methodes.html">
+ <span class="dropdown-text">Trouver une méthode</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../exercices.html">
+ <span class="dropdown-text">Exercices</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../donnees.html">
+ <span class="dropdown-text">Données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../algerie.html">
+ <span class="dropdown-text">L’Algérie en données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../comparer.html">
+ <span class="dropdown-text">Comparer des pays</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-03-probleme" id="toc-sec-03-probleme" class="nav-link active" data-scroll-target="#sec-03-probleme">Le problème économique</a></li>
+  <li><a href="#sec-03-modele" id="toc-sec-03-modele" class="nav-link" data-scroll-target="#sec-03-modele">Le modèle</a></li>
+  <li><a href="#sec-03-hypotheses" id="toc-sec-03-hypotheses" class="nav-link" data-scroll-target="#sec-03-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-03-methode" id="toc-sec-03-methode" class="nav-link" data-scroll-target="#sec-03-methode">La méthode</a>
+  <ul class="collapse">
+  <li><a href="#leffet-marginal-moyen" id="toc-leffet-marginal-moyen" class="nav-link" data-scroll-target="#leffet-marginal-moyen">L’effet marginal moyen</a></li>
+  <li><a href="#un-vrai-changement" id="toc-un-vrai-changement" class="nav-link" data-scroll-target="#un-vrai-changement">Un vrai changement</a></li>
+  <li><a href="#lécart-type-dun-effet" id="toc-lécart-type-dun-effet" class="nav-link" data-scroll-target="#lécart-type-dun-effet">L’écart-type d’un effet</a></li>
+  <li><a href="#une-variable-qui-entre-deux-fois" id="toc-une-variable-qui-entre-deux-fois" class="nav-link" data-scroll-target="#une-variable-qui-entre-deux-fois">Une variable qui entre deux fois</a></li>
+  <li><a href="#le-modèle-est-il-bon-trois-mesures" id="toc-le-modèle-est-il-bon-trois-mesures" class="nav-link" data-scroll-target="#le-modèle-est-il-bon-trois-mesures">Le modèle est-il bon ? Trois mesures</a></li>
+  <li><a href="#laire-sous-la-courbe-juger-sans-choisir-de-seuil" id="toc-laire-sous-la-courbe-juger-sans-choisir-de-seuil" class="nav-link" data-scroll-target="#laire-sous-la-courbe-juger-sans-choisir-de-seuil">L’aire sous la courbe&nbsp;: juger sans choisir de seuil</a></li>
+  <li><a href="#quel-seuil-choisir" id="toc-quel-seuil-choisir" class="nav-link" data-scroll-target="#quel-seuil-choisir">Quel seuil choisir ?</a></li>
+  </ul></li>
+  <li><a href="#sec-03-main" id="toc-sec-03-main" class="nav-link" data-scroll-target="#sec-03-main">Le calcul à la main</a>
+  <ul class="collapse">
+  <li><a href="#trois-effets" id="toc-trois-effets" class="nav-link" data-scroll-target="#trois-effets">Trois effets</a></li>
+  <li><a href="#sept-prévisions" id="toc-sept-prévisions" class="nav-link" data-scroll-target="#sept-prévisions">Sept prévisions</a></li>
+  </ul></li>
+  <li><a href="#sec-03-codes" id="toc-sec-03-codes" class="nav-link" data-scroll-target="#sec-03-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-03-interpretation" id="toc-sec-03-interpretation" class="nav-link" data-scroll-target="#sec-03-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#répondre-à-la-ministre" id="toc-répondre-à-la-ministre" class="nav-link" data-scroll-target="#répondre-à-la-ministre">Répondre à la ministre</a></li>
+  <li><a href="#répondre-au-banquier" id="toc-répondre-au-banquier" class="nav-link" data-scroll-target="#répondre-au-banquier">Répondre au banquier</a></li>
+  <li><a href="#choisir-le-seuil" id="toc-choisir-le-seuil" class="nav-link" data-scroll-target="#choisir-le-seuil">Choisir le seuil</a></li>
+  <li><a href="#les-probabilités-sont-elles-justes" id="toc-les-probabilités-sont-elles-justes" class="nav-link" data-scroll-target="#les-probabilités-sont-elles-justes">Les probabilités sont-elles justes ?</a></li>
+  <li><a href="#un-modèle-trop-chargé" id="toc-un-modèle-trop-chargé" class="nav-link" data-scroll-target="#un-modèle-trop-chargé">Un modèle trop chargé</a></li>
+  <li><a href="#que-faire-en-pratique" id="toc-que-faire-en-pratique" class="nav-link" data-scroll-target="#que-faire-en-pratique">Que faire en pratique ?</a></li>
+  </ul></li>
+  <li><a href="#sec-03-limites" id="toc-sec-03-limites" class="nav-link" data-scroll-target="#sec-03-limites">Les limites</a></li>
+  <li><a href="#sec-03-exercices" id="toc-sec-03-exercices" class="nav-link" data-scroll-target="#sec-03-exercices">Exercices</a></li>
+  <li><a href="#sec-03-corriges" id="toc-sec-03-corriges" class="nav-link" data-scroll-target="#sec-03-corriges">Corrigés</a></li>
+  <li><a href="#sec-03-synthese" id="toc-sec-03-synthese" class="nav-link" data-scroll-target="#sec-03-synthese">Synthèse</a></li>
+  <li><a href="#sec-03-quiz" id="toc-sec-03-quiz" class="nav-link" data-scroll-target="#sec-03-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-03-figure" id="toc-sec-03-figure" class="nav-link" data-scroll-target="#sec-03-figure">À manipuler</a>
+  <ul class="collapse">
+  <li><a href="#le-même-changement-753-effets" id="toc-le-même-changement-753-effets" class="nav-link" data-scroll-target="#le-même-changement-753-effets">Le même changement, 753 effets</a></li>
+  <li><a href="#choisir-un-seuil" id="toc-choisir-un-seuil" class="nav-link" data-scroll-target="#choisir-un-seuil">Choisir un seuil</a></li>
+  </ul></li>
+  <li><a href="#citer-ce-chapitre" id="toc-citer-ce-chapitre" class="nav-link" data-scroll-target="#citer-ce-chapitre">Citer ce chapitre</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Effets marginaux et qualité de l’ajustement</h1>
+<p class="subtitle lead"><a href="../../lecture/g-bin/index.html">Choix discrets et comptages</a>, chapitre 3 sur 8. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    Combien de points, et le modèle prévoit-il bien ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/G-BIN-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/G-BIN-BEA-03-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/G-BIN-BEA-03-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/g-bin/carnets/03-effets-ajustement-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/g-bin/carnets/03-effets-ajustement-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/g-bin/carnets/03-effets-ajustement-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-03">fiche de révision</a></li></ul></div>
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../g-bin/02-logit-probit.html">Logit et probit</a> <span>(G-BIN, chapitre 2)</span></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>traduire un logit en points de probabilité ;</li>
+<li>donner un effet moyen avec son écart-type ;</li>
+<li>lire correctement une variable qui entre deux fois dans la courbe ;</li>
+<li>mesurer si un modèle sépare bien les oui et les non ;</li>
+<li>choisir un seuil selon le coût des erreurs, et juger le modèle sur des données nouvelles.</li>
+</ul>
+</div>
+<section id="sec-03-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-probleme">Le problème économique</h2>
+<p>Vous présentez votre logit à une ministre. Vous dites&nbsp;: «&nbsp;le coefficient est <span class="math inline">\(-1{,}44\)</span>&nbsp;». Elle demande&nbsp;: «&nbsp;<strong>cela fait combien de femmes ?</strong>&nbsp;» Un coefficient de logit ne répond pas à cette question. Il faut le traduire en points.</p>
+<p>Vous présentez un autre logit à un banquier. Vous dites&nbsp;: «&nbsp;le modèle a raison dans 88&nbsp;% des cas&nbsp;». Il répond&nbsp;: «&nbsp;88&nbsp;% de mes clients sont acceptés. <strong>Sans modèle, si je dis toujours oui, j’ai raison aussi souvent.</strong>&nbsp;» Il a raison. Il faut une meilleure façon de juger.</p>
+<p>Ce chapitre répond à ces deux personnes.</p>
+</section>
+<section id="sec-03-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-modele">Le modèle</h2>
+<p>On garde le logit du chapitre 2&nbsp;: <span class="insecable"><span class="math inline">\(p_i = \Lambda(x_i'\beta)\)</span>.</span> L’effet d’une petite hausse de <span class="math inline">\(x_j\)</span> est la pente de la courbe à l’endroit où se trouve la personne&nbsp;:</p>
+<p><span class="math display">\[
+\frac{\partial p_i}{\partial x_{ij}} = p_i(1 - p_i)\,\beta_j .
+\tag{3.1}
+\]</span></p>
+<p>Chaque personne a donc <strong>son</strong> effet. Pour un probit, on remplace <span class="math inline">\(p_i(1 - p_i)\)</span> par <span class="insecable"><span class="math inline">\(\varphi(x_i'\beta)\)</span>.</span></p>
+<p>Les réponses observées et les probabilités servent aussi à juger le modèle. On fixe un <strong>seuil</strong> <span class="insecable"><span class="math inline">\(s\)</span>&nbsp;:</span> au-dessus, le modèle dit oui.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Quatre cas possibles</caption>
+<colgroup>
+<col style="width: 30%">
+<col style="width: 35%">
+<col style="width: 35%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Réponse observée</th>
+<th style="text-align: left;">Le modèle dit oui</th>
+<th style="text-align: left;">Le modèle dit non</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>oui</strong></td>
+<td style="text-align: left;">bonne alerte</td>
+<td style="text-align: left;">oui manqué</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>non</strong></td>
+<td style="text-align: left;">fausse alerte</td>
+<td style="text-align: left;">bon calme</td>
+</tr>
+</tbody>
+</table></div>
+<div class="defile"><table class="caption-top table">
+<caption>Symboles du chapitre</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 80%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(p_i,\ \hat p_i\)</span></td>
+<td style="text-align: left;">probabilité ; probabilité estimée</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\text{EMM}_j\)</span></td>
+<td style="text-align: left;">effet marginal moyen de <span class="math inline">\(x_j\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(s\)</span></td>
+<td style="text-align: left;">seuil&nbsp;: le modèle dit oui si <span class="math inline">\(\hat p_i &gt; s\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(A\)</span></td>
+<td style="text-align: left;">aire sous la courbe, entre 0,5 et 1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\hat V\)</span></td>
+<td style="text-align: left;">matrice des variances de <span class="math inline">\(\hat\beta\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-03-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-hypotheses">Les hypothèses</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce que l’on suppose pour lire et pour juger</caption>
+<colgroup>
+<col style="width: 34%">
+<col style="width: 24%">
+<col style="width: 42%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hypothèse</th>
+<th style="text-align: left;">Pour quoi faire ?</th>
+<th style="text-align: left;">Si elle est fausse</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">la courbe a la bonne forme</td>
+<td style="text-align: left;">effets, probabilités</td>
+<td style="text-align: left;">l’effet moyen résiste souvent ; les probabilités, non</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">l’échantillon ressemble à la population</td>
+<td style="text-align: left;">moyenne des effets</td>
+<td style="text-align: left;">l’effet moyen est celui de l’échantillon seulement</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">on change une variable, les autres restent fixes</td>
+<td style="text-align: left;">lecture des effets</td>
+<td style="text-align: left;">impossible pour l’âge et l’expérience&nbsp;: l’une suit l’autre</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">les données de demain ressemblent à celles d’hier</td>
+<td style="text-align: left;">prévision</td>
+<td style="text-align: left;">le modèle perd sa qualité avec le temps</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-03-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-methode">La méthode</h2>
+<section id="leffet-marginal-moyen" class="level3">
+<h3 class="anchored" data-anchor-id="leffet-marginal-moyen">L’effet marginal moyen</h3>
+<p>On calcule l’effet de chaque personne, puis la moyenne&nbsp;:</p>
+<p><span class="math display">\[
+\text{EMM}_j = \frac1n\sum_i\hat p_i(1 - \hat p_i)\,\hat\beta_j .
+\tag{3.2}
+\]</span></p>
+<p>Une autre habitude est de calculer l’effet pour <strong>une</strong> personne moyenne&nbsp;: âge moyen, études moyennes, nombre moyen d’enfants. <strong>C’est moins bon.</strong> Cette personne n’existe pas&nbsp;: elle a 0,24 enfant. Et l’effet à la moyenne n’est pas la moyenne des effets.</p>
+</section>
+<section id="un-vrai-changement" class="level3">
+<h3 class="anchored" data-anchor-id="un-vrai-changement">Un vrai changement</h3>
+<p>Un enfant de plus n’est pas une «&nbsp;petite hausse&nbsp;». On compare alors deux situations, pour chaque personne&nbsp;:</p>
+<p><span class="math display">\[
+\frac1n\sum_i\Big[\Lambda(x_i'\hat\beta \text{ avec } x_j = b) - \Lambda(x_i'\hat\beta \text{ avec } x_j = a)\Big] .
+\tag{3.3}
+\]</span></p>
+<p>C’est toujours possible, et c’est facile à expliquer. <strong>Pour une indicatrice, c’est la bonne formule.</strong></p>
+</section>
+<section id="lécart-type-dun-effet" class="level3">
+<h3 class="anchored" data-anchor-id="lécart-type-dun-effet">L’écart-type d’un effet</h3>
+<p>L’effet moyen est une fonction <span class="insecable"><span class="math inline">\(h(\hat\beta)\)</span>.</span> Si <span class="math inline">\(\hat\beta\)</span> bouge un peu, <span class="math inline">\(h\)</span> bouge aussi.</p>
+<div id="prp-delta" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (La méthode delta)</strong></span> Soit <span class="math inline">\(h\)</span> une fonction dérivable, de gradient <span class="math inline">\(G = \partial h/\partial\beta\)</span> non nul. Si <span class="math inline">\(\sqrt n(\hat\beta - \beta)\)</span> tend vers une loi normale de variance <span class="insecable"><span class="math inline">\(\Omega\)</span>,</span> alors <span class="math inline">\(\sqrt n\big(h(\hat\beta) - h(\beta)\big)\)</span> tend vers une loi normale de variance <span class="insecable"><span class="math inline">\(G'\Omega G\)</span>.</span> En pratique&nbsp;:</p>
+<p><span class="math display">\[
+\widehat{\operatorname{Var}}\big(h(\hat\beta)\big) = \hat G'\,\hat V\,\hat G .
+\tag{3.4}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Par la formule des accroissements finis, <span class="insecable"><span class="math inline">\(h(\hat\beta) - h(\beta) = G(\bar\beta)'(\hat\beta - \beta)\)</span>,</span> avec <span class="math inline">\(\bar\beta\)</span> entre <span class="math inline">\(\hat\beta\)</span> et <span class="insecable"><span class="math inline">\(\beta\)</span>.</span> Comme <span class="math inline">\(\hat\beta\)</span> tend vers <span class="insecable"><span class="math inline">\(\beta\)</span>,</span> <span class="math inline">\(G(\bar\beta)\)</span> tend vers <span class="insecable"><span class="math inline">\(G\)</span>.</span> On multiplie par <span class="insecable"><span class="math inline">\(\sqrt n\)</span>&nbsp;:</span> la limite est <span class="insecable"><span class="math inline">\(G'Z\)</span>,</span> où <span class="math inline">\(Z\)</span> est normale de variance <span class="insecable"><span class="math inline">\(\Omega\)</span>.</span> Sa variance est <span class="insecable"><span class="math inline">\(G'\Omega G\)</span>.</span></p>
+</div>
+</section>
+<section id="une-variable-qui-entre-deux-fois" class="level3">
+<h3 class="anchored" data-anchor-id="une-variable-qui-entre-deux-fois">Une variable qui entre deux fois</h3>
+<p>L’expérience est dans la courbe avec son carré&nbsp;: <span class="insecable"><span class="math inline">\(\dots + \beta_5e + \beta_6e^2\)</span>.</span> Les deux bougent ensemble. L’effet est</p>
+<p><span class="math display">\[
+\hat p_i(1 - \hat p_i)\,(\hat\beta_5 + 2\hat\beta_6e_i) .
+\tag{3.5}
+\]</span></p>
+<p>La même attention est nécessaire pour un produit de deux variables. <span class="citation" data-cites="ai2003">Ai &amp; Norton (<a href="#ref-ai2003" role="doc-biblioref">2003</a>)</span> montrent que, dans un logit, le coefficient du produit <strong>ne donne pas</strong> l’effet croisé sur la probabilité ; il peut même avoir le signe contraire. On calcule alors quatre probabilités, puis la différence des différences.</p>
+</section>
+<section id="le-modèle-est-il-bon-trois-mesures" class="level3">
+<h3 class="anchored" data-anchor-id="le-modèle-est-il-bon-trois-mesures">Le modèle est-il bon ? Trois mesures</h3>
+<p><strong>1. Le pseudo-<span class="math inline">\(R^2\)</span></strong> de McFadden compare la log-vraisemblance à celle d’un modèle avec la seule constante&nbsp;:</p>
+<p><span class="math display">\[
+1 - \frac{\ell(\hat\beta)}{\ell_0} .
+\tag{3.6}
+\]</span></p>
+<p>Il est entre 0 et 1, mais il ne se lit pas comme un <span class="insecable"><span class="math inline">\(R^2\)</span>.</span> Une valeur de 0,2 est déjà bonne.</p>
+<p><strong>2. L’erreur de Brier</strong> <span class="citation" data-cites="brier1950">(<a href="#ref-brier1950" role="doc-biblioref">Brier, 1950</a>)</span> est l’écart moyen au carré entre la réponse et la probabilité&nbsp;:</p>
+<p><span class="math display">\[
+\frac1n\sum_i(y_i - \hat p_i)^2 .
+\tag{3.7}
+\]</span></p>
+<p>On la compare à <span class="insecable"><span class="math inline">\(\bar y(1 - \bar y)\)</span>,</span> l’erreur de quelqu’un qui annonce toujours la part moyenne.</p>
+<p><strong>3. La sensibilité et la spécificité</strong> dépendent du seuil&nbsp;:</p>
+<p><span class="math display">\[
+\text{sensibilité} = \frac{\text{bonnes alertes}}{\text{tous les oui}} , \qquad \text{spécificité} = \frac{\text{bons calmes}}{\text{tous les non}} .
+\tag{3.8}
+\]</span></p>
+<p>Baisser le seuil augmente la première et réduit la seconde. <strong>On ne gagne pas sur les deux tableaux.</strong></p>
+</section>
+<section id="laire-sous-la-courbe-juger-sans-choisir-de-seuil" class="level3">
+<h3 class="anchored" data-anchor-id="laire-sous-la-courbe-juger-sans-choisir-de-seuil">L’aire sous la courbe&nbsp;: juger sans choisir de seuil</h3>
+<p>On dessine la sensibilité en fonction des fausses alertes, pour tous les seuils. C’est la courbe ROC. L’aire <span class="math inline">\(A\)</span> sous cette courbe a un sens très simple.</p>
+<div id="prp-aire" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Une paire de personnes au hasard)</strong></span> Tirons au hasard une personne qui a dit oui et une personne qui a dit non. Alors</p>
+<p><span class="math display">\[
+A = P(\hat p_{\text{oui}} &gt; \hat p_{\text{non}}) + \tfrac12P(\hat p_{\text{oui}} = \hat p_{\text{non}}) .
+\tag{3.9}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Supposons d’abord toutes les probabilités différentes. On fait descendre le seuil. Chaque fois qu’il passe sous un oui, la courbe monte de <span class="insecable"><span class="math inline">\(1/n_1\)</span>,</span> où <span class="math inline">\(n_1\)</span> est le nombre de oui. Chaque fois qu’il passe sous un non, elle avance de <span class="insecable"><span class="math inline">\(1/n_0\)</span>.</span> La colonne ajoutée à cet instant a pour hauteur la part des oui déjà passés, c’est-à-dire ceux dont la probabilité est plus grande que celle de ce non. L’aire totale est donc la part des paires (oui, non) où le oui est au-dessus. En cas d’égalité, la courbe avance en biais, et la paire compte pour la moitié.</p>
+</div>
+<p><span class="insecable"><span class="math inline">\(A = 0{,}5\)</span>&nbsp;:</span> pile ou face. <span class="insecable"><span class="math inline">\(A = 1\)</span>&nbsp;:</span> séparation parfaite. Ce résultat est dû à <span class="citation" data-cites="hanley1982">Hanley &amp; McNeil (<a href="#ref-hanley1982" role="doc-biblioref">1982</a>)</span> pour la médecine. L’aire dit si le modèle <strong>classe</strong> bien. Elle ne dit pas si les probabilités sont justes. Pour cela, on compare par tranche. Le test de <span class="citation" data-cites="hosmer1980">Hosmer &amp; Lemeshow (<a href="#ref-hosmer1980" role="doc-biblioref">1980</a>)</span> le fait avec dix groupes et une loi du khi-deux à huit degrés de liberté.</p>
+</section>
+<section id="quel-seuil-choisir" class="level3">
+<h3 class="anchored" data-anchor-id="quel-seuil-choisir">Quel seuil choisir ?</h3>
+<div id="prp-seuil" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Le seuil vient des coûts, pas des statistiques)</strong></span> Un oui manqué coûte <span class="insecable"><span class="math inline">\(c_m\)</span>.</span> Une fausse alerte coûte <span class="insecable"><span class="math inline">\(c_f\)</span>.</span> Si les probabilités sont justes, on réduit le coût moyen en disant oui quand</p>
+<p><span class="math display">\[
+p_i &gt; \frac{c_f}{c_f + c_m} .
+\tag{3.10}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Dire oui coûte en moyenne <span class="insecable"><span class="math inline">\((1 - p_i)c_f\)</span>.</span> Dire non coûte <span class="insecable"><span class="math inline">\(p_ic_m\)</span>.</span> On dit oui si <span class="insecable"><span class="math inline">\((1 - p_i)c_f &lt; p_ic_m\)</span>,</span> c’est-à-dire si <span class="insecable"><span class="math inline">\(c_f &lt; p_i(c_f + c_m)\)</span>.</span></p>
+</div>
+<p>Le seuil de 0,5 suppose que les deux erreurs coûtent autant. C’est rarement vrai.</p>
+</section>
+</section>
+<section id="sec-03-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-main">Le calcul à la main</h2>
+<section id="trois-effets" class="level3">
+<h3 class="anchored" data-anchor-id="trois-effets">Trois effets</h3>
+<p>Trois personnes ont des probabilités de 0,9, 0,5 et 0,1. Le coefficient est 2. Les effets sont <span class="insecable"><span class="math inline">\(0{,}9 \times 0{,}1 \times 2 = 0{,}18\)</span> ;</span> <span class="insecable"><span class="math inline">\(0{,}5 \times 0{,}5 \times 2 = 0{,}50\)</span> ;</span> et 0,18. L’effet moyen est <span class="insecable"><span class="math inline">\(0{,}86/3 = 0{,}287\)</span>.</span> La personne moyenne a une probabilité de 0,5, et un effet de <strong>0,50</strong>&nbsp;: presque deux fois trop.</p>
+</section>
+<section id="sept-prévisions" class="level3">
+<h3 class="anchored" data-anchor-id="sept-prévisions">Sept prévisions</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Trois oui et quatre non</caption>
+<colgroup>
+<col style="width: 23%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Réponse</th>
+<th style="text-align: right;">oui</th>
+<th style="text-align: right;">oui</th>
+<th style="text-align: right;">oui</th>
+<th style="text-align: right;">non</th>
+<th style="text-align: right;">non</th>
+<th style="text-align: right;">non</th>
+<th style="text-align: right;">non</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Probabilité</td>
+<td style="text-align: right;">0,8</td>
+<td style="text-align: right;">0,6</td>
+<td style="text-align: right;">0,3</td>
+<td style="text-align: right;">0,7</td>
+<td style="text-align: right;">0,4</td>
+<td style="text-align: right;">0,2</td>
+<td style="text-align: right;">0,1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Étape 1. Avec le seuil 0,5.</strong> Le modèle dit oui pour 0,8, 0,6 et 0,7. Sensibilité&nbsp;: <span class="insecable"><span class="math inline">\(2/3\)</span>.</span> Spécificité&nbsp;: <span class="insecable"><span class="math inline">\(3/4\)</span>.</span> Bonnes réponses&nbsp;: <span class="insecable"><span class="math inline">\(5/7 = 71\)</span>&nbsp;%.</span></p>
+<p><strong>Étape 2. L’aire.</strong> Il y a <span class="math inline">\(3 \times 4 = 12\)</span> paires. Le oui à 0,8 bat les quatre non. Celui à 0,6 en bat trois. Celui à 0,3 en bat deux. Donc <span class="insecable"><span class="math inline">\(A = 9/12 = 0{,}75\)</span>.</span></p>
+<p><strong>Étape 3. L’erreur de Brier.</strong> Pour les oui&nbsp;: <span class="insecable"><span class="math inline">\(0{,}04 + 0{,}16 + 0{,}49 = 0{,}69\)</span>.</span> Pour les non&nbsp;: <span class="insecable"><span class="math inline">\(0{,}49 + 0{,}16 + 0{,}04 + 0{,}01 = 0{,}70\)</span>.</span> Donc <span class="insecable"><span class="math inline">\(1{,}39/7 = 0{,}199\)</span>.</span> Annoncer toujours <span class="math inline">\(3/7\)</span> donnerait <span class="insecable"><span class="math inline">\(\frac37 \times \frac47 = 0{,}245\)</span>.</span> Le modèle fait mieux.</p>
+</section>
+</section>
+<section id="sec-03-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-codes">La vérification dans trois langages</h2>
+<p>Le programme refait ces calculs. Il donne ensuite les effets moyens et leurs écarts-types pour les 753 femmes, juge trois modèles du crédit, puis simule un modèle trop chargé.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">R : effets.R</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Effets marginaux et qualité de l'ajustement, équations (3.1) à (3.10) : effets moyens, méthode delta, pseudo-R2, Brier, seuils, aire sous la courbe, simulations, R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>L <span class="ot">&lt;-</span> plogis</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>logit <span class="ot">&lt;-</span> <span class="cf">function</span>(y, X) {                                            <span class="co"># maximum de vraisemblance par la méthode de Newton (chapitre 2)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">ncol</span>(X))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>) { p <span class="ot">&lt;-</span> <span class="fu">L</span>(<span class="fu">drop</span>(X <span class="sc">%*%</span> b)); pas <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">solve</span>(<span class="fu">crossprod</span>(X <span class="sc">*</span> (p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p)), X), <span class="fu">crossprod</span>(X, y <span class="sc">-</span> p))); b <span class="ot">&lt;-</span> b <span class="sc">+</span> pas; <span class="cf">if</span> (<span class="fu">max</span>(<span class="fu">abs</span>(pas)) <span class="sc">&lt;</span> <span class="fl">1e-11</span>) <span class="cf">break</span> }</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">L</span>(<span class="fu">drop</span>(X <span class="sc">%*%</span> b)); <span class="fu">list</span>(<span class="at">b =</span> b, <span class="at">V =</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X <span class="sc">*</span> (p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p)), X)), <span class="at">p =</span> p)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>continu <span class="ot">&lt;-</span> <span class="cf">function</span>(m, X, C) {                                       <span class="co"># effet moyen d'une petite hausse (3.2) et son écart-type (3.4) ; C : dérivée de chaque ligne de X</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">L</span>(<span class="fu">drop</span>(X <span class="sc">%*%</span> m<span class="sc">$</span>b)); f <span class="ot">&lt;-</span> p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p); c0 <span class="ot">&lt;-</span> <span class="fu">drop</span>(C <span class="sc">%*%</span> m<span class="sc">$</span>b); g <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(f <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> p) <span class="sc">*</span> c0 <span class="sc">*</span> X <span class="sc">+</span> f <span class="sc">*</span> C); <span class="fu">c</span>(<span class="fu">mean</span>(f <span class="sc">*</span> c0), <span class="fu">sqrt</span>(<span class="fu">drop</span>(g <span class="sc">%*%</span> m<span class="sc">$</span>V <span class="sc">%*%</span> g)))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>discret <span class="ot">&lt;-</span> <span class="cf">function</span>(m, X0, X1) {                                     <span class="co"># effet moyen du passage de X0 à X1 (3.3)</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">L</span>(<span class="fu">drop</span>(X0 <span class="sc">%*%</span> m<span class="sc">$</span>b)); q <span class="ot">&lt;-</span> <span class="fu">L</span>(<span class="fu">drop</span>(X1 <span class="sc">%*%</span> m<span class="sc">$</span>b)); g <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(q <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> q) <span class="sc">*</span> X1 <span class="sc">-</span> p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p) <span class="sc">*</span> X0); <span class="fu">c</span>(<span class="fu">mean</span>(q <span class="sc">-</span> p), <span class="fu">sqrt</span>(<span class="fu">drop</span>(g <span class="sc">%*%</span> m<span class="sc">$</span>V <span class="sc">%*%</span> g)))</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>aire <span class="ot">&lt;-</span> <span class="cf">function</span>(y, p) { d <span class="ot">&lt;-</span> <span class="fu">outer</span>(p[y <span class="sc">==</span> <span class="dv">1</span>], p[y <span class="sc">==</span> <span class="dv">0</span>], <span class="st">"-"</span>); <span class="fu">mean</span>((d <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> (d <span class="sc">==</span> <span class="dv">0</span>)) }                                  <span class="co"># part des paires bien classées (3.9) ; une égalité compte pour un demi</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>qualite <span class="ot">&lt;-</span> <span class="cf">function</span>(y, p) {                                          <span class="co"># pseudo-R2 (3.6), Brier (3.7), aire (3.9), test de Hosmer et Lemeshow avec dix groupes</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">mean</span>(y); l0 <span class="ot">&lt;-</span> <span class="fu">length</span>(y) <span class="sc">*</span> (m <span class="sc">*</span> <span class="fu">log</span>(m) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> m) <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">1</span> <span class="sc">-</span> m)); g <span class="ot">&lt;-</span> <span class="fu">floor</span>(<span class="dv">10</span> <span class="sc">*</span> (<span class="fu">seq_along</span>(y) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">length</span>(y)); o <span class="ot">&lt;-</span> <span class="fu">order</span>(p)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  h <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">sapply</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">9</span>, <span class="cf">function</span>(j) { i <span class="ot">&lt;-</span> o[g <span class="sc">==</span> j]; (<span class="fu">sum</span>(y[i]) <span class="sc">-</span> <span class="fu">sum</span>(p[i]))<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (<span class="fu">length</span>(i) <span class="sc">*</span> <span class="fu">mean</span>(p[i]) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">mean</span>(p[i]))) }))</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">pseudo_R2 =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(<span class="fu">log</span>(<span class="fu">ifelse</span>(y <span class="sc">==</span> <span class="dv">1</span>, p, <span class="dv">1</span> <span class="sc">-</span> p))) <span class="sc">/</span> l0, <span class="at">brier =</span> <span class="fu">mean</span>((y <span class="sc">-</span> p)<span class="sc">^</span><span class="dv">2</span>), <span class="at">aire =</span> <span class="fu">aire</span>(y, p), <span class="at">HL =</span> h)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>seuil <span class="ot">&lt;-</span> <span class="cf">function</span>(y, p, s) { o <span class="ot">&lt;-</span> p <span class="sc">&gt;</span> s; <span class="fu">c</span>(<span class="at">sensibilite =</span> <span class="fu">mean</span>(o[y <span class="sc">==</span> <span class="dv">1</span>]), <span class="at">specificite =</span> <span class="fu">mean</span>(<span class="sc">!</span>o[y <span class="sc">==</span> <span class="dv">0</span>]), <span class="at">exact =</span> <span class="fu">mean</span>(o <span class="sc">==</span> (y <span class="sc">==</span> <span class="dv">1</span>)), <span class="at">precision =</span> <span class="fu">mean</span>(y[o])) }  <span class="co"># sensibilité, spécificité, part de bonnes réponses (3.8), justesse des alertes</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">list</span>(); p <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.6</span>, <span class="fl">0.3</span>, <span class="fl">0.7</span>, <span class="fl">0.4</span>, <span class="fl">0.2</span>, <span class="fl">0.1</span>); y <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>); q <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.9</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span>)                         <span class="co"># calcul à la main : trois effets, puis sept prévisions</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>main <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">effet =</span> <span class="fu">mean</span>(q <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> q) <span class="sc">*</span> <span class="dv">2</span>), <span class="at">brier =</span> <span class="fu">mean</span>((y <span class="sc">-</span> p)<span class="sc">^</span><span class="dv">2</span>), <span class="at">aire =</span> <span class="fu">aire</span>(y, p), <span class="fu">seuil</span>(y, p, <span class="fl">0.5</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>])</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/activite.csv"</span>); y <span class="ot">&lt;-</span> d<span class="sc">$</span>activite; X <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">cbind</span>(<span class="at">constante =</span> <span class="dv">1</span>, d[, <span class="sc">-</span><span class="dv">1</span>], <span class="at">experience2 =</span> d<span class="sc">$</span>experience<span class="sc">^</span><span class="dv">2</span>)); a <span class="ot">&lt;-</span> <span class="fu">logit</span>(y, X); noms <span class="ot">&lt;-</span> <span class="fu">names</span>(d)[<span class="sc">-</span><span class="dv">1</span>]                                     <span class="co"># activité de 753 femmes mariées, 1975</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(X); m[<span class="dv">8</span>] <span class="ot">&lt;-</span> m[<span class="dv">6</span>]<span class="sc">^</span><span class="dv">2</span>; pm <span class="ot">&lt;-</span> <span class="fu">L</span>(<span class="fu">sum</span>(m <span class="sc">*</span> a<span class="sc">$</span>b)); fm <span class="ot">&lt;-</span> pm <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> pm); E <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">6</span>, <span class="dv">3</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(noms, <span class="cn">NULL</span>))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>) {</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  C <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="fu">nrow</span>(X), <span class="dv">8</span>); C[, j <span class="sc">+</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="dv">1</span>; c0 <span class="ot">&lt;-</span> a<span class="sc">$</span>b[j <span class="sc">+</span> <span class="dv">1</span>]</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (noms[j] <span class="sc">==</span> <span class="st">"experience"</span>) { C[, <span class="dv">8</span>] <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> X[, <span class="dv">6</span>]; c0 <span class="ot">&lt;-</span> a<span class="sc">$</span>b[<span class="dv">6</span>] <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> a<span class="sc">$</span>b[<span class="dv">8</span>] <span class="sc">*</span> m[<span class="dv">6</span>] }                                           <span class="co"># l'expérience entre deux fois dans la courbe (3.5)</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  E[j, ] <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">continu</span>(a, X, C), fm <span class="sc">*</span> c0)</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>effet <span class="ot">&lt;-</span> E[, <span class="dv">1</span>]; R<span class="sc">$</span>ecart <span class="ot">&lt;-</span> E[, <span class="dv">2</span>]; R<span class="sc">$</span>femme_moyenne <span class="ot">&lt;-</span> E[, <span class="dv">3</span>]; change <span class="ot">&lt;-</span> <span class="cf">function</span>(j, v) { Z <span class="ot">&lt;-</span> X; Z[, j] <span class="ot">&lt;-</span> v; Z }</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>u <span class="ot">&lt;-</span> <span class="fu">discret</span>(a, <span class="fu">change</span>(<span class="dv">2</span>, <span class="dv">0</span>), <span class="fu">change</span>(<span class="dv">2</span>, <span class="dv">1</span>)); w <span class="ot">&lt;-</span> <span class="fu">discret</span>(a, <span class="fu">change</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="fu">change</span>(<span class="dv">2</span>, <span class="dv">2</span>)); t <span class="ot">&lt;-</span> <span class="fu">discret</span>(a, X, <span class="fu">change</span>(<span class="dv">5</span>, X[, <span class="dv">5</span>] <span class="sc">+</span> <span class="dv">4</span>)); e <span class="ot">&lt;-</span> <span class="fu">L</span>(<span class="fu">drop</span>(<span class="fu">change</span>(<span class="dv">2</span>, <span class="dv">1</span>) <span class="sc">%*%</span> a<span class="sc">$</span>b)) <span class="sc">-</span> <span class="fu">L</span>(<span class="fu">drop</span>(<span class="fu">change</span>(<span class="dv">2</span>, <span class="dv">0</span>) <span class="sc">%*%</span> a<span class="sc">$</span>b))</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>discret <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">premier_enfant =</span> u[<span class="dv">1</span>], <span class="at">ecart_premier =</span> u[<span class="dv">2</span>], <span class="at">deuxieme_enfant =</span> w[<span class="dv">1</span>], <span class="at">ecart_deuxieme =</span> w[<span class="dv">2</span>], <span class="at">quatre_ans =</span> t[<span class="dv">1</span>], <span class="at">ecart_quatre =</span> t[<span class="dv">2</span>], <span class="at">plus_fort =</span> <span class="fu">min</span>(e), <span class="at">plus_faible =</span> <span class="fu">max</span>(e))</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>activite <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">qualite</span>(y, a<span class="sc">$</span>p), <span class="fu">seuil</span>(y, a<span class="sc">$</span>p, <span class="fl">0.5</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>])</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/credit.csv"</span>); y <span class="ot">&lt;-</span> d<span class="sc">$</span>refus; pair <span class="ot">&lt;-</span> <span class="fu">seq_along</span>(y) <span class="sc">%%</span> <span class="dv">2</span> <span class="sc">==</span> <span class="dv">0</span>; v <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"charges"</span>, <span class="st">"pret_valeur"</span>, <span class="st">"incident"</span>, <span class="st">"assurance_refusee"</span>)               <span class="co"># 2 380 demandes de crédit ; une sur deux sert à estimer, l'autre à juger</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (s <span class="cf">in</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="st">"charges"</span>, <span class="dv">1</span>), <span class="fu">list</span>(<span class="st">"trois"</span>, <span class="dv">3</span>), <span class="fu">list</span>(<span class="st">"quatre"</span>, <span class="dv">4</span>))) {</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, d[, v[<span class="dv">1</span><span class="sc">:</span>s[[<span class="dv">2</span>]]]])); p <span class="ot">&lt;-</span> <span class="fu">logit</span>(y, X)<span class="sc">$</span>p; q <span class="ot">&lt;-</span> <span class="fu">L</span>(<span class="fu">drop</span>(X[pair, ] <span class="sc">%*%</span> <span class="fu">logit</span>(y[<span class="sc">!</span>pair], X[<span class="sc">!</span>pair, ])<span class="sc">$</span>b)); nom <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"credit_"</span>, s[[<span class="dv">1</span>]]); R[[nom]] <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">qualite</span>(y, p), <span class="at">aire_nouvelle =</span> <span class="fu">aire</span>(y[pair], q))</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (s[[<span class="dv">1</span>]] <span class="sc">==</span> <span class="st">"quatre"</span>) <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">50</span>, <span class="fl">0.5</span>), <span class="fu">c</span>(<span class="dv">20</span>, <span class="fl">0.2</span>), <span class="fu">c</span>(<span class="dv">12</span>, <span class="fl">0.125</span>))) R[[<span class="fu">paste0</span>(<span class="st">"seuil_"</span>, k[<span class="dv">1</span>])]] <span class="ot">&lt;-</span> <span class="fu">seuil</span>(y, p, k[<span class="dv">2</span>])</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (s[[<span class="dv">1</span>]] <span class="sc">==</span> <span class="st">"charges"</span>) R[[nom]] <span class="ot">&lt;-</span> <span class="fu">c</span>(R[[nom]], <span class="fu">seuil</span>(y, p, <span class="fl">0.5</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>])</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>h0 <span class="ot">&lt;-</span> <span class="dv">20270303</span>; h <span class="ot">&lt;-</span> <span class="cf">function</span>() { h0 <span class="ot">&lt;&lt;-</span> (h0 <span class="sc">*</span> <span class="dv">1664525</span> <span class="sc">+</span> <span class="dv">1013904223</span>) <span class="sc">%%</span> <span class="dv">4294967296</span>; (h0 <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">4294967296</span> }</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>tableau <span class="ot">&lt;-</span> <span class="cf">function</span>(n, k) { e <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n <span class="sc">*</span> k); <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(e)) { a <span class="ot">&lt;-</span> <span class="fu">h</span>(); e[i] <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">log</span>(a)) <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fu">h</span>()) }; <span class="fu">matrix</span>(e, n, k, <span class="at">byrow =</span> <span class="cn">TRUE</span>) }                                                <span class="co"># n lignes, k colonnes, loi normale</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>echantillon <span class="ot">&lt;-</span> <span class="cf">function</span>() { X <span class="ot">&lt;-</span> <span class="fu">tableau</span>(<span class="dv">200</span>, <span class="dv">16</span>); t <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="dv">200</span>); <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>) t[i] <span class="ot">&lt;-</span> <span class="fu">h</span>(); <span class="fu">list</span>(<span class="at">X =</span> X, <span class="at">y =</span> (t <span class="sc">&lt;</span> <span class="fu">L</span>(X[, <span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span>)) <span class="sc">*</span> <span class="dv">1</span>) }                                                                      <span class="co"># seule la première variable compte ; les quinze autres sont du bruit</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> (<span class="dv">0</span><span class="sc">:</span><span class="dv">1599</span> <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">100</span> <span class="sc">-</span> <span class="dv">8</span>; f <span class="ot">&lt;-</span> <span class="fu">L</span>(z <span class="sc">-</span> <span class="dv">1</span>); vrai <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fl">0.01</span> <span class="sc">*</span> <span class="fu">dnorm</span>(z) <span class="sc">*</span> f <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> f))</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>D <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">300</span>, {                                                <span class="co"># 300 fois : 200 personnes pour estimer, 200 nouvelles pour juger</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="fu">echantillon</span>(); Z <span class="ot">&lt;-</span> <span class="fu">echantillon</span>(); r <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="dv">0</span>)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">16</span>)) { B <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, A<span class="sc">$</span>X[, <span class="dv">1</span><span class="sc">:</span>k]); m <span class="ot">&lt;-</span> <span class="fu">logit</span>(A<span class="sc">$</span>y, B); r <span class="ot">&lt;-</span> <span class="fu">c</span>(r, <span class="fu">aire</span>(A<span class="sc">$</span>y, m<span class="sc">$</span>p), <span class="fu">aire</span>(Z<span class="sc">$</span>y, <span class="fu">L</span>(<span class="fu">drop</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, Z<span class="sc">$</span>X[, <span class="dv">1</span><span class="sc">:</span>k]) <span class="sc">%*%</span> m<span class="sc">$</span>b)))); <span class="cf">if</span> (k <span class="sc">==</span> <span class="dv">1</span>) { e <span class="ot">&lt;-</span> <span class="fu">continu</span>(m, B, <span class="fu">cbind</span>(<span class="dv">0</span>, <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">200</span>))); ok <span class="ot">&lt;-</span> <span class="fu">abs</span>(e[<span class="dv">1</span>] <span class="sc">-</span> vrai) <span class="sc">&lt;</span> <span class="fl">1.96</span> <span class="sc">*</span> e[<span class="dv">2</span>] } }</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(r, ok)</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>sim <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">setNames</span>(<span class="fu">rowMeans</span>(D), <span class="fu">c</span>(<span class="st">"aire_1"</span>, <span class="st">"aire_1_nouvelle"</span>, <span class="st">"aire_16"</span>, <span class="st">"aire_16_nouvelle"</span>, <span class="st">"couverture"</span>)), <span class="at">effet_vrai =</span> vrai)</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">names</span>(R)) <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-34s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste0</span>(k, <span class="st">"_"</span>, <span class="fu">names</span>(R[[k]])), R[[k]]), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie R (75 lignes)</summary>
+<pre class="sortie"><code>main_effet                         0.2866666667
+main_brier                         0.1985714286
+main_aire                          0.75
+main_sensibilite                   0.6666666667
+main_specificite                   0.75
+main_exact                         0.7142857143
+effet_jeunes_enfants               -0.2577536505
+effet_grands_enfants               0.01073481647
+effet_age                          -0.01571936053
+effet_etudes                       0.03949652212
+effet_experience                   0.02542544955
+effet_revenu                       -0.003811813053
+ecart_jeunes_enfants               0.03194162145
+ecart_grands_enfants               0.01333303345
+ecart_age                          0.002380758814
+ecart_etudes                       0.007294696753
+ecart_experience                   0.002236447593
+ecart_revenu                       0.001482389892
+femme_moyenne_jeunes_enfants       -0.3358266878
+femme_moyenne_grands_enfants       0.01398636975
+femme_moyenne_age                  -0.02048072169
+femme_moyenne_etudes               0.0514599354
+femme_moyenne_experience           0.03229664004
+femme_moyenne_revenu               -0.00496640319
+discret_premier_enfant             -0.2697446179
+discret_ecart_premier              0.03488223341
+discret_deuxieme_enfant            -0.2155961697
+discret_ecart_deuxieme             0.0123025279
+discret_quatre_ans                 0.1470961058
+discret_ecart_quatre               0.02467523007
+discret_plus_fort                  -0.3459524186
+discret_plus_faible                -0.01805263006
+activite_pseudo_R2                 0.2196813728
+activite_brier                     0.1795168427
+activite_aire                      0.8014378145
+activite_HL                        13.70605505
+activite_sensibilite               0.8107476636
+activite_specificite               0.6369230769
+activite_exact                     0.7357237716
+credit_charges_pseudo_R2           0.04815041827
+credit_charges_brier               0.09977687228
+credit_charges_aire                0.649451074
+credit_charges_HL                  56.36069835
+credit_charges_aire_nouvelle       0.6677264135
+credit_charges_sensibilite         0.03859649123
+credit_charges_specificite         0.9971360382
+credit_charges_exact               0.8823529412
+credit_trois_pseudo_R2             0.1332692551
+credit_trois_brier                 0.09129163507
+credit_trois_aire                  0.7488858184
+credit_trois_HL                    24.27762618
+credit_trois_aire_nouvelle         0.7627635046
+credit_quatre_pseudo_R2            0.2068761727
+credit_quatre_brier                0.08129484839
+credit_quatre_aire                 0.7778302558
+credit_quatre_HL                   26.9637845
+credit_quatre_aire_nouvelle        0.7872880506
+seuil_50_sensibilite               0.2280701754
+seuil_50_specificite               0.9923627685
+seuil_50_exact                     0.9008403361
+seuil_50_precision                 0.8024691358
+seuil_20_sensibilite               0.4421052632
+seuil_20_specificite               0.9446300716
+seuil_20_exact                     0.8844537815
+seuil_20_precision                 0.520661157
+seuil_12_sensibilite               0.5929824561
+seuil_12_specificite               0.876372315
+seuil_12_exact                     0.8424369748
+seuil_12_precision                 0.3948598131
+sim_aire_1                         0.7387769977
+sim_aire_1_nouvelle                0.7428201427
+sim_aire_16                        0.7887637261
+sim_aire_16_nouvelle               0.6964609711
+sim_couverture                     0.9566666667
+sim_effet_vrai                     0.1779433802</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Python : effets.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Effets marginaux et qualité de l'ajustement, équations (3.1) à (3.10) : effets moyens, méthode delta, pseudo-R2, Brier, seuils, aire sous la courbe, simulations, NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="kw">lambda</span> z: <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>z))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> logit(y, X):                                                     <span class="co"># maximum de vraisemblance par la méthode de Newton (chapitre 2)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> np.zeros(X.shape[<span class="dv">1</span>])</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">100</span>):</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        p <span class="op">=</span> L(X <span class="op">@</span> b)<span class="op">;</span> pas <span class="op">=</span> np.linalg.solve((X <span class="op">*</span> (p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p))[:, <span class="va">None</span>]).T <span class="op">@</span> X, X.T <span class="op">@</span> (y <span class="op">-</span> p))<span class="op">;</span> b <span class="op">=</span> b <span class="op">+</span> pas</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> np.<span class="bu">abs</span>(pas).<span class="bu">max</span>() <span class="op">&lt;</span> <span class="fl">1e-11</span>: <span class="cf">break</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> L(X <span class="op">@</span> b)<span class="op">;</span> <span class="cf">return</span> b, np.linalg.inv((X <span class="op">*</span> (p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p))[:, <span class="va">None</span>]).T <span class="op">@</span> X), p</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>avec <span class="op">=</span> <span class="kw">lambda</span> <span class="op">*</span>c: np.column_stack([np.ones(<span class="bu">len</span>(c[<span class="dv">0</span>])), <span class="op">*</span>c])          <span class="co"># ajoute la constante</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> continu(b, V, X, C):                                             <span class="co"># effet moyen d'une petite hausse (3.2) et son écart-type (3.4) ; C : dérivée de chaque ligne de X</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> L(X <span class="op">@</span> b)<span class="op">;</span> f <span class="op">=</span> p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p)<span class="op">;</span> c <span class="op">=</span> C <span class="op">@</span> b<span class="op">;</span> g <span class="op">=</span> ((f <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> p) <span class="op">*</span> c)[:, <span class="va">None</span>] <span class="op">*</span> X <span class="op">+</span> f[:, <span class="va">None</span>] <span class="op">*</span> C).mean(axis<span class="op">=</span><span class="dv">0</span>)<span class="op">;</span> <span class="cf">return</span> (f <span class="op">*</span> c).mean(), math.sqrt(g <span class="op">@</span> V <span class="op">@</span> g)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> discret(b, V, X0, X1):                                           <span class="co"># effet moyen du passage de X0 à X1 (3.3)</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    p, q <span class="op">=</span> L(X0 <span class="op">@</span> b), L(X1 <span class="op">@</span> b)<span class="op">;</span> g <span class="op">=</span> ((q <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> q))[:, <span class="va">None</span>] <span class="op">*</span> X1 <span class="op">-</span> (p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p))[:, <span class="va">None</span>] <span class="op">*</span> X0).mean(axis<span class="op">=</span><span class="dv">0</span>)<span class="op">;</span> <span class="cf">return</span> (q <span class="op">-</span> p).mean(), math.sqrt(g <span class="op">@</span> V <span class="op">@</span> g)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> aire(y, p):                                                      <span class="co"># part des paires bien classées (3.9) ; une égalité compte pour un demi</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> p[y <span class="op">==</span> <span class="dv">1</span>][:, <span class="va">None</span>] <span class="op">-</span> p[y <span class="op">==</span> <span class="dv">0</span>][<span class="va">None</span>, :]<span class="op">;</span> <span class="cf">return</span> ((d <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> (d <span class="op">==</span> <span class="dv">0</span>)).mean()</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> qualite(y, p):                                                   <span class="co"># pseudo-R2 (3.6), Brier (3.7), aire (3.9), test de Hosmer et Lemeshow avec dix groupes</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> y.mean()<span class="op">;</span> l0 <span class="op">=</span> <span class="bu">len</span>(y) <span class="op">*</span> (m <span class="op">*</span> math.log(m) <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> m) <span class="op">*</span> math.log(<span class="dv">1</span> <span class="op">-</span> m))<span class="op">;</span> o <span class="op">=</span> np.argsort(p, kind<span class="op">=</span><span class="st">"stable"</span>)<span class="op">;</span> g <span class="op">=</span> np.floor(<span class="dv">10</span> <span class="op">*</span> np.arange(<span class="bu">len</span>(y)) <span class="op">/</span> <span class="bu">len</span>(y))<span class="op">;</span> h <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">10</span>): i <span class="op">=</span> o[g <span class="op">==</span> j]<span class="op">;</span> h <span class="op">+=</span> (y[i].<span class="bu">sum</span>() <span class="op">-</span> p[i].<span class="bu">sum</span>())<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (<span class="bu">len</span>(i) <span class="op">*</span> p[i].mean() <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p[i].mean()))</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">dict</span>(pseudo_R2<span class="op">=</span><span class="dv">1</span> <span class="op">-</span> np.log(np.where(y <span class="op">==</span> <span class="dv">1</span>, p, <span class="dv">1</span> <span class="op">-</span> p)).<span class="bu">sum</span>() <span class="op">/</span> l0, brier<span class="op">=</span>((y <span class="op">-</span> p)<span class="op">**</span><span class="dv">2</span>).mean(), aire<span class="op">=</span>aire(y, p), HL<span class="op">=</span>h)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> seuil(y, p, s):                                                  <span class="co"># sensibilité, spécificité, part de bonnes réponses (3.8), justesse des alertes</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    o <span class="op">=</span> p <span class="op">&gt;</span> s<span class="op">;</span> <span class="cf">return</span> <span class="bu">dict</span>(sensibilite<span class="op">=</span>o[y <span class="op">==</span> <span class="dv">1</span>].mean(), specificite<span class="op">=</span>(<span class="op">~</span>o)[y <span class="op">==</span> <span class="dv">0</span>].mean(), exact<span class="op">=</span>(o <span class="op">==</span> (y <span class="op">==</span> <span class="dv">1</span>)).mean(), precision<span class="op">=</span>y[o].mean())</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> {}<span class="op">;</span> p <span class="op">=</span> np.array([<span class="fl">0.8</span>, <span class="fl">0.6</span>, <span class="fl">0.3</span>, <span class="fl">0.7</span>, <span class="fl">0.4</span>, <span class="fl">0.2</span>, <span class="fl">0.1</span>])<span class="op">;</span> y <span class="op">=</span> np.array([<span class="fl">1.0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>])<span class="op">;</span> q <span class="op">=</span> np.array([<span class="fl">0.9</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span>])        <span class="co"># calcul à la main : trois effets, puis sept prévisions</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"main"</span>] <span class="op">=</span> <span class="bu">dict</span>(effet<span class="op">=</span>(q <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> q) <span class="op">*</span> <span class="dv">2</span>).mean(), brier<span class="op">=</span>((y <span class="op">-</span> p)<span class="op">**</span><span class="dv">2</span>).mean(), aire<span class="op">=</span>aire(y, p)) <span class="op">|</span> {k: v <span class="cf">for</span> k, v <span class="kw">in</span> seuil(y, p, <span class="fl">0.5</span>).items() <span class="cf">if</span> k <span class="op">!=</span> <span class="st">"precision"</span>}</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/activite.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> y <span class="op">=</span> d[<span class="st">"activite"</span>]<span class="op">;</span> noms <span class="op">=</span> d.dtype.names[<span class="dv">1</span>:]<span class="op">;</span> X <span class="op">=</span> avec(<span class="op">*</span>[d[v] <span class="cf">for</span> v <span class="kw">in</span> noms], d[<span class="st">"experience"</span>]<span class="op">**</span><span class="dv">2</span>)<span class="op">;</span> b, V, p <span class="op">=</span> logit(y, X)                         <span class="co"># activité de 753 femmes mariées, 1975</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> X.mean(axis<span class="op">=</span><span class="dv">0</span>)<span class="op">;</span> m[<span class="dv">7</span>] <span class="op">=</span> m[<span class="dv">5</span>]<span class="op">**</span><span class="dv">2</span><span class="op">;</span> pm <span class="op">=</span> L(m <span class="op">@</span> b)<span class="op">;</span> R[<span class="st">"effet"</span>], R[<span class="st">"ecart"</span>], R[<span class="st">"femme_moyenne"</span>] <span class="op">=</span> {}, {}, {}</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j, v <span class="kw">in</span> <span class="bu">enumerate</span>(noms, <span class="dv">1</span>):</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    C <span class="op">=</span> np.zeros_like(X)<span class="op">;</span> C[:, j] <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> c <span class="op">=</span> b[j]</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> v <span class="op">==</span> <span class="st">"experience"</span>: C[:, <span class="dv">7</span>] <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> X[:, <span class="dv">5</span>]<span class="op">;</span> c <span class="op">=</span> b[<span class="dv">5</span>] <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> b[<span class="dv">7</span>] <span class="op">*</span> m[<span class="dv">5</span>]                                                          <span class="co"># l'expérience entre deux fois dans la courbe (3.5)</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    R[<span class="st">"effet"</span>][v], R[<span class="st">"ecart"</span>][v] <span class="op">=</span> continu(b, V, X, C)<span class="op">;</span> R[<span class="st">"femme_moyenne"</span>][v] <span class="op">=</span> pm <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> pm) <span class="op">*</span> c</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> change(j, v): Z <span class="op">=</span> X.copy()<span class="op">;</span> Z[:, j] <span class="op">=</span> v<span class="op">;</span> <span class="cf">return</span> Z</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>u, su <span class="op">=</span> discret(b, V, change(<span class="dv">1</span>, <span class="dv">0</span>), change(<span class="dv">1</span>, <span class="dv">1</span>))<span class="op">;</span> w, sw <span class="op">=</span> discret(b, V, change(<span class="dv">1</span>, <span class="dv">1</span>), change(<span class="dv">1</span>, <span class="dv">2</span>))<span class="op">;</span> t, st <span class="op">=</span> discret(b, V, X, change(<span class="dv">4</span>, X[:, <span class="dv">4</span>] <span class="op">+</span> <span class="dv">4</span>))<span class="op">;</span> e <span class="op">=</span> L(change(<span class="dv">1</span>, <span class="dv">1</span>) <span class="op">@</span> b) <span class="op">-</span> L(change(<span class="dv">1</span>, <span class="dv">0</span>) <span class="op">@</span> b)</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"discret"</span>] <span class="op">=</span> <span class="bu">dict</span>(premier_enfant<span class="op">=</span>u, ecart_premier<span class="op">=</span>su, deuxieme_enfant<span class="op">=</span>w, ecart_deuxieme<span class="op">=</span>sw, quatre_ans<span class="op">=</span>t, ecart_quatre<span class="op">=</span>st, plus_fort<span class="op">=</span>e.<span class="bu">min</span>(), plus_faible<span class="op">=</span>e.<span class="bu">max</span>())</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"activite"</span>] <span class="op">=</span> qualite(y, p) <span class="op">|</span> {k: v <span class="cf">for</span> k, v <span class="kw">in</span> seuil(y, p, <span class="fl">0.5</span>).items() <span class="cf">if</span> k <span class="op">!=</span> <span class="st">"precision"</span>}</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/credit.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> y <span class="op">=</span> d[<span class="st">"refus"</span>]<span class="op">;</span> pair <span class="op">=</span> np.arange(<span class="bu">len</span>(y)) <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">1</span>            <span class="co"># 2 380 demandes de crédit ; une sur deux sert à estimer, l'autre à juger</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, v <span class="kw">in</span> ((<span class="st">"charges"</span>, (<span class="st">"charges"</span>,)), (<span class="st">"trois"</span>, (<span class="st">"charges"</span>, <span class="st">"pret_valeur"</span>, <span class="st">"incident"</span>)), (<span class="st">"quatre"</span>, (<span class="st">"charges"</span>, <span class="st">"pret_valeur"</span>, <span class="st">"incident"</span>, <span class="st">"assurance_refusee"</span>))):</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> avec(<span class="op">*</span>[d[c] <span class="cf">for</span> c <span class="kw">in</span> v])<span class="op">;</span> p <span class="op">=</span> logit(y, X)[<span class="dv">2</span>]<span class="op">;</span> q <span class="op">=</span> L(X[pair] <span class="op">@</span> logit(y[<span class="op">~</span>pair], X[<span class="op">~</span>pair])[<span class="dv">0</span>])<span class="op">;</span> R[<span class="st">"credit_"</span> <span class="op">+</span> nom] <span class="op">=</span> qualite(y, p) <span class="op">|</span> <span class="bu">dict</span>(aire_nouvelle<span class="op">=</span>aire(y[pair], q))</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nom <span class="op">==</span> <span class="st">"quatre"</span>:</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> k, s <span class="kw">in</span> ((<span class="dv">50</span>, <span class="fl">0.5</span>), (<span class="dv">20</span>, <span class="fl">0.2</span>), (<span class="dv">12</span>, <span class="fl">0.125</span>)): R[<span class="ss">f"seuil_</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> seuil(y, p, s)</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nom <span class="op">==</span> <span class="st">"charges"</span>: R[<span class="st">"credit_charges"</span>] <span class="op">|=</span> {k: v <span class="cf">for</span> k, v <span class="kw">in</span> seuil(y, p, <span class="fl">0.5</span>).items() <span class="cf">if</span> k <span class="op">!=</span> <span class="st">"precision"</span>}</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>g0 <span class="op">=</span> <span class="dv">20270303</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> u01():</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>    <span class="kw">global</span> g0</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>    g0 <span class="op">=</span> (g0 <span class="op">*</span> <span class="dv">1664525</span> <span class="op">+</span> <span class="dv">1013904223</span>) <span class="op">%</span> <span class="dv">4294967296</span><span class="op">;</span> <span class="cf">return</span> (g0 <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="dv">4294967296</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tableau(n, k):                                                   <span class="co"># n lignes, k colonnes, loi normale</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array([math.sqrt(<span class="op">-</span><span class="dv">2</span> <span class="op">*</span> math.log(u01())) <span class="op">*</span> math.cos(<span class="dv">2</span> <span class="op">*</span> math.pi <span class="op">*</span> u01()) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n <span class="op">*</span> k)]).reshape(n, k)</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> echantillon(): X <span class="op">=</span> tableau(<span class="dv">200</span>, <span class="dv">16</span>)<span class="op">;</span> <span class="cf">return</span> X, (np.array([u01() <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">200</span>)]) <span class="op">&lt;</span> L(X[:, <span class="dv">0</span>] <span class="op">-</span> <span class="dv">1</span>)) <span class="op">*</span> <span class="fl">1.0</span>                    <span class="co"># seule la première variable compte ; les quinze autres sont du bruit</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> (np.arange(<span class="dv">1600</span>) <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="dv">100</span> <span class="op">-</span> <span class="dv">8</span><span class="op">;</span> f <span class="op">=</span> L(z <span class="op">-</span> <span class="dv">1</span>)<span class="op">;</span> vrai <span class="op">=</span> (<span class="fl">0.01</span> <span class="op">*</span> np.exp(<span class="op">-</span>z <span class="op">*</span> z <span class="op">/</span> <span class="dv">2</span>) <span class="op">/</span> math.sqrt(<span class="dv">2</span> <span class="op">*</span> math.pi)) <span class="op">@</span> (f <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> f))<span class="op">;</span> D <span class="op">=</span> np.zeros((<span class="dv">300</span>, <span class="dv">5</span>))</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">300</span>):                                                 <span class="co"># 300 fois : 200 personnes pour estimer, 200 nouvelles pour juger</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>    X, y <span class="op">=</span> echantillon()<span class="op">;</span> Z, t <span class="op">=</span> echantillon()</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j, k <span class="kw">in</span> ((<span class="dv">0</span>, <span class="dv">1</span>), (<span class="dv">2</span>, <span class="dv">16</span>)):</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>        A <span class="op">=</span> avec(X[:, :k])<span class="op">;</span> b, V, p <span class="op">=</span> logit(y, A)<span class="op">;</span> D[i, j:j <span class="op">+</span> <span class="dv">2</span>] <span class="op">=</span> aire(y, p), aire(t, L(avec(Z[:, :k]) <span class="op">@</span> b))</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> k <span class="op">==</span> <span class="dv">1</span>: C <span class="op">=</span> np.zeros_like(A)<span class="op">;</span> C[:, <span class="dv">1</span>] <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> m, s <span class="op">=</span> continu(b, V, A, C)<span class="op">;</span> D[i, <span class="dv">4</span>] <span class="op">=</span> <span class="bu">abs</span>(m <span class="op">-</span> vrai) <span class="op">&lt;</span> <span class="fl">1.96</span> <span class="op">*</span> s</span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"sim"</span>] <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>((<span class="st">"aire_1"</span>, <span class="st">"aire_1_nouvelle"</span>, <span class="st">"aire_16"</span>, <span class="st">"aire_16_nouvelle"</span>, <span class="st">"couverture"</span>), D.mean(axis<span class="op">=</span><span class="dv">0</span>))) <span class="op">|</span> <span class="bu">dict</span>(effet_vrai<span class="op">=</span>vrai)</span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, t <span class="kw">in</span> R.items():</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c, val <span class="kw">in</span> t.items():</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom <span class="op">+</span> <span class="st">'_'</span> <span class="op">+</span> c<span class="sc">:&lt;34}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Python (75 lignes)</summary>
+<pre class="sortie"><code>main_effet                         0.2866666667
+main_brier                         0.1985714286
+main_aire                          0.75
+main_sensibilite                   0.6666666667
+main_specificite                   0.75
+main_exact                         0.7142857143
+effet_jeunes_enfants               -0.2577536505
+effet_grands_enfants               0.01073481647
+effet_age                          -0.01571936053
+effet_etudes                       0.03949652212
+effet_experience                   0.02542544955
+effet_revenu                       -0.003811813053
+ecart_jeunes_enfants               0.03194162145
+ecart_grands_enfants               0.01333303345
+ecart_age                          0.002380758814
+ecart_etudes                       0.007294696753
+ecart_experience                   0.002236447593
+ecart_revenu                       0.001482389892
+femme_moyenne_jeunes_enfants       -0.3358266878
+femme_moyenne_grands_enfants       0.01398636975
+femme_moyenne_age                  -0.02048072169
+femme_moyenne_etudes               0.0514599354
+femme_moyenne_experience           0.03229664004
+femme_moyenne_revenu               -0.00496640319
+discret_premier_enfant             -0.2697446179
+discret_ecart_premier              0.03488223341
+discret_deuxieme_enfant            -0.2155961697
+discret_ecart_deuxieme             0.0123025279
+discret_quatre_ans                 0.1470961058
+discret_ecart_quatre               0.02467523007
+discret_plus_fort                  -0.3459524186
+discret_plus_faible                -0.01805263006
+activite_pseudo_R2                 0.2196813728
+activite_brier                     0.1795168427
+activite_aire                      0.8014378145
+activite_HL                        13.70605505
+activite_sensibilite               0.8107476636
+activite_specificite               0.6369230769
+activite_exact                     0.7357237716
+credit_charges_pseudo_R2           0.04815041827
+credit_charges_brier               0.09977687228
+credit_charges_aire                0.649451074
+credit_charges_HL                  56.36069835
+credit_charges_aire_nouvelle       0.6677264135
+credit_charges_sensibilite         0.03859649123
+credit_charges_specificite         0.9971360382
+credit_charges_exact               0.8823529412
+credit_trois_pseudo_R2             0.1332692551
+credit_trois_brier                 0.09129163507
+credit_trois_aire                  0.7488858184
+credit_trois_HL                    24.27762618
+credit_trois_aire_nouvelle         0.7627635046
+credit_quatre_pseudo_R2            0.2068761727
+credit_quatre_brier                0.08129484839
+credit_quatre_aire                 0.7778302558
+credit_quatre_HL                   26.9637845
+credit_quatre_aire_nouvelle        0.7872880506
+seuil_50_sensibilite               0.2280701754
+seuil_50_specificite               0.9923627685
+seuil_50_exact                     0.9008403361
+seuil_50_precision                 0.8024691358
+seuil_20_sensibilite               0.4421052632
+seuil_20_specificite               0.9446300716
+seuil_20_exact                     0.8844537815
+seuil_20_precision                 0.520661157
+seuil_12_sensibilite               0.5929824561
+seuil_12_specificite               0.876372315
+seuil_12_exact                     0.8424369748
+seuil_12_precision                 0.3948598131
+sim_aire_1                         0.7387769977
+sim_aire_1_nouvelle                0.7428201427
+sim_aire_16                        0.7887637261
+sim_aire_16_nouvelle               0.6964609711
+sim_couverture                     0.9566666667
+sim_effet_vrai                     0.1779433802</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Julia : effets.jl</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Effets marginaux et qualité de l'ajustement, équations (3.1) à (3.10) : effets moyens, méthode delta, pseudo-R2, Brier, seuils, aire sous la courbe, simulations, bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">DelimitedFiles</span>, <span class="bu">LinearAlgebra</span>, <span class="bu">Printf</span>, <span class="bu">Statistics</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">L</span>(z) <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> (<span class="fl">1</span> <span class="op">+</span> <span class="fu">exp</span>(<span class="op">-</span>z))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">logit</span>(y, X)                                                 <span class="co"># maximum de vraisemblance par la méthode de Newton (chapitre 2)</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> <span class="fu">zeros</span>(<span class="fu">size</span>(X, <span class="fl">2</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">100</span>; p <span class="op">=</span> <span class="fu">L</span>.(X <span class="op">*</span> b); pas <span class="op">=</span> (X<span class="op">'</span> <span class="op">*</span> (p <span class="op">.*</span> (<span class="fl">1</span> <span class="op">.-</span> p) <span class="op">.*</span> X)) <span class="op">\</span> (X<span class="op">'</span> <span class="op">*</span> (y <span class="op">-</span> p)); b <span class="op">+=</span> pas; <span class="fu">maximum</span>(abs, pas) <span class="op">&lt;</span> <span class="fl">1e-11</span> <span class="op">&amp;&amp;</span> <span class="cf">break</span>; <span class="cf">end</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> <span class="fu">L</span>.(X <span class="op">*</span> b); b, <span class="fu">inv</span>(X<span class="op">'</span> <span class="op">*</span> (p <span class="op">.*</span> (<span class="fl">1</span> <span class="op">.-</span> p) <span class="op">.*</span> X)), p</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="fu">avec</span>(c<span class="op">...</span>) <span class="op">=</span> <span class="fu">hcat</span>(<span class="fu">ones</span>(<span class="fu">size</span>(c[<span class="fl">1</span>], <span class="fl">1</span>)), c<span class="op">...</span>)                         <span class="co"># ajoute la constante</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">moyennes</span>(Z) <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">mean</span>(Z, dims <span class="op">=</span> <span class="fl">1</span>))</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">continu</span>(b, V, X, C)                                         <span class="co"># effet moyen d'une petite hausse (3.2) et son écart-type (3.4) ; C : dérivée de chaque ligne de X</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> <span class="fu">L</span>.(X <span class="op">*</span> b); f <span class="op">=</span> p <span class="op">.*</span> (<span class="fl">1</span> <span class="op">.-</span> p); c <span class="op">=</span> C <span class="op">*</span> b; g <span class="op">=</span> <span class="fu">moyennes</span>(f <span class="op">.*</span> (<span class="fl">1</span> <span class="op">.-</span> <span class="fl">2</span>p) <span class="op">.*</span> c <span class="op">.*</span> X <span class="op">+</span> f <span class="op">.*</span> C); <span class="fu">mean</span>(f <span class="op">.*</span> c), <span class="fu">sqrt</span>(g<span class="op">'</span> <span class="op">*</span> V <span class="op">*</span> g)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">discret</span>(b, V, X0, X1)                                       <span class="co"># effet moyen du passage de X0 à X1 (3.3)</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> <span class="fu">L</span>.(X0 <span class="op">*</span> b); q <span class="op">=</span> <span class="fu">L</span>.(X1 <span class="op">*</span> b); g <span class="op">=</span> <span class="fu">moyennes</span>(q <span class="op">.*</span> (<span class="fl">1</span> <span class="op">.-</span> q) <span class="op">.*</span> X1 <span class="op">-</span> p <span class="op">.*</span> (<span class="fl">1</span> <span class="op">.-</span> p) <span class="op">.*</span> X0); <span class="fu">mean</span>(q <span class="op">-</span> p), <span class="fu">sqrt</span>(g<span class="op">'</span> <span class="op">*</span> V <span class="op">*</span> g)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="fu">aire</span>(y, p) <span class="op">=</span> (d <span class="op">=</span> p[y<span class="op">.==</span><span class="fl">1</span>] <span class="op">.-</span> p[y<span class="op">.==</span><span class="fl">0</span>]<span class="ch">'; mean((d .&gt; 0) + 0.5 * (d .== 0)))                                                          # part des paires bien classées (3.9) ; une égalité compte pour un demi</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">qualite</span>(y, p)                                               <span class="co"># pseudo-R2 (3.6), Brier (3.7), aire (3.9), test de Hosmer et Lemeshow avec dix groupes</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="fu">length</span>(y); m <span class="op">=</span> <span class="fu">mean</span>(y); l0 <span class="op">=</span> n <span class="op">*</span> (m <span class="op">*</span> <span class="fu">log</span>(m) <span class="op">+</span> (<span class="fl">1</span> <span class="op">-</span> m) <span class="op">*</span> <span class="fu">log</span>(<span class="fl">1</span> <span class="op">-</span> m)); o <span class="op">=</span> <span class="fu">sortperm</span>(p); g <span class="op">=</span> <span class="fu">floor</span>.(<span class="dt">Int</span>, <span class="fl">10</span> <span class="op">*</span> (<span class="fl">0</span><span class="op">:</span>n<span class="op">-</span><span class="fl">1</span>) <span class="op">/</span> n); h <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="fl">0</span><span class="op">:</span><span class="fl">9</span>; i <span class="op">=</span> o[g<span class="op">.==</span>j]; h <span class="op">+=</span> (<span class="fu">sum</span>(y[i]) <span class="op">-</span> <span class="fu">sum</span>(p[i]))<span class="op">^</span><span class="fl">2</span> <span class="op">/</span> (<span class="fu">length</span>(i) <span class="op">*</span> <span class="fu">mean</span>(p[i]) <span class="op">*</span> (<span class="fl">1</span> <span class="op">-</span> <span class="fu">mean</span>(p[i]))); <span class="cf">end</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"pseudo_R2"</span> <span class="op">=&gt;</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu">sum</span>(<span class="fu">log</span>.(<span class="fu">ifelse</span>.(y <span class="op">.==</span> <span class="fl">1</span>, p, <span class="fl">1</span> <span class="op">.-</span> p))) <span class="op">/</span> l0, <span class="st">"brier"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>((y <span class="op">-</span> p) <span class="op">.^</span> <span class="fl">2</span>), <span class="st">"aire"</span> <span class="op">=&gt;</span> <span class="fu">aire</span>(y, p), <span class="st">"HL"</span> <span class="op">=&gt;</span> h]</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="fu">seuil</span>(y, p, s) <span class="op">=</span> (o <span class="op">=</span> p <span class="op">.&gt;</span> s; [<span class="st">"sensibilite"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(o[y<span class="op">.==</span><span class="fl">1</span>]), <span class="st">"specificite"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(.!o[y<span class="op">.==</span><span class="fl">0</span>]), <span class="st">"exact"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(o <span class="op">.==</span> (y <span class="op">.==</span> <span class="fl">1</span>)), <span class="st">"precision"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(y[o])])   <span class="co"># sensibilité, spécificité, part de bonnes réponses (3.8), justesse des alertes</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(nom, t) <span class="op">=</span> <span class="cf">for</span> (c, val) <span class="kw">in</span> t; <span class="pp">@printf</span>(<span class="st">"%-34s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="st">"</span><span class="sc">$</span>(nom)<span class="st">_</span><span class="sc">$</span>c<span class="st">"</span>, val); <span class="cf">end</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> [<span class="fl">0.8</span>, <span class="fl">0.6</span>, <span class="fl">0.3</span>, <span class="fl">0.7</span>, <span class="fl">0.4</span>, <span class="fl">0.2</span>, <span class="fl">0.1</span>]; y <span class="op">=</span> [<span class="fl">1.0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>]; q <span class="op">=</span> [<span class="fl">0.9</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span>]                                         <span class="co"># calcul à la main : trois effets, puis sept prévisions</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"main"</span>, [<span class="st">"effet"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(q <span class="op">.*</span> (<span class="fl">1</span> <span class="op">.-</span> q) <span class="op">*</span> <span class="fl">2</span>); <span class="st">"brier"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>((y <span class="op">-</span> p) <span class="op">.^</span> <span class="fl">2</span>); <span class="st">"aire"</span> <span class="op">=&gt;</span> <span class="fu">aire</span>(y, p); <span class="fu">seuil</span>(y, p, <span class="fl">0.5</span>)[<span class="fl">1</span><span class="op">:</span><span class="fl">3</span>]])</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>d, tete <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/activite.csv"</span>, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>); y <span class="op">=</span> d[<span class="op">:</span>, <span class="fl">1</span>]; X <span class="op">=</span> <span class="fu">avec</span>(d[<span class="op">:</span>, <span class="fl">2</span><span class="op">:</span><span class="fl">7</span>], d[<span class="op">:</span>, <span class="fl">6</span>] <span class="op">.^</span> <span class="fl">2</span>); noms <span class="op">=</span> <span class="fu">vec</span>(tete)[<span class="fl">2</span><span class="op">:</span><span class="fl">7</span>]; b, V, p <span class="op">=</span> <span class="fu">logit</span>(y, X)                                             <span class="co"># activité de 753 femmes mariées, 1975</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> <span class="fu">moyennes</span>(X); m[<span class="fl">8</span>] <span class="op">=</span> m[<span class="fl">6</span>]<span class="op">^</span><span class="fl">2</span>; pm <span class="op">=</span> <span class="fu">L</span>(<span class="fu">dot</span>(m, b)); E <span class="op">=</span> <span class="fu">zeros</span>(<span class="fl">6</span>, <span class="fl">3</span>)</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    C <span class="op">=</span> <span class="fu">zeros</span>(<span class="fu">size</span>(X)); C[<span class="op">:</span>, j<span class="op">+</span><span class="fl">1</span>] <span class="op">.=</span> <span class="fl">1</span>; c <span class="op">=</span> b[j<span class="op">+</span><span class="fl">1</span>]</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> noms[j] <span class="op">==</span> <span class="st">"experience"</span>; C[<span class="op">:</span>, <span class="fl">8</span>] <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> X[<span class="op">:</span>, <span class="fl">6</span>]; c <span class="op">=</span> b[<span class="fl">6</span>] <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> b[<span class="fl">8</span>] <span class="op">*</span> m[<span class="fl">6</span>]; <span class="cf">end</span>                                              <span class="co"># l'expérience entre deux fois dans la courbe (3.5)</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    E[j, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>] <span class="op">.=</span> <span class="fu">continu</span>(b, V, X, C); E[j, <span class="fl">3</span>] <span class="op">=</span> pm <span class="op">*</span> (<span class="fl">1</span> <span class="op">-</span> pm) <span class="op">*</span> c</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k, nom) <span class="kw">in</span> <span class="fu">enumerate</span>((<span class="st">"effet"</span>, <span class="st">"ecart"</span>, <span class="st">"femme_moyenne"</span>)); <span class="fu">sortir</span>(nom, noms <span class="op">.=&gt;</span> E[<span class="op">:</span>, k]); <span class="cf">end</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="fu">change</span>(j, v) <span class="op">=</span> (Z <span class="op">=</span> <span class="fu">copy</span>(X); Z[<span class="op">:</span>, j] <span class="op">.=</span> v; Z)</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>u, su <span class="op">=</span> <span class="fu">discret</span>(b, V, <span class="fu">change</span>(<span class="fl">2</span>, <span class="fl">0</span>), <span class="fu">change</span>(<span class="fl">2</span>, <span class="fl">1</span>)); w, sw <span class="op">=</span> <span class="fu">discret</span>(b, V, <span class="fu">change</span>(<span class="fl">2</span>, <span class="fl">1</span>), <span class="fu">change</span>(<span class="fl">2</span>, <span class="fl">2</span>)); t, st <span class="op">=</span> <span class="fu">discret</span>(b, V, X, <span class="fu">change</span>(<span class="fl">5</span>, X[<span class="op">:</span>, <span class="fl">5</span>] <span class="op">.+</span> <span class="fl">4</span>)); <span class="cn">e</span> <span class="op">=</span> <span class="fu">L</span>.(<span class="fu">change</span>(<span class="fl">2</span>, <span class="fl">1</span>) <span class="op">*</span> b) <span class="op">-</span> <span class="fu">L</span>.(<span class="fu">change</span>(<span class="fl">2</span>, <span class="fl">0</span>) <span class="op">*</span> b)</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"discret"</span>, [<span class="st">"premier_enfant"</span> <span class="op">=&gt;</span> u, <span class="st">"ecart_premier"</span> <span class="op">=&gt;</span> su, <span class="st">"deuxieme_enfant"</span> <span class="op">=&gt;</span> w, <span class="st">"ecart_deuxieme"</span> <span class="op">=&gt;</span> sw, <span class="st">"quatre_ans"</span> <span class="op">=&gt;</span> t, <span class="st">"ecart_quatre"</span> <span class="op">=&gt;</span> st, <span class="st">"plus_fort"</span> <span class="op">=&gt;</span> <span class="fu">minimum</span>(<span class="cn">e</span>), <span class="st">"plus_faible"</span> <span class="op">=&gt;</span> <span class="fu">maximum</span>(<span class="cn">e</span>)])</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"activite"</span>, [<span class="fu">qualite</span>(y, p); <span class="fu">seuil</span>(y, p, <span class="fl">0.5</span>)[<span class="fl">1</span><span class="op">:</span><span class="fl">3</span>]])</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/credit.csv"</span>, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>)[<span class="fl">1</span>]; y <span class="op">=</span> d[<span class="op">:</span>, <span class="fl">1</span>]; pair <span class="op">=</span> <span class="fu">iseven</span>.(<span class="fu">eachindex</span>(y))                     <span class="co"># 2 380 demandes de crédit ; une sur deux sert à estimer, l'autre à juger</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, v) <span class="kw">in</span> ((<span class="st">"charges"</span>, [<span class="fl">2</span>]), (<span class="st">"trois"</span>, [<span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>]), (<span class="st">"quatre"</span>, [<span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">4</span>]))</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>    <span class="kw">local</span> X <span class="op">=</span> <span class="fu">avec</span>(d[<span class="op">:</span>, v]); <span class="kw">local</span> p <span class="op">=</span> <span class="fu">logit</span>(y, X)[<span class="fl">3</span>]; <span class="kw">local</span> q <span class="op">=</span> <span class="fu">L</span>.(X[pair, <span class="op">:</span>] <span class="op">*</span> <span class="fu">logit</span>(y[.!pair], X[.!pair, <span class="op">:</span>])[<span class="fl">1</span>]); <span class="fu">sortir</span>(<span class="st">"credit_"</span> <span class="op">*</span> nom, [<span class="fu">qualite</span>(y, p); <span class="st">"aire_nouvelle"</span> <span class="op">=&gt;</span> <span class="fu">aire</span>(y[pair], q)])</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nom <span class="op">==</span> <span class="st">"quatre"</span>; <span class="cf">for</span> (k, s) <span class="kw">in</span> ((<span class="fl">50</span>, <span class="fl">0.5</span>), (<span class="fl">20</span>, <span class="fl">0.2</span>), (<span class="fl">12</span>, <span class="fl">0.125</span>)); <span class="fu">sortir</span>(<span class="st">"seuil_</span><span class="sc">$</span>k<span class="st">"</span>, <span class="fu">seuil</span>(y, p, s)); <span class="cf">end</span>; <span class="cf">end</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nom <span class="op">==</span> <span class="st">"charges"</span>; <span class="fu">sortir</span>(<span class="st">"credit_charges"</span>, <span class="fu">seuil</span>(y, p, <span class="fl">0.5</span>)[<span class="fl">1</span><span class="op">:</span><span class="fl">3</span>]); <span class="cf">end</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>etat <span class="op">=</span> <span class="fu">Ref</span>(<span class="fl">20270303</span>); <span class="fu">u01</span>() <span class="op">=</span> (etat[] <span class="op">=</span> <span class="fu">mod</span>(etat[] <span class="op">*</span> <span class="fl">1664525</span> <span class="op">+</span> <span class="fl">1013904223</span>, <span class="fl">4294967296</span>); (etat[] <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="fl">4294967296</span>); <span class="fu">normale</span>() <span class="op">=</span> (a <span class="op">=</span> <span class="fu">u01</span>(); <span class="fu">sqrt</span>(<span class="op">-</span><span class="fl">2</span> <span class="op">*</span> <span class="fu">log</span>(a)) <span class="op">*</span> <span class="fu">cos</span>(<span class="fl">2</span> <span class="op">*</span> <span class="cn">pi</span> <span class="op">*</span> <span class="fu">u01</span>()))</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="fu">tableau</span>(n, k) <span class="op">=</span> <span class="fu">permutedims</span>(<span class="fu">reshape</span>([<span class="fu">normale</span>() for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n<span class="op">*</span>k], k, n))                                                              <span class="co"># n lignes, k colonnes, loi normale</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a><span class="fu">echantillon</span>() <span class="op">=</span> (X <span class="op">=</span> <span class="fu">tableau</span>(<span class="fl">200</span>, <span class="fl">16</span>); (X, [<span class="fu">u01</span>() <span class="op">&lt;</span> <span class="fu">L</span>(X[i, <span class="fl">1</span>] <span class="op">-</span> <span class="fl">1</span>) ? <span class="fl">1.0</span> <span class="op">:</span> <span class="fl">0.0</span> for i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">200</span>]))                                    <span class="co"># seule la première variable compte ; les quinze autres sont du bruit</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> ((<span class="fl">0</span><span class="op">:</span><span class="fl">1599</span>) <span class="op">.+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="fl">100</span> <span class="op">.-</span> <span class="fl">8</span>; f <span class="op">=</span> <span class="fu">L</span>.(z <span class="op">.-</span> <span class="fl">1</span>); <span class="kw">const</span> vrai <span class="op">=</span> <span class="fu">sum</span>(<span class="fl">0.01</span> <span class="op">*</span> <span class="fu">exp</span>.(<span class="op">-</span>z <span class="op">.^</span> <span class="fl">2</span> <span class="op">/</span> <span class="fl">2</span>) <span class="op">/</span> <span class="fu">sqrt</span>(<span class="fl">2</span> <span class="op">*</span> <span class="cn">pi</span>) <span class="op">.*</span> f <span class="op">.*</span> (<span class="fl">1</span> <span class="op">.-</span> f))</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">essai</span>()                                                     <span class="co"># 200 personnes pour estimer, 200 nouvelles pour juger</span></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    X, y <span class="op">=</span> <span class="fu">echantillon</span>(); Z, t <span class="op">=</span> <span class="fu">echantillon</span>(); r <span class="op">=</span> <span class="dt">Float64</span>[]; ok <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> (<span class="fl">1</span>, <span class="fl">16</span>)</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>        A <span class="op">=</span> <span class="fu">avec</span>(X[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span>k]); b, V, p <span class="op">=</span> <span class="fu">logit</span>(y, A); <span class="fu">append!</span>(r, [<span class="fu">aire</span>(y, p), <span class="fu">aire</span>(t, <span class="fu">L</span>.(<span class="fu">avec</span>(Z[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span>k]) <span class="op">*</span> b))]); <span class="cf">if</span> k <span class="op">==</span> <span class="fl">1</span>; m, s <span class="op">=</span> <span class="fu">continu</span>(b, V, A, [<span class="fu">zeros</span>(<span class="fl">200</span>) <span class="fu">ones</span>(<span class="fl">200</span>)]); ok <span class="op">=</span> <span class="fu">abs</span>(m <span class="op">-</span> vrai) <span class="op">&lt;</span> <span class="fl">1.96</span> <span class="op">*</span> s; <span class="cf">end</span></span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>    [r; ok]<span class="ch">'</span></span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"sim"</span>, [[<span class="st">"aire_1"</span>, <span class="st">"aire_1_nouvelle"</span>, <span class="st">"aire_16"</span>, <span class="st">"aire_16_nouvelle"</span>, <span class="st">"couverture"</span>] <span class="op">.=&gt;</span> <span class="fu">moyennes</span>(<span class="fu">reduce</span>(vcat, [<span class="fu">essai</span>() for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">300</span>])); <span class="st">"effet_vrai"</span> <span class="op">=&gt;</span> vrai])</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Julia (75 lignes)</summary>
+<pre class="sortie"><code>main_effet                         0.2866666667
+main_brier                         0.1985714286
+main_aire                          0.75
+main_sensibilite                   0.6666666667
+main_specificite                   0.75
+main_exact                         0.7142857143
+effet_jeunes_enfants               -0.2577536505
+effet_grands_enfants               0.01073481647
+effet_age                          -0.01571936053
+effet_etudes                       0.03949652212
+effet_experience                   0.02542544955
+effet_revenu                       -0.003811813053
+ecart_jeunes_enfants               0.03194162145
+ecart_grands_enfants               0.01333303345
+ecart_age                          0.002380758814
+ecart_etudes                       0.007294696753
+ecart_experience                   0.002236447593
+ecart_revenu                       0.001482389892
+femme_moyenne_jeunes_enfants       -0.3358266878
+femme_moyenne_grands_enfants       0.01398636975
+femme_moyenne_age                  -0.02048072169
+femme_moyenne_etudes               0.0514599354
+femme_moyenne_experience           0.03229664004
+femme_moyenne_revenu               -0.00496640319
+discret_premier_enfant             -0.2697446179
+discret_ecart_premier              0.03488223341
+discret_deuxieme_enfant            -0.2155961697
+discret_ecart_deuxieme             0.0123025279
+discret_quatre_ans                 0.1470961058
+discret_ecart_quatre               0.02467523007
+discret_plus_fort                  -0.3459524186
+discret_plus_faible                -0.01805263006
+activite_pseudo_R2                 0.2196813728
+activite_brier                     0.1795168427
+activite_aire                      0.8014378145
+activite_HL                        13.70605505
+activite_sensibilite               0.8107476636
+activite_specificite               0.6369230769
+activite_exact                     0.7357237716
+credit_charges_pseudo_R2           0.04815041827
+credit_charges_brier               0.09977687228
+credit_charges_aire                0.649451074
+credit_charges_HL                  56.36069835
+credit_charges_aire_nouvelle       0.6677264135
+credit_charges_sensibilite         0.03859649123
+credit_charges_specificite         0.9971360382
+credit_charges_exact               0.8823529412
+credit_trois_pseudo_R2             0.1332692551
+credit_trois_brier                 0.09129163507
+credit_trois_aire                  0.7488858184
+credit_trois_HL                    24.27762618
+credit_trois_aire_nouvelle         0.7627635046
+credit_quatre_pseudo_R2            0.2068761727
+credit_quatre_brier                0.08129484839
+credit_quatre_aire                 0.7778302558
+credit_quatre_HL                   26.9637845
+credit_quatre_aire_nouvelle        0.7872880506
+seuil_50_sensibilite               0.2280701754
+seuil_50_specificite               0.9923627685
+seuil_50_exact                     0.9008403361
+seuil_50_precision                 0.8024691358
+seuil_20_sensibilite               0.4421052632
+seuil_20_specificite               0.9446300716
+seuil_20_exact                     0.8844537815
+seuil_20_precision                 0.520661157
+seuil_12_sensibilite               0.5929824561
+seuil_12_specificite               0.876372315
+seuil_12_exact                     0.8424369748
+seuil_12_precision                 0.3948598131
+sim_aire_1                         0.7387769977
+sim_aire_1_nouvelle                0.7428201427
+sim_aire_16                        0.7887637261
+sim_aire_16_nouvelle               0.6964609711
+sim_couverture                     0.9566666667
+sim_effet_vrai                     0.1779433802</code></pre>
+</details>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-03-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-interpretation">L’interprétation économique</h2>
+<section id="répondre-à-la-ministre" class="level3">
+<h3 class="anchored" data-anchor-id="répondre-à-la-ministre">Répondre à la ministre</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Effets sur la probabilité de travailler, 753 femmes</caption>
+<colgroup>
+<col style="width: 36%">
+<col style="width: 24%">
+<col style="width: 16%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable, un de plus</th>
+<th style="text-align: right;">Effet moyen, en points</th>
+<th style="text-align: right;">Écart-type</th>
+<th style="text-align: right;">Femme «&nbsp;moyenne&nbsp;»</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">enfant de moins de six ans</td>
+<td style="text-align: right;"><strong><span class="math inline">\(-25{,}8\)</span></strong></td>
+<td style="text-align: right;">3,2</td>
+<td style="text-align: right;"><span class="math inline">\(-33{,}6\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">enfant de six ans ou plus</td>
+<td style="text-align: right;">1,1</td>
+<td style="text-align: right;">1,3</td>
+<td style="text-align: right;">1,4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">année d’âge</td>
+<td style="text-align: right;"><span class="math inline">\(-1{,}6\)</span></td>
+<td style="text-align: right;">0,2</td>
+<td style="text-align: right;"><span class="math inline">\(-2{,}0\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">année d’études</td>
+<td style="text-align: right;"><strong>3,9</strong></td>
+<td style="text-align: right;">0,7</td>
+<td style="text-align: right;">5,1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">année d’expérience</td>
+<td style="text-align: right;"><strong>2,5</strong></td>
+<td style="text-align: right;">0,2</td>
+<td style="text-align: right;">3,2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mille dollars d’autre revenu</td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}4\)</span></td>
+<td style="text-align: right;">0,1</td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}5\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>La femme «&nbsp;moyenne&nbsp;» exagère tout, d’environ 30&nbsp;%.</strong> Elle est au milieu de la courbe, là où la pente est la plus forte. Beaucoup de vraies femmes sont près des bords.</p>
+<p><strong>L’expérience est un piège.</strong> Beaucoup de logiciels ne savent pas que la variable «&nbsp;expérience au carré&nbsp;» est liée à l’expérience. Ils affichent 3,7 points au lieu de 2,5. Il faut leur écrire la formule complète, ou calculer soi-même (3.5).</p>
+<p>Pour la ministre, le vrai changement (3.3) est encore plus clair&nbsp;:</p>
+<ul>
+<li>Passer de zéro à un jeune enfant&nbsp;: <strong>27 points de moins</strong> (écart-type 3,5).</li>
+<li>Passer d’un à deux&nbsp;: 22 points de moins (écart-type 1,2).</li>
+<li>Quatre années d’études de plus&nbsp;: 15 points de plus (écart-type 2,5).</li>
+</ul>
+<p>On peut maintenant répondre&nbsp;: <strong>sur 100 mères semblables à celles de l’enquête, un premier jeune enfant s’accompagne d’environ 27 femmes au travail en moins.</strong> Ce n’est pas encore une cause (chapitre 1).</p>
+<p>Cette moyenne cache des différences. Selon la femme, le premier enfant change la probabilité de <span class="math inline">\(-2\)</span> à <span class="math inline">\(-35\)</span> points.</p>
+</section>
+<section id="répondre-au-banquier" class="level3">
+<h3 class="anchored" data-anchor-id="répondre-au-banquier">Répondre au banquier</h3>
+<p>Voici trois modèles du refus de crédit. Le premier utilise les charges. Le deuxième ajoute le montant du prêt et les incidents passés. Le troisième ajoute une information&nbsp;: l’assurance du crédit a-t-elle été refusée ?</p>
+<div class="defile"><table class="caption-top table">
+<caption>Trois modèles, 2 380 dossiers</caption>
+<colgroup>
+<col style="width: 40%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mesure</th>
+<th style="text-align: right;">Charges seules</th>
+<th style="text-align: right;">Trois variables</th>
+<th style="text-align: right;">Avec l’assurance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">pseudo-<span class="math inline">\(R^2\)</span></td>
+<td style="text-align: right;">0,05</td>
+<td style="text-align: right;">0,13</td>
+<td style="text-align: right;"><strong>0,21</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">erreur de Brier (0,105 sans modèle)</td>
+<td style="text-align: right;">0,100</td>
+<td style="text-align: right;">0,091</td>
+<td style="text-align: right;"><strong>0,081</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">aire sous la courbe</td>
+<td style="text-align: right;">0,65</td>
+<td style="text-align: right;">0,75</td>
+<td style="text-align: right;"><strong>0,78</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">aire, sur des dossiers nouveaux</td>
+<td style="text-align: right;">0,67</td>
+<td style="text-align: right;">0,76</td>
+<td style="text-align: right;"><strong>0,79</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Le nombre de bonnes réponses trompe.</strong> Avec les charges seules et un seuil de 0,5, le modèle a raison dans 88,2&nbsp;% des cas. Dire toujours «&nbsp;accepté&nbsp;» donne 88,0&nbsp;%. Et le modèle ne repère que <strong>4&nbsp;%</strong> des refus !</p>
+<p>L’aire est plus honnête. Prenons un dossier refusé et un dossier accepté. Le premier modèle donne le plus grand risque au bon dossier 65 fois sur 100. Le troisième, 78 fois sur 100.</p>
+<p><strong>Le troisième modèle est-il vraiment meilleur ?</strong> Méfiance. Quand l’assurance est refusée, la banque refuse aussi dans 44 cas sur 48. Cette information arrive tard, et c’est presque la réponse elle-même. <strong>Un modèle qui utilise une information connue trop tard paraît excellent, et ne sert à rien le jour de la demande.</strong> On appelle cela une fuite (<em>data leakage</em>). Si l’on veut trier les dossiers à l’arrivée, le deuxième modèle est le bon.</p>
+</section>
+<section id="choisir-le-seuil" class="level3">
+<h3 class="anchored" data-anchor-id="choisir-le-seuil">Choisir le seuil</h3>
+<p>Gardons le troisième modèle pour l’exemple. Un refus que l’on n’a pas vu venir coûte sept fois plus qu’une fausse alerte. D’après (3.10), le seuil est <span class="insecable"><span class="math inline">\(1/(1 + 7) = 0{,}125\)</span>.</span></p>
+<div class="defile"><table class="caption-top table">
+<caption>Coût&nbsp;: 7 par refus manqué, 1 par fausse alerte</caption>
+<colgroup>
+<col style="width: 22%">
+<col style="width: 30%">
+<col style="width: 24%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Seuil</th>
+<th style="text-align: right;">Refus repérés, sur 285</th>
+<th style="text-align: right;">Fausses alertes</th>
+<th style="text-align: right;">Coût total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">aucun modèle</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1 995</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0,50</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1 556</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0,20</td>
+<td style="text-align: right;">126</td>
+<td style="text-align: right;">116</td>
+<td style="text-align: right;">1 229</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>0,125</strong></td>
+<td style="text-align: right;"><strong>169</strong></td>
+<td style="text-align: right;"><strong>259</strong></td>
+<td style="text-align: right;"><strong>1 071</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Avec le seuil bas, trois alertes sur cinq sont fausses. <strong>C’est pourtant le meilleur choix</strong>, car une fausse alerte coûte peu. Le seuil est une décision de gestion. Il faut demander les coûts avant de le fixer.</p>
+<div id="fig-effets" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, un histogramme des effets, de moins 35 à moins 2 points. La plupart des femmes sont entre moins 35 et moins 25. Un trait marque la moyenne, moins 27. À droite, trois courbes au-dessus de la diagonale. Celle des charges seules est la plus basse, avec une aire de 0,65. Celle avec l'assurance est la plus haute, avec une aire de 0,78.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-effets-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/effets.svg" class="img-fluid figure-img" style="width:100.0%" alt="À gauche, un histogramme des effets, de moins 35 à moins 2 points. La plupart des femmes sont entre moins 35 et moins 25. Un trait marque la moyenne, moins 27. À droite, trois courbes au-dessus de la diagonale. Celle des charges seules est la plus basse, avec une aire de 0,65. Celle avec l'assurance est la plus haute, avec une aire de 0,78.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-effets-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: À gauche&nbsp;: effet d’un premier jeune enfant pour chacune des 753 femmes. À droite&nbsp;: courbes ROC de trois modèles du crédit.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="les-probabilités-sont-elles-justes" class="level3">
+<h3 class="anchored" data-anchor-id="les-probabilités-sont-elles-justes">Les probabilités sont-elles justes ?</h3>
+<p>Pour l’activité des femmes, le test de Hosmer et Lemeshow donne 13,7, pour un seuil de 15,5&nbsp;: rien à signaler. Pour le crédit, il donne 56 avec les charges seules, et 27 avec les quatre variables. <strong>La courbe ne suit pas les données</strong>, comme au chapitre 2. Ce modèle classe assez bien les dossiers, mais ses probabilités sont fausses par endroits. Le seuil (3.10) en souffre un peu.</p>
+</section>
+<section id="un-modèle-trop-chargé" class="level3">
+<h3 class="anchored" data-anchor-id="un-modèle-trop-chargé">Un modèle trop chargé</h3>
+<p>On simule 200 personnes. Une seule variable compte. On ajoute quinze variables sans aucun rapport.</p>
+<div class="defile"><table class="caption-top table">
+<caption>300 répétitions</caption>
+<colgroup>
+<col style="width: 40%">
+<col style="width: 30%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modèle</th>
+<th style="text-align: right;">Aire sur les données utilisées</th>
+<th style="text-align: right;">Aire sur 200 personnes nouvelles</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">la bonne variable seule</td>
+<td style="text-align: right;">0,74</td>
+<td style="text-align: right;">0,74</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">la bonne variable et quinze inutiles</td>
+<td style="text-align: right;"><strong>0,79</strong></td>
+<td style="text-align: right;"><strong>0,70</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Le modèle chargé <strong>paraît</strong> meilleur. <strong>Il est pire.</strong> Il a appris le hasard de son échantillon. La seule défense est de juger sur des données que le modèle n’a pas vues. Le volume I-APP en fera une méthode complète.</p>
+<p>L’écart-type par la méthode delta fonctionne bien&nbsp;: l’intervalle à 95&nbsp;% contient le vrai effet dans 96&nbsp;% des échantillons.</p>
+</section>
+<section id="que-faire-en-pratique" class="level3">
+<h3 class="anchored" data-anchor-id="que-faire-en-pratique">Que faire en pratique ?</h3>
+<ol type="1">
+<li><strong>Écrire les effets en points</strong>, avec leurs écarts-types. Les coefficients vont en annexe.</li>
+<li><strong>Donner un ou deux changements concrets</strong>&nbsp;: un enfant, quatre ans d’études.</li>
+<li><strong>Éviter la personne moyenne.</strong></li>
+<li><strong>Ne jamais donner la part de bonnes réponses sans la comparer</strong> à celle d’une réponse constante.</li>
+<li><strong>Donner l’aire et un tableau par tranche</strong>, calculés sur des données gardées de côté.</li>
+<li><strong>Demander les coûts</strong>, puis choisir le seuil.</li>
+</ol>
+</section>
+</section>
+<section id="sec-03-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-limites">Les limites</h2>
+<ol type="1">
+<li><strong>Un effet moyen dépend de l’échantillon.</strong> Avec des femmes plus jeunes, il serait différent, même si les coefficients étaient les mêmes.</li>
+<li><strong>La méthode delta est une approximation.</strong> Elle est moins bonne dans un petit échantillon, ou près de 0 et de 1. On utilise alors un bootstrap.</li>
+<li><strong>L’aire traite toutes les erreurs de la même façon</strong>, même celles à des seuils que personne n’utilisera.</li>
+<li><strong>Le test de Hosmer et Lemeshow dépend du nombre de groupes.</strong> Dans un très grand échantillon, il rejette presque toujours.</li>
+<li><strong>Prédire n’est pas expliquer.</strong> Le modèle avec l’assurance prévoit le mieux. Il est pourtant le moins utile pour comprendre pourquoi une banque refuse.</li>
+</ol>
+</section>
+<section id="sec-03-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-exercices">Exercices</h2>
+<div id="exr-effet-moyen" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application&nbsp;: quatre jeunes)</strong></span> Un logit sur l’emploi donne un coefficient de 0,8 pour une formation. Quatre jeunes ont des probabilités, sans formation, de 0,2, 0,4, 0,6 et 0,8. Calculer l’effet moyen avec (3.2), puis le vrai changement avec (3.3). Pour cela, utiliser les cotes, et <span class="insecable"><span class="math inline">\(e^{0{,}8} = 2{,}23\)</span>.</span></p>
+</div>
+<div id="exr-roc" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application&nbsp;: une petite courbe)</strong></span> Deux entreprises ont fait faillite ; le modèle leur donnait 0,7 et 0,4. Trois n’ont pas fait faillite ; il leur donnait 0,5, 0,3 et 0,1. Calculer l’aire. Quel seuil repère toutes les faillites avec le moins de fausses alertes ?</p>
+</div>
+<div id="exr-seuil-cout" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: un seuil pour une banque)</strong></span> Un crédit non remboursé coûte 900 000 dinars. Refuser un bon client fait perdre 100 000 dinars. À partir de quelle probabilité de défaut faut-il refuser ? Un collègue propose 0,5. Que lui répondre ?</p>
+</div>
+<div id="exr-croise" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé&nbsp;: un produit sans coefficient)</strong></span> Dans un logit <strong>sans</strong> produit, <span class="insecable"><span class="math inline">\(p = \Lambda(\beta_1x_1 + \beta_2x_2)\)</span>.</span> Montrer que l’effet croisé <span class="math inline">\(\frac{\partial^2p}{\partial x_1\partial x_2}\)</span> vaut <span class="insecable"><span class="math inline">\(\beta_1\beta_2\,p(1 - p)(1 - 2p)\)</span>.</span> Quand est-il nul ? Que faut-il en conclure pour une étude qui teste «&nbsp;l’effet des études est-il plus fort pour les jeunes ?&nbsp;» ?</p>
+</div>
+<div id="exr-brier" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: découper l’erreur de Brier)</strong></span> On range les personnes en groupes où la probabilité annoncée est la même&nbsp;: <span class="math inline">\(n_g\)</span> personnes, probabilité <span class="insecable"><span class="math inline">\(\hat p_g\)</span>,</span> part observée <span class="insecable"><span class="math inline">\(\bar y_g\)</span>.</span> Montrer que l’erreur de Brier est <span class="insecable"><span class="math inline">\(\frac1n\sum_gn_g(\hat p_g - \bar y_g)^2 + \frac1n\sum_gn_g\bar y_g(1 - \bar y_g)\)</span>.</span> Que mesure chaque partie ?</p>
+</div>
+</section>
+<section id="sec-03-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-corriges">Corrigés</h2>
+<p><strong><a href="#exr-effet-moyen" class="quarto-xref">Exercice&nbsp;1</a>.</strong> Avec (3.2)&nbsp;: <span class="math inline">\(p(1 - p)\)</span> vaut 0,16, 0,24, 0,24, 0,16, soit 0,20 en moyenne ; l’effet est <span class="insecable"><span class="math inline">\(0{,}8 \times 0{,}20 = 0{,}16\)</span>.</span> Avec (3.3)&nbsp;: les cotes 0,25, 0,667, 1,5 et 4 deviennent 0,556, 1,484, 3,338 et 8,902. Les probabilités deviennent 0,357, 0,597, 0,769 et 0,899. Les hausses sont 0,157, 0,197, 0,169 et 0,099, soit <strong>0,156</strong> en moyenne. Les deux calculs sont proches, mais le second décrit une vraie formation.</p>
+<p><strong><a href="#exr-roc" class="quarto-xref">Exercice&nbsp;2</a>.</strong> Il y a six paires. 0,7 bat les trois non. 0,4 bat 0,3 et 0,1, mais pas 0,5. Donc <span class="insecable"><span class="math inline">\(A = 5/6 = 0{,}83\)</span>.</span> Un seuil juste sous 0,4, par exemple 0,35, repère les deux faillites avec une seule fausse alerte, l’entreprise à 0,5.</p>
+<p><strong><a href="#exr-seuil-cout" class="quarto-xref">Exercice&nbsp;3</a>.</strong> Ici, dire oui veut dire «&nbsp;refuser&nbsp;». <span class="math inline">\(c_f = 100\,000\)</span> et <span class="insecable"><span class="math inline">\(c_m = 900\,000\)</span>.</span> Le seuil est <span class="insecable"><span class="math inline">\(100/(100 + 900) = 0{,}10\)</span>.</span> Au seuil de 0,5, la banque accepterait un client qui a 40&nbsp;% de risque&nbsp;: elle gagnerait 100 000 dans 60&nbsp;% des cas, et perdrait 900 000 dans 40&nbsp;% des cas. Sa perte moyenne serait de 300 000 dinars.</p>
+<p><strong><a href="#exr-croise" class="quarto-xref">Exercice&nbsp;4</a>.</strong> <span class="insecable"><span class="math inline">\(\frac{\partial p}{\partial x_1} = \beta_1p(1 - p)\)</span>.</span> On dérive par rapport à <span class="insecable"><span class="math inline">\(x_2\)</span>&nbsp;:</span> <span class="insecable"><span class="math inline">\(\beta_1(1 - 2p)\frac{\partial p}{\partial x_2} = \beta_1\beta_2\,p(1 - p)(1 - 2p)\)</span>.</span> Il est nul seulement si <span class="insecable"><span class="math inline">\(p = 0{,}5\)</span>,</span> ou si un des coefficients est nul. <strong>L’effet en points change donc avec l’autre variable, même sans produit dans le modèle.</strong> L’étude doit dire si elle parle de cotes ou de points, puis calculer l’effet en points pour les jeunes et pour les autres.</p>
+<p><strong><a href="#exr-brier" class="quarto-xref">Exercice&nbsp;5</a>.</strong> Dans un groupe, <span class="insecable"><span class="math inline">\(\sum(y_i - \hat p_g)^2 = \sum(y_i - \bar y_g)^2 + n_g(\bar y_g - \hat p_g)^2\)</span>,</span> car le double produit est nul. De plus, <span class="math inline">\(\sum(y_i - \bar y_g)^2 = n_g\bar y_g(1 - \bar y_g)\)</span> pour des réponses 0 ou 1. On additionne et l’on divise par <span class="insecable"><span class="math inline">\(n\)</span>.</span> La première partie mesure la <strong>justesse</strong>&nbsp;: annonce-t-on 30&nbsp;% quand 30&nbsp;% disent oui ? La seconde mesure la <strong>séparation</strong>&nbsp;: elle est petite si les groupes sont presque tous oui ou presque tous non.</p>
+</section>
+<section id="sec-03-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir</caption>
+<colgroup>
+<col style="width: 21%">
+<col style="width: 39%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Effet moyen</td>
+<td style="text-align: left;">moyenne des <span class="math inline">\(\hat p_i(1 - \hat p_i)\hat\beta_j\)</span></td>
+<td style="text-align: left;">en points, pour de vraies personnes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Vrai changement</td>
+<td style="text-align: left;">deux probabilités par personne</td>
+<td style="text-align: left;">la formule pour une indicatrice</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Écart-type</td>
+<td style="text-align: left;"><span class="math inline">\(\hat G'\hat V\hat G\)</span></td>
+<td style="text-align: left;">méthode delta</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Aire</td>
+<td style="text-align: left;">part des paires bien classées</td>
+<td style="text-align: left;">juger sans seuil</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Justesse</td>
+<td style="text-align: left;">parts observées et prévues</td>
+<td style="text-align: left;">à vérifier à part</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Seuil</td>
+<td style="text-align: left;"><span class="math inline">\(c_f/(c_f + c_m)\)</span></td>
+<td style="text-align: left;">une décision, pas un calcul</td>
+</tr>
+</tbody>
+</table></div>
+<p>Jusqu’ici, la réponse était oui ou non. Beaucoup de réponses ont plus de deux valeurs, avec un ordre&nbsp;: «&nbsp;pas du tout satisfait, un peu, beaucoup&nbsp;», ou une note de crédit de A à D. C’est le sujet du chapitre suivant, <strong>«&nbsp;Modèles ordonnés&nbsp;»</strong>.</p>
+</section>
+<section id="sec-03-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Un logit donne un coefficient de 2. Une personne a une probabilité de 0,5. Quel est l'effet d'une petite hausse de <span class="math inline">\(x\)</span>&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>2</span></label><label><input type="radio" name="quiz-1" value="2"> <span>0,5</span></label><label><input type="radio" name="quiz-1" value="3"> <span>0,25</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>2. Un modèle a raison dans 95&nbsp;% des cas. Que faut-il demander d'abord&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Combien de variables il utilise</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Quel est le coefficient le plus grand</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Combien de fois une réponse constante aurait raison</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>3. Une aire sous la courbe vaut 0,75. Que veut-elle dire&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Un oui et un non pris au hasard sont bien classés 75 fois sur 100</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Le modèle a raison dans 75&nbsp;% des cas</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Le modèle explique 75&nbsp;% de la variance</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Manquer un oui coûte quatre fois plus qu'une fausse alerte. Quel seuil choisir&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>0,50</span></label><label><input type="radio" name="quiz-4" value="2"> <span>0,20</span></label><label><input type="radio" name="quiz-4" value="3"> <span>0,80</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>0,5.</strong> <span class="pourquoi"><span class="math inline">\(0{,}5 \times 0{,}5 \times 2 = 0{,}5\)</span>&nbsp;: cinquante points par unité de <span class="math inline">\(x\)</span>.</span></li><li><strong>Combien de fois une réponse constante aurait raison.</strong> <span class="pourquoi">Si 95&nbsp;% des réponses sont non, dire toujours non fait aussi bien.</span></li><li><strong>Un oui et un non pris au hasard sont bien classés 75 fois sur 100.</strong> <span class="pourquoi">L'aire compte les paires bien classées, sans choisir de seuil.</span></li><li><strong>0,20.</strong> <span class="pourquoi"><span class="math inline">\(1/(1 + 4) = 0{,}20\)</span>&nbsp;: on dit oui plus facilement.</span></li></ol></details></form>
+</section>
+<section id="sec-03-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-03-figure">À manipuler</h2>
+<section id="le-même-changement-753-effets" class="level3">
+<h3 class="anchored" data-anchor-id="le-même-changement-753-effets">Le même changement, 753 effets</h3>
+<figure class="demo figure" id="demo-effetmoyen" data-demo="effetmoyen"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Chaque barre compte des femmes. Le changement est le même pour toutes&nbsp;; l'effet en points, non. Gardez les plus jeunes&nbsp;: que devient la moyenne&nbsp;?</figcaption></figure>
+</section>
+<section id="choisir-un-seuil" class="level3">
+<h3 class="anchored" data-anchor-id="choisir-un-seuil">Choisir un seuil</h3>
+<figure class="demo figure" id="demo-seuilcout" data-demo="seuilcout"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Courbe&nbsp;: tous les seuils possibles pour 2 380 dossiers. Point&nbsp;: votre seuil. Changez le coût d'un refus manqué, puis cherchez le seuil le moins cher.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+</section>
+<section id="citer-ce-chapitre" class="level2">
+<h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
+<div class="citer"><p>Kebieche, H. (2026). Effets marginaux et qualité de l'ajustement. Dans <cite>Choix discrets et comptages</cite> (G-BIN, chapitre 3, version 0.3.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/g-bin/03-effets-ajustement.html">https://kebhic.github.io/econometrics/lecture/g-bin/03-effets-ajustement.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_gbin_03,
+  author    = {Kebieche, Hicham},
+  title     = {Effets marginaux et qualité de l'ajustement},
+  booktitle = {Choix discrets et comptages},
+  chapter   = {3},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.3.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/g-bin/03-effets-ajustement.html}
+}</code></pre></details></div>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-ai2003" class="csl-entry" role="listitem">
+Ai, C., &amp; Norton, E. C. (2003). Interaction terms in logit and probit models. <em>Economics Letters</em>, <em>80</em>(1), 123‑129. <a href="https://doi.org/10.1016/S0165-1765(03)00032-6">https://doi.org/10.1016/S0165-1765(03)00032-6</a>
+</div>
+<div id="ref-brier1950" class="csl-entry" role="listitem">
+Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. <em>Monthly Weather Review</em>, <em>78</em>(1), 1‑3. <a href="https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2">https://doi.org/10.1175/1520-0493(1950)078&lt;0001:VOFEIT&gt;2.0.CO;2</a>
+</div>
+<div id="ref-hanley1982" class="csl-entry" role="listitem">
+Hanley, J. A., &amp; McNeil, B. J. (1982). The meaning and use of the area under a receiver operating characteristic <span>(ROC)</span> curve. <em>Radiology</em>, <em>143</em>(1), 29‑36. <a href="https://doi.org/10.1148/radiology.143.1.7063747">https://doi.org/10.1148/radiology.143.1.7063747</a>
+</div>
+<div id="ref-hosmer1980" class="csl-entry" role="listitem">
+Hosmer, D. W., &amp; Lemeshow, S. (1980). Goodness of fit tests for the multiple logistic regression model. <em>Communications in Statistics – Theory and Methods</em>, <em>9</em>(10), 1043‑1069. <a href="https://doi.org/10.1080/03610928008827941">https://doi.org/10.1080/03610928008827941</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="02-logit-probit.html"><span>Chapitre précédent</span>Logit et probit</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Textes et figures&nbsp;: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Détail des licences</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

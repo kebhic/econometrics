@@ -737,6 +737,30 @@
       trace();
     },
 
+    /* effetmoyen : effet de chaque femme (3.3), logit de l'activité, coefficients produits par effets.py */
+    effetmoyen(fig) {
+      const W = 560, H = 308, g = 44, svg = cadre(fig, W, H, "Effet d'un même changement pour chaque femme"), px = v => g + (v + 40) / 70 * (W - g - 14), B = [0.425452402, -1.44335411, 0.0601122098, -0.0880243737, 0.22117036, 0.205869536, -0.0213451722, -0.0031541042], G = el("g", {}, svg), M = el("line", { class: "droite" }, svg), T = txt(svg, 0, 24, "moyenne"); el("line", { x1: g, x2: W - 14, y1: 254, y2: 254, class: "axe" }, svg); for (const v of [-40, -20, 0, 20]) txt(svg, px(v), 274, fr(v, 0), { "text-anchor": "middle" }); txt(svg, W - 14, 294, "effet, en points", { "text-anchor": "end" });
+      const d = commandes(fig), N = { enfant: ["Un premier jeune enfant", (j, e) => [[0, e], [1, e]]], etudes: ["Quatre ans d'études", (j, e) => [[j, e], [j, e + 4]]], age: ["Dix ans d'âge", (j, e, a) => [[j, e], [j, e, 10]]] }; let c = "enfant", m = 60; const L = Object.keys(N).map(k => [k, bouton(d, N[k][0], () => { c = k; trace(); })]); curseur(d, "Âge le plus élevé gardé, en ans", 32, 60, 1, 60, 0, v => { m = v; trace(); }); const o = sortie(d), F = z => 1 / (1 + Math.exp(-z));
+      function trace() {
+        L.forEach(([k, n]) => n.setAttribute("aria-pressed", k === c)); if (!window.BINAIRE) return; const [ge, ag, ex, re] = BINAIRE.femmes, et = BINAIRE.etudes[1], je = BINAIRE.enfants[1], e = []; ag.forEach((a, i) => { if (a > m) return; const p = ([j, s, plus = 0]) => F(B[0] + B[1] * j + B[2] * ge[i] + B[3] * (a + plus) + B[4] * s + B[5] * ex[i] + B[6] * re[i] + B[7] * ex[i] * ex[i]), [u, v] = N[c][1](je[i], et[i]); e.push(100 * (p(v) - p(u))); });
+        const n = e.length, q = e.reduce((s, v) => s + v, 0) / n, h = new Array(28).fill(0); e.forEach(v => { h[Math.min(27, Math.max(0, Math.floor((v + 40) / 2.5)))]++; }); const mx = Math.max(...h); G.replaceChildren(); h.forEach((v, k) => { if (v) el("rect", { x: px(-40 + 2.5 * k) + 1, width: px(2.5) - px(0) - 2, y: 254 - v / mx * 210, height: v / mx * 210, class: "barres" }, G); }); for (const [a, v] of [["x1", px(q)], ["x2", px(q)], ["y1", 32], ["y2", 254]]) M.setAttribute(a, v); T.setAttribute("x", px(q)); T.setAttribute("text-anchor", "middle");
+        o.textContent = `${N[c][0]} : ${fr(q, 1)} points en moyenne, pour ${fr(n, 0)} femmes. L'effet va de ${fr(Math.min(...e), 1)} à ${fr(Math.max(...e), 1)} points selon la femme. ` + (m < 60 ? "L'effet moyen change avec l'échantillon, alors que les coefficients sont les mêmes." : "");
+      }
+      binaire(trace); trace();
+    },
+
+    /* seuilcout : courbe ROC, seuil et coût des erreurs (3.8) à (3.10), logit du refus de crédit, coefficients produits par effets.py */
+    seuilcout(fig) {
+      const W = 560, H = 350, g = 50, svg = cadre(fig, W, H, "Refus repérés et fausses alertes selon le seuil"), px = p => g + p * (W - g - 14), py = p => 24 + (1 - p) * 270, B = [-5.91410761, 5.052126, 2.2950069, 1.80360194, 4.31620392]; for (const p of [0, 0.25, 0.5, 0.75, 1]) { el("line", { x1: g, x2: W - 14, y1: py(p), y2: py(p), class: p ? "grille" : "axe" }, svg); txt(svg, g - 6, py(p) + 5, fr(100 * p, 0), { "text-anchor": "end" }); txt(svg, px(p), 312, fr(100 * p, 0), { "text-anchor": p === 1 ? "end" : "middle" }); } txt(svg, g + 8, 40, "refus repérés, en %"); txt(svg, W - 14, 338, "fausses alertes, en % des dossiers acceptés", { "text-anchor": "end" });
+      el("line", { x1: px(0), y1: py(0), x2: px(1), y2: py(1), class: "reference" }, svg); const C = el("path", { class: "courbe" }, svg), A = el("circle", { r: 7, class: "cible" }, svg), d = commandes(fig); let s = 0.5, k = 7, P = null; const S = curseur(d, "Seuil, en %", 2, 90, 0.5, 50, 1, v => { s = v / 100; trace(); }); curseur(d, "Un refus manqué coûte autant que ce nombre de fausses alertes", 1, 20, 1, 7, 0, v => { k = v; trace(); }); bouton(d, "Seuil de la formule", () => { s = 1 / (1 + k); S(100 * s); trace(); }); const o = sortie(d);
+      function compte(t) { let u = 0, v = 0; for (const [y, p] of P) if (p > t) y ? u++ : v++; return [u, v]; }
+      function trace() {
+        if (!window.BINAIRE) return; if (!P) { const [Y, X] = BINAIRE.credit, [v, c, a] = BINAIRE.dossiers; P = Y.map((y, i) => [y, 1 / (1 + Math.exp(-(B[0] + B[1] * X[i] + B[2] * v[i] + B[3] * c[i] + B[4] * a[i])))]); let u = 0, w = 0; const pts = [[px(0), py(0)]]; [...P].sort((p, q) => q[1] - p[1]).forEach(([y], i) => { y ? u++ : w++; if (i % 8 === 7 || i < 40) pts.push([px(w / 2095), py(u / 285)]); }); pts.push([px(1), py(1)]); C.setAttribute("d", chemin(pts)); }
+        const [u, w] = compte(s), z = k * (285 - u) + w; A.setAttribute("cx", px(w / 2095)); A.setAttribute("cy", py(u / 285)); o.textContent = `Seuil ${fr(100 * s, 1)}\u00a0% : ${fr(u, 0)} refus repérés sur 285, ${fr(w, 0)} fausses alertes. Bonnes réponses : ${fr(100 * (u + 2095 - w) / 2380, 1)}\u00a0%. Coût : ${fr(z, 0)}, contre ${fr(285 * k, 0)} sans modèle. ` + (z > 285 * k ? "Ce seuil fait pire que l'absence de modèle." : Math.abs(s - 1 / (1 + k)) < 0.003 ? "C'est le seuil de la formule (3.10)." : "");
+      }
+      binaire(trace);
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
