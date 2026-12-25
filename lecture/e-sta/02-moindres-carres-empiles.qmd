@@ -1,0 +1,70 @@
+---
+title: "Moindres carrés empilés"
+subtitle: "[Panels statiques](index.qmd), chapitre 2 sur 7. Première version, en attente de relecture."
+description: "Trente fois plus de lignes donnent-elles une réponse bien plus précise ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/E-STA-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/E-STA-BEA-02-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/E-STA-BEA-02-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/e-sta/carnets/02-moindres-carres-empiles-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/e-sta/carnets/02-moindres-carres-empiles-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/e-sta/carnets/02-moindres-carres-empiles-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-02">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../e-sta/01-structure-variance.html">Structure et décomposition de la variance</a> <span>(E-STA, chapitre 1)</span></li><li><a href="../d-dia/05-inference-par-grappes.html">Inférence par grappes</a> <span>(D-DIA, chapitre 5)</span></li><li><a href="../d-reg/04-multiple.html">Régression multiple et théorème de Frisch-Waugh-Lovell</a> <span>(D-REG, chapitre 4)</span></li></ul></div>
+```
+
+{{< include ../../manuels/e-sta/chapitres/_02-moindres-carres-empiles.qmd >}}
+
+## Vérifiez vos acquis {#sec-02-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. On copie un fichier et l'on colle la copie à la suite. Que devient l'écart-type classique ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Il ne change pas</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Il baisse, sans raison valable</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Il augmente</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>2. L'effet individuel est lié à la variable <span class="math inline">\(x\)</span>. Les écarts-types par grappes règlent-ils le problème ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Oui, s'il y a assez d'individus</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Oui, s'il y a assez de dates</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Non, la pente reste fausse</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>3. On suit 48 wilayas pendant 10 ans. La variable ne change pas dans le temps et <span class="math inline">\(\rho = 0{,}6\)</span>. Par combien faut-il multiplier l'écart-type classique ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>2,5</span></label><label><input type="radio" name="quiz-3" value="2"> <span>6,4</span></label><label><input type="radio" name="quiz-3" value="3"> <span>10</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>4. Un pays reste au-dessus de la droite pendant trente ans. Qu'est-ce que cela montre ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Le hasard a joué trente fois</span></label><label><input type="radio" name="quiz-4" value="2"> <span>La pente est nulle</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Un effet propre au pays, oublié par la régression</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Il baisse, sans raison valable.</strong> <span class="pourquoi">La formule compte les lignes. Elle ne voit pas qu'une copie n'apprend rien.</span></li><li><strong>Non, la pente reste fausse.</strong> <span class="pourquoi">Les grappes corrigent la précision affichée, pas la pente.</span></li><li><strong>2,5.</strong> <span class="pourquoi"><span class="math inline">\(1 + 9 \times 0{,}6 = 6{,}4\)</span> est le facteur sur la variance. Sa racine est 2,5.</span></li><li><strong>Un effet propre au pays, oublié par la régression.</strong> <span class="pourquoi">C'est ce que mesure le test de Breusch et Pagan.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-02-figure}
+
+### Toujours du même côté de la droite
+
+```{=html}
+<figure class="demo" id="demo-ecartpays" data-demo="ecartpays"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Petits points : 143 pays, trente ans. Gros points : les trente années du pays choisi. Traverse-t-il la droite, ou reste-t-il toujours du même côté ?</figcaption></figure>
+```
+
+### Un test à 5 % qui se trompe
+
+```{=html}
+<figure class="demo" id="demo-trompeur" data-demo="trompeur"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Trait pointillé : les 5 % annoncés. Mettez la part inter à 0 : que se passe-t-il ? Puis mettez-la à 1, avec dix dates. On suppose beaucoup d'individus.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Moindres carrés empilés. Dans <cite>Panels statiques</cite> (E-STA, chapitre 2, version 0.2.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/e-sta/02-moindres-carres-empiles.html">https://kebhic.github.io/econometrics/lecture/e-sta/02-moindres-carres-empiles.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_esta_02,
+  author    = {Kebieche, Hicham},
+  title     = {Moindres carrés empilés},
+  booktitle = {Panels statiques},
+  chapter   = {2},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.2.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/e-sta/02-moindres-carres-empiles.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="01-structure-variance.html"><span>Chapitre précédent</span>Structure et décomposition de la variance</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+```

@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.35.0, 25 décembre 2026
+
+- E-STA, chapitre 2, « Moindres carrés empilés » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Production et capital par travailleur, 143 pays, 1990 à 2019.
+- Le Venezuela est écarté de ce chapitre, car sa production à prix constants est mal calée ; les résultats avec ce pays sont donnés aussi.
+- Figures interactives « Toujours du même côté de la droite » et « Un test à 5 % qui se trompe ».
+- Site : outil « Examiner votre panel » sur la page du volume E-STA. Le lecteur colle son tableau ; les calculs des chapitres 1 et 2 sont faits dans son navigateur.
+- Site : production et capital par travailleur dans la page « Comparer des pays ».
+
 ## 0.34.0, 25 décembre 2026
 
 - **Ouverture du volume E-STA, « Panels statiques ».**

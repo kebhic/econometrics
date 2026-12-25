@@ -1,0 +1,371 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire une régression sur toutes les lignes d'un panel ;
+- dire quand sa pente est fausse, et de combien ;
+- prévoir de combien ses écarts-types sont trop petits ;
+- calculer des écarts-types par grappes, et savoir quand ils ne suffisent pas.
+:::
+
+## Le problème économique {#sec-02-probleme}
+
+Un travailleur bien équipé produit plus. **De combien la production par travailleur augmente-t-elle quand le capital par travailleur augmente de 10 % ?**
+
+Dans D-REG (chapitre 4), nous avions une seule année, 2019. Nous avons maintenant 143 pays et trente ans. La première idée est simple : on met toutes les lignes ensemble, et l'on fait une régression ordinaire. On passe de 143 à 4 290 observations. Le résultat devrait être bien plus précis.
+
+Il a l'air plus précis, en effet. L'écart-type affiché est cinq fois plus petit. **Mais avons-nous vraiment appris cinq fois plus ?** Ce chapitre montre que non. Il montre aussi que l'écart-type n'est pas le seul problème.
+
+## Le modèle {#sec-02-modele}
+
+Pour l'individu $i$ à la date $t$, on écrit
+
+$$
+y_{it} = \mu + x_{it}'\beta + v_{it} , \qquad v_{it} = \alpha_i + u_{it} .
+\tag{2.1}
+$$
+
+Ici, $y_{it}$ est le logarithme de la production par travailleur et $x_{it}$ celui du capital par travailleur. L'erreur $v_{it}$ a deux morceaux :
+
+- $\alpha_i$ : ce que le pays a de particulier, et qui ne change pas ;
+- $u_{it}$ : ce qui arrive à ce pays, cette année-là.
+
+Les **moindres carrés empilés** (*pooled OLS*) sont les moindres carrés ordinaires sur les $NT$ lignes empilées :
+
+$$
+\hat\beta = (X'X)^{-1}X'y , \qquad X = \begin{pmatrix} X_1 \\ \vdots \\ X_N \end{pmatrix} , \quad y = \begin{pmatrix} y_1 \\ \vdots \\ y_N \end{pmatrix} .
+\tag{2.2}
+$$
+
+Le bloc $X_i$ contient les $T$ lignes de l'individu $i$. Rien ne dit à la méthode que ces lignes vont ensemble : **elle traite l'Algérie de 1990 et l'Algérie de 1991 comme deux pays sans rapport.**
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $v_{it}$ | erreur totale, $\alpha_i + u_{it}$ |
+| $\sigma_\alpha^2,\ \sigma_u^2$ | variances des deux morceaux ; $\sigma_v^2$ est leur somme |
+| $\rho$ | $\sigma_\alpha^2/\sigma_v^2$ : corrélation entre deux erreurs d'un même individu |
+| $\theta$ | part inter de la variance de $x$ (chapitre 1) |
+| $S_{xx}$ | somme des carrés de $x$ autour de sa moyenne générale |
+| $\hat v_i$ | les $T$ résidus de l'individu $i$ |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-02-hypotheses}
+
+| Hypothèse | Si elle est fausse |
+|:-----|:------|
+| $u_{it}$ sans lien avec $x_{it}$ | la pente est fausse |
+| $\alpha_i$ sans lien avec $x_{it}$ | **la pente est fausse** |
+| erreurs d'un même individu sans lien entre elles | l'écart-type classique est faux |
+| individus indépendants entre eux | l'écart-type par grappes est faux aussi |
+
+: Ce que la régression empilée demande {tbl-colwidths="[52,48]"}
+
+La troisième hypothèse est presque toujours fausse dans un panel, car $\alpha_i$ est présent dans toutes les erreurs de l'individu. On sait corriger ce défaut. La deuxième est plus grave : aucun calcul d'écart-type ne la répare.
+
+## La méthode {#sec-02-methode}
+
+### Premier danger : une pente fausse
+
+::: {#prp-biais}
+## Le biais d'hétérogénéité
+
+Avec une seule variable, et si $u_{it}$ n'a pas de lien avec $x_{it}$, la pente empilée tend, quand $N$ augmente, vers
+
+$$
+\beta + \frac{\operatorname{Cov}(x_{it}, \alpha_i)}{\operatorname{Var}(x_{it})} .
+\tag{2.3}
+$$
+:::
+
+::: {.proof}
+La pente est la covariance de $x$ et $y$ divisée par la variance de $x$. On remplace $y_{it}$ par (2.1) : $\operatorname{Cov}(x_{it}, y_{it}) = \beta\operatorname{Var}(x_{it}) + \operatorname{Cov}(x_{it}, \alpha_i) + \operatorname{Cov}(x_{it}, u_{it})$. Le dernier terme est nul par hypothèse.
+:::
+
+C'est le biais de variable omise (D-REG, chapitre 4). La variable omise est tout ce que le pays a de particulier : ses institutions, son sous-sol, son climat. Si un pays bien organisé attire du capital **et** produit mieux avec ce capital, la pente est trop grande. @mundlak1961 a étudié ce problème sur des exploitations agricoles : la qualité de la gestion ne se voit pas dans les données.
+
+### Deuxième danger : un écart-type trop petit
+
+Supposons que $\alpha_i$ n'a pas de lien avec $x$. La pente est juste. L'écart-type affiché par les logiciels vient de la formule classique :
+
+$$
+\widehat{\operatorname{Var}}(\hat\beta) = s^2(X'X)^{-1} , \qquad s^2 = \frac{\sum_{i,t}\hat v_{it}^2}{NT - k} ,
+\tag{2.4}
+$$
+
+où $k$ est le nombre de coefficients. Elle suppose que les $NT$ erreurs sont sans lien. Or, pour un individu observé trois fois,
+
+$$
+\operatorname{Var}\begin{pmatrix} v_{i1} \\ v_{i2} \\ v_{i3} \end{pmatrix} = \Omega = \begin{pmatrix} \sigma_\alpha^2 + \sigma_u^2 & \sigma_\alpha^2 & \sigma_\alpha^2 \\ \sigma_\alpha^2 & \sigma_\alpha^2 + \sigma_u^2 & \sigma_\alpha^2 \\ \sigma_\alpha^2 & \sigma_\alpha^2 & \sigma_\alpha^2 + \sigma_u^2 \end{pmatrix} = \sigma_v^2\begin{pmatrix} 1 & \rho & \rho \\ \rho & 1 & \rho \\ \rho & \rho & 1 \end{pmatrix} .
+\tag{2.5}
+$$
+
+La vraie variance de $\hat\beta$ tient compte de ces corrélations :
+
+$$
+\operatorname{Var}(\hat\beta) = (X'X)^{-1}\Big(\sum_{i=1}^N X_i'\,\Omega\,X_i\Big)(X'X)^{-1} .
+\tag{2.6}
+$$
+
+::: {#prp-inflation}
+## De combien se trompe-t-on ?
+
+Avec une seule variable et un panel équilibré, la vraie variance est la variance classique multipliée par
+
+$$
+1 + (T\theta - 1)\,\rho .
+\tag{2.7}
+$$
+:::
+
+::: {.proof}
+Soit $z_{it} = x_{it} - \bar x$. On écrit $\Omega = \sigma_u^2I + \sigma_\alpha^2\,\iota\iota'$, où $\iota$ est une colonne de 1. Alors $\sum_iz_i'\Omega z_i = \sigma_u^2\sum_{i,t}z_{it}^2 + \sigma_\alpha^2\sum_i\big(\sum_tz_{it}\big)^2$. La première somme est $S_{xx}$. Dans la seconde, $\sum_tz_{it} = T(\bar x_{i\cdot} - \bar x)$, donc elle vaut $T \times T\sum_i(\bar x_{i\cdot} - \bar x)^2 = T\,\theta S_{xx}$. On divise par $S_{xx}^2$ :
+$\operatorname{Var}(\hat\beta) = \frac{\sigma_u^2 + T\theta\sigma_\alpha^2}{S_{xx}} = \frac{\sigma_v^2}{S_{xx}}\,[1 - \rho + T\theta\rho]$.
+:::
+
+Trois nombres suffisent donc : la durée $T$, la part inter $\theta$ de la variable, la corrélation $\rho$ des erreurs. C'est le facteur de Moulton (D-DIA, chapitre 5), écrit pour un panel [@moulton1986].
+
+- Si $x$ **ne change pas dans le temps**, $\theta = 1$ : le facteur est $1 + (T - 1)\rho$. C'est le pire cas.
+- Si $x$ **ne change que dans le temps**, $\theta = 0$ : le facteur est $1 - \rho$. L'écart-type classique est alors trop **grand**.
+
+### Le remède : une grappe par individu
+
+On remplace $\Omega$, inconnue, par les résidus de chaque individu [@liang1986 ; @arellano1987] :
+
+$$
+\widehat{\operatorname{Var}}(\hat\beta) = c\,(X'X)^{-1}\Big(\sum_{i=1}^N X_i'\hat v_i\hat v_i'X_i\Big)(X'X)^{-1} , \qquad c = \frac{N}{N - 1}\cdot\frac{NT - 1}{NT - k} .
+\tag{2.8}
+$$
+
+On additionne **d'abord** dans chaque pays, et l'on met au carré **ensuite**. La formule n'impose aucune forme à la corrélation : deux années voisines peuvent se ressembler plus que deux années éloignées. En échange, elle demande beaucoup d'individus.
+
+### Y a-t-il un effet individuel ?
+
+@breuschpagan1980 ont proposé un test qui n'utilise que les résidus empilés :
+
+$$
+LM = \frac{NT}{2(T - 1)}\left[\frac{\sum_i\big(\sum_t\hat v_{it}\big)^2}{\sum_{i,t}\hat v_{it}^2} - 1\right]^2 , \quad \text{comparé à une loi du } \chi^2 \text{ à 1 degré de liberté}.
+\tag{2.9}
+$$
+
+L'idée est simple. Si les résidus d'un pays sont sans lien, ils se compensent quand on les additionne. S'ils ont tous le même signe, leur somme est grande. Le seuil à 5 % est 3,84.
+
+### Avec quelle loi comparer ?
+
+Avec des écarts-types par grappes, ce sont les individus qui comptent, et non les lignes :
+
+$$
+t = \frac{\hat\beta}{\text{écart-type par grappes}} , \quad \text{comparé à une loi de Student à } N - 1 \text{ degrés de liberté}.
+\tag{2.10}
+$$
+
+## Le calcul à la main {#sec-02-main}
+
+Trois pays, deux années. **La seconde année est la copie exacte de la première.** Elle n'apporte donc rien.
+
+| Pays | Variable $x$ | Variable $y$ | Prévision | Résidu |
+|:--|--:|--:|--:|--:|
+| A, années 1 et 2 | 1 | 1 | 2 | $-1$ |
+| B, années 1 et 2 | 2 | 5 | 3 | $+2$ |
+| C, années 1 et 2 | 3 | 3 | 4 | $-1$ |
+
+: Un panel dont la moitié des lignes ne sert à rien {tbl-colwidths="[32,17,17,17,17]"}
+
+**Étape 1. La pente.** $\bar x = 2$, $\bar y = 3$. Avec une année : $S_{xx} = 2$ et $S_{xy} = (-1)(-2) + 0 + (1)(0) = 2$. Donc $\hat\beta = 1$. Avec les deux années, tout double : $\hat\beta = 4/4 = 1$. La pente ne change pas.
+
+**Étape 2. L'écart-type avec une année.** Somme des carrés des résidus : $1 + 4 + 1 = 6$. Degrés de liberté : $3 - 2 = 1$. Donc $\sqrt{(6/1)/2} = 1{,}73$.
+
+**Étape 3. L'écart-type classique, lignes empilées.** Somme : 12. Degrés de liberté : $6 - 2 = 4$. Donc $\sqrt{(12/4)/4} = 0{,}87$. **On a copié le fichier, et l'écart-type est divisé par deux.**
+
+**Étape 4. L'écart-type par grappes.** On additionne dans chaque pays $(x - \bar x) \times$ résidu :
+
+$$
+A : 2 \times (-1)(-1) = 2 , \qquad B : 0 , \qquad C : 2 \times (1)(-1) = -2 .
+$$
+
+Somme des carrés : 8. Correction : $c = \frac32 \times \frac54 = 1{,}875$. Donc $\sqrt{1{,}875 \times 8/4^2} = 0{,}97$.
+
+C'est mieux que 0,87, mais encore loin de 1,73. **Avec trois grappes, le remède ne suffit pas.** Il lui en faut plusieurs dizaines.
+
+## La vérification dans trois langages {#sec-02-codes}
+
+Le programme refait ce calcul. Il estime ensuite la régression sur 143 pays, compare le facteur prévu par (2.7) au facteur observé, puis simule mille panels où la vraie pente est nulle.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="empiles.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="empiles.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="empiles.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-02-interpretation}
+
+### Trente fois plus de lignes, presque la même précision
+
+| Régression | Lignes | Pente | Écart-type |
+|:------|--:|--:|--:|
+| une seule année, 1990 | 143 | 0,75 | 0,023 |
+| une seule année, 2019 | 143 | 0,78 | 0,021 |
+| toutes les lignes, formule classique | 4 290 | 0,76 | **0,0043** |
+| toutes les lignes, par grappes | 4 290 | 0,76 | **0,019** |
+
+: Production et capital par travailleur, en logarithme {tbl-colwidths="[46,16,16,22]"}
+
+Le volume suit 144 pays. Nous en écartons un ici, le Venezuela, pour une raison de mesure expliquée plus bas.
+
+Un pays qui a 10 % de capital en plus par travailleur produit environ 7,5 % de plus. La pente bouge peu d'une régression à l'autre.
+
+L'écart-type, lui, change beaucoup. La formule classique annonce 0,0043. Avec les grappes, on trouve 0,019 : **presque autant qu'avec une seule année**. Les vingt-neuf années ajoutées n'ont presque rien appris sur les différences entre pays.
+
+La formule (2.7) l'avait prévu. Ici $T = 30$, $\theta = 0{,}97$ et $\hat\rho = 0{,}85$. Le facteur est $1 + (30 \times 0{,}965 - 1) \times 0{,}850 = 24{,}8$, soit $\sqrt{24{,}8} = 5{,}0$ pour l'écart-type. On observe 4,5.
+
+![À gauche : une année sur six et la droite empilée ; un pays reste souvent du même côté pendant trente ans. À droite : l'écart-type de la pente, selon les lignes et la formule.](../../commun/figures/empiles){#fig-empiles fig-alt="À gauche, un nuage gris qui monte, avec une droite. L'Égypte est toujours au-dessus, le Tadjikistan et l'Ukraine toujours en dessous, l'Algérie tout près de la droite. À droite, quatre barres : 0,023 pour 1990, 0,021 pour 2019, 0,0043 pour toutes les lignes avec la formule classique, 0,019 par grappes." width=100%}
+
+### L'éducation compte-t-elle ?
+
+Ajoutons le capital humain, mesuré par les années d'études.
+
+| Variable | Pente | $t$ classique | $t$ par grappes |
+|:------|--:|--:|--:|
+| capital par travailleur | 0,70 | 107 | 25 |
+| capital humain | 0,40 | **13,3** | **2,8** |
+
+: La même régression, deux lectures {tbl-colwidths="[37,17,23,23]"}
+
+Pour le capital, la conclusion ne change pas. Pour le capital humain, la formule classique annonce une preuve écrasante. Avec les grappes, le lien reste visible ($2{,}8$ pour un seuil de $1{,}98$), mais il est bien moins sûr.
+
+**Un seul pays peut tout changer.** Remettons le Venezuela : la pente du capital humain passe de 0,40 à 0,32, et le $t$ par grappes de 2,8 à 2,0, juste à la limite. Le $t$ classique, 10,2, ne prévient de rien.
+
+Pourquoi l'avoir écarté ? Les volumes de production sont ici calés sur les prix de 2017. Cette année-là, les prix du Venezuela étaient en plein désordre. Avec ce calage, le pays aurait produit 1 700 dollars par travailleur en 1990. L'autre mesure de la même base, faite pour comparer les pays, donne 26 000. La raison est donc la qualité de la donnée. Ce n'est pas le résultat obtenu. **Quand on écarte un pays, on le dit, on dit pourquoi, et l'on donne les deux résultats.**
+
+### Des pays toujours du même côté
+
+Pourquoi les années se répètent-elles ? Parce qu'un pays au-dessus de la droite y reste. La statistique (2.9) vaut 44 883, pour un seuil de 3,84 : l'hypothèse « pas d'effet individuel » est écrasée. Entre 1990 et 2019, la corrélation des résidus est encore de 0,70.
+
+| Pays | Écart moyen | Production réelle, comparée à la prévision |
+|:----|--:|:------|
+| Égypte | $+1{,}02$ | 2,8 fois plus |
+| Trinité-et-Tobago | $+0{,}86$ | 2,4 fois plus |
+| Algérie | $0{,}00$ | presque égale |
+| France | $-0{,}02$ | presque égale |
+| Ukraine | $-1{,}01$ | 2,8 fois moins |
+| Tadjikistan | $-1{,}68$ | cinq fois moins |
+
+: Résidus moyens de quelques pays, 1990 à 2019 {tbl-colwidths="[30,20,50]"}
+
+Ces écarts sont les $\alpha_i$ que la régression oublie. Il faut les lire avec prudence : un écart aussi grand que celui de l'Égypte peut venir du calage des prix ou de la mesure du capital, et pas seulement de l'économie.
+
+**L'Algérie.** En moyenne, elle produit ce que son capital laisse prévoir. Mais, entre 1990 et 2019, son capital par travailleur a monté de 9 %, et sa production par travailleur a **baissé** de 6 %. Elle est passée d'un peu au-dessus de la droite dans les années 2000 à 10 % en dessous en 2019. Son revenu par habitant a pourtant augmenté (chapitre 1), car une plus grande part de la population travaille.
+
+### Le test ment-il souvent ?
+
+On simule mille panels de 50 individus et 10 dates. La vraie pente est **nulle**. Un test à 5 % devrait donc se tromper 5 fois sur 100.
+
+| Situation | Pente moyenne | Erreur, classique | Erreur, grappes |
+|:------|--:|--:|--:|
+| 50 individus, $\alpha_i$ sans lien avec $x$ | 0,00 | **45 %** | 6,7 % |
+| 10 individus, $\alpha_i$ sans lien avec $x$ | $-0{,}01$ | 49 % | 10,4 % |
+| 50 individus, $\alpha_i$ **lié** à $x$ | **0,39** | 100 % | **96 %** |
+
+: Part des mille panels où l'on annonce un effet qui n'existe pas {tbl-colwidths="[43,18,20,19]"}
+
+**Première ligne.** Avec la formule classique, on découvre un effet inexistant presque une fois sur deux. Les grappes règlent presque tout le problème.
+
+**Deuxième ligne.** Avec 10 individus seulement, elles ne le règlent qu'en partie. D-DIA (chapitre 5) donne des solutions pour ce cas.
+
+**Troisième ligne.** C'est la plus importante. La pente moyenne est 0,39 au lieu de 0, comme le prévoit (2.3) : la covariance vaut 0,4 et la variance 1. **Les grappes donnent un bon écart-type autour d'une mauvaise pente.**
+
+### Et dans nos données ?
+
+La pente dans chaque pays est 0,67, contre 0,77 entre les pays. Quand on retire aussi ce qui est commun aux années, elle descend à 0,51. Avec $\theta = 0{,}97$, la pente empilée est presque la pente entre pays. @kuh1959 l'avait déjà observé pour l'investissement des entreprises : les estimations tirées d'une comparaison entre individus et celles tirées du temps sont souvent différentes.
+
+L'écart entre 0,77 et 0,51 fait penser que $\alpha_i$ est lié au capital. Le chapitre 3 traite ce problème, et le chapitre 5 le teste.
+
+### Que faire en pratique ?
+
+1. **Calculer $\theta$ et $\hat\rho$**, puis prévoir le facteur (2.7).
+2. **Toujours donner des écarts-types par grappes**, avec une grappe par individu.
+3. **Écrire le nombre d'individus**, pas seulement le nombre de lignes.
+4. **Se demander si $\alpha_i$ est lié à $x$.** Si oui, la régression empilée ne répond pas à la question.
+5. **La garder comme point de départ**, jamais comme point d'arrivée.
+
+## Les limites {#sec-02-limites}
+
+1. **La pente n'est pas un effet causal.** Un pays qui produit beaucoup peut aussi investir davantage.
+2. **Le capital est mal connu.** Il est reconstruit à partir des investissements passés, avec des hypothèses sur l'usure [@feenstra2015]. Le niveau de la production dépend aussi de l'année de calage des prix, comme le montre le cas du Venezuela.
+3. **Le facteur (2.7) suppose la même corrélation entre toutes les dates.** C'est faux ici : elle diminue avec le temps. Cela aide à comprendre l'écart entre 5,0 et 4,5.
+4. **Les grappes par pays supposent que les pays sont indépendants.** Une crise mondiale les touche tous ensemble (chapitre 6).
+5. **Une seule pente pour 143 pays** est une hypothèse forte. Le capital n'a peut-être pas le même rendement partout.
+
+## Exercices {#sec-02-exercices}
+
+::: {#exr-facteur-wilayas}
+## Application : quarante-huit wilayas
+
+On suit 48 wilayas pendant 10 ans. La variable $x$ ne change pas dans le temps, et $\rho = 0{,}6$. Calculer le facteur (2.7). La formule classique donne $t = 4$ : que devient ce $t$ ?
+:::
+
+::: {#exr-biais-empile}
+## Application : mesurer un biais
+
+La vraie pente est 0,3. La covariance entre $x$ et $\alpha$ est 0,2, et la variance de $x$ est 0,5. Vers quoi tend la pente empilée ? Un fichier deux fois plus long corrige-t-il l'erreur ?
+:::
+
+::: {#exr-copie}
+## Application : le fichier copié
+
+Un étudiant copie quatre fois le même fichier de 500 lignes et refait sa régression. Que deviennent la pente et l'écart-type classique ? Et l'écart-type par grappes, avec une grappe par ligne d'origine ?
+:::
+
+::: {#exr-variable-temps}
+## Avancé : quand l'écart-type est trop grand
+
+Supposons que $\sum_t(x_{it} - \bar x) = 0$ pour chaque individu. Montrer que $\theta = 0$. Avec $\rho = 0{,}75$, par combien l'écart-type classique est-il trop grand ? Donner un exemple d'une telle variable.
+:::
+
+::: {#exr-lm-borne}
+## Avancé : jusqu'où monte $LM$ ?
+
+Montrer que $\sum_i(\sum_t\hat v_{it})^2 \leq T\sum_{i,t}\hat v_{it}^2$. En déduire que, dès que le crochet de (2.9) est positif, $LM \leq NT(T - 1)/2$. Vérifier sur le calcul à la main que cette borne est atteinte. Le test rejette-t-il ?
+:::
+
+## Corrigés {#sec-02-corriges}
+
+**@Exr-facteur-wilayas.** $\theta = 1$, donc $1 + 9 \times 0{,}6 = 6{,}4$. L'écart-type est à multiplier par $\sqrt{6{,}4} = 2{,}53$. Le $t$ devient $4/2{,}53 = 1{,}58$ : l'effet ne se distingue plus du hasard.
+
+**@Exr-biais-empile.** $0{,}3 + 0{,}2/0{,}5 = 0{,}7$. Un fichier plus long ne corrige rien : on s'approche seulement plus près de 0,7.
+
+**@Exr-copie.** La pente ne change pas. $S_{xx}$ est multiplié par 4 et $s^2$ change très peu : l'écart-type classique est divisé par 2, sans aucune information nouvelle. L'écart-type par grappes ne change presque pas : on additionne d'abord les quatre copies.
+
+**@Exr-variable-temps.** $\sum_t(x_{it} - \bar x) = T(\bar x_{i\cdot} - \bar x) = 0$ : toutes les moyennes individuelles sont égales, donc la part inter est nulle. Le facteur est $1 - 0{,}75 = 0{,}25$. L'écart-type classique est deux fois trop grand. Exemple : le prix mondial du pétrole, le même pour tous les pays une année donnée. Attention, il faut alors aussi penser aux erreurs communes à une année.
+
+**@Exr-lm-borne.** Pour chaque individu, l'inégalité de Cauchy et Schwarz donne $(\sum_t1 \times \hat v_{it})^2 \leq T\sum_t\hat v_{it}^2$. On additionne sur $i$. Le crochet vaut donc au plus $T - 1$, et $LM \leq \frac{NT}{2(T - 1)}(T - 1)^2$. Dans l'exemple, $\sum_i(\sum_t\hat v_{it})^2 = 4 + 16 + 4 = 24$ et $\sum\hat v_{it}^2 = 12$. Donc $LM = \frac62 \times (2 - 1)^2 = 3$, et la borne est $6 \times 1/2 = 3$. Comme $3 < 3{,}84$, le test ne rejette pas, alors que les résidus se répètent exactement : six lignes sont trop peu.
+
+## Synthèse {#sec-02-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Régression empilée | $(X'X)^{-1}X'y$ sur $NT$ lignes | surtout une comparaison entre pays |
+| Biais | $\operatorname{Cov}(x, \alpha)/\operatorname{Var}(x)$ | plus de lignes n'y change rien |
+| Facteur | $1 + (T\theta - 1)\rho$ | ici, 25 pour la variance |
+| Grappes | (2.8) | additionner, puis mettre au carré |
+| Test | $LM$, seuil 3,84 | y a-t-il un effet individuel ? |
+| Capital humain | $t$ : de 13,3 à 2,8 | la preuve est bien moins forte |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,40,36]"}
+
+Le problème le plus grave reste ouvert : $\alpha_i$ peut être lié à $x$, et l'on ne le voit pas. Il existe pourtant un moyen de l'éliminer sans le mesurer. C'est le sujet du chapitre 3, **« Effets fixes »**.
