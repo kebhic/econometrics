@@ -1,14 +1,14 @@
-/* Examiner un panel : trous, partage de la variance et trois pentes (E-STA, chapitre 1), régression empilée et grappes (chapitre 2), effets fixes (chapitre 3).
+/* Examiner un panel : trous, partage de la variance et trois pentes (E-STA, chapitre 1), régression empilée et grappes (chapitre 2), effets fixes (chapitre 3), effets aléatoires (chapitre 4).
    Panel équilibré ou non. Tout est calculé dans la page ; rien n'est envoyé ni enregistré. */
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
   const f = document.querySelector("[data-panel-examen]"); if (!f) return;
-  const zone = f.querySelector("textarea"), log = f.querySelector("input"), sortie = f.querySelector(".resultat"), ici = document.querySelector('script[src*="examen-panel.js"]').src;
+  const zone = f.querySelector("textarea"), log = f.querySelector("input"), apres = f.querySelector(".apres"), dit_copie = f.querySelector(".note-copie"), sortie = f.querySelector(".resultat"), ici = document.querySelector('script[src*="examen-panel.js"]').src;
   const fr = (x, d) => x.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "\u2212"), nombre = t => { const v = t.trim().replace(/[\s\u202f\u00a0]/g, "").replace(",", ".").replace("\u2212", "-"); return v === "" ? NaN : Number(v); };
   const signif = x => { const a = Math.abs(x); return fr(x, a >= 100 || a === 0 ? 0 : Math.min(8, Math.max(0, 2 - Math.floor(Math.log10(a))))); };
   /* quantile de Student à 97,5 %, développement en 1/nu ; exact à 0,01 près dès 4 degrés de liberté */
   const student = n => { const z = 1.959964, g = [(z ** 3 + z) / 4, (5 * z ** 5 + 16 * z ** 3 + 3 * z) / 96, (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / 384]; return z + g[0] / n + g[1] / n ** 2 + g[2] / n ** 3; };
-  const refus = t => { const p = document.createElement("p"); p.className = "note"; p.textContent = t; sortie.replaceChildren(p); delete f.dataset.brut; };
+  const refus = t => { const p = document.createElement("p"); p.className = "note"; p.textContent = t; sortie.replaceChildren(p); apres.hidden = true; delete f.dataset.brut; };
   function bloc(titre, texte, u, t) { const d = document.createElement("div"), h = document.createElement("h3"), p = document.createElement("p"), a = document.createElement("a"); h.textContent = titre; p.textContent = texte.replace(/ ([:;?!])/g, "\u00a0$1") + " "; a.href = u; a.textContent = t; p.append(a); d.append(h, p); sortie.append(d); }
   function lire() {
     const L = zone.value.split(/\r?\n/).filter(l => l.trim()); if (!L.length) throw "Collez d'abord un tableau, ou choisissez un exemple."; if (L.length > 50000) throw "Le tableau dépasse 50 000 lignes : c'est trop pour cette page.";
@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return D;
   }
   function examiner() {
-    sortie.replaceChildren(); let D; try { D = lire(); } catch (e) { if (typeof e !== "string") throw e; return refus(e); }
+    sortie.replaceChildren(); dit_copie.textContent = ""; let D; try { D = lire(); } catch (e) { if (typeof e !== "string") throw e; return refus(e); }
     const G = new Map(), dates = new Set(); for (const r of D) { if (!G.has(r[0])) G.set(r[0], []); G.get(r[0]).push(r); dates.add(r[1]); }
     const g = [...G.values()], N = g.length, n = D.length, som = v => v.reduce((s, a) => s + a, 0), moy = (v, j) => som(v.map(r => r[j])) / v.length; if (N < 5) return refus(`Il y a ${N} individu${N > 1 ? "s" : ""}. Il en faut au moins 5.`); if (n < 2 * N) return refus("Il faut en moyenne au moins deux dates par individu.");
     const my = moy(D, 2), mx = moy(D, 3), T = g.map(v => v.length), ay = g.map(v => moy(v, 2)), ax = g.map(v => moy(v, 3)), Sxx = som(D.map(r => (r[3] - mx) ** 2)), Syy = som(D.map(r => (r[2] - my) ** 2)), Sxy = som(D.map(r => (r[3] - mx) * (r[2] - my))), Bxx = som(T.map((t, i) => t * (ax[i] - mx) ** 2)), Byy = som(T.map((t, i) => t * (ay[i] - my) ** 2)), Bxy = som(T.map((t, i) => t * (ax[i] - mx) * (ay[i] - my)));
@@ -43,9 +43,21 @@ document.addEventListener("DOMContentLoaded", function () {
       bloc("5. Effets fixes", `Effets d'individu : ${dit(f1)}. ` + (f2 ? `Effets d'individu et de date : ${dit(f2)}. ` + (net(f1) && !net(f2) ? "Le lien n'est plus net quand on retire les dates : une tendance commune à tous pouvait le créer." : net(f1) && net(f2) && f1[0] * f2[0] < 0 ? "Le signe change quand on retire les dates : ne concluez pas sans comprendre pourquoi." : net(f2) ? "Le lien reste net quand on retire ce qui est commun à chaque date." : "Aucun lien net dans le temps.") : "Une fois les dates retirées, x ne change plus : on ne peut pas ajouter d'effets de date.") + (1 - q < 0.1 ? ` Prudence : seulement ${fr(100 * (1 - q), 1)}\u00a0% de la variance de x est utilisée, donc une petite erreur de mesure compte beaucoup.` : ""), "03-effets-fixes.html", "Chapitre 3");
       f.dataset.fixe = JSON.stringify({ f1, f2 });
     }
+    if (!fixe && !sans && n > N + 1) {
+      /* effets aléatoires (4.4) à (4.8) ; panel non équilibré : lambda propre à chaque individu, moyenne harmonique des durées pour la variance */
+      const Bx = som(ax) / N, By = som(ay) / N, U = som(ax.map(v => (v - Bx) ** 2)), pb = som(ax.map((v, i) => (v - Bx) * (ay[i] - By))) / U, sb = som(ay.map((v, i) => (v - By - pb * (ax[i] - Bx)) ** 2)) / (N - 2), pw = bw, su = som(g.map((v, i) => som(v.map(r => (r[2] - ay[i] - pw * (r[3] - ax[i])) ** 2)))) / (n - N - 1), Th = N / som(T.map(t => 1 / t)), sa = Math.max(0, sb - su / Th), lam = T.map(t => 1 - Math.sqrt(su / (su + t * sa)));
+      const Z = g.map((v, i) => v.map(r => [1 - lam[i], r[3] - lam[i] * ax[i], r[2] - lam[i] * ay[i]])), z = Z.flat(), S = (a, c) => som(z.map(r => r[a] * r[c])), det = S(0, 0) * S(1, 1) - S(0, 1) ** 2, br = (S(0, 0) * S(1, 2) - S(0, 1) * S(0, 2)) / det, mr = (S(1, 1) * S(0, 2) - S(0, 1) * S(1, 2)) / det, k0 = S(0, 1) / S(0, 0), D1 = S(1, 1) - S(0, 1) ** 2 / S(0, 0), gr = Math.sqrt(N / (N - 1) * (n - 1) / (n - 2) * som(Z.map(l => som(l.map(r => (r[1] - k0 * r[0]) * (r[2] - mr * r[0] - br * r[1]))) ** 2))) / D1, poids = 1 - (Sxx - Bxx) / D1, lm = lam.slice().sort((p, r) => p - r)[Math.floor(N / 2)];
+      bloc("6. Effets aléatoires", `Pente : ${signif(br)}, écart-type par grappes ${signif(gr)}, t = ${fr(br / gr, 1)}. On retire ${fr(100 * lm, 0)}\u00a0% de la moyenne de chaque individu${trous ? " (valeur médiane)" : ""}, et la comparaison entre individus pèse ${fr(100 * poids, 0)}\u00a0%. ` + (pb * bw < 0 ? "Attention : c'est la moyenne de deux réponses de signes contraires. Ne l'utilisez pas sans expliquer cette contradiction." : Math.abs(pb - bw) > 0.25 * Math.max(Math.abs(pb), Math.abs(bw)) ? "Les deux comparaisons sont assez différentes : cette moyenne est difficile à lire." : "Les deux comparaisons sont proches : cette moyenne a un sens.") + (sa === 0 ? " La variance de l'effet individuel est estimée à zéro : c'est la régression empilée." : ""), "04-effets-aleatoires.html", "Chapitre 4");
+      f.dataset.alea = JSON.stringify({ br, gr, su, sa, poids, lam: lm });
+    }
+    apres.hidden = false;
     f.dataset.brut = JSON.stringify({ N, n, trous, q, qy, b, bi, bw, s, c, rho, crit });
   }
   function exemple(noms) { const [v, w] = noms.split(","), P = window.PANEL, L = ["pays;année;y;x"]; P.codes.forEach((k, i) => { if (v !== "travail" || k !== "VEN") P[v][i].forEach((y, t) => L.push(`${k};${1990 + t};${String(y).replace(".", ",")};${String(P[w][i][t]).replace(".", ",")}`)); }); zone.value = L.join("\n"); log.checked = true; examiner(); }
+  f.querySelector("[data-copier]").addEventListener("click", async () => {
+    const t = [...sortie.querySelectorAll("div")].map(b => b.querySelector("h3").textContent + "\n" + b.querySelector("p").childNodes[0].textContent.trim()).join("\n\n") + (log.checked ? "\n\ny et x sont en logarithme." : "") + "\n\nCalculs : ECONOMETRICS, volume E-STA, " + location.origin + location.pathname;
+    try { await navigator.clipboard.writeText(t); dit_copie.textContent = "Résultats copiés."; } catch (e) { const s = getSelection(), r = document.createRange(); r.selectNodeContents(sortie); s.removeAllRanges(); s.addRange(r); dit_copie.textContent = "Copie refusée par le navigateur : le texte est sélectionné, copiez-le avec le clavier."; }
+  });
   f.addEventListener("submit", e => { e.preventDefault(); examiner(); });
   f.querySelectorAll("[data-exemple]").forEach(b => b.addEventListener("click", () => {
     if (window.PANEL) return exemple(b.dataset.exemple); const s = document.createElement("script"); s.src = ici.replace(/examen-panel\.js.*$/, "panel.js"); s.addEventListener("load", () => exemple(b.dataset.exemple)); s.addEventListener("error", () => refus("L'exemple n'a pas pu être chargé.")); document.head.append(s);
