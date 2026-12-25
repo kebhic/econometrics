@@ -1,4 +1,4 @@
-/* Examiner un panel : trous, partage de la variance et trois pentes (E-STA, chapitre 1), régression empilée et grappes (chapitre 2), effets fixes (chapitre 3), effets aléatoires (chapitre 4), modèle de Mundlak (chapitre 5).
+/* Examiner un panel : trous, partage de la variance et trois pentes (E-STA, chapitre 1), régression empilée et grappes (chapitre 2), effets fixes (chapitre 3), effets aléatoires (chapitre 4), modèle de Mundlak (chapitre 5), écarts-types à deux dimensions (chapitre 6).
    Panel équilibré ou non. Tout est calculé dans la page ; rien n'est envoyé ni enregistré. */
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
@@ -34,6 +34,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const a = my - b * mx, E = g.map(v => v.map(r => r[2] - a - b * r[3])), Q = som(E.flat().map(e => e * e)); if (Q < 1e-12 * Syy) return refus("Les points sont exactement sur une droite : il n'y a pas d'erreur à mesurer.");
     const s = Math.sqrt(Q / (n - 2) / Sxx), M = som(g.map((v, i) => som(v.map((r, j) => (r[3] - mx) * E[i][j])) ** 2)), c = Math.sqrt(N / (N - 1) * (n - 1) / (n - 2) * M) / Sxx, m = E.map(e => som(e) / e.length), B = som(m.map((v, i) => T[i] * v * v)) / (N - 1), W = (Q - B * (N - 1)) / (n - N), T0 = (n - som(T.map(t => t * t)) / n) / (N - 1), rho = (B - W) / (B + (T0 - 1) * W), tc = b / s, tg = b / c, crit = student(N - 1);
     bloc("4. Quelle précision ?", `Écart-type classique : ${signif(s)}, donc t = ${fr(tc, 1)}. Par grappes : ${signif(c)}, donc t = ${fr(tg, 1)}, pour un seuil de ${fr(crit, 2)}. ` + (c > 1.05 * s ? `La formule classique est ${fr(c / s, 1)} fois trop petite. ` : c < 0.95 * s ? "Ici, l'écart-type par grappes est plus petit que le classique. " : "Les deux sont proches. ") + `Deux erreurs d'un même individu ont une corrélation de ${fr(rho, 2)}. ` + (Math.abs(tc) > 1.96 && Math.abs(tg) <= crit ? "L'effet semblait net ; il ne se distingue plus du hasard. " : "") + (N < 40 ? `Attention : avec ${N} individus, même les grappes peuvent être trop optimistes.` : ""), "02-moindres-carres-empiles.html", "Chapitre 2");
+    let dernier = null;
     if (!fixe) {
       /* effets fixes : écarts aux moyennes (3.2), puis individus et dates par retraits successifs, valables aussi pour un panel non équilibré (3.10) */
       const pente = (vx, vy) => { const A = som(vx.flat().map(v => v * v)); if (A < 1e-10 * Sxx) return null; const p = som(vx.flat().map((v, i) => v * vy.flat()[i])) / A; return [p, Math.sqrt(N / (N - 1) * som(vx.map((l, i) => som(l.map((v, j) => v * (vy[i][j] - p * v))) ** 2))) / A]; };
@@ -41,6 +42,11 @@ document.addEventListener("DOMContentLoaded", function () {
       const annees = V => { let v = V.map(l => l.slice()); for (let k = 0; k < 2000; k++) { const m = new Array(nb.length).fill(0); let e = 0; v.forEach((l, i) => l.forEach((a, j) => { m[J[i][j]] += a; })); m.forEach((a, t) => { m[t] = a / nb[t]; }); v = v.map((l, i) => { const w = l.map((a, j) => a - m[J[i][j]]), c = som(w) / w.length; e = Math.max(e, Math.abs(c)); return w.map(a => a - c); }); if (e < 1e-13 * Math.sqrt(Math.max(Sxx, Syy) / n)) break; } return v; };
       const f1 = pente(cx, cy), f2 = pente(annees(cx), annees(cy)), dit = p => `${signif(p[0])}, écart-type par grappes ${signif(p[1])}, t = ${fr(p[0] / p[1], 1)}`, net = p => Math.abs(p[0] / p[1]) > crit;
       bloc("5. Effets fixes", `Effets d'individu : ${dit(f1)}. ` + (f2 ? `Effets d'individu et de date : ${dit(f2)}. ` + (net(f1) && !net(f2) ? "Le lien n'est plus net quand on retire les dates : une tendance commune à tous pouvait le créer." : net(f1) && net(f2) && f1[0] * f2[0] < 0 ? "Le signe change quand on retire les dates : ne concluez pas sans comprendre pourquoi." : net(f2) ? "Le lien reste net quand on retire ce qui est commun à chaque date." : "Aucun lien net dans le temps.") : "Une fois les dates retirées, x ne change plus : on ne peut pas ajouter d'effets de date.") + (1 - q < 0.1 ? ` Prudence : seulement ${fr(100 * (1 - q), 1)}\u00a0% de la variance de x est utilisée, donc une petite erreur de mesure compte beaucoup.` : ""), "03-effets-fixes.html", "Chapitre 3");
+      /* écarts-types par individu, par date et à deux dimensions (6.2) à (6.5), sur la régression à effets fixes la plus complète */
+      const vx = f2 ? annees(cx) : cx, vy = f2 ? annees(cy) : cy, bb2 = f2 ? f2[0] : f1[0], ND = dates.size, parDate = new Array(ND).fill(0), Sx2 = som(vx.flat().map(v => v * v)); let v0 = 0, vi = 0; vx.forEach((l, i) => { let s = 0; l.forEach((a, j) => { const z = a * (vy[i][j] - bb2 * a); s += z; parDate[J[i][j]] += z; v0 += z * z; }); vi += s * s; }); vi *= N / (N - 1); const vt = ND / (ND - 1) * som(parDate.map(v => v * v)), v2 = Math.max(vi + vt - v0, vi, vt), ec = v => Math.sqrt(v) / Sx2, dl = Math.min(N, ND) - 1, cr2 = student(dl);
+      const parT = new Map(); D.forEach(r => { if (!parT.has(r[1])) parT.set(r[1], [r[3], r[3]]); const m = parT.get(r[1]); m[0] = Math.min(m[0], r[3]); m[1] = Math.max(m[1], r[3]); }); const commune = [...parT.values()].every(m => m[1] - m[0] < 1e-9 * (1 + Math.abs(m[1])));
+      dernier = () => { bloc("8. Quel écart-type ?", commune ? `Attention : x a la même valeur pour tous les individus à chaque date. Vous avez donc ${ND} observations utiles, et non ${fr(n, 0)}. Par individu, l'écart-type serait ${signif(ec(vi))} ; par date, il est ${signif(ec(vt))}, donc t = ${fr(bb2 / ec(vt), 1)}. Travaillez plutôt sur les moyennes de chaque date, comme avec une série temporelle.` : `Avec les effets fixes ${f2 ? "d'individu et de date" : "d'individu"}, par individu : ${signif(ec(vi))} ; par date : ${signif(ec(vt))} ; à deux dimensions : ${signif(ec(v2))}, donc t = ${fr(bb2 / ec(v2), 1)}. ` + (dl >= 4 ? `Le seuil est ${fr(cr2, 2)}, car la dimension la plus courte compte ${dl + 1} ${N < ND ? "individus" : "dates"}. ` : `Il n'y a que ${dl + 1} ${N < ND ? "individus" : "dates"} : les écarts-types par date et à deux dimensions ne sont pas fiables. Gardez celui par individu. `) + (v2 > 1.44 * vi && dl >= 4 ? "Des chocs communs à une date comptent : gardez les deux dimensions." : dl >= 4 ? "Les grappes par individu suffisent presque." : ""), "06-inference-panel.html", "Chapitre 6"); };
+      f.dataset.inference = JSON.stringify({ vi: ec(vi), vt: ec(vt), v2: ec(v2), commune });
       f.dataset.fixe = JSON.stringify({ f1, f2 });
     }
     if (!fixe && !sans && n > N + 1) {
@@ -60,6 +66,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       }
     }
+    if (dernier) dernier();
     apres.hidden = false;
     f.dataset.brut = JSON.stringify({ N, n, trous, q, qy, b, bi, bw, s, c, rho, crit });
   }
