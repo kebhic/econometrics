@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Peut-on faire une régression quand la réponse est oui ou non ?">
+
+<title>Probabilité linéaire – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../lecture/index.html"> 
+<span class="menu-text">Lire</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../methodes.html">
+ <span class="dropdown-text">Trouver une méthode</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../exercices.html">
+ <span class="dropdown-text">Exercices</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../donnees.html">
+ <span class="dropdown-text">Données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../algerie.html">
+ <span class="dropdown-text">L’Algérie en données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../comparer.html">
+ <span class="dropdown-text">Comparer des pays</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-01-probleme" id="toc-sec-01-probleme" class="nav-link active" data-scroll-target="#sec-01-probleme">Le problème économique</a></li>
+  <li><a href="#sec-01-modele" id="toc-sec-01-modele" class="nav-link" data-scroll-target="#sec-01-modele">Le modèle</a></li>
+  <li><a href="#sec-01-hypotheses" id="toc-sec-01-hypotheses" class="nav-link" data-scroll-target="#sec-01-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-01-methode" id="toc-sec-01-methode" class="nav-link" data-scroll-target="#sec-01-methode">La méthode</a>
+  <ul class="collapse">
+  <li><a href="#les-moindres-carrés-sans-rien-changer" id="toc-les-moindres-carrés-sans-rien-changer" class="nav-link" data-scroll-target="#les-moindres-carrés-sans-rien-changer">Les moindres carrés, sans rien changer</a></li>
+  <li><a href="#une-variance-qui-change" id="toc-une-variance-qui-change" class="nav-link" data-scroll-target="#une-variance-qui-change">Une variance qui change</a></li>
+  <li><a href="#quand-la-droite-est-exacte" id="toc-quand-la-droite-est-exacte" class="nav-link" data-scroll-target="#quand-la-droite-est-exacte">Quand la droite est exacte</a></li>
+  <li><a href="#quand-la-vraie-probabilité-est-une-courbe" id="toc-quand-la-vraie-probabilité-est-une-courbe" class="nav-link" data-scroll-target="#quand-la-vraie-probabilité-est-une-courbe">Quand la vraie probabilité est une courbe</a></li>
+  <li><a href="#les-prévisions-impossibles" id="toc-les-prévisions-impossibles" class="nav-link" data-scroll-target="#les-prévisions-impossibles">Les prévisions impossibles</a></li>
+  </ul></li>
+  <li><a href="#sec-01-main" id="toc-sec-01-main" class="nav-link" data-scroll-target="#sec-01-main">Le calcul à la main</a>
+  <ul class="collapse">
+  <li><a href="#une-pente-et-deux-écarts-types" id="toc-une-pente-et-deux-écarts-types" class="nav-link" data-scroll-target="#une-pente-et-deux-écarts-types">Une pente et deux écarts-types</a></li>
+  <li><a href="#quatre-points-et-une-prévision-impossible" id="toc-quatre-points-et-une-prévision-impossible" class="nav-link" data-scroll-target="#quatre-points-et-une-prévision-impossible">Quatre points, et une prévision impossible</a></li>
+  </ul></li>
+  <li><a href="#sec-01-codes" id="toc-sec-01-codes" class="nav-link" data-scroll-target="#sec-01-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-01-interpretation" id="toc-sec-01-interpretation" class="nav-link" data-scroll-target="#sec-01-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#qui-travaille" id="toc-qui-travaille" class="nav-link" data-scroll-target="#qui-travaille">Qui travaille ?</a></li>
+  <li><a href="#qui-se-voit-refuser-un-crédit" id="toc-qui-se-voit-refuser-un-crédit" class="nav-link" data-scroll-target="#qui-se-voit-refuser-un-crédit">Qui se voit refuser un crédit ?</a></li>
+  <li><a href="#quand-la-droite-suffit-elle" id="toc-quand-la-droite-suffit-elle" class="nav-link" data-scroll-target="#quand-la-droite-suffit-elle">Quand la droite suffit-elle ?</a></li>
+  <li><a href="#que-faire-en-pratique" id="toc-que-faire-en-pratique" class="nav-link" data-scroll-target="#que-faire-en-pratique">Que faire en pratique ?</a></li>
+  </ul></li>
+  <li><a href="#sec-01-limites" id="toc-sec-01-limites" class="nav-link" data-scroll-target="#sec-01-limites">Les limites</a></li>
+  <li><a href="#sec-01-exercices" id="toc-sec-01-exercices" class="nav-link" data-scroll-target="#sec-01-exercices">Exercices</a></li>
+  <li><a href="#sec-01-corriges" id="toc-sec-01-corriges" class="nav-link" data-scroll-target="#sec-01-corriges">Corrigés</a></li>
+  <li><a href="#sec-01-synthese" id="toc-sec-01-synthese" class="nav-link" data-scroll-target="#sec-01-synthese">Synthèse</a></li>
+  <li><a href="#sec-01-quiz" id="toc-sec-01-quiz" class="nav-link" data-scroll-target="#sec-01-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-01-figure" id="toc-sec-01-figure" class="nav-link" data-scroll-target="#sec-01-figure">À manipuler</a>
+  <ul class="collapse">
+  <li><a href="#la-droite-sort-du-cadre" id="toc-la-droite-sort-du-cadre" class="nav-link" data-scroll-target="#la-droite-sort-du-cadre">La droite sort du cadre</a></li>
+  <li><a href="#une-femme-travaille-t-elle" id="toc-une-femme-travaille-t-elle" class="nav-link" data-scroll-target="#une-femme-travaille-t-elle">Une femme travaille-t-elle ?</a></li>
+  </ul></li>
+  <li><a href="#citer-ce-chapitre" id="toc-citer-ce-chapitre" class="nav-link" data-scroll-target="#citer-ce-chapitre">Citer ce chapitre</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Probabilité linéaire</h1>
+<p class="subtitle lead"><a href="../../lecture/g-bin/index.html">Choix discrets et comptages</a>, chapitre 1 sur 8. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    Peut-on faire une régression quand la réponse est oui ou non ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/G-BIN-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/G-BIN-BEA-01-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/G-BIN-BEA-01-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/g-bin/carnets/01-probabilite-lineaire-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/g-bin/carnets/01-probabilite-lineaire-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/g-bin/carnets/01-probabilite-lineaire-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-01">fiche de révision</a></li></ul></div>
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../d-reg/01-modele.html">Qu'est-ce qu'un modèle économétrique ?</a> <span>(D-REG, chapitre 1)</span></li><li><a href="../d-reg/07-indicatrices.html">Variables indicatrices et interactions</a> <span>(D-REG, chapitre 7)</span></li><li><a href="../d-dia/02-heteroscedasticite.html">Hétéroscédasticité et variances robustes</a> <span>(D-DIA, chapitre 2)</span></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>expliquer une réponse par oui ou par non avec une simple régression ;</li>
+<li>lire une pente en points de probabilité ;</li>
+<li>calculer des écarts-types qui restent justes ;</li>
+<li>reconnaître une prévision impossible, plus petite que 0 ou plus grande que 1 ;</li>
+<li>dire quand cette méthode simple suffit, et quand il faut une courbe.</li>
+</ul>
+</div>
+<section id="sec-01-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-probleme">Le problème économique</h2>
+<p>Une femme travaille, ou ne travaille pas. Une banque accepte un crédit, ou le refuse. Une entreprise exporte, ou n’exporte pas. <strong>La réponse est oui ou non</strong>, et l’on veut savoir ce qui la fait changer.</p>
+<p>Voici une première question. Combien la présence d’un jeune enfant change-t-elle la probabilité qu’une mère travaille ? Les données de <span class="citation" data-cites="mroz1987">Mroz (<a href="#ref-mroz1987" role="doc-biblioref">1987</a>)</span> portent sur 753 femmes mariées, aux États-Unis, en 1975.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Activité et jeunes enfants</caption>
+<colgroup>
+<col style="width: 44%">
+<col style="width: 20%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Enfants de moins de six ans</th>
+<th style="text-align: right;">Femmes</th>
+<th style="text-align: right;">Part qui a travaillé dans l’année</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">aucun</td>
+<td style="text-align: right;">606</td>
+<td style="text-align: right;"><strong>62&nbsp;%</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">un</td>
+<td style="text-align: right;">118</td>
+<td style="text-align: right;"><strong>39&nbsp;%</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">deux</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">27&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">trois</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0&nbsp;%</td>
+</tr>
+</tbody>
+</table></div>
+<p>L’écart est grand&nbsp;: 23 points pour le premier enfant. Mais ces femmes diffèrent aussi par l’âge, les études et le revenu du mari. Il faut comparer à situation égale. C’est le travail d’une régression.</p>
+<p>Peut-on faire une régression quand <span class="math inline">\(y\)</span> vaut seulement 0 ou 1 ? <strong>Oui.</strong> C’est le modèle de probabilité linéaire (<em>linear probability model</em>). Il est simple, il est utile, et il a des défauts précis. Ce chapitre montre les deux.</p>
+</section>
+<section id="sec-01-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-modele">Le modèle</h2>
+<p>On code la réponse&nbsp;: <span class="math inline">\(y_i = 1\)</span> pour oui, <span class="math inline">\(y_i = 0\)</span> pour non. Tout part d’une remarque.</p>
+<div id="prp-moyenne" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Une moyenne de 0 et de 1 est une probabilité)</strong></span> Si <span class="math inline">\(y\)</span> vaut 0 ou 1, alors</p>
+<p><span class="math display">\[
+\operatorname{E}(y \mid x) = 1 \times P(y = 1 \mid x) + 0 \times P(y = 0 \mid x) = P(y = 1 \mid x) .
+\tag{1.1}
+\]</span></p>
+</div>
+<p>Une régression cherche la moyenne de <span class="math inline">\(y\)</span> sachant <span class="math inline">\(x\)</span> (D-REG, chapitre 1). <strong>Ici, elle cherche donc une probabilité.</strong> Le modèle suppose que cette probabilité est une droite&nbsp;:</p>
+<p><span class="math display">\[
+P(y_i = 1 \mid x_i) = p_i = \beta_0 + \beta_1x_{i1} + \dots + \beta_kx_{ik} .
+\tag{1.2}
+\]</span></p>
+<p>La pente <span class="math inline">\(\beta_1\)</span> se lit directement. <strong>Si <span class="math inline">\(x_1\)</span> augmente de 1, les autres variables étant fixes, la probabilité change de <span class="insecable"><span class="math inline">\(\beta_1\)</span>.</span></strong> Une pente de <span class="math inline">\(-0{,}26\)</span> veut dire&nbsp;: 26 <strong>points</strong> de moins, par exemple de 60&nbsp;% à 34&nbsp;%. Ce n’est pas «&nbsp;26&nbsp;% de moins&nbsp;».</p>
+<p>En matrices, comme toujours, <span class="insecable"><span class="math inline">\(y = X\beta + u\)</span>,</span> avec par exemple pour trois femmes&nbsp;:</p>
+<p><span class="math display">\[
+\begin{pmatrix} 1 \\ 0 \\ 1 \end{pmatrix} =
+\begin{pmatrix} 1 &amp; 1 &amp; 12 \\ 1 &amp; 2 &amp; 10 \\ 1 &amp; 0 &amp; 16 \end{pmatrix}
+\begin{pmatrix} \beta_0 \\ \beta_1 \\ \beta_2 \end{pmatrix} +
+\begin{pmatrix} u_1 \\ u_2 \\ u_3 \end{pmatrix} .
+\]</span></p>
+<p>La deuxième colonne donne le nombre de jeunes enfants, la troisième les années d’études.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Symboles du chapitre</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 80%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(y_i\)</span></td>
+<td style="text-align: left;">réponse&nbsp;: 1 pour oui, 0 pour non</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(p_i\)</span></td>
+<td style="text-align: left;">probabilité de répondre oui</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\beta_j\)</span></td>
+<td style="text-align: left;">changement de la probabilité quand <span class="math inline">\(x_j\)</span> augmente de 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\hat p_i\)</span></td>
+<td style="text-align: left;">probabilité estimée ; ici, la valeur prévue par la régression</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(g(x)\)</span></td>
+<td style="text-align: left;">vraie probabilité, quand elle n’est pas une droite</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-01-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-hypotheses">Les hypothèses</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Les hypothèses de la régression, avec une réponse par oui ou non</caption>
+<colgroup>
+<col style="width: 31%">
+<col style="width: 32%">
+<col style="width: 37%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hypothèse</th>
+<th style="text-align: left;">À quoi elle sert</th>
+<th style="text-align: left;">Est-elle vraie ici ?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\operatorname{E}(u \mid x) = 0\)</span></td>
+<td style="text-align: left;">la pente est sans biais</td>
+<td style="text-align: left;">non, si une variable importante manque</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">la probabilité est une droite</td>
+<td style="text-align: left;">la pente est la même pour tous</td>
+<td style="text-align: left;">seulement en partie&nbsp;: voir la suite</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">la variance des erreurs est constante</td>
+<td style="text-align: left;">l’écart-type classique est juste</td>
+<td style="text-align: left;"><strong>jamais</strong>, sauf si toutes les pentes sont nulles</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">les erreurs sont normales</td>
+<td style="text-align: left;">les tests sont exacts dans un petit échantillon</td>
+<td style="text-align: left;"><strong>jamais</strong>&nbsp;: <span class="math inline">\(u\)</span> ne prend que deux valeurs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les deux dernières hypothèses échouent par construction. La première des deux se corrige facilement. La seconde ne gêne pas dans un grand échantillon.</p>
+</section>
+<section id="sec-01-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-methode">La méthode</h2>
+<section id="les-moindres-carrés-sans-rien-changer" class="level3">
+<h3 class="anchored" data-anchor-id="les-moindres-carrés-sans-rien-changer">Les moindres carrés, sans rien changer</h3>
+<p><span class="math display">\[
+\hat\beta = (X'X)^{-1}X'y , \qquad \hat p = X\hat\beta .
+\tag{1.3}
+\]</span></p>
+</section>
+<section id="une-variance-qui-change" class="level3">
+<h3 class="anchored" data-anchor-id="une-variance-qui-change">Une variance qui change</h3>
+<div id="prp-variance" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (La variance dépend de la probabilité)</strong></span> Dans le modèle (1.2),</p>
+<p><span class="math display">\[
+\operatorname{Var}(u_i \mid x_i) = p_i(1 - p_i) .
+\tag{1.4}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span><span class="math inline">\(u_i = y_i - p_i\)</span> vaut <span class="math inline">\(1 - p_i\)</span> avec la probabilité <span class="insecable"><span class="math inline">\(p_i\)</span>,</span> et <span class="math inline">\(-p_i\)</span> avec la probabilité <span class="insecable"><span class="math inline">\(1 - p_i\)</span>.</span> Sa moyenne est <span class="insecable"><span class="math inline">\(p_i(1 - p_i) - (1 - p_i)p_i = 0\)</span>.</span> Son carré vaut en moyenne <span class="insecable"><span class="math inline">\(p_i(1 - p_i)^2 + (1 - p_i)p_i^2 = p_i(1 - p_i)\big[(1 - p_i) + p_i\big] = p_i(1 - p_i)\)</span>.</span></p>
+</div>
+<p>Cette variance vaut 0,25 au milieu (<span class="insecable"><span class="math inline">\(p = 0{,}5\)</span>),</span> et presque zéro aux deux bouts. Elle change avec <span class="insecable"><span class="math inline">\(x\)</span>.</span> <strong>L’écart-type classique est donc faux.</strong> On utilise l’écart-type robuste de <span class="citation" data-cites="white1980">White (<a href="#ref-white1980" role="doc-biblioref">1980</a>)</span> (D-DIA, chapitre 2)&nbsp;:</p>
+<p><span class="math display">\[
+\hat V = \frac{n}{n - k}\,(X'X)^{-1}\Big(\sum_i\hat u_i^2\,x_ix_i'\Big)(X'X)^{-1} .
+\tag{1.5}
+\]</span></p>
+<p>Ici, <span class="math inline">\(k\)</span> compte toutes les colonnes de <span class="insecable"><span class="math inline">\(X\)</span>,</span> avec la constante.</p>
+<p>On a longtemps proposé une autre voie&nbsp;: diviser chaque ligne par <span class="math inline">\(\sqrt{\hat p_i(1 - \hat p_i)}\)</span> <span class="citation" data-cites="goldberger1964">(<a href="#ref-goldberger1964" role="doc-biblioref">Goldberger, 1964</a>)</span>. Mais si une seule probabilité estimée sort de l’intervalle, on prend la racine d’un nombre négatif. On n’utilise plus guère cette méthode.</p>
+</section>
+<section id="quand-la-droite-est-exacte" class="level3">
+<h3 class="anchored" data-anchor-id="quand-la-droite-est-exacte">Quand la droite est exacte</h3>
+<p>Si <span class="math inline">\(x\)</span> est une indicatrice, la régression donne simplement deux proportions&nbsp;:</p>
+<p><span class="math display">\[
+\hat\beta_0 = \bar y_{x=0} , \qquad \hat\beta_1 = \bar y_{x=1} - \bar y_{x=0} .
+\tag{1.6}
+\]</span></p>
+<p>Aucune erreur de forme n’est possible, et aucune prévision ne sort de 0 et 1. C’est vrai aussi avec une indicatrice pour <strong>chaque</strong> groupe (D-REG, chapitre 7). <strong>Le défaut vient des variables continues, et des sommes de plusieurs effets.</strong></p>
+</section>
+<section id="quand-la-vraie-probabilité-est-une-courbe" class="level3">
+<h3 class="anchored" data-anchor-id="quand-la-vraie-probabilité-est-une-courbe">Quand la vraie probabilité est une courbe</h3>
+<p>Une probabilité reste entre 0 et 1. Une droite en sort toujours, tôt ou tard. La vraie relation <span class="math inline">\(g(x)\)</span> est donc plutôt une courbe en S, par exemple</p>
+<p><span class="math display">\[
+g(x) = \frac{1}{1 + e^{-(a + cx)}} , \qquad g'(x) = c\,g(x)\big(1 - g(x)\big) .
+\tag{1.7}
+\]</span></p>
+<p>L’effet de <span class="math inline">\(x\)</span> est alors différent pour chaque personne&nbsp;: fort au milieu, faible aux bouts. Un résumé utile est <strong>l’effet moyen</strong>, <span class="insecable"><span class="math inline">\(\operatorname{E}[g'(x)]\)</span>.</span> Que trouve la droite ?</p>
+<div id="prp-stein" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Avec une variable normale, la droite trouve l’effet moyen)</strong></span> Si <span class="math inline">\(x\)</span> suit une loi normale et si <span class="math inline">\(g\)</span> est dérivable et bornée, avec <span class="math inline">\(\operatorname{E}|g'(x)|\)</span> finie, alors</p>
+<p><span class="math display">\[
+\frac{\operatorname{Cov}\big(x, g(x)\big)}{\operatorname{Var}(x)} = \operatorname{E}\big[g'(x)\big] .
+\tag{1.8}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Prenons <span class="math inline">\(x\)</span> de moyenne <span class="math inline">\(\mu\)</span> et de variance <span class="insecable"><span class="math inline">\(\sigma^2\)</span>,</span> et sa densité <span class="insecable"><span class="math inline">\(f\)</span>.</span> On a <span class="insecable"><span class="math inline">\(f'(x) = -\frac{x - \mu}{\sigma^2}f(x)\)</span>,</span> donc <span class="insecable"><span class="math inline">\((x - \mu)f(x) = -\sigma^2f'(x)\)</span>.</span> Alors <span class="insecable"><span class="math inline">\(\operatorname{Cov}(x, g(x)) = \int(x - \mu)g(x)f(x)\,dx = -\sigma^2\int g(x)f'(x)\,dx\)</span>.</span> On intègre par parties&nbsp;: <span class="insecable"><span class="math inline">\(-\sigma^2[g f]_{-\infty}^{+\infty} + \sigma^2\int g'(x)f(x)\,dx\)</span>.</span> Le crochet est nul, car <span class="math inline">\(g\)</span> est bornée et <span class="math inline">\(f\)</span> tend vers zéro. Il reste <span class="insecable"><span class="math inline">\(\sigma^2\operatorname{E}[g'(x)]\)</span>.</span></p>
+</div>
+<p>Ce résultat est connu sous le nom de lemme de <span class="citation" data-cites="stein1981">Stein (<a href="#ref-stein1981" role="doc-biblioref">1981</a>)</span>. Il explique pourquoi la droite marche souvent bien, <strong>même quand elle est fausse</strong>. Mais il demande une variable normale. Avec une variable très asymétrique, comme un revenu ou une dette, la droite peut se tromper beaucoup.</p>
+</section>
+<section id="les-prévisions-impossibles" class="level3">
+<h3 class="anchored" data-anchor-id="les-prévisions-impossibles">Les prévisions impossibles</h3>
+<p>On compte toujours les prévisions qui sortent de l’intervalle&nbsp;:</p>
+<p><span class="math display">\[
+\hat p_i &lt; 0 \quad \text{ou} \quad \hat p_i &gt; 1 .
+\tag{1.9}
+\]</span></p>
+<p><span class="citation" data-cites="horrace2006">Horrace &amp; Oaxaca (<a href="#ref-horrace2006" role="doc-biblioref">2006</a>)</span> montrent que ce compte est important. Si une partie des vraies valeurs <span class="math inline">\(x_i'\beta\)</span> sort de <span class="insecable"><span class="math inline">\([0\,;1]\)</span>,</span> les moindres carrés sont en général biaisés, même avec un très grand échantillon. Peu de prévisions impossibles&nbsp;: la droite est un bon résumé. Beaucoup&nbsp;: il faut une courbe.</p>
+</section>
+</section>
+<section id="sec-01-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-main">Le calcul à la main</h2>
+<section id="une-pente-et-deux-écarts-types" class="level3">
+<h3 class="anchored" data-anchor-id="une-pente-et-deux-écarts-types">Une pente et deux écarts-types</h3>
+<p>Exemple construit&nbsp;: 20 femmes sans jeune enfant (<span class="insecable"><span class="math inline">\(x = 0\)</span>),</span> dont 16 travaillent ; 10 femmes avec un jeune enfant (<span class="insecable"><span class="math inline">\(x = 1\)</span>),</span> dont 5 travaillent.</p>
+<p><strong>Étape 1. Les proportions.</strong> <span class="math inline">\(16/20 = 0{,}80\)</span> et <span class="insecable"><span class="math inline">\(5/10 = 0{,}50\)</span>.</span> D’après (1.6), <span class="math inline">\(\hat\beta_0 = 0{,}80\)</span> et <span class="insecable"><span class="math inline">\(\hat\beta_1 = -0{,}30\)</span>&nbsp;:</span> trente points de moins.</p>
+<p><strong>Étape 2. Les variances.</strong> D’après (1.4)&nbsp;: <span class="math inline">\(0{,}80 \times 0{,}20 = 0{,}16\)</span> dans le premier groupe, <span class="math inline">\(0{,}50 \times 0{,}50 = 0{,}25\)</span> dans le second. Elles sont différentes.</p>
+<p><strong>Étape 3. L’écart-type robuste.</strong> Pour deux groupes, la formule (1.5) devient <span class="insecable"><span class="math inline">\(\frac{n}{n - 2}\Big(\frac{0{,}16}{20} + \frac{0{,}25}{10}\Big) = \frac{30}{28} \times 0{,}033 = 0{,}0354\)</span>.</span> L’écart-type est <span class="insecable"><span class="math inline">\(\sqrt{0{,}0354} = 0{,}188\)</span>.</span></p>
+<p><strong>Étape 4. L’écart-type classique.</strong> Il mélange les deux variances&nbsp;: <span class="insecable"><span class="math inline">\(s^2 = \frac{20 \times 0{,}16 + 10 \times 0{,}25}{28} = 0{,}204\)</span>.</span> Avec <span class="insecable"><span class="math inline">\(\sum(x_i - \bar x)^2 = \frac{20 \times 10}{30} = 6{,}67\)</span>,</span> on trouve <span class="insecable"><span class="math inline">\(\sqrt{0{,}204/6{,}67} = 0{,}175\)</span>.</span> C’est trop petit.</p>
+<p><strong>Étape 5. Conclusion.</strong> <span class="insecable"><span class="math inline">\(t = -0{,}30/0{,}188 = -1{,}6\)</span>.</span> Avec trente personnes, on ne peut pas conclure.</p>
+</section>
+<section id="quatre-points-et-une-prévision-impossible" class="level3">
+<h3 class="anchored" data-anchor-id="quatre-points-et-une-prévision-impossible">Quatre points, et une prévision impossible</h3>
+<p>Prenons <span class="math inline">\(x = 0, 1, 2, 3\)</span> et <span class="insecable"><span class="math inline">\(y = 0, 0, 1, 1\)</span>.</span> Les moyennes sont 1,5 et 0,5. La pente est <span class="insecable"><span class="math inline">\(\frac{0{,}75 + 0{,}25 + 0{,}25 + 0{,}75}{2{,}25 + 0{,}25 + 0{,}25 + 2{,}25} = \frac25 = 0{,}4\)</span>,</span> et la constante <span class="insecable"><span class="math inline">\(0{,}5 - 0{,}4 \times 1{,}5 = -0{,}1\)</span>.</span></p>
+<p>Les probabilités estimées sont <span class="insecable"><span class="math inline">\(-0{,}1\)</span> ;</span> 0,3 ; 0,7 ; <strong>1,1</strong>. La première et la dernière sont impossibles. <strong>Quatre points suffisent pour voir le défaut.</strong></p>
+</section>
+</section>
+<section id="sec-01-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-codes">La vérification dans trois langages</h2>
+<p>Le programme refait ces deux calculs. Il explique ensuite l’activité de 753 femmes et le refus de 2 380 crédits, puis simule quatre situations où la vraie probabilité est une courbe.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">R : lineaire.R</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Modèle de probabilité linéaire, équations (1.1) à (1.9) : pentes, écarts-types robustes, prévisions hors de [0 ; 1], simulations, R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mpl <span class="ot">&lt;-</span> <span class="cf">function</span>(y, X) {                                              <span class="co"># coefficients, écarts-types classiques puis robustes (1.5), probabilités estimées</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(X); k <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X); A <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X)); b <span class="ot">&lt;-</span> <span class="fu">drop</span>(A <span class="sc">%*%</span> <span class="fu">crossprod</span>(X, y)); p <span class="ot">&lt;-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> b); e <span class="ot">&lt;-</span> y <span class="sc">-</span> p</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">b =</span> b, <span class="at">c =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(e<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (n <span class="sc">-</span> k) <span class="sc">*</span> <span class="fu">diag</span>(A)), <span class="at">r =</span> <span class="fu">sqrt</span>(n <span class="sc">/</span> (n <span class="sc">-</span> k) <span class="sc">*</span> <span class="fu">diag</span>(A <span class="sc">%*%</span> <span class="fu">crossprod</span>(X <span class="sc">*</span> e) <span class="sc">%*%</span> A)), <span class="at">p =</span> p)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">list</span>(); x <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">10</span>)); y <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">5</span>)); m <span class="ot">&lt;-</span> <span class="fu">mpl</span>(y, <span class="fu">cbind</span>(<span class="dv">1</span>, x)); q <span class="ot">&lt;-</span> <span class="fu">mpl</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="fu">cbind</span>(<span class="dv">1</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>))                 <span class="co"># calcul à la main : vingt femmes sans jeune enfant, dix avec, puis quatre points</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>main <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">constante =</span> m<span class="sc">$</span>b[[<span class="dv">1</span>]], <span class="at">pente =</span> m<span class="sc">$</span>b[[<span class="dv">2</span>]], <span class="at">classique =</span> m<span class="sc">$</span>c[[<span class="dv">2</span>]], <span class="at">robuste =</span> m<span class="sc">$</span>r[[<span class="dv">2</span>]], <span class="at">constante_4 =</span> q<span class="sc">$</span>b[<span class="dv">1</span>], <span class="at">pente_4 =</span> q<span class="sc">$</span>b[<span class="dv">2</span>], <span class="at">premiere =</span> q<span class="sc">$</span>p[<span class="dv">1</span>], <span class="at">derniere =</span> q<span class="sc">$</span>p[<span class="dv">4</span>])</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/activite.csv"</span>); y <span class="ot">&lt;-</span> d<span class="sc">$</span>activite            <span class="co"># activité de 753 femmes mariées, 1975</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>enfants <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">sapply</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="cf">function</span>(j) <span class="fu">mean</span>(y[d<span class="sc">$</span>jeunes_enfants <span class="sc">==</span> j])), <span class="fu">paste0</span>(<span class="st">"part_"</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">cbind</span>(<span class="at">constante =</span> <span class="dv">1</span>, d[, <span class="sc">-</span><span class="dv">1</span>], <span class="at">experience2 =</span> d<span class="sc">$</span>experience<span class="sc">^</span><span class="dv">2</span>)); m <span class="ot">&lt;-</span> <span class="fu">mpl</span>(y, X); p <span class="ot">&lt;-</span> m<span class="sc">$</span>p; R<span class="sc">$</span>pente <span class="ot">&lt;-</span> <span class="fu">setNames</span>(m<span class="sc">$</span>b, <span class="fu">colnames</span>(X)); R<span class="sc">$</span>robuste <span class="ot">&lt;-</span> <span class="fu">setNames</span>(m<span class="sc">$</span>r, <span class="fu">colnames</span>(X))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>activite <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">moyenne =</span> <span class="fu">mean</span>(y), <span class="at">classique_jeunes_enfants =</span> m<span class="sc">$</span>c[[<span class="dv">2</span>]], <span class="at">R2 =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>((y <span class="sc">-</span> p)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>((y <span class="sc">-</span> <span class="fu">mean</span>(y))<span class="sc">^</span><span class="dv">2</span>), <span class="at">sous_zero =</span> <span class="fu">sum</span>(p <span class="sc">&lt;</span> <span class="dv">0</span>), <span class="at">sur_un =</span> <span class="fu">sum</span>(p <span class="sc">&gt;</span> <span class="dv">1</span>), <span class="at">minimum =</span> <span class="fu">min</span>(p), <span class="at">maximum =</span> <span class="fu">max</span>(p), <span class="at">bien_classees =</span> <span class="fu">mean</span>((p <span class="sc">&gt;</span> <span class="fl">0.5</span>) <span class="sc">==</span> (y <span class="sc">==</span> <span class="dv">1</span>)), <span class="at">sommet =</span> <span class="sc">-</span>m<span class="sc">$</span>b[[<span class="dv">6</span>]] <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> m<span class="sc">$</span>b[[<span class="dv">8</span>]]))</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/credit.csv"</span>); y <span class="ot">&lt;-</span> d<span class="sc">$</span>refus; x <span class="ot">&lt;-</span> d<span class="sc">$</span>charges; m <span class="ot">&lt;-</span> <span class="fu">mpl</span>(y, <span class="fu">cbind</span>(<span class="dv">1</span>, x)); p <span class="ot">&lt;-</span> m<span class="sc">$</span>p                                                         <span class="co"># 2 380 demandes de crédit, Boston, 1990</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>credit <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">moyenne =</span> <span class="fu">mean</span>(y), <span class="at">constante =</span> m<span class="sc">$</span>b[[<span class="dv">1</span>]], <span class="at">pente =</span> m<span class="sc">$</span>b[[<span class="dv">2</span>]], <span class="at">classique =</span> m<span class="sc">$</span>c[[<span class="dv">2</span>]], <span class="at">robuste =</span> m<span class="sc">$</span>r[[<span class="dv">2</span>]], <span class="at">sous_zero =</span> <span class="fu">sum</span>(p <span class="sc">&lt;</span> <span class="dv">0</span>), <span class="at">sur_un =</span> <span class="fu">sum</span>(p <span class="sc">&gt;</span> <span class="dv">1</span>), <span class="at">prevue_max =</span> <span class="fu">max</span>(p), <span class="at">pente_sans_5 =</span> <span class="fu">mpl</span>(y[x <span class="sc">&lt;=</span> <span class="dv">1</span>], <span class="fu">cbind</span>(<span class="dv">1</span>, x[x <span class="sc">&lt;=</span> <span class="dv">1</span>]))<span class="sc">$</span>b[<span class="dv">2</span>], <span class="at">n_sup_1 =</span> <span class="fu">sum</span>(x <span class="sc">&gt;</span> <span class="dv">1</span>))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>bornes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="dv">9</span>)                                <span class="co"># part observée et part prévue, par tranche de charges</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) { g <span class="ot">&lt;-</span> x <span class="sc">&gt;=</span> bornes[j] <span class="sc">&amp;</span> x <span class="sc">&lt;</span> bornes[j <span class="sc">+</span> <span class="dv">1</span>]; R<span class="sc">$</span>credit[<span class="fu">paste0</span>(<span class="fu">c</span>(<span class="st">"observee_"</span>, <span class="st">"prevue_"</span>), j)] <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">mean</span>(y[g]), <span class="fu">mean</span>(p[g])) }</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>h0 <span class="ot">&lt;-</span> <span class="dv">20270301</span>; u <span class="ot">&lt;-</span> <span class="cf">function</span>() { h0 <span class="ot">&lt;&lt;-</span> (h0 <span class="sc">*</span> <span class="dv">1664525</span> <span class="sc">+</span> <span class="dv">1013904223</span>) <span class="sc">%%</span> <span class="dv">4294967296</span>; (h0 <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">4294967296</span> }</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>tirage <span class="ot">&lt;-</span> <span class="cf">function</span>(n, loi) { e <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n); <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n) { a <span class="ot">&lt;-</span> <span class="fu">u</span>(); e[i] <span class="ot">&lt;-</span> <span class="cf">if</span> (loi <span class="sc">==</span> <span class="st">"normale"</span>) <span class="fu">sqrt</span>(<span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">log</span>(a)) <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fu">u</span>()) <span class="cf">else</span> <span class="sc">-</span><span class="fu">log</span>(a) <span class="sc">-</span> <span class="dv">1</span> }; e }   <span class="co"># normale centrée réduite, ou exponentielle moins un : même moyenne, même variance</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (s <span class="cf">in</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="st">"normale_milieu"</span>, <span class="st">"normale"</span>, <span class="dv">0</span>), <span class="fu">list</span>(<span class="st">"normale_rare"</span>, <span class="st">"normale"</span>, <span class="sc">-</span><span class="fl">3.5</span>), <span class="fu">list</span>(<span class="st">"asymetrique_milieu"</span>, <span class="st">"asymetrique"</span>, <span class="sc">-</span><span class="dv">1</span>), <span class="fu">list</span>(<span class="st">"asymetrique_rare"</span>, <span class="st">"asymetrique"</span>, <span class="sc">-</span><span class="fl">3.5</span>))) {</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  P <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> <span class="fu">exp</span>(<span class="sc">-</span>s[[<span class="dv">3</span>]] <span class="sc">-</span> x)); <span class="cf">if</span> (s[[<span class="dv">2</span>]] <span class="sc">==</span> <span class="st">"normale"</span>) { z <span class="ot">&lt;-</span> (<span class="dv">0</span><span class="sc">:</span><span class="dv">1599</span> <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">100</span> <span class="sc">-</span> <span class="dv">8</span>; w <span class="ot">&lt;-</span> <span class="fl">0.01</span> <span class="sc">*</span> <span class="fu">dnorm</span>(z) } <span class="cf">else</span> { z <span class="ot">&lt;-</span> (<span class="dv">0</span><span class="sc">:</span><span class="dv">3999</span> <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">100</span> <span class="sc">-</span> <span class="dv">1</span>; w <span class="ot">&lt;-</span> <span class="fl">0.01</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span>z <span class="sc">-</span> <span class="dv">1</span>) }  <span class="co"># points et poids pour calculer une moyenne exacte</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  D <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">500</span>, { x <span class="ot">&lt;-</span> <span class="fu">tirage</span>(<span class="dv">500</span>, s[[<span class="dv">2</span>]]); t <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="dv">500</span>); <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>) t[i] <span class="ot">&lt;-</span> <span class="fu">u</span>(); m <span class="ot">&lt;-</span> <span class="fu">mpl</span>((t <span class="sc">&lt;</span> <span class="fu">P</span>(x)) <span class="sc">*</span> <span class="dv">1</span>, <span class="fu">cbind</span>(<span class="dv">1</span>, x)); <span class="fu">c</span>(m<span class="sc">$</span>b[[<span class="dv">2</span>]], m<span class="sc">$</span>c[[<span class="dv">2</span>]], m<span class="sc">$</span>r[[<span class="dv">2</span>]], <span class="fu">mean</span>(m<span class="sc">$</span>p <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">|</span> m<span class="sc">$</span>p <span class="sc">&gt;</span> <span class="dv">1</span>)) })   <span class="co"># vraie probabilité : courbe en S ; 500 échantillons de 500 personnes</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  R[[s[[<span class="dv">1</span>]]]] <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">part =</span> <span class="fu">sum</span>(w <span class="sc">*</span> <span class="fu">P</span>(z)), <span class="at">effet_moyen =</span> <span class="fu">sum</span>(w <span class="sc">*</span> <span class="fu">P</span>(z) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">P</span>(z))), <span class="at">pente =</span> <span class="fu">mean</span>(D[<span class="dv">1</span>, ]), <span class="at">hors =</span> <span class="fu">mean</span>(D[<span class="dv">4</span>, ]), <span class="at">classique =</span> <span class="fu">mean</span>(D[<span class="dv">2</span>, ]) <span class="sc">/</span> <span class="fu">sd</span>(D[<span class="dv">1</span>, ]), <span class="at">robuste =</span> <span class="fu">mean</span>(D[<span class="dv">3</span>, ]) <span class="sc">/</span> <span class="fu">sd</span>(D[<span class="dv">1</span>, ]))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">names</span>(R)) <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-34s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste0</span>(k, <span class="st">"_"</span>, <span class="fu">names</span>(R[[k]])), R[[k]]), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie R (81 lignes)</summary>
+<pre class="sortie"><code>main_constante                     0.8
+main_pente                         -0.3
+main_classique                     0.1747447118
+main_robuste                       0.1880349512
+main_constante_4                   -0.1
+main_pente_4                       0.4
+main_premiere                      -0.1
+main_derniere                      1.1
+enfants_part_0                     0.6188118812
+enfants_part_1                     0.3898305085
+enfants_part_2                     0.2692307692
+enfants_part_3                     0
+pente_constante                    0.585519229
+pente_jeunes_enfants               -0.2618104639
+pente_grands_enfants               0.01301223276
+pente_age                          -0.016090806
+pente_etudes                       0.03799530143
+pente_experience                   0.03949239059
+pente_revenu                       -0.00340516851
+pente_experience2                  -0.0005963119408
+robuste_constante                  0.1522598654
+robuste_jeunes_enfants             0.03178319861
+robuste_grands_enfants             0.01353293177
+robuste_age                        0.002399010844
+robuste_etudes                     0.007266035917
+robuste_experience                 0.005810016866
+robuste_revenu                     0.001524930771
+robuste_experience2                0.0001900041072
+activite_moyenne                   0.5683930943
+activite_classique_jeunes_enfants  0.03350578511
+activite_R2                        0.2642161559
+activite_sous_zero                 16
+activite_sur_un                    17
+activite_minimum                   -0.3451102534
+activite_maximum                   1.127150488
+activite_bien_classees             0.7343957503
+activite_sommet                    33.11386867
+credit_moyenne                     0.1197478992
+credit_constante                   -0.07990964491
+credit_pente                       0.6035349328
+credit_classique                   0.06084025103
+credit_robuste                     0.0984825642
+credit_sous_zero                   39
+credit_sur_un                      1
+credit_prevue_max                  1.730695154
+credit_pente_sans_5                0.7147601694
+credit_n_sup_1                     5
+credit_observee_1                  0.1127819549
+credit_prevue_1                    0.01078123513
+credit_observee_2                  0.0731292517
+credit_prevue_2                    0.07624824458
+credit_observee_3                  0.09579955785
+credit_prevue_3                    0.1294052939
+credit_observee_4                  0.2730923695
+credit_prevue_4                    0.179284128
+credit_observee_5                  0.5471698113
+credit_prevue_5                    0.3488187965
+normale_milieu_part                0.5
+normale_milieu_effet_moyen         0.2066209641
+normale_milieu_pente               0.2085102074
+normale_milieu_hors                0.017952
+normale_milieu_classique           1.173921212
+normale_milieu_robuste             0.9884897583
+normale_rare_part                  0.04454139743
+normale_rare_effet_moyen           0.04029476451
+normale_rare_pente                 0.03951393693
+normale_rare_hors                  0.129732
+normale_rare_classique             0.7883887266
+normale_rare_robuste               0.9896785335
+asymetrique_milieu_part            0.2878483456
+asymetrique_milieu_effet_moyen     0.1686453785
+asymetrique_milieu_pente           0.1875307107
+asymetrique_milieu_hors            0.008336
+asymetrique_milieu_classique       1.06205185
+asymetrique_milieu_robuste         1.013187782
+asymetrique_rare_part              0.05011321328
+asymetrique_rare_effet_moyen       0.03912627016
+asymetrique_rare_pente             0.08053894137
+asymetrique_rare_hors              0.298416
+asymetrique_rare_classique         0.5358235117
+asymetrique_rare_robuste           0.9918622896</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Python : lineaire.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Modèle de probabilité linéaire, équations (1.1) à (1.9) : pentes, écarts-types robustes, prévisions hors de [0 ; 1], simulations, NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mpl(y, X):                                                       <span class="co"># coefficients, écarts-types classiques puis robustes (1.5), probabilités estimées</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    n, k <span class="op">=</span> X.shape<span class="op">;</span> A <span class="op">=</span> np.linalg.inv(X.T <span class="op">@</span> X)<span class="op">;</span> b <span class="op">=</span> A <span class="op">@</span> (X.T <span class="op">@</span> y)<span class="op">;</span> p <span class="op">=</span> X <span class="op">@</span> b<span class="op">;</span> e <span class="op">=</span> y <span class="op">-</span> p<span class="op">;</span> V <span class="op">=</span> n <span class="op">/</span> (n <span class="op">-</span> k) <span class="op">*</span> A <span class="op">@</span> ((X <span class="op">*</span> (e<span class="op">**</span><span class="dv">2</span>)[:, <span class="va">None</span>]).T <span class="op">@</span> X) <span class="op">@</span> A</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> b, np.sqrt(e <span class="op">@</span> e <span class="op">/</span> (n <span class="op">-</span> k) <span class="op">*</span> np.diag(A)), np.sqrt(np.diag(V)), p</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>avec <span class="op">=</span> <span class="kw">lambda</span> <span class="op">*</span>c: np.column_stack([np.ones(<span class="bu">len</span>(c[<span class="dv">0</span>])), <span class="op">*</span>c])          <span class="co"># ajoute la constante</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> {}<span class="op">;</span> x <span class="op">=</span> np.repeat([<span class="fl">0.0</span>, <span class="dv">1</span>], [<span class="dv">20</span>, <span class="dv">10</span>])<span class="op">;</span> y <span class="op">=</span> np.array([<span class="fl">1.0</span>] <span class="op">*</span> <span class="dv">16</span> <span class="op">+</span> [<span class="dv">0</span>] <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> [<span class="dv">1</span>] <span class="op">*</span> <span class="dv">5</span> <span class="op">+</span> [<span class="dv">0</span>] <span class="op">*</span> <span class="dv">5</span>)<span class="op">;</span> b, c, r, _ <span class="op">=</span> mpl(y, avec(x))          <span class="co"># calcul à la main : vingt femmes sans jeune enfant, dix avec</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"main"</span>] <span class="op">=</span> <span class="bu">dict</span>(constante<span class="op">=</span>b[<span class="dv">0</span>], pente<span class="op">=</span>b[<span class="dv">1</span>], classique<span class="op">=</span>c[<span class="dv">1</span>], robuste<span class="op">=</span>r[<span class="dv">1</span>])<span class="op">;</span> b, _, _, p <span class="op">=</span> mpl(np.array([<span class="fl">0.0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>]), avec(np.arange(<span class="fl">4.0</span>)))<span class="op">;</span> R[<span class="st">"main"</span>] <span class="op">|=</span> <span class="bu">dict</span>(constante_4<span class="op">=</span>b[<span class="dv">0</span>], pente_4<span class="op">=</span>b[<span class="dv">1</span>], premiere<span class="op">=</span>p[<span class="dv">0</span>], derniere<span class="op">=</span>p[<span class="dv">3</span>])</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/activite.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> y <span class="op">=</span> d[<span class="st">"activite"</span>]<span class="op">;</span> noms <span class="op">=</span> d.dtype.names[<span class="dv">1</span>:]             <span class="co"># activité de 753 femmes mariées, 1975</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"enfants"</span>] <span class="op">=</span> {<span class="ss">f"part_</span><span class="sc">{</span>j<span class="sc">}</span><span class="ss">"</span>: y[d[<span class="st">"jeunes_enfants"</span>] <span class="op">==</span> j].mean() <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>)}</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>b, c, r, p <span class="op">=</span> mpl(y, avec(<span class="op">*</span>[d[v] <span class="cf">for</span> v <span class="kw">in</span> noms], d[<span class="st">"experience"</span>]<span class="op">**</span><span class="dv">2</span>))<span class="op">;</span> cles <span class="op">=</span> (<span class="st">"constante"</span>, <span class="op">*</span>noms, <span class="st">"experience2"</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"pente"</span>] <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>(cles, b))<span class="op">;</span> R[<span class="st">"robuste"</span>] <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>(cles, r))<span class="op">;</span> R[<span class="st">"activite"</span>] <span class="op">=</span> <span class="bu">dict</span>(moyenne<span class="op">=</span>y.mean(), classique_jeunes_enfants<span class="op">=</span>c[<span class="dv">1</span>], R2<span class="op">=</span><span class="dv">1</span> <span class="op">-</span> ((y <span class="op">-</span> p)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>() <span class="op">/</span> ((y <span class="op">-</span> y.mean())<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(), sous_zero<span class="op">=</span>(p <span class="op">&lt;</span> <span class="dv">0</span>).<span class="bu">sum</span>(), sur_un<span class="op">=</span>(p <span class="op">&gt;</span> <span class="dv">1</span>).<span class="bu">sum</span>(), minimum<span class="op">=</span>p.<span class="bu">min</span>(), maximum<span class="op">=</span>p.<span class="bu">max</span>(), bien_classees<span class="op">=</span>np.mean((p <span class="op">&gt;</span> <span class="fl">0.5</span>) <span class="op">==</span> (y <span class="op">==</span> <span class="dv">1</span>)), sommet<span class="op">=-</span>b[<span class="dv">5</span>] <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> b[<span class="dv">7</span>]))</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/credit.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> y, x <span class="op">=</span> d[<span class="st">"refus"</span>], d[<span class="st">"charges"</span>]<span class="op">;</span> b, c, r, p <span class="op">=</span> mpl(y, avec(x))   <span class="co"># 2 380 demandes de crédit, Boston, 1990</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"credit"</span>] <span class="op">=</span> <span class="bu">dict</span>(moyenne<span class="op">=</span>y.mean(), constante<span class="op">=</span>b[<span class="dv">0</span>], pente<span class="op">=</span>b[<span class="dv">1</span>], classique<span class="op">=</span>c[<span class="dv">1</span>], robuste<span class="op">=</span>r[<span class="dv">1</span>], sous_zero<span class="op">=</span>(p <span class="op">&lt;</span> <span class="dv">0</span>).<span class="bu">sum</span>(), sur_un<span class="op">=</span>(p <span class="op">&gt;</span> <span class="dv">1</span>).<span class="bu">sum</span>(), prevue_max<span class="op">=</span>p.<span class="bu">max</span>(), pente_sans_5<span class="op">=</span>mpl(y[x <span class="op">&lt;=</span> <span class="dv">1</span>], avec(x[x <span class="op">&lt;=</span> <span class="dv">1</span>]))[<span class="dv">0</span>][<span class="dv">1</span>], n_sup_1<span class="op">=</span>(x <span class="op">&gt;</span> <span class="dv">1</span>).<span class="bu">sum</span>())</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j, (u, v) <span class="kw">in</span> <span class="bu">enumerate</span>(((<span class="dv">0</span>, <span class="fl">0.2</span>), (<span class="fl">0.2</span>, <span class="fl">0.3</span>), (<span class="fl">0.3</span>, <span class="fl">0.4</span>), (<span class="fl">0.4</span>, <span class="fl">0.5</span>), (<span class="fl">0.5</span>, <span class="dv">9</span>))):                                            <span class="co"># part observée et part prévue, par tranche de charges</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> (x <span class="op">&gt;=</span> u) <span class="op">&amp;</span> (x <span class="op">&lt;</span> v)<span class="op">;</span> R[<span class="st">"credit"</span>] <span class="op">|=</span> {<span class="ss">f"observee_</span><span class="sc">{</span>j <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>: y[g].mean(), <span class="ss">f"prevue_</span><span class="sc">{</span>j <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>: p[g].mean()}</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>g0 <span class="op">=</span> <span class="dv">20270301</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> u01():</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="kw">global</span> g0</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    g0 <span class="op">=</span> (g0 <span class="op">*</span> <span class="dv">1664525</span> <span class="op">+</span> <span class="dv">1013904223</span>) <span class="op">%</span> <span class="dv">4294967296</span><span class="op">;</span> <span class="cf">return</span> (g0 <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="dv">4294967296</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tirage(n, loi):                                                  <span class="co"># normale centrée réduite, ou exponentielle moins un : même moyenne, même variance</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array([math.sqrt(<span class="op">-</span><span class="dv">2</span> <span class="op">*</span> math.log(u01())) <span class="op">*</span> math.cos(<span class="dv">2</span> <span class="op">*</span> math.pi <span class="op">*</span> u01()) <span class="cf">if</span> loi <span class="op">==</span> <span class="st">"normale"</span> <span class="cf">else</span> <span class="op">-</span>math.log(u01()) <span class="op">-</span> <span class="dv">1</span> <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n)])</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grille(loi):                                                     <span class="co"># points et poids pour calculer une moyenne exacte</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> (np.arange(<span class="dv">1600</span>) <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="dv">100</span> <span class="op">-</span> <span class="dv">8</span> <span class="cf">if</span> loi <span class="op">==</span> <span class="st">"normale"</span> <span class="cf">else</span> (np.arange(<span class="dv">4000</span>) <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="dv">100</span> <span class="op">-</span> <span class="dv">1</span><span class="op">;</span> <span class="cf">return</span> z, <span class="fl">0.01</span> <span class="op">*</span> (np.exp(<span class="op">-</span>z <span class="op">*</span> z <span class="op">/</span> <span class="dv">2</span>) <span class="op">/</span> math.sqrt(<span class="dv">2</span> <span class="op">*</span> math.pi) <span class="cf">if</span> loi <span class="op">==</span> <span class="st">"normale"</span> <span class="cf">else</span> np.exp(<span class="op">-</span>z <span class="op">-</span> <span class="dv">1</span>))</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, loi, a <span class="kw">in</span> ((<span class="st">"normale_milieu"</span>, <span class="st">"normale"</span>, <span class="fl">0.0</span>), (<span class="st">"normale_rare"</span>, <span class="st">"normale"</span>, <span class="op">-</span><span class="fl">3.5</span>), (<span class="st">"asymetrique_milieu"</span>, <span class="st">"asymetrique"</span>, <span class="op">-</span><span class="fl">1.0</span>), (<span class="st">"asymetrique_rare"</span>, <span class="st">"asymetrique"</span>, <span class="op">-</span><span class="fl">3.5</span>)):</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    P <span class="op">=</span> <span class="kw">lambda</span> x: <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>a <span class="op">-</span> x))<span class="op">;</span> z, w <span class="op">=</span> grille(loi)<span class="op">;</span> B, C, H, O <span class="op">=</span> [], [], [], []                                     <span class="co"># vraie probabilité : courbe en S ; 500 échantillons de 500 personnes</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">500</span>):</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> tirage(<span class="dv">500</span>, loi)<span class="op">;</span> y <span class="op">=</span> (np.array([u01() <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">500</span>)]) <span class="op">&lt;</span> P(x)) <span class="op">*</span> <span class="fl">1.0</span><span class="op">;</span> b, c, r, p <span class="op">=</span> mpl(y, avec(x))<span class="op">;</span> B.append(b[<span class="dv">1</span>])<span class="op">;</span> C.append(c[<span class="dv">1</span>])<span class="op">;</span> H.append(r[<span class="dv">1</span>])<span class="op">;</span> O.append(np.mean((p <span class="op">&lt;</span> <span class="dv">0</span>) <span class="op">|</span> (p <span class="op">&gt;</span> <span class="dv">1</span>)))</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    R[nom] <span class="op">=</span> <span class="bu">dict</span>(part<span class="op">=</span>w <span class="op">@</span> P(z), effet_moyen<span class="op">=</span>w <span class="op">@</span> (P(z) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> P(z))), pente<span class="op">=</span>np.mean(B), hors<span class="op">=</span>np.mean(O), classique<span class="op">=</span>np.mean(C) <span class="op">/</span> np.std(B, ddof<span class="op">=</span><span class="dv">1</span>), robuste<span class="op">=</span>np.mean(H) <span class="op">/</span> np.std(B, ddof<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, t <span class="kw">in</span> R.items():</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c, val <span class="kw">in</span> t.items():</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom <span class="op">+</span> <span class="st">'_'</span> <span class="op">+</span> c<span class="sc">:&lt;34}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Python (81 lignes)</summary>
+<pre class="sortie"><code>main_constante                     0.8
+main_pente                         -0.3
+main_classique                     0.1747447118
+main_robuste                       0.1880349512
+main_constante_4                   -0.1
+main_pente_4                       0.4
+main_premiere                      -0.1
+main_derniere                      1.1
+enfants_part_0                     0.6188118812
+enfants_part_1                     0.3898305085
+enfants_part_2                     0.2692307692
+enfants_part_3                     0
+pente_constante                    0.585519229
+pente_jeunes_enfants               -0.2618104639
+pente_grands_enfants               0.01301223276
+pente_age                          -0.016090806
+pente_etudes                       0.03799530143
+pente_experience                   0.03949239059
+pente_revenu                       -0.00340516851
+pente_experience2                  -0.0005963119408
+robuste_constante                  0.1522598654
+robuste_jeunes_enfants             0.03178319861
+robuste_grands_enfants             0.01353293177
+robuste_age                        0.002399010844
+robuste_etudes                     0.007266035917
+robuste_experience                 0.005810016866
+robuste_revenu                     0.001524930771
+robuste_experience2                0.0001900041072
+activite_moyenne                   0.5683930943
+activite_classique_jeunes_enfants  0.03350578511
+activite_R2                        0.2642161559
+activite_sous_zero                 16
+activite_sur_un                    17
+activite_minimum                   -0.3451102534
+activite_maximum                   1.127150488
+activite_bien_classees             0.7343957503
+activite_sommet                    33.11386867
+credit_moyenne                     0.1197478992
+credit_constante                   -0.07990964491
+credit_pente                       0.6035349328
+credit_classique                   0.06084025103
+credit_robuste                     0.0984825642
+credit_sous_zero                   39
+credit_sur_un                      1
+credit_prevue_max                  1.730695154
+credit_pente_sans_5                0.7147601694
+credit_n_sup_1                     5
+credit_observee_1                  0.1127819549
+credit_prevue_1                    0.01078123513
+credit_observee_2                  0.0731292517
+credit_prevue_2                    0.07624824458
+credit_observee_3                  0.09579955785
+credit_prevue_3                    0.1294052939
+credit_observee_4                  0.2730923695
+credit_prevue_4                    0.179284128
+credit_observee_5                  0.5471698113
+credit_prevue_5                    0.3488187965
+normale_milieu_part                0.5
+normale_milieu_effet_moyen         0.2066209641
+normale_milieu_pente               0.2085102074
+normale_milieu_hors                0.017952
+normale_milieu_classique           1.173921212
+normale_milieu_robuste             0.9884897583
+normale_rare_part                  0.04454139743
+normale_rare_effet_moyen           0.04029476451
+normale_rare_pente                 0.03951393693
+normale_rare_hors                  0.129732
+normale_rare_classique             0.7883887266
+normale_rare_robuste               0.9896785335
+asymetrique_milieu_part            0.2878483456
+asymetrique_milieu_effet_moyen     0.1686453785
+asymetrique_milieu_pente           0.1875307107
+asymetrique_milieu_hors            0.008336
+asymetrique_milieu_classique       1.06205185
+asymetrique_milieu_robuste         1.013187782
+asymetrique_rare_part              0.05011321328
+asymetrique_rare_effet_moyen       0.03912627016
+asymetrique_rare_pente             0.08053894137
+asymetrique_rare_hors              0.298416
+asymetrique_rare_classique         0.5358235117
+asymetrique_rare_robuste           0.9918622896</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Julia : lineaire.jl</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Modèle de probabilité linéaire, équations (1.1) à (1.9) : pentes, écarts-types robustes, prévisions hors de [0 ; 1], simulations, bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">DelimitedFiles</span>, <span class="bu">LinearAlgebra</span>, <span class="bu">Printf</span>, <span class="bu">Statistics</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">mpl</span>(y, X)                                                   <span class="co"># coefficients, écarts-types classiques puis robustes (1.5), probabilités estimées</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    n, k <span class="op">=</span> <span class="fu">size</span>(X); A <span class="op">=</span> <span class="fu">inv</span>(X<span class="op">'</span> <span class="op">*</span> X); b <span class="op">=</span> A <span class="op">*</span> (X<span class="op">'</span> <span class="op">*</span> y); p <span class="op">=</span> X <span class="op">*</span> b; <span class="cn">e</span> <span class="op">=</span> y <span class="op">-</span> p; V <span class="op">=</span> n <span class="op">/</span> (n <span class="op">-</span> k) <span class="op">*</span> A <span class="op">*</span> (X<span class="op">'</span> <span class="op">*</span> (<span class="cn">e</span> <span class="op">.^</span> <span class="fl">2</span> <span class="op">.*</span> X)) <span class="op">*</span> A; b, <span class="fu">sqrt</span>.(<span class="fu">sum</span>(<span class="cn">e</span> <span class="op">.^</span> <span class="fl">2</span>) <span class="op">/</span> (n <span class="op">-</span> k) <span class="op">*</span> <span class="fu">diag</span>(A)), <span class="fu">sqrt</span>.(<span class="fu">diag</span>(V)), p</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">avec</span>(c<span class="op">...</span>) <span class="op">=</span> <span class="fu">hcat</span>(<span class="fu">ones</span>(<span class="fu">size</span>(c[<span class="fl">1</span>], <span class="fl">1</span>)), c<span class="op">...</span>)                          <span class="co"># ajoute la constante</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(nom, t) <span class="op">=</span> <span class="cf">for</span> (c, val) <span class="kw">in</span> t; <span class="pp">@printf</span>(<span class="st">"%-34s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="st">"</span><span class="sc">$</span>(nom)<span class="st">_</span><span class="sc">$</span>c<span class="st">"</span>, val); <span class="cf">end</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>b, c, r, _ <span class="op">=</span> <span class="fu">mpl</span>([<span class="fu">ones</span>(<span class="fl">16</span>); <span class="fu">zeros</span>(<span class="fl">4</span>); <span class="fu">ones</span>(<span class="fl">5</span>); <span class="fu">zeros</span>(<span class="fl">5</span>)], <span class="fu">avec</span>([<span class="fu">zeros</span>(<span class="fl">20</span>); <span class="fu">ones</span>(<span class="fl">10</span>)])); q, _, _, p <span class="op">=</span> <span class="fu">mpl</span>([<span class="fl">0.0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>], <span class="fu">avec</span>([<span class="fl">0.0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>]))                  <span class="co"># calcul à la main : vingt femmes sans jeune enfant, dix avec, puis quatre points</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"main"</span>, [<span class="st">"constante"</span> <span class="op">=&gt;</span> b[<span class="fl">1</span>], <span class="st">"pente"</span> <span class="op">=&gt;</span> b[<span class="fl">2</span>], <span class="st">"classique"</span> <span class="op">=&gt;</span> c[<span class="fl">2</span>], <span class="st">"robuste"</span> <span class="op">=&gt;</span> r[<span class="fl">2</span>], <span class="st">"constante_4"</span> <span class="op">=&gt;</span> q[<span class="fl">1</span>], <span class="st">"pente_4"</span> <span class="op">=&gt;</span> q[<span class="fl">2</span>], <span class="st">"premiere"</span> <span class="op">=&gt;</span> p[<span class="fl">1</span>], <span class="st">"derniere"</span> <span class="op">=&gt;</span> p[<span class="fl">4</span>]])</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>d, tete <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/activite.csv"</span>, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>); y <span class="op">=</span> d[<span class="op">:</span>, <span class="fl">1</span>]                                                                          <span class="co"># activité de 753 femmes mariées, 1975</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"enfants"</span>, [<span class="st">"part_</span><span class="sc">$</span>j<span class="st">"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(y[d[<span class="op">:</span>, <span class="fl">2</span>] <span class="op">.==</span> j]) for j <span class="kw">in</span> <span class="fl">0</span><span class="op">:</span><span class="fl">3</span>]); cles <span class="op">=</span> [<span class="st">"constante"</span>; <span class="fu">vec</span>(tete)[<span class="fl">2</span><span class="op">:</span><span class="fl">7</span>]; <span class="st">"experience2"</span>]</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>b, c, r, p <span class="op">=</span> <span class="fu">mpl</span>(y, <span class="fu">avec</span>(d[<span class="op">:</span>, <span class="fl">2</span><span class="op">:</span><span class="fl">7</span>], d[<span class="op">:</span>, <span class="fl">6</span>] <span class="op">.^</span> <span class="fl">2</span>)); <span class="fu">sortir</span>(<span class="st">"pente"</span>, cles <span class="op">.=&gt;</span> b); <span class="fu">sortir</span>(<span class="st">"robuste"</span>, cles <span class="op">.=&gt;</span> r)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"activite"</span>, [<span class="st">"moyenne"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(y), <span class="st">"classique_jeunes_enfants"</span> <span class="op">=&gt;</span> c[<span class="fl">2</span>], <span class="st">"R2"</span> <span class="op">=&gt;</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu">sum</span>((y <span class="op">-</span> p) <span class="op">.^</span> <span class="fl">2</span>) <span class="op">/</span> <span class="fu">sum</span>((y <span class="op">.-</span> <span class="fu">mean</span>(y)) <span class="op">.^</span> <span class="fl">2</span>), <span class="st">"sous_zero"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(p <span class="op">.&lt;</span> <span class="fl">0</span>), <span class="st">"sur_un"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(p <span class="op">.&gt;</span> <span class="fl">1</span>), <span class="st">"minimum"</span> <span class="op">=&gt;</span> <span class="fu">minimum</span>(p), <span class="st">"maximum"</span> <span class="op">=&gt;</span> <span class="fu">maximum</span>(p), <span class="st">"bien_classees"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>((p <span class="op">.&gt;</span> <span class="fl">0.5</span>) <span class="op">.==</span> (y <span class="op">.==</span> <span class="fl">1</span>)), <span class="st">"sommet"</span> <span class="op">=&gt;</span> <span class="op">-</span>b[<span class="fl">6</span>] <span class="op">/</span> (<span class="fl">2</span> <span class="op">*</span> b[<span class="fl">8</span>])])</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/credit.csv"</span>, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>)[<span class="fl">1</span>]; y <span class="op">=</span> d[<span class="op">:</span>, <span class="fl">1</span>]; x <span class="op">=</span> d[<span class="op">:</span>, <span class="fl">2</span>]; b, c, r, p <span class="op">=</span> <span class="fu">mpl</span>(y, <span class="fu">avec</span>(x)); g <span class="op">=</span> x <span class="op">.&lt;=</span> <span class="fl">1</span>                      <span class="co"># 2 380 demandes de crédit, Boston, 1990</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"credit"</span>, [<span class="st">"moyenne"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(y), <span class="st">"constante"</span> <span class="op">=&gt;</span> b[<span class="fl">1</span>], <span class="st">"pente"</span> <span class="op">=&gt;</span> b[<span class="fl">2</span>], <span class="st">"classique"</span> <span class="op">=&gt;</span> c[<span class="fl">2</span>], <span class="st">"robuste"</span> <span class="op">=&gt;</span> r[<span class="fl">2</span>], <span class="st">"sous_zero"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(p <span class="op">.&lt;</span> <span class="fl">0</span>), <span class="st">"sur_un"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(p <span class="op">.&gt;</span> <span class="fl">1</span>), <span class="st">"prevue_max"</span> <span class="op">=&gt;</span> <span class="fu">maximum</span>(p), <span class="st">"pente_sans_5"</span> <span class="op">=&gt;</span> <span class="fu">mpl</span>(y[g], <span class="fu">avec</span>(x[g]))[<span class="fl">1</span>][<span class="fl">2</span>], <span class="st">"n_sup_1"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(x <span class="op">.&gt;</span> <span class="fl">1</span>)])</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j, (u, v)) <span class="kw">in</span> <span class="fu">enumerate</span>(((<span class="fl">0</span>, <span class="fl">0.2</span>), (<span class="fl">0.2</span>, <span class="fl">0.3</span>), (<span class="fl">0.3</span>, <span class="fl">0.4</span>), (<span class="fl">0.4</span>, <span class="fl">0.5</span>), (<span class="fl">0.5</span>, <span class="fl">9</span>)))                                                                          <span class="co"># part observée et part prévue, par tranche de charges</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">local</span> g <span class="op">=</span> (x <span class="op">.&gt;=</span> u) <span class="op">.&amp;</span> (x <span class="op">.&lt;</span> v); <span class="fu">sortir</span>(<span class="st">"credit"</span>, [<span class="st">"observee_</span><span class="sc">$</span>j<span class="st">"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(y[g]), <span class="st">"prevue_</span><span class="sc">$</span>j<span class="st">"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(p[g])])</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>etat <span class="op">=</span> <span class="fu">Ref</span>(<span class="fl">20270301</span>); <span class="fu">u01</span>() <span class="op">=</span> (etat[] <span class="op">=</span> <span class="fu">mod</span>(etat[] <span class="op">*</span> <span class="fl">1664525</span> <span class="op">+</span> <span class="fl">1013904223</span>, <span class="fl">4294967296</span>); (etat[] <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="fl">4294967296</span>)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="fu">tirer</span>(loi) <span class="op">=</span> (a <span class="op">=</span> <span class="fu">u01</span>(); loi <span class="op">==</span> <span class="st">"normale"</span> ? <span class="fu">sqrt</span>(<span class="op">-</span><span class="fl">2</span> <span class="op">*</span> <span class="fu">log</span>(a)) <span class="op">*</span> <span class="fu">cos</span>(<span class="fl">2</span> <span class="op">*</span> <span class="cn">pi</span> <span class="op">*</span> <span class="fu">u01</span>()) <span class="op">:</span> <span class="fu">-log</span>(a) <span class="op">-</span> <span class="fl">1</span>)                                                              <span class="co"># normale centrée réduite, ou exponentielle moins un : même moyenne, même variance</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="fu">grille</span>(loi) <span class="op">=</span> loi <span class="op">==</span> <span class="st">"normale"</span> ? (z <span class="op">=</span> ((<span class="fl">0</span><span class="op">:</span><span class="fl">1599</span>) <span class="op">.+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="fl">100</span> <span class="op">.-</span> <span class="fl">8</span>; (z, <span class="fl">0.01</span> <span class="op">*</span> <span class="fu">exp</span>.(<span class="op">-</span>z <span class="op">.^</span> <span class="fl">2</span> <span class="op">/</span> <span class="fl">2</span>) <span class="op">/</span> <span class="fu">sqrt</span>(<span class="fl">2</span> <span class="op">*</span> <span class="cn">pi</span>))) <span class="op">:</span> (z <span class="op">=</span> ((<span class="fl">0</span><span class="op">:</span><span class="fl">3999</span>) <span class="op">.+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="fl">100</span> <span class="op">.-</span> <span class="fl">1</span>; (z, <span class="fl">0.01</span> <span class="op">*</span> <span class="fu">exp</span>.(<span class="op">-</span>z <span class="op">.-</span> <span class="fl">1</span>)))   <span class="co"># points et poids pour calculer une moyenne exacte</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">essai</span>(loi, P)                                               <span class="co"># vraie probabilité : courbe en S ; 500 personnes</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> [<span class="fu">tirer</span>(loi) for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">500</span>]; y <span class="op">=</span> [<span class="fu">u01</span>() <span class="op">&lt;</span> <span class="fu">P</span>(v) ? <span class="fl">1.0</span> <span class="op">:</span> <span class="fl">0.0</span> for v <span class="kw">in</span> x]; b, c, r, p <span class="op">=</span> <span class="fu">mpl</span>(y, <span class="fu">avec</span>(x)); [b[<span class="fl">2</span>] c[<span class="fl">2</span>] r[<span class="fl">2</span>] <span class="fu">mean</span>((p <span class="op">.&lt;</span> <span class="fl">0</span>) <span class="op">.|</span> (p <span class="op">.&gt;</span> <span class="fl">1</span>))]</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, loi, a) <span class="kw">in</span> ((<span class="st">"normale_milieu"</span>, <span class="st">"normale"</span>, <span class="fl">0.0</span>), (<span class="st">"normale_rare"</span>, <span class="st">"normale"</span>, <span class="op">-</span><span class="fl">3.5</span>), (<span class="st">"asymetrique_milieu"</span>, <span class="st">"asymetrique"</span>, <span class="op">-</span><span class="fl">1.0</span>), (<span class="st">"asymetrique_rare"</span>, <span class="st">"asymetrique"</span>, <span class="op">-</span><span class="fl">3.5</span>))</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">P</span>(x) <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> (<span class="fl">1</span> <span class="op">+</span> <span class="fu">exp</span>(<span class="op">-</span>a <span class="op">-</span> x)); D <span class="op">=</span> <span class="fu">reduce</span>(vcat, [<span class="fu">essai</span>(loi, P) for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">500</span>]); <span class="kw">local</span> z, w <span class="op">=</span> <span class="fu">grille</span>(loi); <span class="kw">local</span> q <span class="op">=</span> <span class="fu">P</span>.(z); s <span class="op">=</span> <span class="fu">std</span>(D[<span class="op">:</span>, <span class="fl">1</span>])                            <span class="co"># 500 échantillons par cas</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sortir</span>(nom, [<span class="st">"part"</span> <span class="op">=&gt;</span> <span class="fu">dot</span>(w, q), <span class="st">"effet_moyen"</span> <span class="op">=&gt;</span> <span class="fu">dot</span>(w, q <span class="op">.*</span> (<span class="fl">1</span> <span class="op">.-</span> q)), <span class="st">"pente"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(D[<span class="op">:</span>, <span class="fl">1</span>]), <span class="st">"hors"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(D[<span class="op">:</span>, <span class="fl">4</span>]), <span class="st">"classique"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(D[<span class="op">:</span>, <span class="fl">2</span>]) <span class="op">/</span> s, <span class="st">"robuste"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(D[<span class="op">:</span>, <span class="fl">3</span>]) <span class="op">/</span> s])</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Julia (81 lignes)</summary>
+<pre class="sortie"><code>main_constante                     0.8
+main_pente                         -0.3
+main_classique                     0.1747447118
+main_robuste                       0.1880349512
+main_constante_4                   -0.1
+main_pente_4                       0.4
+main_premiere                      -0.1
+main_derniere                      1.1
+enfants_part_0                     0.6188118812
+enfants_part_1                     0.3898305085
+enfants_part_2                     0.2692307692
+enfants_part_3                     0
+pente_constante                    0.585519229
+pente_jeunes_enfants               -0.2618104639
+pente_grands_enfants               0.01301223276
+pente_age                          -0.016090806
+pente_etudes                       0.03799530143
+pente_experience                   0.03949239059
+pente_revenu                       -0.00340516851
+pente_experience2                  -0.0005963119408
+robuste_constante                  0.1522598654
+robuste_jeunes_enfants             0.03178319861
+robuste_grands_enfants             0.01353293177
+robuste_age                        0.002399010844
+robuste_etudes                     0.007266035917
+robuste_experience                 0.005810016866
+robuste_revenu                     0.001524930771
+robuste_experience2                0.0001900041072
+activite_moyenne                   0.5683930943
+activite_classique_jeunes_enfants  0.03350578511
+activite_R2                        0.2642161559
+activite_sous_zero                 16
+activite_sur_un                    17
+activite_minimum                   -0.3451102534
+activite_maximum                   1.127150488
+activite_bien_classees             0.7343957503
+activite_sommet                    33.11386867
+credit_moyenne                     0.1197478992
+credit_constante                   -0.07990964491
+credit_pente                       0.6035349328
+credit_classique                   0.06084025103
+credit_robuste                     0.0984825642
+credit_sous_zero                   39
+credit_sur_un                      1
+credit_prevue_max                  1.730695154
+credit_pente_sans_5                0.7147601694
+credit_n_sup_1                     5
+credit_observee_1                  0.1127819549
+credit_prevue_1                    0.01078123513
+credit_observee_2                  0.0731292517
+credit_prevue_2                    0.07624824458
+credit_observee_3                  0.09579955785
+credit_prevue_3                    0.1294052939
+credit_observee_4                  0.2730923695
+credit_prevue_4                    0.179284128
+credit_observee_5                  0.5471698113
+credit_prevue_5                    0.3488187965
+normale_milieu_part                0.5
+normale_milieu_effet_moyen         0.2066209641
+normale_milieu_pente               0.2085102074
+normale_milieu_hors                0.017952
+normale_milieu_classique           1.173921212
+normale_milieu_robuste             0.9884897583
+normale_rare_part                  0.04454139743
+normale_rare_effet_moyen           0.04029476451
+normale_rare_pente                 0.03951393693
+normale_rare_hors                  0.129732
+normale_rare_classique             0.7883887266
+normale_rare_robuste               0.9896785335
+asymetrique_milieu_part            0.2878483456
+asymetrique_milieu_effet_moyen     0.1686453785
+asymetrique_milieu_pente           0.1875307107
+asymetrique_milieu_hors            0.008336
+asymetrique_milieu_classique       1.06205185
+asymetrique_milieu_robuste         1.013187782
+asymetrique_rare_part              0.05011321328
+asymetrique_rare_effet_moyen       0.03912627016
+asymetrique_rare_pente             0.08053894137
+asymetrique_rare_hors              0.298416
+asymetrique_rare_classique         0.5358235117
+asymetrique_rare_robuste           0.9918622896</code></pre>
+</details>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-01-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-interpretation">L’interprétation économique</h2>
+<section id="qui-travaille" class="level3">
+<h3 class="anchored" data-anchor-id="qui-travaille">Qui travaille ?</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Activité de 753 femmes mariées ; la part moyenne est 57&nbsp;%</caption>
+<colgroup>
+<col style="width: 31%">
+<col style="width: 15%">
+<col style="width: 18%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">Pente</th>
+<th style="text-align: right;">Écart-type robuste</th>
+<th style="text-align: left;">En mots</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">un enfant de moins de six ans</td>
+<td style="text-align: right;"><strong><span class="math inline">\(-0{,}262\)</span></strong></td>
+<td style="text-align: right;">0,032</td>
+<td style="text-align: left;">26 points de moins</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">un enfant de six ans ou plus</td>
+<td style="text-align: right;">0,013</td>
+<td style="text-align: right;">0,014</td>
+<td style="text-align: left;">rien de net</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">âge, un an de plus</td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}016\)</span></td>
+<td style="text-align: right;">0,002</td>
+<td style="text-align: left;">16 points de moins en dix ans</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">études, un an de plus</td>
+<td style="text-align: right;"><strong>0,038</strong></td>
+<td style="text-align: right;">0,007</td>
+<td style="text-align: left;">15 points de plus pour quatre ans</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">expérience</td>
+<td style="text-align: right;">0,039</td>
+<td style="text-align: right;">0,006</td>
+<td style="text-align: left;">effet qui s’affaiblit avec le temps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">expérience au carré</td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}0006\)</span></td>
+<td style="text-align: right;">0,0002</td>
+<td style="text-align: left;">sommet vers 33 ans d’expérience</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">autre revenu, mille dollars de plus</td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}0034\)</span></td>
+<td style="text-align: right;">0,0015</td>
+<td style="text-align: left;">3 points de moins pour dix mille</td>
+</tr>
+</tbody>
+</table></div>
+<p>À situation égale, un jeune enfant réduit la probabilité de travailler de 26 points, à 6 points près. C’est un peu plus que l’écart brut de 23 points.</p>
+<p>Le <span class="math inline">\(R^2\)</span> est 0,26. <strong>Ce n’est pas un mauvais résultat.</strong> La réponse saute entre 0 et 1, alors qu’une probabilité est presque toujours entre les deux. Même la vraie probabilité aurait un <span class="math inline">\(R^2\)</span> loin de 1.</p>
+<p><strong>Prévisions impossibles</strong>&nbsp;: 16 sont négatives et 17 dépassent 1, sur 753, soit 4&nbsp;%. La plus basse est <span class="insecable"><span class="math inline">\(-0{,}35\)</span>.</span> Pour lire les pentes, ce n’est pas grave. Pour annoncer la probabilité d’une personne précise, cela l’est.</p>
+<p>Si l’on prévoit «&nbsp;oui&nbsp;» quand <span class="insecable"><span class="math inline">\(\hat p_i &gt; 0{,}5\)</span>,</span> on a raison dans 73&nbsp;% des cas. Répondre toujours «&nbsp;oui&nbsp;» donnerait déjà 57&nbsp;%. <strong>Il faut toujours donner les deux nombres.</strong></p>
+</section>
+<section id="qui-se-voit-refuser-un-crédit" class="level3">
+<h3 class="anchored" data-anchor-id="qui-se-voit-refuser-un-crédit">Qui se voit refuser un crédit ?</h3>
+<p>Changeons de sujet. Voici 2 380 demandes de crédit immobilier à Boston, en 1990 <span class="citation" data-cites="munnell1996">(<a href="#ref-munnell1996" role="doc-biblioref">Munnell et al., 1996</a>)</span>. La banque en refuse 12&nbsp;%. On explique le refus par les charges&nbsp;: la part du revenu mensuel qui sert à payer des dettes.</p>
+<p>La pente est <strong>0,60</strong>. Dix points de charges en plus donnent six points de refus en plus. L’écart-type robuste est 0,098, et le classique 0,061&nbsp;: <strong>le classique est 38&nbsp;% trop petit.</strong></p>
+<div class="defile"><table class="caption-top table">
+<caption>La droite et les données</caption>
+<colgroup>
+<col style="width: 32%">
+<col style="width: 18%">
+<col style="width: 23%">
+<col style="width: 27%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Charges, en part du revenu</th>
+<th style="text-align: right;">Demandes</th>
+<th style="text-align: right;">Refus observés</th>
+<th style="text-align: right;">Refus prévus par la droite</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">moins de 20&nbsp;%</td>
+<td style="text-align: right;">133</td>
+<td style="text-align: right;"><strong>11&nbsp;%</strong></td>
+<td style="text-align: right;"><strong>1&nbsp;%</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">20 à 30&nbsp;%</td>
+<td style="text-align: right;">588</td>
+<td style="text-align: right;">7&nbsp;%</td>
+<td style="text-align: right;">8&nbsp;%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">30 à 40&nbsp;%</td>
+<td style="text-align: right;">1 357</td>
+<td style="text-align: right;">10&nbsp;%</td>
+<td style="text-align: right;">13&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">40 à 50&nbsp;%</td>
+<td style="text-align: right;">249</td>
+<td style="text-align: right;">27&nbsp;%</td>
+<td style="text-align: right;">18&nbsp;%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">50&nbsp;% et plus</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;"><strong>55&nbsp;%</strong></td>
+<td style="text-align: right;"><strong>35&nbsp;%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>La droite est nette, et elle est fausse.</strong> En réalité, presque rien ne change avant 40&nbsp;%. Ensuite, le refus monte très vite. La droite étale cette hausse partout. Elle sous-estime le risque des clients très endettés, ceux qui intéressent le plus la banque.</p>
+<p>Une demande a des charges égales à trois fois le revenu. La droite lui prévoit une probabilité de refus de <strong>173&nbsp;%</strong>. Les cinq demandes au-dessus de 100&nbsp;% tirent aussi la pente vers le bas&nbsp;: sans elles, elle passe de 0,60 à 0,71.</p>
+<div id="fig-lineaire" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, cinq points montrent la part de refus : 11, 7, 10, 27 et 55 pour cent. Une droite montante passe sous le premier point et loin sous le dernier. À droite, quatre paires de points. Variable normale : la pente et le vrai effet moyen sont presque égaux, 0,21 et 0,21, puis 0,04 et 0,04. Variable asymétrique : 0,19 contre 0,17, puis 0,08 contre 0,04.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lineaire-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/lineaire.svg" class="img-fluid figure-img" style="width:100.0%" alt="À gauche, cinq points montrent la part de refus : 11, 7, 10, 27 et 55 pour cent. Une droite montante passe sous le premier point et loin sous le dernier. À droite, quatre paires de points. Variable normale : la pente et le vrai effet moyen sont presque égaux, 0,21 et 0,21, puis 0,04 et 0,04. Variable asymétrique : 0,19 contre 0,17, puis 0,08 contre 0,04.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lineaire-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: À gauche&nbsp;: refus observés par tranche de charges, et droite de régression. À droite&nbsp;: pente trouvée par la droite et vrai effet moyen, dans quatre simulations.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="quand-la-droite-suffit-elle" class="level3">
+<h3 class="anchored" data-anchor-id="quand-la-droite-suffit-elle">Quand la droite suffit-elle ?</h3>
+<p>On simule des réponses dont la vraie probabilité est la courbe (1.7). On compare la pente de la droite au vrai effet moyen.</p>
+<div class="defile"><table class="caption-top table">
+<caption>500 échantillons de 500 personnes</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 16%">
+<col style="width: 21%">
+<col style="width: 18%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable <span class="math inline">\(x\)</span></th>
+<th style="text-align: right;">Part de oui</th>
+<th style="text-align: right;">Vrai effet moyen</th>
+<th style="text-align: right;">Pente trouvée</th>
+<th style="text-align: right;">Prévisions impossibles</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">normale</td>
+<td style="text-align: right;">50&nbsp;%</td>
+<td style="text-align: right;">0,207</td>
+<td style="text-align: right;">0,209</td>
+<td style="text-align: right;">2&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">normale</td>
+<td style="text-align: right;">4&nbsp;%</td>
+<td style="text-align: right;">0,040</td>
+<td style="text-align: right;">0,040</td>
+<td style="text-align: right;">13&nbsp;%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">asymétrique</td>
+<td style="text-align: right;">29&nbsp;%</td>
+<td style="text-align: right;">0,169</td>
+<td style="text-align: right;">0,188</td>
+<td style="text-align: right;">1&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">asymétrique</td>
+<td style="text-align: right;">5&nbsp;%</td>
+<td style="text-align: right;">0,039</td>
+<td style="text-align: right;"><strong>0,081</strong></td>
+<td style="text-align: right;"><strong>30&nbsp;%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ol type="1">
+<li><strong>Avec une variable normale, la droite trouve l’effet moyen</strong>, comme le dit (1.8). C’est vrai même quand le oui est rare.</li>
+<li><strong>Avec une variable asymétrique et un oui rare, elle se trompe du simple au double.</strong></li>
+<li><strong>L’écart-type classique n’est pas fiable.</strong> Son rapport au vrai va de 0,54 à 1,17. Celui de l’écart-type robuste reste entre 0,99 et 1,01.</li>
+</ol>
+</section>
+<section id="que-faire-en-pratique" class="level3">
+<h3 class="anchored" data-anchor-id="que-faire-en-pratique">Que faire en pratique ?</h3>
+<ol type="1">
+<li><strong>Commencer par la droite.</strong> Elle est rapide, et ses pentes se lisent sans calcul.</li>
+<li><strong>Toujours prendre des écarts-types robustes</strong>, et par grappes si les personnes sont groupées (D-DIA, chapitre 5).</li>
+<li><strong>Compter les prévisions impossibles.</strong></li>
+<li><strong>Comparer les parts observées et prévues, par tranche.</strong> C’est le contrôle le plus utile.</li>
+<li><strong>Passer à une courbe</strong> (chapitre 2) si le oui est rare, si les prévisions sortent souvent, ou si l’on veut une probabilité pour chaque personne.</li>
+</ol>
+<p><span class="citation" data-cites="angrist2009">Angrist &amp; Pischke (<a href="#ref-angrist2009" role="doc-biblioref">2009</a>)</span> défendent la droite quand on cherche un effet moyen. D’autres auteurs préfèrent toujours une courbe. Les deux camps sont d’accord sur un point&nbsp;: <strong>il faut regarder les données avant de choisir.</strong></p>
+</section>
+</section>
+<section id="sec-01-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-limites">Les limites</h2>
+<ol type="1">
+<li><strong>Ces pentes ne sont pas des effets causaux.</strong> Une femme peut décider d’avoir un enfant <strong>parce qu’</strong>elle ne travaille pas. L’expérience passée dépend aussi des choix passés. Les volumes D-END et H-CAU traitent ce problème.</li>
+<li><strong>Les données sont anciennes et américaines.</strong> Elles servent à apprendre une méthode. Elles ne disent rien de l’activité des femmes en Algérie aujourd’hui.</li>
+<li><strong>Un effet constant est peu réaliste près des bords.</strong> Une femme qui a 5&nbsp;% de chances de travailler ne peut pas en perdre 26.</li>
+<li><strong>Refuser un crédit n’est pas mesurer un risque.</strong> Les données montrent la décision de la banque, et non le remboursement. L’étude d’origine portait sur la discrimination. Notre fichier ne contient pas l’origine des demandeurs&nbsp;: il ne permet pas d’en parler.</li>
+<li><strong>Le seuil de 0,5 est arbitraire.</strong> Pour un crédit, une erreur dans un sens coûte plus cher que dans l’autre.</li>
+</ol>
+</section>
+<section id="sec-01-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-exercices">Exercices</h2>
+<div id="exr-lire" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application&nbsp;: lire une régression)</strong></span> Une étude sur des entreprises explique <span class="math inline">\(y\)</span> = «&nbsp;exporte&nbsp;» par la taille (en centaines d’employés) et par une indicatrice de Béjaïa&nbsp;: <span class="insecable"><span class="math inline">\(\hat p = 0{,}15 + 0{,}08\,\text{taille} + 0{,}05\,\text{Béjaïa}\)</span>.</span> Quelle est la probabilité pour une entreprise de 300 employés à Béjaïa ? À partir de quelle taille la prévision devient-elle impossible, à Béjaïa ?</p>
+</div>
+<div id="exr-deux-groupes" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application&nbsp;: deux groupes)</strong></span> Sur 50 diplômés avec un stage, 35 ont un emploi. Sur 50 diplômés sans stage, 25 en ont un. Calculer la pente, l’écart-type robuste avec la correction <span class="insecable"><span class="math inline">\(\frac{n}{n - 2}\)</span>,</span> puis <span class="insecable"><span class="math inline">\(t\)</span>.</span> Conclure.</p>
+</div>
+<div id="exr-points" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: points ou pour cent)</strong></span> Une réforme fait passer la part des jeunes au chômage de 20&nbsp;% à 15&nbsp;%. De combien de points baisse-t-elle ? De combien de pour cent ? Qu’écrit-on si la pente est <span class="insecable"><span class="math inline">\(-0{,}05\)</span> ?</span></p>
+</div>
+<div id="exr-r2" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé&nbsp;: le plus grand <span class="math inline">\(R^2\)</span> possible)</strong></span> Supposons le modèle (1.2) exact. Montrer que, dans la population, <span class="insecable"><span class="math inline">\(R^2 = \frac{\operatorname{Var}(p)}{\bar p(1 - \bar p)}\)</span>,</span> où <span class="insecable"><span class="math inline">\(\bar p = \operatorname{E}(p)\)</span>.</span> Le calculer si <span class="math inline">\(p\)</span> est uniforme entre 0 et 1. Conclure.</p>
+</div>
+<div id="exr-asymetrique" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: pourquoi la droite se trompe)</strong></span> Soit <span class="math inline">\(x\)</span> qui vaut <span class="math inline">\(-1\)</span> avec la probabilité 0,9 et 9 avec la probabilité 0,1. La vraie probabilité <span class="math inline">\(g(x)\)</span> vaut 0,02 en <span class="math inline">\(-1\)</span> et 0,82 en 9, et <span class="math inline">\(g'(x)\)</span> vaut 0,011 en <span class="math inline">\(-1\)</span> et 0,080 en 9. Comparer la pente de la droite et l’effet moyen.</p>
+</div>
+</section>
+<section id="sec-01-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-corriges">Corrigés</h2>
+<p><strong><a href="#exr-lire" class="quarto-xref">Exercice&nbsp;1</a>.</strong> <span class="insecable"><span class="math inline">\(0{,}15 + 0{,}08 \times 3 + 0{,}05 = 0{,}44\)</span>.</span> À Béjaïa, <span class="math inline">\(0{,}20 + 0{,}08\,\text{taille} &gt; 1\)</span> dès que la taille dépasse 10, c’est-à-dire 1 000 employés. Au-delà, il ne faut pas utiliser cette formule.</p>
+<p><strong><a href="#exr-deux-groupes" class="quarto-xref">Exercice&nbsp;2</a>.</strong> Les parts sont 0,70 et 0,50&nbsp;: la pente est 0,20. La variance robuste est <span class="insecable"><span class="math inline">\(\frac{100}{98}\Big(\frac{0{,}21}{50} + \frac{0{,}25}{50}\Big) = \frac{100}{98} \times 0{,}0092 = 0{,}00939\)</span>,</span> et l’écart-type 0,097. Donc <span class="insecable"><span class="math inline">\(t = 2{,}06\)</span>&nbsp;:</span> l’écart est tout juste significatif à 5&nbsp;%. Mais les étudiants avec un stage étaient peut-être déjà les plus motivés.</p>
+<p><strong><a href="#exr-points" class="quarto-xref">Exercice&nbsp;3</a>.</strong> La baisse est de 5 <strong>points</strong>, soit <span class="math inline">\(5/20 = 25\)</span> <strong>pour cent</strong>. Une pente de <span class="math inline">\(-0{,}05\)</span> se lit «&nbsp;5 points de moins&nbsp;». Écrire «&nbsp;5&nbsp;% de moins&nbsp;» serait une erreur&nbsp;: cela voudrait dire de 20&nbsp;% à 19&nbsp;%.</p>
+<p><strong><a href="#exr-r2" class="quarto-xref">Exercice&nbsp;4</a>.</strong> <span class="insecable"><span class="math inline">\(\operatorname{Var}(y) = \bar p(1 - \bar p)\)</span>,</span> car <span class="math inline">\(y\)</span> vaut 0 ou 1. La partie expliquée est <span class="insecable"><span class="math inline">\(\operatorname{Var}(\operatorname{E}(y \mid x)) = \operatorname{Var}(p)\)</span>.</span> D’où le rapport. Pour une loi uniforme, <span class="math inline">\(\operatorname{Var}(p) = 1/12\)</span> et <span class="insecable"><span class="math inline">\(\bar p(1 - \bar p) = 1/4\)</span>,</span> donc <span class="insecable"><span class="math inline">\(R^2 = 1/3\)</span>.</span> <strong>Même avec le bon modèle et des probabilités très variées, le <span class="math inline">\(R^2\)</span> n’est que 0,33.</strong></p>
+<p><strong><a href="#exr-asymetrique" class="quarto-xref">Exercice&nbsp;5</a>.</strong> <span class="insecable"><span class="math inline">\(\operatorname{E}(x) = -0{,}9 + 0{,}9 = 0\)</span>.</span> Avec deux valeurs seulement, la droite passe par les deux points&nbsp;: pente <span class="insecable"><span class="math inline">\(= (0{,}82 - 0{,}02)/10 = 0{,}08\)</span>.</span> L’effet moyen est <span class="insecable"><span class="math inline">\(0{,}9 \times 0{,}011 + 0{,}1 \times 0{,}080 = 0{,}018\)</span>.</span> La droite trouve plus de quatre fois trop&nbsp;: elle mesure le long saut entre les deux groupes. La plupart des personnes sont pourtant dans la partie plate de la courbe.</p>
+</section>
+<section id="sec-01-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir</caption>
+<colgroup>
+<col style="width: 26%">
+<col style="width: 34%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Moyenne et probabilité</td>
+<td style="text-align: left;"><span class="math inline">\(\operatorname{E}(y \mid x) = P(y = 1 \mid x)\)</span></td>
+<td style="text-align: left;">une régression suffit pour commencer</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pente</td>
+<td style="text-align: left;"><span class="math inline">\(\beta_1\)</span></td>
+<td style="text-align: left;">des <strong>points</strong> de probabilité</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Variance</td>
+<td style="text-align: left;"><span class="math inline">\(p(1 - p)\)</span></td>
+<td style="text-align: left;">écarts-types robustes, toujours</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Indicatrice seule</td>
+<td style="text-align: left;"><span class="math inline">\(\bar y_{x=1} - \bar y_{x=0}\)</span></td>
+<td style="text-align: left;">la droite est exacte</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Variable normale</td>
+<td style="text-align: left;">(1.8)</td>
+<td style="text-align: left;">la droite trouve l’effet moyen</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Danger</td>
+<td style="text-align: left;"><span class="math inline">\(\hat p &lt; 0\)</span> ou <span class="math inline">\(\hat p &gt; 1\)</span></td>
+<td style="text-align: left;">compter, puis comparer par tranche</td>
+</tr>
+</tbody>
+</table></div>
+<p>La droite dit bien <strong>dans quel sens</strong> et <strong>de combien en moyenne</strong>. Elle dit mal la probabilité d’une personne précise. Pour cela, il faut une courbe qui reste toujours entre 0 et 1. C’est le sujet du chapitre suivant, <strong>«&nbsp;Logit et probit&nbsp;»</strong>.</p>
+</section>
+<section id="sec-01-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="1"><legend>1. On explique <span class="math inline">\(y\)</span> = «&nbsp;a un emploi&nbsp;» (1 ou 0). La pente des études est 0,04. Que veut-elle dire&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Un an d'études de plus&nbsp;: 4 points de probabilité en plus</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Un an d'études de plus&nbsp;: 4&nbsp;% de salaire en plus</span></label><label><input type="radio" name="quiz-1" value="3"> <span>4&nbsp;% des personnes ont fait des études</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>2. Pourquoi faut-il des écarts-types robustes&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Parce que l'échantillon est petit</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Parce que la pente est biaisée</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Parce que la variance des erreurs change avec la probabilité</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>3. Sans formation, 30 personnes sur 100 trouvent un emploi. Avec, 45 sur 100. Quelle est la pente de l'indicatrice&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>0,45</span></label><label><input type="radio" name="quiz-3" value="2"> <span>0,15</span></label><label><input type="radio" name="quiz-3" value="3"> <span>0,50</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>4. La droite prévoit une probabilité de 173&nbsp;%. Que faire&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Regarder les parts par tranche, et penser à une courbe</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Supprimer cette personne</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Rien&nbsp;: la pente est toujours juste</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Un an d'études de plus&nbsp;: 4 points de probabilité en plus.</strong> <span class="pourquoi">La moyenne d'une réponse 0 ou 1 est une probabilité&nbsp;: la pente se lit en points.</span></li><li><strong>Parce que la variance des erreurs change avec la probabilité.</strong> <span class="pourquoi">Elle vaut <span class="math inline">\(p(1 - p)\)</span>&nbsp;: grande au milieu, petite aux deux bouts.</span></li><li><strong>0,15.</strong> <span class="pourquoi"><span class="math inline">\(0{,}45 - 0{,}30 = 0{,}15\)</span>&nbsp;: quinze points. En pour cent, la hausse est de 50&nbsp;%.</span></li><li><strong>Regarder les parts par tranche, et penser à une courbe.</strong> <span class="pourquoi">Une droite sort toujours de l'intervalle, tôt ou tard. Les tranches montrent si c'est grave.</span></li></ol></details></form>
+</section>
+<section id="sec-01-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-figure">À manipuler</h2>
+<section id="la-droite-sort-du-cadre" class="level3">
+<h3 class="anchored" data-anchor-id="la-droite-sort-du-cadre">La droite sort du cadre</h3>
+<figure class="demo figure" id="demo-horscadre" data-demo="horscadre"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Points : refus observés par tranche de charges. Trait : la droite de régression. Dans les bandes grises, une prévision est impossible.</figcaption></figure>
+</section>
+<section id="une-femme-travaille-t-elle" class="level3">
+<h3 class="anchored" data-anchor-id="une-femme-travaille-t-elle">Une femme travaille-t-elle ?</h3>
+<figure class="demo figure" id="demo-profil" data-demo="profil"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Activité de 753 femmes mariées, États-Unis, 1975. Cherchez un profil dont la probabilité prévue est impossible. Il en existe 33 dans les données.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+</section>
+<section id="citer-ce-chapitre" class="level2">
+<h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
+<div class="citer"><p>Kebieche, H. (2026). Probabilité linéaire. Dans <cite>Choix discrets et comptages</cite> (G-BIN, chapitre 1, version 0.1.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/g-bin/01-probabilite-lineaire.html">https://kebhic.github.io/econometrics/lecture/g-bin/01-probabilite-lineaire.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_gbin_01,
+  author    = {Kebieche, Hicham},
+  title     = {Probabilité linéaire},
+  booktitle = {Choix discrets et comptages},
+  chapter   = {1},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.1.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/g-bin/01-probabilite-lineaire.html}
+}</code></pre></details></div>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-angrist2009" class="csl-entry" role="listitem">
+Angrist, J. D., &amp; Pischke, J.-S. (2009). <em>Mostly harmless econometrics: an empiricist’s companion</em>. Princeton University Press. <a href="https://doi.org/10.1515/9781400829828">https://doi.org/10.1515/9781400829828</a>
+</div>
+<div id="ref-goldberger1964" class="csl-entry" role="listitem">
+Goldberger, A. S. (1964). <em>Econometric theory</em>. Wiley. <a href="https://openalex.org/W7252341277">https://openalex.org/W7252341277</a>
+</div>
+<div id="ref-horrace2006" class="csl-entry" role="listitem">
+Horrace, W. C., &amp; Oaxaca, R. L. (2006). Results on the bias and inconsistency of ordinary least squares for the linear probability model. <em>Economics Letters</em>, <em>90</em>(3), 321‑327. <a href="https://doi.org/10.1016/j.econlet.2005.08.024">https://doi.org/10.1016/j.econlet.2005.08.024</a>
+</div>
+<div id="ref-mroz1987" class="csl-entry" role="listitem">
+Mroz, T. A. (1987). The sensitivity of an empirical model of married women’s hours of work to economic and statistical assumptions. <em>Econometrica</em>, <em>55</em>(4), 765‑799. <a href="https://doi.org/10.2307/1911029">https://doi.org/10.2307/1911029</a>
+</div>
+<div id="ref-munnell1996" class="csl-entry" role="listitem">
+Munnell, A. H., Tootell, G. M. B., Browne, L. E., &amp; McEneaney, J. (1996). Mortgage lending in <span>Boston</span>: interpreting <span>HMDA</span> data. <em>American Economic Review</em>, <em>86</em>(1), 25‑53. <a href="https://ideas.repec.org/a/aea/aecrev/v86y1996i1p25-53.html">https://ideas.repec.org/a/aea/aecrev/v86y1996i1p25-53.html</a>
+</div>
+<div id="ref-stein1981" class="csl-entry" role="listitem">
+Stein, C. M. (1981). Estimation of the mean of a multivariate normal distribution. <em>The Annals of Statistics</em>, <em>9</em>(6), 1135‑1151. <a href="https://doi.org/10.1214/aos/1176345632">https://doi.org/10.1214/aos/1176345632</a>
+</div>
+<div id="ref-white1980" class="csl-entry" role="listitem">
+White, H. (1980). A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity. <em>Econometrica</em>, <em>48</em>(4), 817‑838. <a href="https://doi.org/10.2307/1912934">https://doi.org/10.2307/1912934</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Textes et figures&nbsp;: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Détail des licences</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

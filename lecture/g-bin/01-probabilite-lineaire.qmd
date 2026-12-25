@@ -1,0 +1,70 @@
+---
+title: "Probabilité linéaire"
+subtitle: "[Choix discrets et comptages](index.qmd), chapitre 1 sur 8. Première version, en attente de relecture."
+description: "Peut-on faire une régression quand la réponse est oui ou non ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/G-BIN-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/G-BIN-BEA-01-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/G-BIN-BEA-01-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/g-bin/carnets/01-probabilite-lineaire-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/g-bin/carnets/01-probabilite-lineaire-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/g-bin/carnets/01-probabilite-lineaire-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-01">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../d-reg/01-modele.html">Qu&#x27;est-ce qu&#x27;un modèle économétrique ?</a> <span>(D-REG, chapitre 1)</span></li><li><a href="../d-reg/07-indicatrices.html">Variables indicatrices et interactions</a> <span>(D-REG, chapitre 7)</span></li><li><a href="../d-dia/02-heteroscedasticite.html">Hétéroscédasticité et variances robustes</a> <span>(D-DIA, chapitre 2)</span></li></ul></div>
+```
+
+{{< include ../../manuels/g-bin/chapitres/_01-probabilite-lineaire.qmd >}}
+
+## Vérifiez vos acquis {#sec-01-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="1"><legend>1. On explique <span class="math inline">\(y\)</span> = « a un emploi » (1 ou 0). La pente des études est 0,04. Que veut-elle dire ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Un an d'études de plus : 4 points de probabilité en plus</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Un an d'études de plus : 4 % de salaire en plus</span></label><label><input type="radio" name="quiz-1" value="3"> <span>4 % des personnes ont fait des études</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>2. Pourquoi faut-il des écarts-types robustes ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Parce que l'échantillon est petit</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Parce que la pente est biaisée</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Parce que la variance des erreurs change avec la probabilité</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>3. Sans formation, 30 personnes sur 100 trouvent un emploi. Avec, 45 sur 100. Quelle est la pente de l'indicatrice ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>0,45</span></label><label><input type="radio" name="quiz-3" value="2"> <span>0,15</span></label><label><input type="radio" name="quiz-3" value="3"> <span>0,50</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>4. La droite prévoit une probabilité de 173 %. Que faire ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Regarder les parts par tranche, et penser à une courbe</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Supprimer cette personne</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Rien : la pente est toujours juste</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Un an d'études de plus : 4 points de probabilité en plus.</strong> <span class="pourquoi">La moyenne d'une réponse 0 ou 1 est une probabilité : la pente se lit en points.</span></li><li><strong>Parce que la variance des erreurs change avec la probabilité.</strong> <span class="pourquoi">Elle vaut <span class="math inline">\(p(1 - p)\)</span> : grande au milieu, petite aux deux bouts.</span></li><li><strong>0,15.</strong> <span class="pourquoi"><span class="math inline">\(0{,}45 - 0{,}30 = 0{,}15\)</span> : quinze points. En pour cent, la hausse est de 50 %.</span></li><li><strong>Regarder les parts par tranche, et penser à une courbe.</strong> <span class="pourquoi">Une droite sort toujours de l'intervalle, tôt ou tard. Les tranches montrent si c'est grave.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-01-figure}
+
+### La droite sort du cadre
+
+```{=html}
+<figure class="demo" id="demo-horscadre" data-demo="horscadre"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Points : refus observés par tranche de charges. Trait : la droite de régression. Dans les bandes grises, une prévision est impossible.</figcaption></figure>
+```
+
+### Une femme travaille-t-elle ?
+
+```{=html}
+<figure class="demo" id="demo-profil" data-demo="profil"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Activité de 753 femmes mariées, États-Unis, 1975. Cherchez un profil dont la probabilité prévue est impossible. Il en existe 33 dans les données.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Probabilité linéaire. Dans <cite>Choix discrets et comptages</cite> (G-BIN, chapitre 1, version 0.1.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/g-bin/01-probabilite-lineaire.html">https://kebhic.github.io/econometrics/lecture/g-bin/01-probabilite-lineaire.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_gbin_01,
+  author    = {Kebieche, Hicham},
+  title     = {Probabilité linéaire},
+  booktitle = {Choix discrets et comptages},
+  chapter   = {1},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.1.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/g-bin/01-probabilite-lineaire.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+```

@@ -89,7 +89,7 @@ ecrire("gouvernance/_gen_matrice.qmd", tableau(
     ["Volume", "Titre", "Niv.", "Vague", "Ch.", "Lang.", "Prérequis", "Animations"],
     [(i, v["titre"], niv(v), v["vague"], nch(i), " ".join(ABR[l] for l in v["langages"]) or "aucun",
       ", ".join(v["prerequis"]) or "aucun", " ; ".join(v["animations"]) or "aucune") for i, v in V.items()],
-    [9, 25, 9, 7, 5, 9, 17, 19], "Matrice de production. D-REG, D-DIA, D-END, F-UNI et E-STA sont « En préparation » ; tous les autres volumes sont « Planifiés »"))
+    [9, 25, 9, 7, 5, 9, 17, 19], "Matrice de production. D-REG, D-DIA, D-END, F-UNI, E-STA et G-BIN sont « En préparation » ; tous les autres volumes sont « Planifiés »"))
 
 ecrire("gouvernance/_gen_chapitres.qmd", "\n".join(
     f"### {b}. {d['nom']}\n\n" + "\n".join(

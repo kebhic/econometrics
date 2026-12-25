@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.41.0, 25 décembre 2026
+
+- **Ouverture du volume G-BIN, « Choix discrets et comptages ».**
+- G-BIN, chapitre 1, « Probabilité linéaire » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision, sur 753 femmes mariées et 2 380 demandes de crédit.
+- Figures interactives « La droite sort du cadre » et « Une femme travaille-t-elle ? ».
+- Site : outil « Examiner une réponse par oui ou non », avec un tableau des parts observées et prévues et un programme R.
+
 ## 0.40.0, 25 décembre 2026
 
 - E-STA, chapitre 7, « Modèles multiniveaux » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Trois niveaux, pentes par pays, estimation rapprochée, jugement sur des années nouvelles, rôle de l'emploi dans la pente algérienne. **Le volume E-STA est complet en première version.**

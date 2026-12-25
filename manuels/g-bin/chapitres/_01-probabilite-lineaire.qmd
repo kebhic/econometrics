@@ -1,0 +1,361 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- expliquer une réponse par oui ou par non avec une simple régression ;
+- lire une pente en points de probabilité ;
+- calculer des écarts-types qui restent justes ;
+- reconnaître une prévision impossible, plus petite que 0 ou plus grande que 1 ;
+- dire quand cette méthode simple suffit, et quand il faut une courbe.
+:::
+
+## Le problème économique {#sec-01-probleme}
+
+Une femme travaille, ou ne travaille pas. Une banque accepte un crédit, ou le refuse. Une entreprise exporte, ou n'exporte pas. **La réponse est oui ou non**, et l'on veut savoir ce qui la fait changer.
+
+Voici une première question. Combien la présence d'un jeune enfant change-t-elle la probabilité qu'une mère travaille ? Les données de @mroz1987 portent sur 753 femmes mariées, aux États-Unis, en 1975.
+
+| Enfants de moins de six ans | Femmes | Part qui a travaillé dans l'année |
+|:-----|--:|--:|
+| aucun | 606 | **62 %** |
+| un | 118 | **39 %** |
+| deux | 26 | 27 % |
+| trois | 3 | 0 % |
+
+: Activité et jeunes enfants {tbl-colwidths="[44,20,36]"}
+
+L'écart est grand : 23 points pour le premier enfant. Mais ces femmes diffèrent aussi par l'âge, les études et le revenu du mari. Il faut comparer à situation égale. C'est le travail d'une régression.
+
+Peut-on faire une régression quand $y$ vaut seulement 0 ou 1 ? **Oui.** C'est le modèle de probabilité linéaire (*linear probability model*). Il est simple, il est utile, et il a des défauts précis. Ce chapitre montre les deux.
+
+## Le modèle {#sec-01-modele}
+
+On code la réponse : $y_i = 1$ pour oui, $y_i = 0$ pour non. Tout part d'une remarque.
+
+::: {#prp-moyenne}
+## Une moyenne de 0 et de 1 est une probabilité
+
+Si $y$ vaut 0 ou 1, alors
+
+$$
+\operatorname{E}(y \mid x) = 1 \times P(y = 1 \mid x) + 0 \times P(y = 0 \mid x) = P(y = 1 \mid x) .
+\tag{1.1}
+$$
+:::
+
+Une régression cherche la moyenne de $y$ sachant $x$ (D-REG, chapitre 1). **Ici, elle cherche donc une probabilité.** Le modèle suppose que cette probabilité est une droite :
+
+$$
+P(y_i = 1 \mid x_i) = p_i = \beta_0 + \beta_1x_{i1} + \dots + \beta_kx_{ik} .
+\tag{1.2}
+$$
+
+La pente $\beta_1$ se lit directement. **Si $x_1$ augmente de 1, les autres variables étant fixes, la probabilité change de $\beta_1$.** Une pente de $-0{,}26$ veut dire : 26 **points** de moins, par exemple de 60 % à 34 %. Ce n'est pas « 26 % de moins ».
+
+En matrices, comme toujours, $y = X\beta + u$, avec par exemple pour trois femmes :
+
+$$
+\begin{pmatrix} 1 \\ 0 \\ 1 \end{pmatrix} =
+\begin{pmatrix} 1 & 1 & 12 \\ 1 & 2 & 10 \\ 1 & 0 & 16 \end{pmatrix}
+\begin{pmatrix} \beta_0 \\ \beta_1 \\ \beta_2 \end{pmatrix} +
+\begin{pmatrix} u_1 \\ u_2 \\ u_3 \end{pmatrix} .
+$$
+
+La deuxième colonne donne le nombre de jeunes enfants, la troisième les années d'études.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $y_i$ | réponse : 1 pour oui, 0 pour non |
+| $p_i$ | probabilité de répondre oui |
+| $\beta_j$ | changement de la probabilité quand $x_j$ augmente de 1 |
+| $\hat p_i$ | probabilité estimée ; ici, la valeur prévue par la régression |
+| $g(x)$ | vraie probabilité, quand elle n'est pas une droite |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-01-hypotheses}
+
+| Hypothèse | À quoi elle sert | Est-elle vraie ici ? |
+|:-----|:-----|:------|
+| $\operatorname{E}(u \mid x) = 0$ | la pente est sans biais | non, si une variable importante manque |
+| la probabilité est une droite | la pente est la même pour tous | seulement en partie : voir la suite |
+| la variance des erreurs est constante | l'écart-type classique est juste | **jamais**, sauf si toutes les pentes sont nulles |
+| les erreurs sont normales | les tests sont exacts dans un petit échantillon | **jamais** : $u$ ne prend que deux valeurs |
+
+: Les hypothèses de la régression, avec une réponse par oui ou non {tbl-colwidths="[31,32,37]"}
+
+Les deux dernières hypothèses échouent par construction. La première des deux se corrige facilement. La seconde ne gêne pas dans un grand échantillon.
+
+## La méthode {#sec-01-methode}
+
+### Les moindres carrés, sans rien changer
+
+$$
+\hat\beta = (X'X)^{-1}X'y , \qquad \hat p = X\hat\beta .
+\tag{1.3}
+$$
+
+### Une variance qui change
+
+::: {#prp-variance}
+## La variance dépend de la probabilité
+
+Dans le modèle (1.2),
+
+$$
+\operatorname{Var}(u_i \mid x_i) = p_i(1 - p_i) .
+\tag{1.4}
+$$
+:::
+
+::: {.proof}
+$u_i = y_i - p_i$ vaut $1 - p_i$ avec la probabilité $p_i$, et $-p_i$ avec la probabilité $1 - p_i$. Sa moyenne est $p_i(1 - p_i) - (1 - p_i)p_i = 0$. Son carré vaut en moyenne $p_i(1 - p_i)^2 + (1 - p_i)p_i^2 = p_i(1 - p_i)\big[(1 - p_i) + p_i\big] = p_i(1 - p_i)$.
+:::
+
+Cette variance vaut 0,25 au milieu ($p = 0{,}5$), et presque zéro aux deux bouts. Elle change avec $x$. **L'écart-type classique est donc faux.** On utilise l'écart-type robuste de @white1980 (D-DIA, chapitre 2) :
+
+$$
+\hat V = \frac{n}{n - k}\,(X'X)^{-1}\Big(\sum_i\hat u_i^2\,x_ix_i'\Big)(X'X)^{-1} .
+\tag{1.5}
+$$
+
+Ici, $k$ compte toutes les colonnes de $X$, avec la constante.
+
+On a longtemps proposé une autre voie : diviser chaque ligne par $\sqrt{\hat p_i(1 - \hat p_i)}$ [@goldberger1964]. Mais si une seule probabilité estimée sort de l'intervalle, on prend la racine d'un nombre négatif. On n'utilise plus guère cette méthode.
+
+### Quand la droite est exacte
+
+Si $x$ est une indicatrice, la régression donne simplement deux proportions :
+
+$$
+\hat\beta_0 = \bar y_{x=0} , \qquad \hat\beta_1 = \bar y_{x=1} - \bar y_{x=0} .
+\tag{1.6}
+$$
+
+Aucune erreur de forme n'est possible, et aucune prévision ne sort de 0 et 1. C'est vrai aussi avec une indicatrice pour **chaque** groupe (D-REG, chapitre 7). **Le défaut vient des variables continues, et des sommes de plusieurs effets.**
+
+### Quand la vraie probabilité est une courbe
+
+Une probabilité reste entre 0 et 1. Une droite en sort toujours, tôt ou tard. La vraie relation $g(x)$ est donc plutôt une courbe en S, par exemple
+
+$$
+g(x) = \frac{1}{1 + e^{-(a + cx)}} , \qquad g'(x) = c\,g(x)\big(1 - g(x)\big) .
+\tag{1.7}
+$$
+
+L'effet de $x$ est alors différent pour chaque personne : fort au milieu, faible aux bouts. Un résumé utile est **l'effet moyen**, $\operatorname{E}[g'(x)]$. Que trouve la droite ?
+
+::: {#prp-stein}
+## Avec une variable normale, la droite trouve l'effet moyen
+
+Si $x$ suit une loi normale et si $g$ est dérivable et bornée, avec $\operatorname{E}|g'(x)|$ finie, alors
+
+$$
+\frac{\operatorname{Cov}\big(x, g(x)\big)}{\operatorname{Var}(x)} = \operatorname{E}\big[g'(x)\big] .
+\tag{1.8}
+$$
+:::
+
+::: {.proof}
+Prenons $x$ de moyenne $\mu$ et de variance $\sigma^2$, et sa densité $f$. On a $f'(x) = -\frac{x - \mu}{\sigma^2}f(x)$, donc $(x - \mu)f(x) = -\sigma^2f'(x)$. Alors $\operatorname{Cov}(x, g(x)) = \int(x - \mu)g(x)f(x)\,dx = -\sigma^2\int g(x)f'(x)\,dx$. On intègre par parties : $-\sigma^2[g f]_{-\infty}^{+\infty} + \sigma^2\int g'(x)f(x)\,dx$. Le crochet est nul, car $g$ est bornée et $f$ tend vers zéro. Il reste $\sigma^2\operatorname{E}[g'(x)]$.
+:::
+
+Ce résultat est connu sous le nom de lemme de @stein1981. Il explique pourquoi la droite marche souvent bien, **même quand elle est fausse**. Mais il demande une variable normale. Avec une variable très asymétrique, comme un revenu ou une dette, la droite peut se tromper beaucoup.
+
+### Les prévisions impossibles
+
+On compte toujours les prévisions qui sortent de l'intervalle :
+
+$$
+\hat p_i < 0 \quad \text{ou} \quad \hat p_i > 1 .
+\tag{1.9}
+$$
+
+@horrace2006 montrent que ce compte est important. Si une partie des vraies valeurs $x_i'\beta$ sort de $[0\,;1]$, les moindres carrés sont en général biaisés, même avec un très grand échantillon. Peu de prévisions impossibles : la droite est un bon résumé. Beaucoup : il faut une courbe.
+
+## Le calcul à la main {#sec-01-main}
+
+### Une pente et deux écarts-types
+
+Exemple construit : 20 femmes sans jeune enfant ($x = 0$), dont 16 travaillent ; 10 femmes avec un jeune enfant ($x = 1$), dont 5 travaillent.
+
+**Étape 1. Les proportions.** $16/20 = 0{,}80$ et $5/10 = 0{,}50$. D'après (1.6), $\hat\beta_0 = 0{,}80$ et $\hat\beta_1 = -0{,}30$ : trente points de moins.
+
+**Étape 2. Les variances.** D'après (1.4) : $0{,}80 \times 0{,}20 = 0{,}16$ dans le premier groupe, $0{,}50 \times 0{,}50 = 0{,}25$ dans le second. Elles sont différentes.
+
+**Étape 3. L'écart-type robuste.** Pour deux groupes, la formule (1.5) devient $\frac{n}{n - 2}\Big(\frac{0{,}16}{20} + \frac{0{,}25}{10}\Big) = \frac{30}{28} \times 0{,}033 = 0{,}0354$. L'écart-type est $\sqrt{0{,}0354} = 0{,}188$.
+
+**Étape 4. L'écart-type classique.** Il mélange les deux variances : $s^2 = \frac{20 \times 0{,}16 + 10 \times 0{,}25}{28} = 0{,}204$. Avec $\sum(x_i - \bar x)^2 = \frac{20 \times 10}{30} = 6{,}67$, on trouve $\sqrt{0{,}204/6{,}67} = 0{,}175$. C'est trop petit.
+
+**Étape 5. Conclusion.** $t = -0{,}30/0{,}188 = -1{,}6$. Avec trente personnes, on ne peut pas conclure.
+
+### Quatre points, et une prévision impossible
+
+Prenons $x = 0, 1, 2, 3$ et $y = 0, 0, 1, 1$. Les moyennes sont 1,5 et 0,5. La pente est $\frac{0{,}75 + 0{,}25 + 0{,}25 + 0{,}75}{2{,}25 + 0{,}25 + 0{,}25 + 2{,}25} = \frac25 = 0{,}4$, et la constante $0{,}5 - 0{,}4 \times 1{,}5 = -0{,}1$.
+
+Les probabilités estimées sont $-0{,}1$ ; 0,3 ; 0,7 ; **1,1**. La première et la dernière sont impossibles. **Quatre points suffisent pour voir le défaut.**
+
+## La vérification dans trois langages {#sec-01-codes}
+
+Le programme refait ces deux calculs. Il explique ensuite l'activité de 753 femmes et le refus de 2 380 crédits, puis simule quatre situations où la vraie probabilité est une courbe.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="lineaire.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="lineaire.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="lineaire.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-01-interpretation}
+
+### Qui travaille ?
+
+| Variable | Pente | Écart-type robuste | En mots |
+|:-----|--:|--:|:------|
+| un enfant de moins de six ans | **$-0{,}262$** | 0,032 | 26 points de moins |
+| un enfant de six ans ou plus | 0,013 | 0,014 | rien de net |
+| âge, un an de plus | $-0{,}016$ | 0,002 | 16 points de moins en dix ans |
+| études, un an de plus | **0,038** | 0,007 | 15 points de plus pour quatre ans |
+| expérience | 0,039 | 0,006 | effet qui s'affaiblit avec le temps |
+| expérience au carré | $-0{,}0006$ | 0,0002 | sommet vers 33 ans d'expérience |
+| autre revenu, mille dollars de plus | $-0{,}0034$ | 0,0015 | 3 points de moins pour dix mille |
+
+: Activité de 753 femmes mariées ; la part moyenne est 57 % {tbl-colwidths="[31,15,18,36]"}
+
+À situation égale, un jeune enfant réduit la probabilité de travailler de 26 points, à 6 points près. C'est un peu plus que l'écart brut de 23 points.
+
+Le $R^2$ est 0,26. **Ce n'est pas un mauvais résultat.** La réponse saute entre 0 et 1, alors qu'une probabilité est presque toujours entre les deux. Même la vraie probabilité aurait un $R^2$ loin de 1.
+
+**Prévisions impossibles** : 16 sont négatives et 17 dépassent 1, sur 753, soit 4 %. La plus basse est $-0{,}35$. Pour lire les pentes, ce n'est pas grave. Pour annoncer la probabilité d'une personne précise, cela l'est.
+
+Si l'on prévoit « oui » quand $\hat p_i > 0{,}5$, on a raison dans 73 % des cas. Répondre toujours « oui » donnerait déjà 57 %. **Il faut toujours donner les deux nombres.**
+
+### Qui se voit refuser un crédit ?
+
+Changeons de sujet. Voici 2 380 demandes de crédit immobilier à Boston, en 1990 [@munnell1996]. La banque en refuse 12 %. On explique le refus par les charges : la part du revenu mensuel qui sert à payer des dettes.
+
+La pente est **0,60**. Dix points de charges en plus donnent six points de refus en plus. L'écart-type robuste est 0,098, et le classique 0,061 : **le classique est 38 % trop petit.**
+
+| Charges, en part du revenu | Demandes | Refus observés | Refus prévus par la droite |
+|:-----|--:|--:|--:|
+| moins de 20 % | 133 | **11 %** | **1 %** |
+| 20 à 30 % | 588 | 7 % | 8 % |
+| 30 à 40 % | 1 357 | 10 % | 13 % |
+| 40 à 50 % | 249 | 27 % | 18 % |
+| 50 % et plus | 53 | **55 %** | **35 %** |
+
+: La droite et les données {tbl-colwidths="[32,18,23,27]"}
+
+**La droite est nette, et elle est fausse.** En réalité, presque rien ne change avant 40 %. Ensuite, le refus monte très vite. La droite étale cette hausse partout. Elle sous-estime le risque des clients très endettés, ceux qui intéressent le plus la banque.
+
+Une demande a des charges égales à trois fois le revenu. La droite lui prévoit une probabilité de refus de **173 %**. Les cinq demandes au-dessus de 100 % tirent aussi la pente vers le bas : sans elles, elle passe de 0,60 à 0,71.
+
+![À gauche : refus observés par tranche de charges, et droite de régression. À droite : pente trouvée par la droite et vrai effet moyen, dans quatre simulations.](../../commun/figures/lineaire){#fig-lineaire fig-alt="À gauche, cinq points montrent la part de refus : 11, 7, 10, 27 et 55 pour cent. Une droite montante passe sous le premier point et loin sous le dernier. À droite, quatre paires de points. Variable normale : la pente et le vrai effet moyen sont presque égaux, 0,21 et 0,21, puis 0,04 et 0,04. Variable asymétrique : 0,19 contre 0,17, puis 0,08 contre 0,04." width=100%}
+
+### Quand la droite suffit-elle ?
+
+On simule des réponses dont la vraie probabilité est la courbe (1.7). On compare la pente de la droite au vrai effet moyen.
+
+| Variable $x$ | Part de oui | Vrai effet moyen | Pente trouvée | Prévisions impossibles |
+|:-----|--:|--:|--:|--:|
+| normale | 50 % | 0,207 | 0,209 | 2 % |
+| normale | 4 % | 0,040 | 0,040 | 13 % |
+| asymétrique | 29 % | 0,169 | 0,188 | 1 % |
+| asymétrique | 5 % | 0,039 | **0,081** | **30 %** |
+
+: 500 échantillons de 500 personnes {tbl-colwidths="[20,16,21,18,25]"}
+
+1. **Avec une variable normale, la droite trouve l'effet moyen**, comme le dit (1.8). C'est vrai même quand le oui est rare.
+2. **Avec une variable asymétrique et un oui rare, elle se trompe du simple au double.**
+3. **L'écart-type classique n'est pas fiable.** Son rapport au vrai va de 0,54 à 1,17. Celui de l'écart-type robuste reste entre 0,99 et 1,01.
+
+### Que faire en pratique ?
+
+1. **Commencer par la droite.** Elle est rapide, et ses pentes se lisent sans calcul.
+2. **Toujours prendre des écarts-types robustes**, et par grappes si les personnes sont groupées (D-DIA, chapitre 5).
+3. **Compter les prévisions impossibles.**
+4. **Comparer les parts observées et prévues, par tranche.** C'est le contrôle le plus utile.
+5. **Passer à une courbe** (chapitre 2) si le oui est rare, si les prévisions sortent souvent, ou si l'on veut une probabilité pour chaque personne.
+
+@angrist2009 défendent la droite quand on cherche un effet moyen. D'autres auteurs préfèrent toujours une courbe. Les deux camps sont d'accord sur un point : **il faut regarder les données avant de choisir.**
+
+## Les limites {#sec-01-limites}
+
+1. **Ces pentes ne sont pas des effets causaux.** Une femme peut décider d'avoir un enfant **parce qu'**elle ne travaille pas. L'expérience passée dépend aussi des choix passés. Les volumes D-END et H-CAU traitent ce problème.
+2. **Les données sont anciennes et américaines.** Elles servent à apprendre une méthode. Elles ne disent rien de l'activité des femmes en Algérie aujourd'hui.
+3. **Un effet constant est peu réaliste près des bords.** Une femme qui a 5 % de chances de travailler ne peut pas en perdre 26.
+4. **Refuser un crédit n'est pas mesurer un risque.** Les données montrent la décision de la banque, et non le remboursement. L'étude d'origine portait sur la discrimination. Notre fichier ne contient pas l'origine des demandeurs : il ne permet pas d'en parler.
+5. **Le seuil de 0,5 est arbitraire.** Pour un crédit, une erreur dans un sens coûte plus cher que dans l'autre.
+
+## Exercices {#sec-01-exercices}
+
+::: {#exr-lire}
+## Application : lire une régression
+
+Une étude sur des entreprises explique $y$ = « exporte » par la taille (en centaines d'employés) et par une indicatrice de Béjaïa : $\hat p = 0{,}15 + 0{,}08\,\text{taille} + 0{,}05\,\text{Béjaïa}$. Quelle est la probabilité pour une entreprise de 300 employés à Béjaïa ? À partir de quelle taille la prévision devient-elle impossible, à Béjaïa ?
+:::
+
+::: {#exr-deux-groupes}
+## Application : deux groupes
+
+Sur 50 diplômés avec un stage, 35 ont un emploi. Sur 50 diplômés sans stage, 25 en ont un. Calculer la pente, l'écart-type robuste avec la correction $\frac{n}{n - 2}$, puis $t$. Conclure.
+:::
+
+::: {#exr-points}
+## Application : points ou pour cent
+
+Une réforme fait passer la part des jeunes au chômage de 20 % à 15 %. De combien de points baisse-t-elle ? De combien de pour cent ? Qu'écrit-on si la pente est $-0{,}05$ ?
+:::
+
+::: {#exr-r2}
+## Avancé : le plus grand $R^2$ possible
+
+Supposons le modèle (1.2) exact. Montrer que, dans la population, $R^2 = \frac{\operatorname{Var}(p)}{\bar p(1 - \bar p)}$, où $\bar p = \operatorname{E}(p)$. Le calculer si $p$ est uniforme entre 0 et 1. Conclure.
+:::
+
+::: {#exr-asymetrique}
+## Avancé : pourquoi la droite se trompe
+
+Soit $x$ qui vaut $-1$ avec la probabilité 0,9 et 9 avec la probabilité 0,1. La vraie probabilité $g(x)$ vaut 0,02 en $-1$ et 0,82 en 9, et $g'(x)$ vaut 0,011 en $-1$ et 0,080 en 9. Comparer la pente de la droite et l'effet moyen.
+:::
+
+## Corrigés {#sec-01-corriges}
+
+**@Exr-lire.** $0{,}15 + 0{,}08 \times 3 + 0{,}05 = 0{,}44$. À Béjaïa, $0{,}20 + 0{,}08\,\text{taille} > 1$ dès que la taille dépasse 10, c'est-à-dire 1 000 employés. Au-delà, il ne faut pas utiliser cette formule.
+
+**@Exr-deux-groupes.** Les parts sont 0,70 et 0,50 : la pente est 0,20. La variance robuste est $\frac{100}{98}\Big(\frac{0{,}21}{50} + \frac{0{,}25}{50}\Big) = \frac{100}{98} \times 0{,}0092 = 0{,}00939$, et l'écart-type 0,097. Donc $t = 2{,}06$ : l'écart est tout juste significatif à 5 %. Mais les étudiants avec un stage étaient peut-être déjà les plus motivés.
+
+**@Exr-points.** La baisse est de 5 **points**, soit $5/20 = 25$ **pour cent**. Une pente de $-0{,}05$ se lit « 5 points de moins ». Écrire « 5 % de moins » serait une erreur : cela voudrait dire de 20 % à 19 %.
+
+**@Exr-r2.** $\operatorname{Var}(y) = \bar p(1 - \bar p)$, car $y$ vaut 0 ou 1. La partie expliquée est $\operatorname{Var}(\operatorname{E}(y \mid x)) = \operatorname{Var}(p)$. D'où le rapport. Pour une loi uniforme, $\operatorname{Var}(p) = 1/12$ et $\bar p(1 - \bar p) = 1/4$, donc $R^2 = 1/3$. **Même avec le bon modèle et des probabilités très variées, le $R^2$ n'est que 0,33.**
+
+**@Exr-asymetrique.** $\operatorname{E}(x) = -0{,}9 + 0{,}9 = 0$. Avec deux valeurs seulement, la droite passe par les deux points : pente $= (0{,}82 - 0{,}02)/10 = 0{,}08$. L'effet moyen est $0{,}9 \times 0{,}011 + 0{,}1 \times 0{,}080 = 0{,}018$. La droite trouve plus de quatre fois trop : elle mesure le long saut entre les deux groupes. La plupart des personnes sont pourtant dans la partie plate de la courbe.
+
+## Synthèse {#sec-01-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Moyenne et probabilité | $\operatorname{E}(y \mid x) = P(y = 1 \mid x)$ | une régression suffit pour commencer |
+| Pente | $\beta_1$ | des **points** de probabilité |
+| Variance | $p(1 - p)$ | écarts-types robustes, toujours |
+| Indicatrice seule | $\bar y_{x=1} - \bar y_{x=0}$ | la droite est exacte |
+| Variable normale | (1.8) | la droite trouve l'effet moyen |
+| Danger | $\hat p < 0$ ou $\hat p > 1$ | compter, puis comparer par tranche |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,34,40]"}
+
+La droite dit bien **dans quel sens** et **de combien en moyenne**. Elle dit mal la probabilité d'une personne précise. Pour cela, il faut une courbe qui reste toujours entre 0 et 1. C'est le sujet du chapitre suivant, **« Logit et probit »**.

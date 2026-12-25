@@ -162,6 +162,8 @@ LEG = {
     "hasard": "Trait vert : croissance moyenne des 143 pays. L'autre trait : une variable tirée au hasard. Un bon écart-type ne devrait se tromper que 5 fois sur 100.",
     "rapprocher": "Chaque trait est un pays. À gauche, sa pente avec ses seules données ; à droite, sa pente rapprochée de la moyenne. Plus les données d'un pays sont fragiles, plus sa pente va vers la moyenne.",
     "prevoir": "Production et capital par travailleur, 143 pays. Les pentes sont estimées sur les premières années, puis jugées sur les suivantes. La barre la plus courte est la meilleure.",
+    "horscadre": "Points : refus observés par tranche de charges. Trait : la droite de régression. Dans les bandes grises, une prévision est impossible.",
+    "profil": "Activité de 753 femmes mariées, États-Unis, 1975. Cherchez un profil dont la probabilité prévue est impossible. Il en existe 33 dans les données.",
     "types": "Recopiez quatre nombres d'une étude dont l'instrument et le traitement valent 0 ou 1. Au départ, le troisième enfant et les semaines de travail des mères. Le calcul suppose qu'il n'y a pas de rebelles.",
     "rebelles": "Les parts et les effets sont inventés : dans une vraie étude, on ne voit pas les rebelles. Donnez aux deux groupes un effet positif, puis augmentez la part des rebelles : l'instrument peut trouver zéro, ou un effet négatif.",
     "gain": "La courbe suit la formule du chapitre, pour deux équations avec une variable explicative chacune. Au départ, les valeurs des deux entreprises. Portez à 1 le lien entre les variables explicatives : le gain disparaît, même quand les erreurs sont très liées.",
@@ -196,7 +198,7 @@ LEG = {
     "fisher": "SCR : somme des carrés des résidus. Au départ : le test de la publicité pour les cinq magasins du calcul à la main. Pour tester les deux coefficients à la fois, entrez 36, 10, 2 et 2.",
     "couverture": "Chaque trait est l'intervalle calculé sur un échantillon simulé de loi normale. La vraie valeur ne bouge pas ; ce sont les intervalles qui changent. En rouge, ceux qui la manquent.",
 }
-NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "choc": "F-UNI-INT-06", "attente": "F-UNI-INT-07", "saison": "F-UNI-INT-08", "ramadan": "F-UNI-INT-09", "puissance": "F-UNI-INT-10", "verdict": "F-UNI-INT-11", "rupture": "F-UNI-INT-12", "saut": "F-UNI-INT-13", "onde": "F-UNI-INT-14", "annee": "F-UNI-INT-15", "reservoir": "F-UNI-INT-16", "fraction": "F-UNI-INT-17", "anatomie": "E-STA-INT-01", "comparaisons": "E-STA-INT-02", "ecartpays": "E-STA-INT-03", "trompeur": "E-STA-INT-04", "glisser": "E-STA-INT-05", "signalbruit": "E-STA-INT-06", "reglage": "E-STA-INT-07", "verszero": "E-STA-INT-08", "deuxpentes": "E-STA-INT-09", "ecartvisible": "E-STA-INT-10", "grilles": "E-STA-INT-11", "hasard": "E-STA-INT-12", "rapprocher": "E-STA-INT-13", "prevoir": "E-STA-INT-14", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
+NOM_DEMO = {"regression": "D-REG-INT-01", "regles": "D-REG-INT-02", "student": "D-REG-INT-03", "groupes": "D-REG-INT-06", "prevision": "D-REG-INT-07", "colineaire": "D-DIA-INT-01", "dispersion": "D-DIA-INT-02", "memoire": "D-DIA-INT-03", "poids": "D-DIA-INT-04", "grappes": "D-DIA-INT-05", "enquete": "D-DIA-INT-06", "erreur": "D-DIA-INT-07", "sensibilite": "D-DIA-INT-08", "levier": "D-DIA-INT-09", "diagnostic": "D-DIA-INT-10", "recherche": "D-DIA-INT-11", "multiples": "D-DIA-INT-12", "marche": "D-END-INT-01", "sens": "D-END-INT-02", "instrument": "D-END-INT-03", "exclusion": "D-END-INT-04", "etapes": "D-END-INT-05", "combiner": "D-END-INT-06", "faible": "D-END-INT-07", "robuste": "D-END-INT-08", "hausman": "D-END-INT-09", "accord": "D-END-INT-10", "taxe": "D-END-INT-11", "depense": "D-END-INT-12", "gain": "D-END-INT-13", "klein": "D-END-INT-14", "types": "D-END-INT-15", "rebelles": "D-END-INT-16", "histoires": "F-UNI-INT-02", "nonsens": "F-UNI-INT-03", "signature": "F-UNI-INT-04", "barres": "F-UNI-INT-05", "choc": "F-UNI-INT-06", "attente": "F-UNI-INT-07", "saison": "F-UNI-INT-08", "ramadan": "F-UNI-INT-09", "puissance": "F-UNI-INT-10", "verdict": "F-UNI-INT-11", "rupture": "F-UNI-INT-12", "saut": "F-UNI-INT-13", "onde": "F-UNI-INT-14", "annee": "F-UNI-INT-15", "reservoir": "F-UNI-INT-16", "fraction": "F-UNI-INT-17", "anatomie": "E-STA-INT-01", "comparaisons": "E-STA-INT-02", "ecartpays": "E-STA-INT-03", "trompeur": "E-STA-INT-04", "glisser": "E-STA-INT-05", "signalbruit": "E-STA-INT-06", "reglage": "E-STA-INT-07", "verszero": "E-STA-INT-08", "deuxpentes": "E-STA-INT-09", "ecartvisible": "E-STA-INT-10", "grilles": "E-STA-INT-11", "hasard": "E-STA-INT-12", "rapprocher": "E-STA-INT-13", "prevoir": "E-STA-INT-14", "horscadre": "G-BIN-INT-01", "profil": "G-BIN-INT-02", "fisher": "D-REG-INT-04", "couverture": "D-REG-INT-05", "normale": "B-PRO-INT-01", "gradient": "A-OPT-INT-01", "ar1": "F-UNI-INT-01"}
 
 
 # ------------------------------------------------------------ motifs : une figure exacte par discipline
@@ -559,6 +561,14 @@ def methodes():
     ecrire("methodes.qmd", s)
 
 
+def binaire():
+    """Réponses par oui ou non, pour les figures et l'outil du volume G-BIN."""
+    lit = lambda n: list(csv.DictReader(open(racine / f"manuels/g-bin/donnees/{n}.csv", encoding="utf-8"))); c, a = lit("credit"), lit("activite")
+    val = lambda L, k: [int(x) if x == int(x) else x for x in (float(r[k]) for r in L)]
+    D = {"credit": [val(c, "refus"), val(c, "charges"), "refus;charges"], "etudes": [val(a, "activite"), val(a, "etudes"), "activite;etudes"], "enfants": [val(a, "activite"), val(a, "jeunes_enfants"), "activite;jeunes_enfants"]}
+    ecrire("commun/web/js/binaire.js", "/* Mroz (1987) et Munnell et coll. (1996). Produit par outils/site_web.py depuis manuels/g-bin/donnees. */\nwindow.BINAIRE=" + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";")
+
+
 def comparer():
     """Panel de 144 pays pour les figures, et page « Comparer des pays »."""
     pays = list(csv.DictReader(open(racine / "manuels/e-sta/donnees/pays.csv", encoding="utf-8")))
@@ -696,7 +706,7 @@ def guide_couleurs():
 
 
 def tout():
-    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); donnees(); algerie(); methodes(); exercices(); comparer(); references(); catalogue(); guide_couleurs()
+    jetons(); sections(); accueil(); lecture(); parcours(); fiches(); mediatheque(); documents(); donnees(); algerie(); methodes(); exercices(); comparer(); binaire(); references(); catalogue(); guide_couleurs()
     print(f"interface : {len(S)} sections, {len(R)} fiches, {len(N)} niveaux ; {caches} ménage(s) hors cadre")
 
 
