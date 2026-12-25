@@ -1,5 +1,5 @@
 <!-- titre : Examiner une réponse par oui ou non -->
-<p>Collez un tableau : une ligne par personne, avec la réponse puis une variable. L'examen calcule la droite du chapitre 1 et la courbe du chapitre 2, puis vous dit si elles ressemblent à vos données. Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<p>Collez un tableau : une ligne par personne, avec la réponse puis une variable. L'examen calcule la droite du chapitre 1 et la courbe du chapitre 2, puis vous dit si elles ressemblent à vos données et si elles prévoient bien (chapitre 3). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
 <form class="examen" data-binaire-examen>
 <label for="ex-binaire">Votre tableau, deux colonnes : réponse, x</label>
 <textarea id="ex-binaire" rows="7" spellcheck="false" autocomplete="off" aria-describedby="ex-binaire-aide"></textarea>
@@ -8,7 +8,7 @@
 <div class="resultat" role="status" aria-live="polite"></div>
 <div class="actions apres" hidden><button type="button" class="bouton second" data-copier>Copier ces résultats</button><span class="note-copie" role="status"></span></div>
 </form>
-<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 et 2.</p></noscript>
+<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 à 3.</p></noscript>
 <details class="code-r"><summary>Refaire ce calcul en R</summary>
 <p>Avec R de base, sans autre package. Le fichier a deux colonnes, séparées par des points-virgules, avec une première ligne pour les noms et la virgule pour les décimales. La réponse est codée 1 ou 0.</p>
 <pre tabindex="0" aria-label="Programme R"><code>d &lt;- read.csv2("reponses.csv")
@@ -37,6 +37,15 @@ q &lt;- fitted(l)
 100 * mean(q * (1 - q)) * coef(l)[["x"]]  # effet moyen, en points
 tapply(q, tranche, mean)                 # part prévue par tranche</code></pre>
 <p>Pour un probit, écrivez <code>family = binomial("probit")</code>. L'effet moyen devient <code>100 * mean(dnorm(predict(l))) * coef(l)[["x"]]</code>.</p>
+</details>
+<details class="code-r"><summary>La qualité de la prévision en R</summary>
+<p>Ce programme continue le précédent : il utilise <code>d</code> et <code>q</code> (chapitre 3).</p>
+<pre tabindex="0" aria-label="Programme R de la qualité de la prévision"><code>n1 &lt;- sum(d$y); n0 &lt;- sum(1 - d$y)
+(sum(rank(q)[d$y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0)   # aire sous la courbe
+c(brier = mean((d$y - q)^2), sans_modele = mean(d$y) * (1 - mean(d$y)))
+
+seuil &lt;- mean(d$y)                       # changez ce nombre selon vos coûts
+table(prevu = q &gt; seuil, observe = d$y)</code></pre>
 </details>
 <p class="note">C'est un premier examen, avec une seule variable x. Cette pente n'est pas un effet causal par elle-même.</p>
 <script src="../../commun/web/js/examen-binaire.js"></script>

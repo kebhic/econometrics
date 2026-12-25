@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.43.0, 26 décembre 2026
+
+- G-BIN, chapitre 3, « Effets marginaux et qualité de l'ajustement » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Effets en points avec leurs écarts-types, aire sous la courbe, erreur de Brier, seuil selon les coûts, fuite de données, modèle trop chargé.
+- Figures interactives « Le même changement, 753 effets » et « Choisir un seuil ».
+- Site : « Examiner une réponse par oui ou non » juge aussi la prévision, la compare à une réponse constante, et propose un troisième programme R.
+
 ## 0.42.0, 25 décembre 2026
 
 - G-BIN, chapitre 2, « Logit et probit » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Envie cachée, rapport de cotes, maximum de vraisemblance écrit sans package, test de la forme de la courbe, séparation.

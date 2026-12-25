@@ -1,0 +1,395 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- traduire un logit en points de probabilité ;
+- donner un effet moyen avec son écart-type ;
+- lire correctement une variable qui entre deux fois dans la courbe ;
+- mesurer si un modèle sépare bien les oui et les non ;
+- choisir un seuil selon le coût des erreurs, et juger le modèle sur des données nouvelles.
+:::
+
+## Le problème économique {#sec-03-probleme}
+
+Vous présentez votre logit à une ministre. Vous dites : « le coefficient est $-1{,}44$ ». Elle demande : « **cela fait combien de femmes ?** » Un coefficient de logit ne répond pas à cette question. Il faut le traduire en points.
+
+Vous présentez un autre logit à un banquier. Vous dites : « le modèle a raison dans 88 % des cas ». Il répond : « 88 % de mes clients sont acceptés. **Sans modèle, si je dis toujours oui, j'ai raison aussi souvent.** » Il a raison. Il faut une meilleure façon de juger.
+
+Ce chapitre répond à ces deux personnes.
+
+## Le modèle {#sec-03-modele}
+
+On garde le logit du chapitre 2 : $p_i = \Lambda(x_i'\beta)$. L'effet d'une petite hausse de $x_j$ est la pente de la courbe à l'endroit où se trouve la personne :
+
+$$
+\frac{\partial p_i}{\partial x_{ij}} = p_i(1 - p_i)\,\beta_j .
+\tag{3.1}
+$$
+
+Chaque personne a donc **son** effet. Pour un probit, on remplace $p_i(1 - p_i)$ par $\varphi(x_i'\beta)$.
+
+Les réponses observées et les probabilités servent aussi à juger le modèle. On fixe un **seuil** $s$ : au-dessus, le modèle dit oui.
+
+| Réponse observée | Le modèle dit oui | Le modèle dit non |
+|:-----|:-----|:-----|
+| **oui** | bonne alerte | oui manqué |
+| **non** | fausse alerte | bon calme |
+
+: Quatre cas possibles {tbl-colwidths="[30,35,35]"}
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $p_i,\ \hat p_i$ | probabilité ; probabilité estimée |
+| $\text{EMM}_j$ | effet marginal moyen de $x_j$ |
+| $s$ | seuil : le modèle dit oui si $\hat p_i > s$ |
+| $A$ | aire sous la courbe, entre 0,5 et 1 |
+| $\hat V$ | matrice des variances de $\hat\beta$ |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-03-hypotheses}
+
+| Hypothèse | Pour quoi faire ? | Si elle est fausse |
+|:-----|:-----|:------|
+| la courbe a la bonne forme | effets, probabilités | l'effet moyen résiste souvent ; les probabilités, non |
+| l'échantillon ressemble à la population | moyenne des effets | l'effet moyen est celui de l'échantillon seulement |
+| on change une variable, les autres restent fixes | lecture des effets | impossible pour l'âge et l'expérience : l'une suit l'autre |
+| les données de demain ressemblent à celles d'hier | prévision | le modèle perd sa qualité avec le temps |
+
+: Ce que l'on suppose pour lire et pour juger {tbl-colwidths="[34,24,42]"}
+
+## La méthode {#sec-03-methode}
+
+### L'effet marginal moyen
+
+On calcule l'effet de chaque personne, puis la moyenne :
+
+$$
+\text{EMM}_j = \frac1n\sum_i\hat p_i(1 - \hat p_i)\,\hat\beta_j .
+\tag{3.2}
+$$
+
+Une autre habitude est de calculer l'effet pour **une** personne moyenne : âge moyen, études moyennes, nombre moyen d'enfants. **C'est moins bon.** Cette personne n'existe pas : elle a 0,24 enfant. Et l'effet à la moyenne n'est pas la moyenne des effets.
+
+### Un vrai changement
+
+Un enfant de plus n'est pas une « petite hausse ». On compare alors deux situations, pour chaque personne :
+
+$$
+\frac1n\sum_i\Big[\Lambda(x_i'\hat\beta \text{ avec } x_j = b) - \Lambda(x_i'\hat\beta \text{ avec } x_j = a)\Big] .
+\tag{3.3}
+$$
+
+C'est toujours possible, et c'est facile à expliquer. **Pour une indicatrice, c'est la bonne formule.**
+
+### L'écart-type d'un effet
+
+L'effet moyen est une fonction $h(\hat\beta)$. Si $\hat\beta$ bouge un peu, $h$ bouge aussi.
+
+::: {#prp-delta}
+## La méthode delta
+
+Soit $h$ une fonction dérivable, de gradient $G = \partial h/\partial\beta$ non nul. Si $\sqrt n(\hat\beta - \beta)$ tend vers une loi normale de variance $\Omega$, alors $\sqrt n\big(h(\hat\beta) - h(\beta)\big)$ tend vers une loi normale de variance $G'\Omega G$. En pratique :
+
+$$
+\widehat{\operatorname{Var}}\big(h(\hat\beta)\big) = \hat G'\,\hat V\,\hat G .
+\tag{3.4}
+$$
+:::
+
+::: {.proof}
+Par la formule des accroissements finis, $h(\hat\beta) - h(\beta) = G(\bar\beta)'(\hat\beta - \beta)$, avec $\bar\beta$ entre $\hat\beta$ et $\beta$. Comme $\hat\beta$ tend vers $\beta$, $G(\bar\beta)$ tend vers $G$. On multiplie par $\sqrt n$ : la limite est $G'Z$, où $Z$ est normale de variance $\Omega$. Sa variance est $G'\Omega G$.
+:::
+
+### Une variable qui entre deux fois
+
+L'expérience est dans la courbe avec son carré : $\dots + \beta_5e + \beta_6e^2$. Les deux bougent ensemble. L'effet est
+
+$$
+\hat p_i(1 - \hat p_i)\,(\hat\beta_5 + 2\hat\beta_6e_i) .
+\tag{3.5}
+$$
+
+La même attention est nécessaire pour un produit de deux variables. @ai2003 montrent que, dans un logit, le coefficient du produit **ne donne pas** l'effet croisé sur la probabilité ; il peut même avoir le signe contraire. On calcule alors quatre probabilités, puis la différence des différences.
+
+### Le modèle est-il bon ? Trois mesures
+
+**1. Le pseudo-$R^2$** de McFadden compare la log-vraisemblance à celle d'un modèle avec la seule constante :
+
+$$
+1 - \frac{\ell(\hat\beta)}{\ell_0} .
+\tag{3.6}
+$$
+
+Il est entre 0 et 1, mais il ne se lit pas comme un $R^2$. Une valeur de 0,2 est déjà bonne.
+
+**2. L'erreur de Brier** [@brier1950] est l'écart moyen au carré entre la réponse et la probabilité :
+
+$$
+\frac1n\sum_i(y_i - \hat p_i)^2 .
+\tag{3.7}
+$$
+
+On la compare à $\bar y(1 - \bar y)$, l'erreur de quelqu'un qui annonce toujours la part moyenne.
+
+**3. La sensibilité et la spécificité** dépendent du seuil :
+
+$$
+\text{sensibilité} = \frac{\text{bonnes alertes}}{\text{tous les oui}} , \qquad \text{spécificité} = \frac{\text{bons calmes}}{\text{tous les non}} .
+\tag{3.8}
+$$
+
+Baisser le seuil augmente la première et réduit la seconde. **On ne gagne pas sur les deux tableaux.**
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+### L'aire sous la courbe : juger sans choisir de seuil
+
+On dessine la sensibilité en fonction des fausses alertes, pour tous les seuils. C'est la courbe ROC. L'aire $A$ sous cette courbe a un sens très simple.
+
+::: {#prp-aire}
+## Une paire de personnes au hasard
+
+Tirons au hasard une personne qui a dit oui et une personne qui a dit non. Alors
+
+$$
+A = P(\hat p_{\text{oui}} > \hat p_{\text{non}}) + \tfrac12P(\hat p_{\text{oui}} = \hat p_{\text{non}}) .
+\tag{3.9}
+$$
+:::
+
+::: {.proof}
+Supposons d'abord toutes les probabilités différentes. On fait descendre le seuil. Chaque fois qu'il passe sous un oui, la courbe monte de $1/n_1$, où $n_1$ est le nombre de oui. Chaque fois qu'il passe sous un non, elle avance de $1/n_0$. La colonne ajoutée à cet instant a pour hauteur la part des oui déjà passés, c'est-à-dire ceux dont la probabilité est plus grande que celle de ce non. L'aire totale est donc la part des paires (oui, non) où le oui est au-dessus. En cas d'égalité, la courbe avance en biais, et la paire compte pour la moitié.
+:::
+
+$A = 0{,}5$ : pile ou face. $A = 1$ : séparation parfaite. Ce résultat est dû à @hanley1982 pour la médecine. L'aire dit si le modèle **classe** bien. Elle ne dit pas si les probabilités sont justes. Pour cela, on compare par tranche. Le test de @hosmer1980 le fait avec dix groupes et une loi du khi-deux à huit degrés de liberté.
+
+### Quel seuil choisir ?
+
+::: {#prp-seuil}
+## Le seuil vient des coûts, pas des statistiques
+
+Un oui manqué coûte $c_m$. Une fausse alerte coûte $c_f$. Si les probabilités sont justes, on réduit le coût moyen en disant oui quand
+
+$$
+p_i > \frac{c_f}{c_f + c_m} .
+\tag{3.10}
+$$
+:::
+
+::: {.proof}
+Dire oui coûte en moyenne $(1 - p_i)c_f$. Dire non coûte $p_ic_m$. On dit oui si $(1 - p_i)c_f < p_ic_m$, c'est-à-dire si $c_f < p_i(c_f + c_m)$.
+:::
+
+Le seuil de 0,5 suppose que les deux erreurs coûtent autant. C'est rarement vrai.
+
+## Le calcul à la main {#sec-03-main}
+
+### Trois effets
+
+Trois personnes ont des probabilités de 0,9, 0,5 et 0,1. Le coefficient est 2. Les effets sont $0{,}9 \times 0{,}1 \times 2 = 0{,}18$ ; $0{,}5 \times 0{,}5 \times 2 = 0{,}50$ ; et 0,18. L'effet moyen est $0{,}86/3 = 0{,}287$. La personne moyenne a une probabilité de 0,5, et un effet de **0,50** : presque deux fois trop.
+
+### Sept prévisions
+
+| Réponse | oui | oui | oui | non | non | non | non |
+|:-----|--:|--:|--:|--:|--:|--:|--:|
+| Probabilité | 0,8 | 0,6 | 0,3 | 0,7 | 0,4 | 0,2 | 0,1 |
+
+: Trois oui et quatre non {tbl-colwidths="[23,11,11,11,11,11,11,11]"}
+
+**Étape 1. Avec le seuil 0,5.** Le modèle dit oui pour 0,8, 0,6 et 0,7. Sensibilité : $2/3$. Spécificité : $3/4$. Bonnes réponses : $5/7 = 71$ %.
+
+**Étape 2. L'aire.** Il y a $3 \times 4 = 12$ paires. Le oui à 0,8 bat les quatre non. Celui à 0,6 en bat trois. Celui à 0,3 en bat deux. Donc $A = 9/12 = 0{,}75$.
+
+**Étape 3. L'erreur de Brier.** Pour les oui : $0{,}04 + 0{,}16 + 0{,}49 = 0{,}69$. Pour les non : $0{,}49 + 0{,}16 + 0{,}04 + 0{,}01 = 0{,}70$. Donc $1{,}39/7 = 0{,}199$. Annoncer toujours $3/7$ donnerait $\frac37 \times \frac47 = 0{,}245$. Le modèle fait mieux.
+
+## La vérification dans trois langages {#sec-03-codes}
+
+Le programme refait ces calculs. Il donne ensuite les effets moyens et leurs écarts-types pour les 753 femmes, juge trois modèles du crédit, puis simule un modèle trop chargé.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="effets.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="effets.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="effets.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-03-interpretation}
+
+### Répondre à la ministre
+
+| Variable, un de plus | Effet moyen, en points | Écart-type | Femme « moyenne » |
+|:-----|--:|--:|--:|
+| enfant de moins de six ans | **$-25{,}8$** | 3,2 | $-33{,}6$ |
+| enfant de six ans ou plus | 1,1 | 1,3 | 1,4 |
+| année d'âge | $-1{,}6$ | 0,2 | $-2{,}0$ |
+| année d'études | **3,9** | 0,7 | 5,1 |
+| année d'expérience | **2,5** | 0,2 | 3,2 |
+| mille dollars d'autre revenu | $-0{,}4$ | 0,1 | $-0{,}5$ |
+
+: Effets sur la probabilité de travailler, 753 femmes {tbl-colwidths="[36,24,16,24]"}
+
+**La femme « moyenne » exagère tout, d'environ 30 %.** Elle est au milieu de la courbe, là où la pente est la plus forte. Beaucoup de vraies femmes sont près des bords.
+
+**L'expérience est un piège.** Beaucoup de logiciels ne savent pas que la variable « expérience au carré » est liée à l'expérience. Ils affichent 3,7 points au lieu de 2,5. Il faut leur écrire la formule complète, ou calculer soi-même (3.5).
+
+Pour la ministre, le vrai changement (3.3) est encore plus clair :
+
+- Passer de zéro à un jeune enfant : **27 points de moins** (écart-type 3,5).
+- Passer d'un à deux : 22 points de moins (écart-type 1,2).
+- Quatre années d'études de plus : 15 points de plus (écart-type 2,5).
+
+On peut maintenant répondre : **sur 100 mères semblables à celles de l'enquête, un premier jeune enfant s'accompagne d'environ 27 femmes au travail en moins.** Ce n'est pas encore une cause (chapitre 1).
+
+Cette moyenne cache des différences. Selon la femme, le premier enfant change la probabilité de $-2$ à $-35$ points.
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+### Répondre au banquier
+
+Voici trois modèles du refus de crédit. Le premier utilise les charges. Le deuxième ajoute le montant du prêt et les incidents passés. Le troisième ajoute une information : l'assurance du crédit a-t-elle été refusée ?
+
+| Mesure | Charges seules | Trois variables | Avec l'assurance |
+|:-----|--:|--:|--:|
+| pseudo-$R^2$ | 0,05 | 0,13 | **0,21** |
+| erreur de Brier (0,105 sans modèle) | 0,100 | 0,091 | **0,081** |
+| aire sous la courbe | 0,65 | 0,75 | **0,78** |
+| aire, sur des dossiers nouveaux | 0,67 | 0,76 | **0,79** |
+
+: Trois modèles, 2 380 dossiers {tbl-colwidths="[40,20,20,20]"}
+
+**Le nombre de bonnes réponses trompe.** Avec les charges seules et un seuil de 0,5, le modèle a raison dans 88,2 % des cas. Dire toujours « accepté » donne 88,0 %. Et le modèle ne repère que **4 %** des refus !
+
+L'aire est plus honnête. Prenons un dossier refusé et un dossier accepté. Le premier modèle donne le plus grand risque au bon dossier 65 fois sur 100. Le troisième, 78 fois sur 100.
+
+**Le troisième modèle est-il vraiment meilleur ?** Méfiance. Quand l'assurance est refusée, la banque refuse aussi dans 44 cas sur 48. Cette information arrive tard, et c'est presque la réponse elle-même. **Un modèle qui utilise une information connue trop tard paraît excellent, et ne sert à rien le jour de la demande.** On appelle cela une fuite (*data leakage*). Si l'on veut trier les dossiers à l'arrivée, le deuxième modèle est le bon.
+
+### Choisir le seuil
+
+Gardons le troisième modèle pour l'exemple. Un refus que l'on n'a pas vu venir coûte sept fois plus qu'une fausse alerte. D'après (3.10), le seuil est $1/(1 + 7) = 0{,}125$.
+
+| Seuil | Refus repérés, sur 285 | Fausses alertes | Coût total |
+|:-----|--:|--:|--:|
+| aucun modèle | 0 | 0 | 1 995 |
+| 0,50 | 65 | 16 | 1 556 |
+| 0,20 | 126 | 116 | 1 229 |
+| **0,125** | **169** | **259** | **1 071** |
+
+: Coût : 7 par refus manqué, 1 par fausse alerte {tbl-colwidths="[22,30,24,24]"}
+
+Avec le seuil bas, trois alertes sur cinq sont fausses. **C'est pourtant le meilleur choix**, car une fausse alerte coûte peu. Le seuil est une décision de gestion. Il faut demander les coûts avant de le fixer.
+
+![À gauche : effet d'un premier jeune enfant pour chacune des 753 femmes. À droite : courbes ROC de trois modèles du crédit.](../../commun/figures/effets){#fig-effets fig-alt="À gauche, un histogramme des effets, de moins 35 à moins 2 points. La plupart des femmes sont entre moins 35 et moins 25. Un trait marque la moyenne, moins 27. À droite, trois courbes au-dessus de la diagonale. Celle des charges seules est la plus basse, avec une aire de 0,65. Celle avec l'assurance est la plus haute, avec une aire de 0,78." width=100%}
+
+### Les probabilités sont-elles justes ?
+
+Pour l'activité des femmes, le test de Hosmer et Lemeshow donne 13,7, pour un seuil de 15,5 : rien à signaler. Pour le crédit, il donne 56 avec les charges seules, et 27 avec les quatre variables. **La courbe ne suit pas les données**, comme au chapitre 2. Ce modèle classe assez bien les dossiers, mais ses probabilités sont fausses par endroits. Le seuil (3.10) en souffre un peu.
+
+### Un modèle trop chargé
+
+On simule 200 personnes. Une seule variable compte. On ajoute quinze variables sans aucun rapport.
+
+| Modèle | Aire sur les données utilisées | Aire sur 200 personnes nouvelles |
+|:-----|--:|--:|
+| la bonne variable seule | 0,74 | 0,74 |
+| la bonne variable et quinze inutiles | **0,79** | **0,70** |
+
+: 300 répétitions {tbl-colwidths="[40,30,30]"}
+
+Le modèle chargé **paraît** meilleur. **Il est pire.** Il a appris le hasard de son échantillon. La seule défense est de juger sur des données que le modèle n'a pas vues. Le volume I-APP en fera une méthode complète.
+
+L'écart-type par la méthode delta fonctionne bien : l'intervalle à 95 % contient le vrai effet dans 96 % des échantillons.
+
+### Que faire en pratique ?
+
+1. **Écrire les effets en points**, avec leurs écarts-types. Les coefficients vont en annexe.
+2. **Donner un ou deux changements concrets** : un enfant, quatre ans d'études.
+3. **Éviter la personne moyenne.**
+4. **Ne jamais donner la part de bonnes réponses sans la comparer** à celle d'une réponse constante.
+5. **Donner l'aire et un tableau par tranche**, calculés sur des données gardées de côté.
+6. **Demander les coûts**, puis choisir le seuil.
+
+## Les limites {#sec-03-limites}
+
+1. **Un effet moyen dépend de l'échantillon.** Avec des femmes plus jeunes, il serait différent, même si les coefficients étaient les mêmes.
+2. **La méthode delta est une approximation.** Elle est moins bonne dans un petit échantillon, ou près de 0 et de 1. On utilise alors un bootstrap.
+3. **L'aire traite toutes les erreurs de la même façon**, même celles à des seuils que personne n'utilisera.
+4. **Le test de Hosmer et Lemeshow dépend du nombre de groupes.** Dans un très grand échantillon, il rejette presque toujours.
+5. **Prédire n'est pas expliquer.** Le modèle avec l'assurance prévoit le mieux. Il est pourtant le moins utile pour comprendre pourquoi une banque refuse.
+
+## Exercices {#sec-03-exercices}
+
+::: {#exr-effet-moyen}
+## Application : quatre jeunes
+
+Un logit sur l'emploi donne un coefficient de 0,8 pour une formation. Quatre jeunes ont des probabilités, sans formation, de 0,2, 0,4, 0,6 et 0,8. Calculer l'effet moyen avec (3.2), puis le vrai changement avec (3.3). Pour cela, utiliser les cotes, et $e^{0{,}8} = 2{,}23$.
+:::
+
+::: {#exr-roc}
+## Application : une petite courbe
+
+Deux entreprises ont fait faillite ; le modèle leur donnait 0,7 et 0,4. Trois n'ont pas fait faillite ; il leur donnait 0,5, 0,3 et 0,1. Calculer l'aire. Quel seuil repère toutes les faillites avec le moins de fausses alertes ?
+:::
+
+::: {#exr-seuil-cout}
+## Application : un seuil pour une banque
+
+Un crédit non remboursé coûte 900 000 dinars. Refuser un bon client fait perdre 100 000 dinars. À partir de quelle probabilité de défaut faut-il refuser ? Un collègue propose 0,5. Que lui répondre ?
+:::
+
+::: {#exr-croise}
+## Avancé : un produit sans coefficient
+
+Dans un logit **sans** produit, $p = \Lambda(\beta_1x_1 + \beta_2x_2)$. Montrer que l'effet croisé $\frac{\partial^2p}{\partial x_1\partial x_2}$ vaut $\beta_1\beta_2\,p(1 - p)(1 - 2p)$. Quand est-il nul ? Que faut-il en conclure pour une étude qui teste « l'effet des études est-il plus fort pour les jeunes ? » ?
+:::
+
+::: {#exr-brier}
+## Avancé : découper l'erreur de Brier
+
+On range les personnes en groupes où la probabilité annoncée est la même : $n_g$ personnes, probabilité $\hat p_g$, part observée $\bar y_g$. Montrer que l'erreur de Brier est $\frac1n\sum_gn_g(\hat p_g - \bar y_g)^2 + \frac1n\sum_gn_g\bar y_g(1 - \bar y_g)$. Que mesure chaque partie ?
+:::
+
+## Corrigés {#sec-03-corriges}
+
+**@Exr-effet-moyen.** Avec (3.2) : $p(1 - p)$ vaut 0,16, 0,24, 0,24, 0,16, soit 0,20 en moyenne ; l'effet est $0{,}8 \times 0{,}20 = 0{,}16$. Avec (3.3) : les cotes 0,25, 0,667, 1,5 et 4 deviennent 0,556, 1,484, 3,338 et 8,902. Les probabilités deviennent 0,357, 0,597, 0,769 et 0,899. Les hausses sont 0,157, 0,197, 0,169 et 0,099, soit **0,156** en moyenne. Les deux calculs sont proches, mais le second décrit une vraie formation.
+
+**@Exr-roc.** Il y a six paires. 0,7 bat les trois non. 0,4 bat 0,3 et 0,1, mais pas 0,5. Donc $A = 5/6 = 0{,}83$. Un seuil juste sous 0,4, par exemple 0,35, repère les deux faillites avec une seule fausse alerte, l'entreprise à 0,5.
+
+**@Exr-seuil-cout.** Ici, dire oui veut dire « refuser ». $c_f = 100\,000$ et $c_m = 900\,000$. Le seuil est $100/(100 + 900) = 0{,}10$. Au seuil de 0,5, la banque accepterait un client qui a 40 % de risque : elle gagnerait 100 000 dans 60 % des cas, et perdrait 900 000 dans 40 % des cas. Sa perte moyenne serait de 300 000 dinars.
+
+**@Exr-croise.** $\frac{\partial p}{\partial x_1} = \beta_1p(1 - p)$. On dérive par rapport à $x_2$ : $\beta_1(1 - 2p)\frac{\partial p}{\partial x_2} = \beta_1\beta_2\,p(1 - p)(1 - 2p)$. Il est nul seulement si $p = 0{,}5$, ou si un des coefficients est nul. **L'effet en points change donc avec l'autre variable, même sans produit dans le modèle.** L'étude doit dire si elle parle de cotes ou de points, puis calculer l'effet en points pour les jeunes et pour les autres.
+
+**@Exr-brier.** Dans un groupe, $\sum(y_i - \hat p_g)^2 = \sum(y_i - \bar y_g)^2 + n_g(\bar y_g - \hat p_g)^2$, car le double produit est nul. De plus, $\sum(y_i - \bar y_g)^2 = n_g\bar y_g(1 - \bar y_g)$ pour des réponses 0 ou 1. On additionne et l'on divise par $n$. La première partie mesure la **justesse** : annonce-t-on 30 % quand 30 % disent oui ? La seconde mesure la **séparation** : elle est petite si les groupes sont presque tous oui ou presque tous non.
+
+## Synthèse {#sec-03-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Effet moyen | moyenne des $\hat p_i(1 - \hat p_i)\hat\beta_j$ | en points, pour de vraies personnes |
+| Vrai changement | deux probabilités par personne | la formule pour une indicatrice |
+| Écart-type | $\hat G'\hat V\hat G$ | méthode delta |
+| Aire | part des paires bien classées | juger sans seuil |
+| Justesse | parts observées et prévues | à vérifier à part |
+| Seuil | $c_f/(c_f + c_m)$ | une décision, pas un calcul |
+
+: Ce qu'il faut retenir {tbl-colwidths="[21,39,40]"}
+
+Jusqu'ici, la réponse était oui ou non. Beaucoup de réponses ont plus de deux valeurs, avec un ordre : « pas du tout satisfait, un peu, beaucoup », ou une note de crédit de A à D. C'est le sujet du chapitre suivant, **« Modèles ordonnés »**.
