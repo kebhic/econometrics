@@ -1,15 +1,15 @@
 <!-- titre : Examiner votre panel -->
-<p>Collez un tableau : une ligne par individu et par date. L'examen refait les calculs des chapitres 1 à 4, puis vous dit quoi lire. Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<p>Collez un tableau : une ligne par individu et par date. L'examen refait les calculs des chapitres 1 à 5, puis vous dit quoi lire. Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
 <form class="examen" data-panel-examen>
 <label for="ex-panel">Votre tableau, quatre colonnes : individu, date, y, x</label>
 <textarea id="ex-panel" rows="7" spellcheck="false" autocomplete="off" aria-describedby="ex-panel-aide"></textarea>
 <p class="note" id="ex-panel-aide">Copiez les colonnes d'un tableur, ou séparez-les par des points-virgules. Virgule ou point pour les décimales. La première ligne peut porter les noms. Au moins 5 individus et 2 dates.</p>
 <div class="reglages"><label for="ex-panel-log"><input type="checkbox" id="ex-panel-log"> Prendre le logarithme de y et de x</label></div>
-<div class="actions"><button type="submit" class="bouton">Examiner</button><button type="button" class="bouton second" data-exemple="travail,capital">Exemple : production et capital</button><button type="button" class="bouton second" data-exemple="revenu,population">Exemple : revenu et population</button></div>
+<div class="actions"><button type="submit" class="bouton">Examiner</button><button type="button" class="bouton second" data-exemple="travail,capital">Exemple : production et capital</button><button type="button" class="bouton second" data-exemple="revenu,population">Exemple : revenu et population</button><button type="button" class="bouton second" data-exemple="prix,revenu">Exemple : prix et revenu</button></div>
 <div class="resultat" role="status" aria-live="polite"></div>
 <div class="actions apres" hidden><button type="button" class="bouton second" data-copier>Copier ces résultats</button><span class="note-copie" role="status"></span></div>
 </form>
-<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 à 4.</p></noscript>
+<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 à 5.</p></noscript>
 <details class="code-r"><summary>Refaire ce calcul en R</summary>
 <p>Avec R de base, sans autre package. Le fichier a quatre colonnes, séparées par des points-virgules, avec une première ligne pour les noms et la virgule pour les décimales.</p>
 <pre tabindex="0" aria-label="Programme R"><code>d &lt;- read.csv2("panel.csv")
@@ -26,6 +26,19 @@ N &lt;- length(unique(d$individu))
 ecart_type &lt;- sqrt(N / (N - 1) * sum(tapply(x * e, d$individu, sum)^2)) / sum(x^2)
 round(c(pente = pente, ecart_type = ecart_type, t = pente / ecart_type), 4)</code></pre>
 <p>Pour les seuls effets d'individu, retirez <code>+ factor(date)</code> des deux lignes. Pour travailler en logarithme, ajoutez <code>d$y &lt;- log(d$y)</code> et <code>d$x &lt;- log(d$x)</code> après la deuxième ligne.</p>
+</details>
+<details class="code-r"><summary>Modèle de Mundlak en R</summary>
+<p>Une seule régression donne les deux comparaisons (chapitre 5). Ce programme vaut pour un panel équilibré. Il commence comme le précédent.</p>
+<pre tabindex="0" aria-label="Programme R du modèle de Mundlak"><code>d &lt;- read.csv2("panel.csv")
+names(d) &lt;- c("individu", "date", "y", "x")
+d$moyenne &lt;- ave(d$x, d$individu)      # moyenne de x pour chaque individu
+
+m &lt;- lm(y ~ x + moyenne, data = d)     # les deux comparaisons
+Z &lt;- model.matrix(m); A &lt;- solve(crossprod(Z)); S &lt;- rowsum(Z * resid(m), d$individu)
+N &lt;- nrow(S); n &lt;- nrow(Z); k &lt;- ncol(Z)
+V &lt;- N / (N - 1) * (n - 1) / (n - k) * A %*% crossprod(S) %*% A
+cbind(pente = coef(m), ecart_type = sqrt(diag(V)), t = coef(m) / sqrt(diag(V)))</code></pre>
+<p>Ligne <code>x</code> : la pente dans le temps. Ligne <code>moyenne</code> : l'écart entre la pente inter et la pente intra. Si son <code>t</code> est grand, l'effet individuel est lié à x.</p>
 </details>
 <p class="note">C'est un premier examen, avec une seule variable x. Aucune de ces pentes n'est un effet causal par elle-même.</p>
 <script src="../../commun/web/js/examen-panel.js"></script>

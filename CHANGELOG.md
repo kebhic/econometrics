@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.38.0, 25 décembre 2026
+
+- E-STA, chapitre 5, « Tests de spécification et approche de Mundlak » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Test de Hausman, modèle de Mundlak, version par grappes, écart visible et recette en deux étapes.
+- Figures interactives « Deux pentes dans un même graphique » et « Que pouvait voir le test ? ».
+- Site : « Examiner votre panel » ajoute le modèle de Mundlak et dit quel écart le test pouvait voir ; troisième exemple, prix et revenu ; second programme R à recopier.
+- Correction : dans les Beamer sombres, les textes des figures étaient presque invisibles. Chaque image a maintenant un fond blanc (E-STA, chapitres 1 à 4, et F-UNI, chapitres 6 à 8, sont recompilés).
+
 ## 0.37.0, 25 décembre 2026
 
 - E-STA, chapitre 4, « Effets aléatoires » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Moyenne pondérée des deux comparaisons, durée du panel, variable fixe et prédiction des effets.

@@ -1,0 +1,344 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- tester l'hypothèse des effets aléatoires ;
+- dire pourquoi un test qui ne rejette pas n'est pas une preuve ;
+- écrire le modèle de Mundlak, qui donne les deux comparaisons à la fois ;
+- étudier une variable fixe sans abîmer la pente des autres ;
+- faire un test qui résiste aux erreurs liées dans le temps.
+:::
+
+## Le problème économique {#sec-05-probleme}
+
+Les chapitres 3 et 4 laissent un choix difficile. Les effets fixes sont prudents, mais imprécis. Les effets aléatoires sont précis, mais faux si l'effet de chaque pays est lié à son capital. **Laquelle des deux méthodes faut-il croire ?**
+
+Dans beaucoup d'articles, la réponse tient en une ligne : « le test de Hausman rejette, donc nous utilisons les effets fixes ». Ce chapitre explique ce test, puis montre ses limites. Il présente ensuite une idée plus simple et plus utile : **ne pas choisir**, et mettre les deux comparaisons dans la même régression.
+
+## Le modèle {#sec-05-modele}
+
+On garde $y_{it} = \mu + x_{it}'\beta + \alpha_i + u_{it}$. La pente intra $\hat\beta_w$ n'utilise pas $\alpha_i$. La pente inter $\hat\beta_b$ en dépend. Quand $N$ augmente, avec une seule variable,
+
+$$
+\hat\beta_b - \hat\beta_w \ \longrightarrow\ \pi = \frac{\operatorname{Cov}(\bar x_{i\cdot}, \alpha_i)}{\operatorname{Var}(\bar x_{i\cdot})} .
+\tag{5.1}
+$$
+
+**On ne voit pas $\alpha_i$, mais on voit sa trace** : si $\alpha_i$ est lié à $x$, les deux pentes sont différentes. Tester l'hypothèse des effets aléatoires, c'est tester $\pi = 0$.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $\hat\beta_w,\ \hat\beta_b,\ \hat\beta_{EA}$ | pentes intra, inter, et des effets aléatoires |
+| $V_w,\ V_b,\ V_{EA}$ | leurs variances |
+| $\pi$ | écart entre la pente inter et la pente intra |
+| $a_i$ | partie de $\alpha_i$ qui n'est pas liée à $\bar x_{i\cdot}$ |
+| $H$ | statistique de Hausman |
+| $W$ | la même idée, avec des grappes |
+
+: Symboles du chapitre {tbl-colwidths="[28,72]"}
+
+## Les hypothèses {#sec-05-hypotheses}
+
+| Méthode | Ce qu'elle suppose |
+|:-----|:------|
+| test de Hausman classique | $u_{it}$ de même variance et sans lien d'une date à l'autre |
+| test par grappes | individus indépendants, et assez nombreux |
+| les deux tests | $x$ strictement exogène (chapitre 3) : la pente **intra** est juste |
+| modèle de Mundlak | le lien entre $\alpha_i$ et $x$ passe par la moyenne $\bar x_{i\cdot}$ |
+
+: Ce que supposent les méthodes de ce chapitre {tbl-colwidths="[34,66]"}
+
+La troisième ligne est souvent oubliée. Le test compare les effets aléatoires à la pente intra. **Si la pente intra est elle-même fausse, le test n'a plus de sens.**
+
+## La méthode {#sec-05-methode}
+
+### Le test de Hausman
+
+L'idée de @hausman1978 est générale (D-END, chapitre 5). On compare deux estimateurs : l'un reste juste dans tous les cas, l'autre est plus précis, mais seulement si l'hypothèse est vraie. S'ils sont trop différents, l'hypothèse est douteuse :
+
+$$
+H = (\hat\beta_w - \hat\beta_{EA})'\,(V_w - V_{EA})^{-1}\,(\hat\beta_w - \hat\beta_{EA}) , \quad \text{comparé à une loi du } \chi^2(k) .
+\tag{5.2}
+$$
+
+::: {#prp-hausman}
+## La variance de l'écart
+
+Si l'hypothèse des effets aléatoires est vraie, et si $\hat\beta_{EA}$ est le plus précis, alors
+
+$$
+\operatorname{Var}(\hat\beta_w - \hat\beta_{EA}) = V_w - V_{EA} .
+\tag{5.3}
+$$
+
+Avec une seule variable, on obtient
+
+$$
+H = \frac{(\hat\beta_w - \hat\beta_b)^2}{V_w + V_b} .
+\tag{5.4}
+$$
+:::
+
+::: {.proof}
+Soit $\hat q = \hat\beta_w - \hat\beta_{EA}$. Si $\hat\beta_{EA}$ était lié à $\hat q$, on pourrait ajouter à $\hat\beta_{EA}$ un multiple de $\hat q$, de moyenne nulle, et faire baisser sa variance. C'est impossible, car il est déjà le plus précis. Donc $\operatorname{Cov}(\hat\beta_{EA}, \hat q) = 0$, et $V_w = \operatorname{Var}(\hat\beta_{EA} + \hat q) = V_{EA} + \operatorname{Var}(\hat q)$.
+
+Pour (5.4), on utilise (4.7) : $\hat\beta_w - \hat\beta_{EA} = w(\hat\beta_w - \hat\beta_b)$. Le poids s'écrit aussi $w = V_w/(V_w + V_b)$, et $V_{EA} = V_wV_b/(V_w + V_b)$. Donc $V_w - V_{EA} = V_w^2/(V_w + V_b) = w^2(V_w + V_b)$. Le terme $w^2$ se simplifie.
+:::
+
+La formule (5.4) dit tout : **le test de Hausman compare la pente intra et la pente inter.** Les effets aléatoires n'y jouent aucun rôle propre.
+
+### L'idée de Mundlak
+
+@mundlak1978 part d'une remarque. Si $\alpha_i$ est lié à $x$, écrivons ce lien :
+
+$$
+\alpha_i = \bar x_{i\cdot}'\pi + a_i , \qquad a_i \text{ sans lien avec } x .
+\tag{5.5}
+$$
+
+On remplace dans le modèle. Il suffit donc d'**ajouter la moyenne de chaque individu** comme variable :
+
+$$
+y_{it} = \mu + x_{it}'\beta + \bar x_{i\cdot}'\pi + z_i'\gamma + a_i + u_{it} .
+\tag{5.6}
+$$
+
+On estime (5.6) par les effets aléatoires. L'hypothèse porte maintenant sur $a_i$, et non sur $\alpha_i$ : elle est bien plus faible. On peut aussi garder des variables fixes $z_i$.
+
+::: {#prp-mundlak}
+## Les deux pentes dans une seule régression
+
+Dans un panel équilibré, et sans variable $z_i$, l'estimation de (5.6) donne
+
+$$
+\hat\beta = \hat\beta_w , \qquad \hat\pi = \hat\beta_b - \hat\beta_w .
+\tag{5.7}
+$$
+:::
+
+::: {.proof}
+Après la transformation (4.4), les variables sont $x_{it} - \lambda\bar x_{i\cdot} = (x_{it} - \bar x_{i\cdot}) + (1 - \lambda)\bar x_{i\cdot}$ et $(1 - \lambda)\bar x_{i\cdot}$. On peut donc réécrire la partie expliquée :
+
+$$
+(x_{it} - \bar x_{i\cdot})'\beta + (1 - \lambda)\,\bar x_{i\cdot}'(\beta + \pi) .
+\tag{5.8}
+$$
+
+Le premier morceau a une moyenne nulle dans chaque individu ; le second est constant dans chaque individu. Ils sont orthogonaux. Chacun s'estime donc seul : le premier donne $\hat\beta = \hat\beta_w$, le second donne $\hat\beta + \hat\pi = \hat\beta_b$.
+:::
+
+**On obtient la pente des effets fixes sans effets fixes**, quel que soit $\lambda$. Et l'on garde la possibilité d'étudier les variables fixes. L'écriture (5.8), avec $x_{it} - \bar x_{i\cdot}$ et $\bar x_{i\cdot}$ comme variables, est souvent plus facile à lire [@belljones2015]. Pour un panel non équilibré, l'idée reste valable avec quelques précautions [@wooldridge2019].
+
+### Un test qui résiste
+
+Tester $\pi = 0$ dans (5.6) revient au test de Hausman. Mais ici, on peut utiliser des écarts-types par grappes. Soit $\hat G_\pi$ la matrice de variance par grappes de $\hat\pi$ :
+
+$$
+W = \hat\pi'\,\hat G_\pi^{-1}\,\hat\pi .
+\tag{5.9}
+$$
+
+Avec une seule variable, $W$ est le carré du rapport $t$ de $\hat\pi$. On compare ce $t$ à une loi de Student à $N - 1$ degrés de liberté.
+
+### Ce que le test ne peut pas voir
+
+Un test qui ne rejette pas n'est pas une preuve. Il faut demander : **quel écart aurait-il pu voir ?** Pour avoir 80 % de chances de rejeter, l'écart réel doit dépasser environ
+
+$$
+2{,}8 \times \text{écart-type de } \hat\pi .
+\tag{5.10}
+$$
+
+Le nombre 2,8 est la somme de 1,96 (le seuil à 5 %) et de 0,84 (le quantile à 80 % de la loi normale). Si cet écart est plus grand que ce qui compte pour l'économie, le test ne sert à rien.
+
+## Le calcul à la main {#sec-05-main}
+
+On reprend les trois individus du chapitre 4. On avait $\hat\beta_w = 1$, $\hat\beta_b = 0{,}75$, $\hat\beta_{EA} = 0{,}84$, $\hat\sigma_u^2 = 2$, $\hat\sigma_1^2 = 3$, $S_w = 6$ et $S_b = 16$.
+
+**Étape 1. Les variances.** $V_w = 2/6 = 0{,}333$. $V_b = 3/16 = 0{,}1875$. $V_{EA} = 2/16{,}67 = 0{,}12$.
+
+**Étape 2. La formule générale (5.2).**
+
+$$
+H = \frac{(1 - 0{,}84)^2}{0{,}333 - 0{,}12} = \frac{0{,}0256}{0{,}2133} = 0{,}12 .
+$$
+
+**Étape 3. La formule directe (5.4).**
+
+$$
+H = \frac{(1 - 0{,}75)^2}{0{,}333 + 0{,}1875} = \frac{0{,}0625}{0{,}5208} = 0{,}12 .
+$$
+
+C'est le même nombre. Il est très loin de 3,84 : on ne rejette pas.
+
+**Étape 4. Le modèle de Mundlak.** $\hat\beta = 1$ et $\hat\pi = 0{,}75 - 1 = -0{,}25$.
+
+**Étape 5. L'écart visible.** L'écart-type de $\hat\pi$ est $\sqrt{0{,}5208} = 0{,}72$. D'après (5.10), le test ne voit bien que des écarts plus grands que $2{,}8 \times 0{,}72 = 2{,}0$, soit **deux fois la pente elle-même**. Ne pas rejeter ne nous a rien appris.
+
+## La vérification dans trois langages {#sec-05-codes}
+
+Le programme refait ce calcul de trois façons. Il applique ensuite les deux tests à neuf régressions, puis simule quatre situations.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="mundlak.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="mundlak.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="mundlak.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-05-interpretation}
+
+### Le capital : l'hypothèse est rejetée
+
+Le seuil est 3,84 pour $H$ et 3,91 pour $W$.
+
+| Régression | Pente intra | Écart $\hat\pi$ | Hausman $H$ | Grappes $W$ |
+|:------|--:|--:|--:|--:|
+| production et capital | 0,67 | 0,10 | 16,4 | **5,4** |
+| la même, sans les années | 0,51 | 0,26 | 112 | **27,0** |
+| revenu et population | 1,07 | $-1{,}23$ | 332 | **69,0** |
+| prix et revenu | 0,21 | 0,04 | 2,7 | 0,2 |
+
+: Les deux tests sur quatre régressions, 1990 à 2019 {tbl-colwidths="[34,16,16,17,17]"}
+
+Pour le capital, les deux tests rejettent. Les pays qui ont beaucoup de capital produisent aussi plus pour d'autres raisons. L'écart $\hat\pi$ mesure cette différence : elle est nette, surtout quand on retire les années.
+
+Le test classique donne des valeurs trois à cinq fois plus grandes. Il croit avoir 4 290 observations indépendantes.
+
+**La dernière ligne demande de la prudence.** Pour les prix, aucun test ne rejette. Mais le chapitre 1 a montré que la pente intra devient **négative** ($-0{,}34$) quand on retire les années. Le test juge seulement le modèle qu'on lui donne. Ici, c'est le modèle qui est incomplet.
+
+### Ne pas rejeter n'est pas une preuve
+
+Refaisons le test du capital avec moins d'années.
+
+| Données utilisées | Écart $\hat\pi$ | Écart-type | Test $W$ | Écart visible |
+|:------|--:|--:|--:|--:|
+| 2 ans | 0,27 | 0,30 | 0,8 | 0,85 |
+| 5 ans, sans les années communes | 0,02 | 0,14 | 0,01 | 0,39 |
+| 30 ans, sans les années communes | 0,26 | 0,05 | **27,0** | 0,14 |
+
+: Le même problème, vu avec plus ou moins de données {tbl-colwidths="[38,15,16,14,17]"}
+
+Avec 2 ans, l'écart estimé est aussi grand qu'avec 30 ans, mais le test ne rejette pas. Avec 5 ans, il est presque nul. Un chercheur qui aurait eu ces données aurait écrit : « le test de Hausman valide les effets aléatoires ». **C'était faux.** Le test ne pouvait voir que des écarts très grands.
+
+![À gauche : l'écart $\hat\pi$ et son intervalle à 95 %. À droite : mille panels simulés de 50 individus et 3 dates ; ce que voit le test, et les fausses découvertes de chaque méthode.](../../commun/figures/mundlak){#fig-mundlak fig-alt="À gauche, cinq intervalles. Pour le capital sur trente ans, avec ou sans les années, l'intervalle est au-dessus de zéro. Pour deux ans, cinq ans, et pour les prix, il contient zéro ; celui de deux ans est très long. À droite, deux groupes de barres. Lien faible : le test voit le problème dans 10 pour cent des cas ; fausses découvertes 16 pour cent pour les effets aléatoires, 17 pour cent en deux étapes, 5 pour cent pour les effets fixes. Lien fort : 47, 74, 43 et 7 pour cent." width=100%}
+
+### Tester d'abord, choisir ensuite : une mauvaise recette
+
+La pratique courante a deux étapes. On fait le test. S'il rejette, on prend les effets fixes ; sinon, les effets aléatoires. Simulons cette recette sur des panels courts, quand la vraie pente est nulle. Un bon test se tromperait 5 fois sur 100.
+
+| Lien entre $\alpha_i$ et $x$ | Le test voit le lien | Effets aléatoires | Recette en deux étapes | Effets fixes |
+|:-----|--:|--:|--:|--:|
+| faible (0,2) | 10 % | 16 % | **17 %** | 5 % |
+| fort (0,5) | 47 % | 74 % | **43 %** | 7 % |
+
+: Part des panels où l'on annonce un effet qui n'existe pas {tbl-colwidths="[24,20,19,21,16]"}
+
+**La recette ne protège pas.** Avec un lien faible, le test ne voit rien neuf fois sur dix, et l'on garde une pente fausse. Avec un lien fort, il se tait encore une fois sur deux. @guggenberger2010panel a étudié ce problème en détail : après un premier test, le second n'a plus son vrai niveau.
+
+### Des erreurs qui durent
+
+Dernière simulation : l'hypothèse des effets aléatoires est **vraie**, mais $x$ et les erreurs changent lentement d'une année à l'autre. Le test classique rejette alors dans 9,7 % des cas, au lieu de 5 %. Le test par grappes reste à 6,3 %.
+
+### L'écart de l'Afrique, enfin stable
+
+Au chapitre 4, l'indicatrice « Afrique » donnait trois réponses. Ajoutons la moyenne du capital, comme le propose Mundlak.
+
+| Coefficient de l'indicatrice | Avec les années | Sans les années |
+|:------|--:|--:|
+| effets aléatoires (chapitre 4) | $-0{,}26$ | $-0{,}54$ |
+| modèle de Mundlak | **$-0{,}14$** | **$-0{,}14$** |
+
+: Production par travailleur en Afrique, à capital égal {tbl-colwidths="[46,27,27]"}
+
+**Le chiffre ne bouge plus.** Avant, on imposait la même pente du capital entre pays et dans le temps. Comme cette pente était trop petite pour comparer les pays, l'indicatrice prenait une partie de l'effet du capital. Mundlak laisse deux pentes : le problème disparaît.
+
+L'écart est de 13 % en moins, avec $t = -1{,}7$ : il ne se distingue pas clairement de zéro. Et il reste une simple comparaison entre pays. Il peut toujours venir de ce que l'on n'a pas mesuré.
+
+### Que faire en pratique ?
+
+1. **Estimer le modèle de Mundlak**, avec des grappes, et donner $\hat\beta$ **et** $\hat\pi$.
+2. **Lire deux réponses** : $\hat\beta$ pour un changement dans le temps, $\hat\beta + \hat\pi$ pour une différence entre individus.
+3. **Dire quel écart le test pouvait voir** (5.10).
+4. **Ne pas choisir la méthode avec un test.** Choisir avec la question posée.
+5. **Pour un effet causal**, garder la pente intra, avec les limites du chapitre 3.
+
+## Les limites {#sec-05-limites}
+
+1. **$\hat\pi$ n'explique rien.** Il dit que les pays riches en capital sont différents. Il ne dit pas pourquoi.
+2. **La pente inter reste une comparaison entre pays différents.** Mundlak ne la rend pas causale.
+3. **Si la pente intra est fausse** (erreur de mesure, effet retour), un écart $\hat\pi$ apparaît, même quand $\alpha_i$ n'est pas lié à $x$. Au chapitre 3, une erreur de mesure abaissait beaucoup la pente intra.
+4. **Le lien (5.5) est simple.** Il passe par la moyenne. Dans un modèle linéaire, cela suffit pour $\hat\beta$ ; dans un modèle non linéaire (volume G-LIM), il faut plus de soin.
+
+## Exercices {#sec-05-exercices}
+
+::: {#exr-hausman-main}
+## Application : lire un tableau
+
+Un article donne une pente de 0,40 (écart-type 0,10) avec des effets fixes, et de 0,55 (écart-type 0,06) avec des effets aléatoires. Calculer $H$. Que conclut l'auteur ? A-t-il raison ?
+:::
+
+::: {#exr-deux-reponses}
+## Application : salaire et formation
+
+On suit 400 personnes pendant 6 ans. On explique le logarithme du salaire par les heures de formation (en centaines). Le modèle de Mundlak donne $\hat\beta = 0{,}03$ et $\hat\pi = 0{,}09$, les deux nets. Donner les deux pentes et les expliquer en une phrase chacune.
+:::
+
+::: {#exr-ecart-visible}
+## Application : le test pouvait-il voir ?
+
+$\hat\pi = 0{,}20$ avec un écart-type par grappes de 0,15. Le test rejette-t-il ? Quel écart pouvait-il voir ? La pente intra est 0,30. Que peut-on dire ?
+:::
+
+::: {#exr-hausman-negatif}
+## Avancé : un $H$ négatif
+
+Un logiciel affiche $H = -4{,}2$. Comment est-ce possible, alors que $H$ est écrit comme un carré ? Montrer qu'avec (5.4) cela ne peut pas arriver. Que faire ?
+:::
+
+::: {#exr-lambda-libre}
+## Avancé : n'importe quel $\lambda$
+
+Avec la preuve de (5.7), montrer que la régression **empilée** de $y_{it}$ sur $x_{it}$ et $\bar x_{i\cdot}$ donne aussi la pente des effets fixes. Le vérifier sur les trois individus du calcul à la main.
+:::
+
+## Corrigés {#sec-05-corriges}
+
+**@Exr-hausman-main.** $H = (0{,}40 - 0{,}55)^2/(0{,}10^2 - 0{,}06^2) = 0{,}0225/0{,}0064 = 3{,}5$. C'est moins que 3,84 : l'auteur garde les effets aléatoires. C'est imprudent. Les deux pentes diffèrent de plus d'un tiers, et le test est tout près du seuil. Il devrait donner les deux comparaisons, avec des grappes.
+
+**@Exr-deux-reponses.** Pente intra : 0,03. Quand **une personne** suit 100 heures de plus, son salaire monte d'environ 3 %. Pente inter : $0{,}03 + 0{,}09 = 0{,}12$. **Entre deux personnes** dont la formation diffère de 100 heures, le salaire diffère d'environ 12 %. Une grande partie de cet écart vient donc d'autre chose : les personnes qui se forment beaucoup gagnent déjà plus.
+
+**@Exr-ecart-visible.** $t = 0{,}20/0{,}15 = 1{,}33$ : le test ne rejette pas. Il ne pouvait bien voir que des écarts de $2{,}8 \times 0{,}15 = 0{,}42$, plus que la pente elle-même. On ne peut pas conclure. En particulier, on ne peut pas dire que les effets aléatoires sont justes.
+
+**@Exr-hausman-negatif.** L'égalité (5.3) suppose que les deux variances utilisent le même $\hat\sigma_u^2$ et que le modèle est exact. Si le logiciel estime $\hat\sigma_u^2$ deux fois, ou utilise des variances par grappes, $V_w - V_{EA}$ peut être négatif. Dans (5.4), on divise par $V_w + V_b$, une somme de deux nombres positifs : $H$ est toujours positif. La bonne solution est le modèle de Mundlak avec des grappes.
+
+**@Exr-lambda-libre.** La régression empilée est le cas $\lambda = 0$. L'écriture (5.8) reste vraie, et les deux morceaux restent orthogonaux : $\hat\beta = \hat\beta_w$. Vérification : les écarts de $x$ sont $\mp1$ et ceux de $y$ sont $\mp2$, 0, $\mp1$. Comme les moyennes sont dans la régression, seul l'écart compte pour $\hat\beta$ : $6/6 = 1$.
+
+## Synthèse {#sec-05-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Ce que l'on teste | $\pi = \beta_b - \beta_w = 0$ | intra contre inter |
+| Hausman | $H = (\hat\beta_w - \hat\beta_b)^2/(V_w + V_b)$ | suppose des erreurs sans lien |
+| Mundlak | on ajoute $\bar x_{i\cdot}$ | donne $\hat\beta_w$ et $\hat\pi$ |
+| Version sûre | $W$, par grappes | à préférer |
+| Écart visible | $2{,}8 \times$ écart-type | ne pas rejeter n'est pas prouver |
+| Deux étapes | tester, puis choisir | jusqu'à 43 % d'erreurs |
+
+: Ce qu'il faut retenir {tbl-colwidths="[22,42,36]"}
+
+Tout au long de ces chapitres, les écarts-types ont changé les conclusions. Nous avons utilisé des grappes par pays, sans regarder plus loin. Suffisent-elles quand une crise touche tous les pays la même année ? Et quand il y a peu d'individus ? C'est le sujet du chapitre 6, **« Inférence en panel »**.
