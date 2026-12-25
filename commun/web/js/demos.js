@@ -629,6 +629,28 @@
       trace();
     },
 
+    /* grilles : paires de lignes acceptées comme liées (6.1), quatre pays et quatre années */
+    grilles(fig) {
+      const W = 560, H = 350, svg = cadre(fig, W, H, "Paires de lignes que la méthode accepte comme liées"), c = 17, x0 = 150, y0 = 46, G = el("g", {}, svg), pays = ["Algérie", "Maroc", "Tunisie", "Égypte"]; txt(svg, 14, 24, "chaque case : une paire de lignes"); pays.forEach((p, i) => { txt(svg, x0 - 10, y0 + (4 * i + 2) * c + 5, p, { "text-anchor": "end" }); for (const [a, b, d, e] of [[x0, x0 + 16 * c, y0 + 4 * i * c, y0 + 4 * i * c], [x0 + 4 * i * c, x0 + 4 * i * c, y0, y0 + 16 * c]]) el("line", { x1: a, x2: b, y1: d, y2: e, class: "axe" }, svg); }); el("rect", { x: x0, y: y0, width: 16 * c, height: 16 * c, fill: "none", class: "axe" }, svg); txt(svg, x0 + 16 * c, H - 8, "quatre années dans chaque pays", { "text-anchor": "end" });
+      const d = commandes(fig); let m = "pays"; const M = { classique: ["Aucun lien", "Chaque ligne est seule. C'est la formule classique."], pays: ["Par pays", "On accepte tout ce qui dure dans un pays. On oublie les années communes."], annee: ["Par année", "On accepte les chocs d'une même année. On oublie tout ce qui dure."], deux: ["Deux dimensions", "On accepte les deux. Il reste des cases vides : l'Algérie une année, la Tunisie une autre année."], dk: ["Driscoll et Kraay", "On accepte aussi les pays différents à deux années proches, avec un poids qui baisse."] }, B = Object.keys(M).map(k => [k, bouton(d, M[k][0], () => { m = k; trace(); })]), o = sortie(d);
+      const poids = (i, a, j, b) => { const l = i === j && a === b; return m === "classique" ? +l : m === "pays" ? +(i === j) : m === "annee" ? +(a === b) : m === "deux" ? +(i === j || a === b) : Math.max(0, 1 - Math.abs(a - b) / 3); };
+      function trace() { B.forEach(([k, n]) => n.setAttribute("aria-pressed", k === m)); G.replaceChildren(); let n = 0; for (let p = 0; p < 16; p++) for (let q = 0; q < 16; q++) { const w = poids(p >> 2, p % 4, q >> 2, q % 4); if (!w) continue; n++; el("rect", { x: x0 + q * c + 1, y: y0 + p * c + 1, width: c - 2, height: c - 2, class: p === q ? "aire-diagonale" : "aire-forte", "fill-opacity": w }, G); } o.textContent = `${n} paires sur 256 peuvent être liées. ${M[m][1]}`; }
+      trace();
+    },
+
+    /* hasard : placebo en direct (6.8), croissance de la production par travailleur, 143 pays, 1991 à 2019 */
+    hasard(fig) {
+      const W = 560, H = 280, g = 34, svg = cadre(fig, W, H, "Croissance moyenne des pays et variable tirée au hasard, 1991 à 2019"), px = t => g + t / 28 * (W - g - 14), py = v => 138 - v * 36, A = el("path", { class: "courbe" }, svg), Z = el("path", { class: "trajet" }, svg); el("line", { x1: g, x2: W - 14, y1: 138, y2: 138, class: "axe" }, svg); txt(svg, g, 25, "deux courbes, à la même échelle"); for (const [t, l, a] of [[0, "1991", "start"], [9, "2000", "middle"], [19, "2010", "middle"], [28, "2019", "end"]]) txt(svg, px(t), 268, l, { "text-anchor": a });
+      const d = commandes(fig); let Y = null, N = 0, my, n = 0, cp = 0, ca = 0, lente = false; bouton(d, "Tirer une variable", () => tirer(1)); bouton(d, "En tirer 200", () => tirer(200)); const L = bouton(d, "Variable lente", () => { lente = !lente; L.setAttribute("aria-pressed", lente); n = cp = ca = 0; tirer(1); }), o = sortie(d); L.setAttribute("aria-pressed", false);
+      const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()), std = v => { const m = v.reduce((a, b) => a + b, 0) / v.length, s = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length); return v.map(a => (a - m) / s); };
+      function prepare() { const i = PANEL.codes.indexOf("VEN"); Y = PANEL.travail.filter((_, k) => k !== i).map(v => { const w = v.slice(1).map((a, t) => Math.log(a / v[t])), m = w.reduce((a, b) => a + b, 0) / 29; return w.map(a => a - m); }); N = Y.length; my = Array.from({ length: 29 }, (_, t) => Y.reduce((s, l) => s + l[t], 0) / N); A.setAttribute("d", chemin(std(my).map((v, t) => [px(t), py(v)]))); }
+      function tirer(k) {
+        if (!window.PANEL) return; if (!Y) prepare(); let x, b, tp, ta; for (let r = 0; r < k; r++) { const f = lente ? 0.8 : 0; x = [gauss()]; for (let t = 1; t < 29; t++) x.push(f * x[t - 1] + Math.sqrt(1 - f * f) * gauss()); x = std(x); b = x.reduce((s, v, t) => s + v * my[t], 0) / 29; let VI = 0; const q = new Array(29).fill(0); for (const l of Y) { let s = 0; for (let t = 0; t < 29; t++) { const z = x[t] * (l[t] - b * x[t]); s += z; q[t] += z; } VI += s * s; } const S = 29 * N; tp = b * S / Math.sqrt(N / (N - 1) * VI); ta = b * S / Math.sqrt(29 / 28 * q.reduce((s, v) => s + v * v, 0)); n++; cp += Math.abs(tp) > 1.977; ca += Math.abs(ta) > 2.048; }
+        Z.setAttribute("d", chemin(x.map((v, t) => [px(t), py(v)]))); o.textContent = `Dernière variable : t = ${fr(tp, 1)} par pays, ${fr(ta, 1)} par année. Sur ${fr(n, 0)} variable${n > 1 ? "s" : ""} sans aucun effet, «\u00a0significatives\u00a0»\u00a0: ${fr(100 * cp / n, 0)}\u00a0% par pays, ${fr(100 * ca / n, 0)}\u00a0% par année.`;
+      }
+      panel(() => tirer(1));
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

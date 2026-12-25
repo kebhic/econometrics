@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Une variable tirée au hasard peut-elle paraître importante presque à coup sûr ?">
+
+<title>Inférence en panel – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../lecture/index.html"> 
+<span class="menu-text">Lire</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../methodes.html">
+ <span class="dropdown-text">Trouver une méthode</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../exercices.html">
+ <span class="dropdown-text">Exercices</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../donnees.html">
+ <span class="dropdown-text">Données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../algerie.html">
+ <span class="dropdown-text">L’Algérie en données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../comparer.html">
+ <span class="dropdown-text">Comparer des pays</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-06-probleme" id="toc-sec-06-probleme" class="nav-link active" data-scroll-target="#sec-06-probleme">Le problème économique</a></li>
+  <li><a href="#sec-06-modele" id="toc-sec-06-modele" class="nav-link" data-scroll-target="#sec-06-modele">Le modèle</a></li>
+  <li><a href="#sec-06-hypotheses" id="toc-sec-06-hypotheses" class="nav-link" data-scroll-target="#sec-06-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-06-methode" id="toc-sec-06-methode" class="nav-link" data-scroll-target="#sec-06-methode">La méthode</a>
+  <ul class="collapse">
+  <li><a href="#grappes-dans-une-dimension" id="toc-grappes-dans-une-dimension" class="nav-link" data-scroll-target="#grappes-dans-une-dimension">Grappes dans une dimension</a></li>
+  <li><a href="#grappes-à-deux-dimensions" id="toc-grappes-à-deux-dimensions" class="nav-link" data-scroll-target="#grappes-à-deux-dimensions">Grappes à deux dimensions</a></li>
+  <li><a href="#driscoll-et-kraay" id="toc-driscoll-et-kraay" class="nav-link" data-scroll-target="#driscoll-et-kraay">Driscoll et Kraay</a></li>
+  <li><a href="#y-a-t-il-un-choc-commun" id="toc-y-a-t-il-un-choc-commun" class="nav-link" data-scroll-target="#y-a-t-il-un-choc-commun">Y a-t-il un choc commun ?</a></li>
+  <li><a href="#une-variable-commune-à-tous" id="toc-une-variable-commune-à-tous" class="nav-link" data-scroll-target="#une-variable-commune-à-tous">Une variable commune à tous</a></li>
+  <li><a href="#une-seule-année-touchée" id="toc-une-seule-année-touchée" class="nav-link" data-scroll-target="#une-seule-année-touchée">Une seule année touchée</a></li>
+  </ul></li>
+  <li><a href="#sec-06-main" id="toc-sec-06-main" class="nav-link" data-scroll-target="#sec-06-main">Le calcul à la main</a></li>
+  <li><a href="#sec-06-codes" id="toc-sec-06-codes" class="nav-link" data-scroll-target="#sec-06-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-06-interpretation" id="toc-sec-06-interpretation" class="nav-link" data-scroll-target="#sec-06-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#la-production-et-le-capital-les-grappes-par-pays-suffisaient" id="toc-la-production-et-le-capital-les-grappes-par-pays-suffisaient" class="nav-link" data-scroll-target="#la-production-et-le-capital-les-grappes-par-pays-suffisaient">La production et le capital&nbsp;: les grappes par pays suffisaient</a></li>
+  <li><a href="#une-variable-tirée-au-hasard" id="toc-une-variable-tirée-au-hasard" class="nav-link" data-scroll-target="#une-variable-tirée-au-hasard">Une variable tirée au hasard</a></li>
+  <li><a href="#la-crise-de-2009" id="toc-la-crise-de-2009" class="nav-link" data-scroll-target="#la-crise-de-2009">La crise de 2009</a></li>
+  <li><a href="#quelle-méthode-résiste" id="toc-quelle-méthode-résiste" class="nav-link" data-scroll-target="#quelle-méthode-résiste">Quelle méthode résiste ?</a></li>
+  <li><a href="#que-faire-en-pratique" id="toc-que-faire-en-pratique" class="nav-link" data-scroll-target="#que-faire-en-pratique">Que faire en pratique ?</a></li>
+  </ul></li>
+  <li><a href="#sec-06-limites" id="toc-sec-06-limites" class="nav-link" data-scroll-target="#sec-06-limites">Les limites</a></li>
+  <li><a href="#sec-06-exercices" id="toc-sec-06-exercices" class="nav-link" data-scroll-target="#sec-06-exercices">Exercices</a></li>
+  <li><a href="#sec-06-corriges" id="toc-sec-06-corriges" class="nav-link" data-scroll-target="#sec-06-corriges">Corrigés</a></li>
+  <li><a href="#sec-06-synthese" id="toc-sec-06-synthese" class="nav-link" data-scroll-target="#sec-06-synthese">Synthèse</a></li>
+  <li><a href="#sec-06-quiz" id="toc-sec-06-quiz" class="nav-link" data-scroll-target="#sec-06-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-06-figure" id="toc-sec-06-figure" class="nav-link" data-scroll-target="#sec-06-figure">À manipuler</a>
+  <ul class="collapse">
+  <li><a href="#quelles-lignes-se-ressemblent" id="toc-quelles-lignes-se-ressemblent" class="nav-link" data-scroll-target="#quelles-lignes-se-ressemblent">Quelles lignes se ressemblent ?</a></li>
+  <li><a href="#une-variable-tirée-au-hasard-1" id="toc-une-variable-tirée-au-hasard-1" class="nav-link" data-scroll-target="#une-variable-tirée-au-hasard-1">Une variable tirée au hasard</a></li>
+  </ul></li>
+  <li><a href="#citer-ce-chapitre" id="toc-citer-ce-chapitre" class="nav-link" data-scroll-target="#citer-ce-chapitre">Citer ce chapitre</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Inférence en panel</h1>
+<p class="subtitle lead"><a href="../../lecture/e-sta/index.html">Panels statiques</a>, chapitre 6 sur 7. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    Une variable tirée au hasard peut-elle paraître importante presque à coup sûr ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/E-STA-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/E-STA-BEA-06-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/E-STA-BEA-06-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/e-sta/carnets/06-inference-panel-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/e-sta/carnets/06-inference-panel-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/e-sta/carnets/06-inference-panel-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-06">fiche de révision</a></li></ul></div>
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../e-sta/03-effets-fixes.html">Effets fixes</a> <span>(E-STA, chapitre 3)</span></li><li><a href="../d-dia/05-inference-par-grappes.html">Inférence par grappes</a> <span>(D-DIA, chapitre 5)</span></li><li><a href="../d-dia/03-autocorrelation.html">Autocorrélation et variances HAC</a> <span>(D-DIA, chapitre 3)</span></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>reconnaître les deux ressemblances d’un panel&nbsp;: dans le temps, et entre individus ;</li>
+<li>calculer des écarts-types par grappes à deux dimensions ;</li>
+<li>traiter une variable qui est la même pour tous les individus ;</li>
+<li>vérifier un écart-type avec des variables tirées au hasard ;</li>
+<li>dire combien d’observations comptent vraiment.</li>
+</ul>
+</div>
+<section id="sec-06-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-probleme">Le problème économique</h2>
+<p>Prenons une variable <strong>tirée au hasard</strong>, une valeur par année, la même pour tous les pays. Elle n’a évidemment aucun effet sur la production. Expliquons quand même la production des 143 pays par cette variable, avec des effets fixes et des grappes par pays, comme nous l’avons appris. Recommençons mille fois.</p>
+<p><strong>Le résultat paraît «&nbsp;significatif&nbsp;» dans 94&nbsp;% des cas.</strong> Il ne devrait l’être que dans 5&nbsp;% des cas.</p>
+<p>Ce n’est pas un jeu. Beaucoup d’études expliquent ce qui se passe dans de nombreux pays ou wilayas par une variable commune&nbsp;: le prix du pétrole, un taux d’intérêt mondial, une crise, une loi nationale. Ce chapitre montre pourquoi l’erreur est si grande, et comment l’éviter.</p>
+</section>
+<section id="sec-06-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-modele">Le modèle</h2>
+<p>On note <span class="math inline">\(\tilde x_{it}\)</span> et <span class="math inline">\(\tilde y_{it}\)</span> les variables après transformation&nbsp;: on a retiré les effets de pays, et parfois ceux des années (chapitre 3). Avec une seule variable, <span class="insecable"><span class="math inline">\(\hat\beta = \sum\tilde x_{it}\tilde y_{it}/S\)</span>,</span> où <span class="insecable"><span class="math inline">\(S = \sum\tilde x_{it}^2\)</span>.</span> Soit <span class="insecable"><span class="math inline">\(s_{it} = \tilde x_{it}u_{it}\)</span>.</span> La vraie variance est</p>
+<p><span class="math display">\[
+\operatorname{Var}(\hat\beta) = \frac{1}{S^2}\sum_{i,t}\sum_{j,r}\operatorname{Cov}(s_{it}, s_{jr}) .
+\tag{6.1}
+\]</span></p>
+<p>Avec 143 pays et 30 ans, il y a plus de 18 millions de paires. On ne peut pas toutes les estimer. Il faut décider <strong>lesquelles sont nulles</strong>&nbsp;:</p>
+<div class="defile"><table class="caption-top table">
+<caption>Trois sortes de paires dans un panel</caption>
+<colgroup>
+<col style="width: 34%">
+<col style="width: 34%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Paire</th>
+<th style="text-align: left;">Exemple</th>
+<th style="text-align: left;">Pourquoi une ressemblance ?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">même pays, années différentes</td>
+<td style="text-align: left;">Algérie 2008 et Algérie 2009</td>
+<td style="text-align: left;">ce qui dure dans un pays</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">pays différents, même année</td>
+<td style="text-align: left;">Algérie 2009 et Tunisie 2009</td>
+<td style="text-align: left;">une crise mondiale</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">pays et années différents</td>
+<td style="text-align: left;">Algérie 2008 et Tunisie 2009</td>
+<td style="text-align: left;">une crise qui se propage</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les grappes par pays gardent seulement la première ligne.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Symboles du chapitre</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 80%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(s_{it}\)</span></td>
+<td style="text-align: left;">produit <span class="insecable"><span class="math inline">\(\tilde x_{it}\hat u_{it}\)</span> ;</span> <span class="math inline">\(S\)</span> est la somme des <span class="math inline">\(\tilde x_{it}^2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\hat V_I,\ \hat V_T\)</span></td>
+<td style="text-align: left;">variances avec des grappes par individu, par date</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\hat V_0\)</span></td>
+<td style="text-align: left;">variance sans aucun lien entre les lignes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\hat V_{IT}\)</span></td>
+<td style="text-align: left;">variance avec des grappes à deux dimensions</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\hat\rho_{ij}\)</span></td>
+<td style="text-align: left;">corrélation des résidus de deux individus</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-06-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-hypotheses">Les hypothèses</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Quatre façons de choisir les paires nulles</caption>
+<colgroup>
+<col style="width: 27%">
+<col style="width: 43%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Méthode</th>
+<th style="text-align: left;">Ce qu’elle suppose</th>
+<th style="text-align: left;">Ce qu’il lui faut</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">grappes par individu</td>
+<td style="text-align: left;">aucun choc commun à une année</td>
+<td style="text-align: left;">beaucoup d’individus</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">grappes par date</td>
+<td style="text-align: left;">rien ne dure d’une année à l’autre</td>
+<td style="text-align: left;">beaucoup de dates</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">grappes à deux dimensions</td>
+<td style="text-align: left;">aucun lien entre pays différents <strong>et</strong> années différentes</td>
+<td style="text-align: left;">beaucoup des deux</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Driscoll et Kraay</td>
+<td style="text-align: left;">des chocs communs qui s’effacent assez vite</td>
+<td style="text-align: left;">beaucoup de dates</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Aucune méthode ne crée de l’information.</strong> Un écart-type par grappes est fiable seulement si les grappes sont nombreuses.</p>
+</section>
+<section id="sec-06-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-methode">La méthode</h2>
+<section id="grappes-dans-une-dimension" class="level3">
+<h3 class="anchored" data-anchor-id="grappes-dans-une-dimension">Grappes dans une dimension</h3>
+<p>Par individu, comme aux chapitres 2 et 3, ou par date&nbsp;:</p>
+<p><span class="math display">\[
+\hat V_I = \frac{1}{S^2}\,\frac{N}{N - 1}\sum_i\Big(\sum_ts_{it}\Big)^2 ,
+\tag{6.2}
+\]</span></p>
+<p><span class="math display">\[
+\hat V_T = \frac{1}{S^2}\,\frac{T}{T - 1}\sum_t\Big(\sum_is_{it}\Big)^2 .
+\tag{6.3}
+\]</span></p>
+<p>La première additionne chaque <strong>ligne</strong> du tableau des <span class="insecable"><span class="math inline">\(s_{it}\)</span>,</span> la seconde chaque <strong>colonne</strong>.</p>
+</section>
+<section id="grappes-à-deux-dimensions" class="level3">
+<h3 class="anchored" data-anchor-id="grappes-à-deux-dimensions">Grappes à deux dimensions</h3>
+<div id="prp-deux-dimensions" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Additionner, puis retirer ce qui est compté deux fois)</strong></span> Si seules les paires du même individu ou de la même date sont liées, on estime la variance par</p>
+<p><span class="math display">\[
+\hat V_{IT} = \hat V_I + \hat V_T - \hat V_0 , \qquad \hat V_0 = \frac{1}{S^2}\sum_{i,t}s_{it}^2 .
+\tag{6.4}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>On oublie les corrections de petit échantillon. <span class="math inline">\(S^2\hat V_I\)</span> est la somme des <span class="math inline">\(s_{it}s_{jr}\)</span> sur les paires où <span class="insecable"><span class="math inline">\(i = j\)</span>.</span> <span class="math inline">\(S^2\hat V_T\)</span> est la même somme sur les paires où <span class="insecable"><span class="math inline">\(t = r\)</span>.</span> Une paire est dans les deux sommes si <span class="math inline">\(i = j\)</span> <strong>et</strong> <span class="insecable"><span class="math inline">\(t = r\)</span>,</span> c’est-à-dire si c’est la même ligne. Il faut donc retirer une fois <span class="insecable"><span class="math inline">\(\sum s_{it}^2\)</span>.</span></p>
+</div>
+<p>C’est la méthode de <span class="citation" data-cites="cameron2011">Cameron et al. (<a href="#ref-cameron2011" role="doc-biblioref">2011</a>)</span>. Le nombre obtenu peut être plus petit que <span class="math inline">\(\hat V_I\)</span> ou <span class="insecable"><span class="math inline">\(\hat V_T\)</span>,</span> et même négatif. <strong>Par prudence, nous gardons la plus grande des trois valeurs.</strong> On compare ensuite <span class="math inline">\(t\)</span> à une loi de Student qui a, comme degrés de liberté,</p>
+<p><span class="math display">\[
+\min(N, T) - 1 .
+\tag{6.5}
+\]</span></p>
+<p>C’est la dimension <strong>la plus courte</strong> qui décide.</p>
+</section>
+<section id="driscoll-et-kraay" class="level3">
+<h3 class="anchored" data-anchor-id="driscoll-et-kraay">Driscoll et Kraay</h3>
+<p><span class="citation" data-cites="driscoll1998">Driscoll &amp; Kraay (<a href="#ref-driscoll1998" role="doc-biblioref">1998</a>)</span> additionnent d’abord tous les pays d’une même année&nbsp;: <span class="insecable"><span class="math inline">\(q_t = \sum_is_{it}\)</span>.</span> Il reste une seule série, de <span class="math inline">\(T\)</span> valeurs. On lui applique la méthode de Newey et West (D-DIA, chapitre 3)&nbsp;:</p>
+<p><span class="math display">\[
+\hat V_{DK} = \frac{1}{S^2}\Big[\sum_tq_t^2 + 2\sum_{\ell=1}^L\Big(1 - \frac{\ell}{L + 1}\Big)\sum_{t=\ell+1}^Tq_tq_{t-\ell}\Big] .
+\tag{6.6}
+\]</span></p>
+<p>Cette méthode accepte toutes les formes de lien entre pays, même avec un retard. Mais elle demande un <span class="math inline">\(T\)</span> grand, et des liens qui s’effacent vite.</p>
+</section>
+<section id="y-a-t-il-un-choc-commun" class="level3">
+<h3 class="anchored" data-anchor-id="y-a-t-il-un-choc-commun">Y a-t-il un choc commun ?</h3>
+<p><span class="citation" data-cites="pesaran2021">Pesaran (<a href="#ref-pesaran2021" role="doc-biblioref">2021</a>)</span> propose un test simple. On calcule la corrélation des résidus pour chaque paire de pays, puis</p>
+<p><span class="math display">\[
+CD = \sqrt{\frac{2T}{N(N - 1)}}\ \sum_{i&lt;j}\hat\rho_{ij} , \quad \text{comparé à une loi normale}.
+\tag{6.7}
+\]</span></p>
+</section>
+<section id="une-variable-commune-à-tous" class="level3">
+<h3 class="anchored" data-anchor-id="une-variable-commune-à-tous">Une variable commune à tous</h3>
+<div id="prp-commune" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Trente années, et non 4 290 lignes)</strong></span> Si <span class="math inline">\(x_t\)</span> est la même pour tous les individus, et si le panel est équilibré, la pente avec effets fixes est <strong>exactement</strong> celle de la régression des moyennes annuelles <span class="math inline">\(\bar y_{\cdot t}\)</span> sur <span class="insecable"><span class="math inline">\(x_t\)</span>&nbsp;:</span></p>
+<p><span class="math display">\[
+\hat\beta = \frac{\sum_t(x_t - \bar x)\,\bar y_{\cdot t}}{\sum_t(x_t - \bar x)^2} .
+\tag{6.8}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Ici, <span class="math inline">\(\tilde x_{it} = x_t - \bar x\)</span> pour tous les individus. Donc <span class="insecable"><span class="math inline">\(\sum_{i,t}\tilde x_{it}y_{it} = \sum_t(x_t - \bar x)\sum_iy_{it} = N\sum_t(x_t - \bar x)\bar y_{\cdot t}\)</span>,</span> et <span class="insecable"><span class="math inline">\(S = N\sum_t(x_t - \bar x)^2\)</span>.</span> Le <span class="math inline">\(N\)</span> se simplifie.</p>
+</div>
+<p><strong>Ajouter des pays n’ajoute donc aucune année.</strong> On a une petite série temporelle de <span class="math inline">\(T\)</span> points, et il faut la traiter comme telle. Des effets d’année ne peuvent pas aider&nbsp;: ils absorbent entièrement <span class="insecable"><span class="math inline">\(x_t\)</span>.</span></p>
+</section>
+<section id="une-seule-année-touchée" class="level3">
+<h3 class="anchored" data-anchor-id="une-seule-année-touchée">Une seule année touchée</h3>
+<p>Quand la variable vaut 1 une seule année, par exemple en 2009, même les grappes par date échouent. On peut alors comparer cette année à toutes les autres. Soit <span class="math inline">\(\hat\beta_r\)</span> l’écart entre l’année <span class="math inline">\(r\)</span> et les autres. On calcule</p>
+<p><span class="math display">\[
+p = \frac{\text{nombre d'années où } |\hat\beta_r| \geq |\hat\beta_{2009}|}{T} .
+\tag{6.9}
+\]</span></p>
+<p>On demande simplement&nbsp;: <strong>2009 est-elle vraiment une année à part ?</strong></p>
+</section>
+</section>
+<section id="sec-06-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-main">Le calcul à la main</h2>
+<p>Trois pays, trois années. La variable <span class="math inline">\(x\)</span> vaut 1, 2, 3, <strong>la même pour tous</strong>.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Le tableau des produits</caption>
+<colgroup>
+<col style="width: 13%">
+<col style="width: 22%">
+<col style="width: 22%">
+<col style="width: 25%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pays</th>
+<th style="text-align: left;">Valeurs de <span class="math inline">\(y\)</span></th>
+<th style="text-align: left;">Résidus <span class="math inline">\(\hat u\)</span></th>
+<th style="text-align: left;">Produits <span class="math inline">\(s = \tilde x\hat u\)</span></th>
+<th style="text-align: right;">Somme de la ligne</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">6 ; 13 ; 11</td>
+<td style="text-align: left;"><span class="insecable"><span class="math inline">\(-2\)</span> ;</span> 3 ; <span class="math inline">\(-1\)</span></td>
+<td style="text-align: left;">2 ; 0 ; <span class="math inline">\(-1\)</span></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">1 ; 8 ; 6</td>
+<td style="text-align: left;"><span class="insecable"><span class="math inline">\(-2\)</span> ;</span> 3 ; <span class="math inline">\(-1\)</span></td>
+<td style="text-align: left;">2 ; 0 ; <span class="math inline">\(-1\)</span></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">17 ; 24 ; 19</td>
+<td style="text-align: left;"><span class="insecable"><span class="math inline">\(-1\)</span> ;</span> 4 ; <span class="math inline">\(-3\)</span></td>
+<td style="text-align: left;">1 ; 0 ; <span class="math inline">\(-3\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Colonne</strong></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><strong>5 ; 0 ; <span class="math inline">\(-5\)</span></strong></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Étape 1. La pente.</strong> <span class="math inline">\(\tilde x = -1, 0, 1\)</span> dans chaque pays, donc <span class="insecable"><span class="math inline">\(S = 6\)</span>.</span> La pente est 2.</p>
+<p><strong>Étape 2. Grappes par pays.</strong> On additionne les lignes&nbsp;: <span class="insecable"><span class="math inline">\(1 + 1 + 4 = 6\)</span>.</span> Avec <span class="insecable"><span class="math inline">\(\frac32\)</span>&nbsp;:</span> 9. Écart-type&nbsp;: <span class="insecable"><span class="math inline">\(\sqrt9/6 = 0{,}50\)</span>.</span> Donc <span class="insecable"><span class="math inline">\(t = 4\)</span>&nbsp;:</span> l’effet paraît net.</p>
+<p><strong>Étape 3. Grappes par année.</strong> On additionne les colonnes&nbsp;: <span class="insecable"><span class="math inline">\(25 + 0 + 25 = 50\)</span>.</span> Avec <span class="insecable"><span class="math inline">\(\frac32\)</span>&nbsp;:</span> 75. Écart-type&nbsp;: <span class="insecable"><span class="math inline">\(\sqrt{75}/6 = 1{,}44\)</span>.</span> Donc <span class="insecable"><span class="math inline">\(t = 1{,}4\)</span>.</span></p>
+<p><strong>Étape 4. Deux dimensions.</strong> Somme des carrés de toutes les cases&nbsp;: 20. Donc <span class="insecable"><span class="math inline">\(9 + 75 - 20 = 64\)</span>,</span> et <span class="insecable"><span class="math inline">\(\sqrt{64}/6 = 1{,}33\)</span>.</span> C’est moins que par année&nbsp;: on garde la plus grande valeur, 1,44.</p>
+<p><strong>Étape 5. Les trois moyennes.</strong> Les moyennes annuelles de <span class="math inline">\(y\)</span> sont 8, 15, 12. La pente est <span class="insecable"><span class="math inline">\((12 - 8)/2 = 2\)</span>&nbsp;:</span> la même, comme le dit (6.8). Mais il n’y a que <strong>trois points</strong>, et un seul degré de liberté. L’écart-type est 2,89, et <span class="insecable"><span class="math inline">\(t = 0{,}7\)</span>.</span></p>
+<p>Les trois pays ont connu la même bonne année 2. Les compter trois fois donnait une fausse assurance.</p>
+</section>
+<section id="sec-06-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-codes">La vérification dans trois langages</h2>
+<p>Le programme refait ce calcul. Il compare les écarts-types sur les données, tire des variables au hasard, puis simule quatre sortes de panels.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">R : inference.R</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inférence en panel, équations (6.1) à (6.9) : grappes par individu, par date, à deux dimensions, Driscoll et Kraay, placebos, R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>intra <span class="ot">&lt;-</span> <span class="cf">function</span>(Z) Z <span class="sc">-</span> <span class="fu">rowMeans</span>(Z)                                 <span class="co"># retire la moyenne de l'individu</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>double <span class="ot">&lt;-</span> <span class="cf">function</span>(Z) { Z <span class="ot">&lt;-</span> <span class="fu">intra</span>(Z); <span class="fu">sweep</span>(Z, <span class="dv">2</span>, <span class="fu">colMeans</span>(Z)) }    <span class="co"># retire aussi la moyenne de la date</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>ecarts_types <span class="ot">&lt;-</span> <span class="cf">function</span>(Y, X, ddl) {                                <span class="co"># Y et X déjà transformés ; une variable ; ddl : degrés de liberté de la formule classique</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  N <span class="ot">&lt;-</span> <span class="fu">nrow</span>(Y); T <span class="ot">&lt;-</span> <span class="fu">ncol</span>(Y); S <span class="ot">&lt;-</span> <span class="fu">sum</span>(X<span class="sc">^</span><span class="dv">2</span>); b <span class="ot">&lt;-</span> <span class="fu">sum</span>(X <span class="sc">*</span> Y) <span class="sc">/</span> S; e <span class="ot">&lt;-</span> Y <span class="sc">-</span> b <span class="sc">*</span> X; s <span class="ot">&lt;-</span> X <span class="sc">*</span> e; q <span class="ot">&lt;-</span> <span class="fu">colSums</span>(s); L <span class="ot">&lt;-</span> <span class="fu">floor</span>(<span class="dv">4</span> <span class="sc">*</span> (T <span class="sc">/</span> <span class="dv">100</span>)<span class="sc">^</span>(<span class="dv">2</span> <span class="sc">/</span> <span class="dv">9</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  V0 <span class="ot">&lt;-</span> <span class="fu">sum</span>(s<span class="sc">^</span><span class="dv">2</span>); VI <span class="ot">&lt;-</span> N <span class="sc">/</span> (N <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">sum</span>(<span class="fu">rowSums</span>(s)<span class="sc">^</span><span class="dv">2</span>); VT <span class="ot">&lt;-</span> T <span class="sc">/</span> (T <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">sum</span>(q<span class="sc">^</span><span class="dv">2</span>); V2 <span class="ot">&lt;-</span> <span class="fu">max</span>(VI <span class="sc">+</span> VT <span class="sc">-</span> V0, VI, VT)                                                  <span class="co"># (6.2), (6.3), (6.4)</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  VK <span class="ot">&lt;-</span> <span class="fu">sum</span>(q<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">sum</span>(<span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span>L, <span class="cf">function</span>(l) (<span class="dv">1</span> <span class="sc">-</span> l <span class="sc">/</span> (L <span class="sc">+</span> <span class="dv">1</span>)) <span class="sc">*</span> <span class="fu">sum</span>(q[(l <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">:</span>T] <span class="sc">*</span> q[<span class="dv">1</span><span class="sc">:</span>(T <span class="sc">-</span> l)])))                                                               <span class="co"># (6.6)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">m =</span> <span class="fu">c</span>(<span class="at">b =</span> b, <span class="at">classique =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(e<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> ddl <span class="sc">/</span> S), <span class="at">pays =</span> <span class="fu">sqrt</span>(VI) <span class="sc">/</span> S, <span class="at">annee =</span> <span class="fu">sqrt</span>(VT) <span class="sc">/</span> S, <span class="at">deux =</span> <span class="fu">sqrt</span>(V2) <span class="sc">/</span> S, <span class="at">DK =</span> <span class="fu">sqrt</span>(<span class="fu">max</span>(VK, <span class="dv">0</span>)) <span class="sc">/</span> S), <span class="at">e =</span> e)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>dependance <span class="ot">&lt;-</span> <span class="cf">function</span>(E) { N <span class="ot">&lt;-</span> <span class="fu">nrow</span>(E); C <span class="ot">&lt;-</span> <span class="fu">cor</span>(<span class="fu">t</span>(E)); r <span class="ot">&lt;-</span> <span class="fu">mean</span>(C[<span class="fu">upper.tri</span>(C)]); <span class="fu">c</span>(<span class="at">rho =</span> r, <span class="at">CD =</span> <span class="fu">sqrt</span>(<span class="fu">ncol</span>(E) <span class="sc">*</span> N <span class="sc">*</span> (N <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">*</span> r) }                             <span class="co"># corrélation moyenne des résidus entre deux individus, et test CD (6.7)</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>h0 <span class="ot">&lt;-</span> <span class="dv">20270206</span>; u <span class="ot">&lt;-</span> <span class="cf">function</span>() { h0 <span class="ot">&lt;&lt;-</span> (h0 <span class="sc">*</span> <span class="dv">1664525</span> <span class="sc">+</span> <span class="dv">1013904223</span>) <span class="sc">%%</span> <span class="dv">4294967296</span>; (h0 <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">4294967296</span> }</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>normales <span class="ot">&lt;-</span> <span class="cf">function</span>(n) { e <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n); <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n) { a <span class="ot">&lt;-</span> <span class="fu">u</span>(); e[i] <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">log</span>(a)) <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fu">u</span>()) }; e }</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>series <span class="ot">&lt;-</span> <span class="cf">function</span>(n, T, phi) { Z <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">normales</span>(n <span class="sc">*</span> T), n, T, <span class="at">byrow =</span> <span class="cn">TRUE</span>); <span class="cf">for</span> (t <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span>T) Z[, t] <span class="ot">&lt;-</span> phi <span class="sc">*</span> Z[, t <span class="sc">-</span> <span class="dv">1</span>] <span class="sc">+</span> <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">-</span> phi<span class="sc">^</span><span class="dv">2</span>) <span class="sc">*</span> Z[, t]; Z }              <span class="co"># n séries de T dates, variance 1, liées à la date précédente par phi</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">list</span>(); X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>); Y <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">13</span>, <span class="dv">11</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">6</span>), <span class="fu">c</span>(<span class="dv">17</span>, <span class="dv">24</span>, <span class="dv">19</span>)); a <span class="ot">&lt;-</span> <span class="fu">ecarts_types</span>(<span class="fu">intra</span>(Y), <span class="fu">intra</span>(X), <span class="dv">5</span>); s <span class="ot">&lt;-</span> <span class="fu">intra</span>(X) <span class="sc">*</span> a<span class="sc">$</span>e       <span class="co"># calcul à la main : trois pays, trois années, même x pour tous</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(Y); c0 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>); b <span class="ot">&lt;-</span> <span class="fu">sum</span>(c0 <span class="sc">*</span> v) <span class="sc">/</span> <span class="dv">2</span>; r <span class="ot">&lt;-</span> v <span class="sc">-</span> <span class="fu">mean</span>(v) <span class="sc">-</span> b <span class="sc">*</span> c0; R<span class="sc">$</span>main <span class="ot">&lt;-</span> <span class="fu">c</span>(a<span class="sc">$</span>m[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="at">croise =</span> <span class="fu">sqrt</span>(<span class="dv">9</span> <span class="sc">+</span> <span class="dv">75</span> <span class="sc">-</span> <span class="fu">sum</span>(s<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">/</span> <span class="dv">6</span>, <span class="at">b_moyennes =</span> b, <span class="at">se_moyennes =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(r<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">2</span>))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/panel.csv"</span>); tab <span class="ot">&lt;-</span> <span class="cf">function</span>(v) <span class="fu">matrix</span>(v, <span class="dv">144</span>, <span class="dv">30</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>); g <span class="ot">&lt;-</span> <span class="fu">unique</span>(d<span class="sc">$</span>code) <span class="sc">!=</span> <span class="st">"VEN"</span>                                                  <span class="co"># sans le Venezuela (chapitre 2)</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">tab</span>(<span class="fu">log</span>(d<span class="sc">$</span>pib_vol <span class="sc">/</span> d<span class="sc">$</span>emploi))[g, ]; k <span class="ot">&lt;-</span> <span class="fu">tab</span>(<span class="fu">log</span>(d<span class="sc">$</span>capital_vol <span class="sc">/</span> d<span class="sc">$</span>emploi))[g, ]; N <span class="ot">&lt;-</span> <span class="dv">143</span>; T <span class="ot">&lt;-</span> <span class="dv">30</span>; dy <span class="ot">&lt;-</span> y[, <span class="sc">-</span><span class="dv">1</span>] <span class="sc">-</span> y[, <span class="sc">-</span>T]; dk <span class="ot">&lt;-</span> k[, <span class="sc">-</span><span class="dv">1</span>] <span class="sc">-</span> k[, <span class="sc">-</span>T]</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"niveau"</span>, <span class="st">"croissance"</span>)) {</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> <span class="cf">if</span> (nom <span class="sc">==</span> <span class="st">"niveau"</span>) <span class="fu">list</span>(y, k) <span class="cf">else</span> <span class="fu">list</span>(dy, dk); n <span class="ot">&lt;-</span> <span class="fu">ncol</span>(A[[<span class="dv">1</span>]]); m <span class="ot">&lt;-</span> <span class="fu">ecarts_types</span>(<span class="fu">double</span>(A[[<span class="dv">1</span>]]), <span class="fu">double</span>(A[[<span class="dv">2</span>]]), (N <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> (n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  R[[nom]] <span class="ot">&lt;-</span> <span class="fu">c</span>(m<span class="sc">$</span>m, <span class="at">r1 =</span> <span class="fu">cor</span>(<span class="fu">c</span>(m<span class="sc">$</span>e[, <span class="sc">-</span><span class="dv">1</span>]), <span class="fu">c</span>(m<span class="sc">$</span>e[, <span class="sc">-</span>n])), <span class="fu">dependance</span>(<span class="fu">ecarts_types</span>(<span class="fu">intra</span>(A[[<span class="dv">1</span>]]), <span class="fu">intra</span>(A[[<span class="dv">2</span>]]), <span class="dv">1</span>)<span class="sc">$</span>e))                                                  <span class="co"># r1 : corrélation des résidus d'une année à la suivante</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, N, <span class="dv">29</span>); X[, <span class="dv">19</span>] <span class="ot">&lt;-</span> <span class="dv">1</span>; m <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(dy); ecart <span class="ot">&lt;-</span> (m <span class="sc">-</span> <span class="fu">mean</span>(m)) <span class="sc">*</span> <span class="dv">29</span> <span class="sc">/</span> <span class="dv">28</span>; plus <span class="ot">&lt;-</span> <span class="fu">abs</span>(ecart) <span class="sc">&gt;=</span> <span class="fu">abs</span>(ecart[<span class="dv">19</span>]) <span class="sc">-</span> <span class="fl">1e-12</span>                                     <span class="co"># indicatrice de 2009, puis écart de chaque année aux autres (6.9)</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>R<span class="sc">$</span>crise <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">ecarts_types</span>(<span class="fu">intra</span>(dy), <span class="fu">intra</span>(X), N <span class="sc">*</span> <span class="dv">28</span> <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">$</span>m, <span class="at">annees =</span> <span class="fu">sum</span>(plus), <span class="at">p =</span> <span class="fu">mean</span>(plus)); cles <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"classique"</span>, <span class="st">"pays"</span>, <span class="st">"annee"</span>, <span class="st">"deux"</span>, <span class="st">"DK"</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"niveau"</span>, <span class="st">"croissance"</span>)) <span class="cf">for</span> (suf <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"bruit"</span>, <span class="st">"lente"</span>)) {                                                                                                  <span class="co"># 1 000 variables tirées au hasard, les mêmes pour tous les pays : aucune n'a de vrai effet</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  Y <span class="ot">&lt;-</span> <span class="fu">intra</span>(<span class="cf">if</span> (nom <span class="sc">==</span> <span class="st">"niveau"</span>) y <span class="cf">else</span> dy); T <span class="ot">&lt;-</span> <span class="fu">ncol</span>(Y); phi <span class="ot">&lt;-</span> <span class="cf">if</span> (suf <span class="sc">==</span> <span class="st">"bruit"</span>) <span class="dv">0</span> <span class="cf">else</span> <span class="fl">0.8</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  D <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, { m <span class="ot">&lt;-</span> <span class="fu">ecarts_types</span>(Y, <span class="fu">intra</span>(<span class="fu">matrix</span>(<span class="fu">series</span>(<span class="dv">1</span>, T, phi), N, T, <span class="at">byrow =</span> <span class="cn">TRUE</span>)), N <span class="sc">*</span> (T <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">$</span>m; <span class="fu">abs</span>(m[<span class="st">"b"</span>]) <span class="sc">&gt;</span> <span class="fu">c</span>(<span class="fl">1.96</span>, <span class="fl">1.977</span>, <span class="fl">2.045</span>, <span class="fl">2.045</span>, <span class="fl">2.045</span>) <span class="sc">*</span> m[cles] })</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  R[[<span class="fu">paste0</span>(<span class="st">"placebo_"</span>, nom, <span class="st">"_"</span>, suf)]] <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">rowMeans</span>(D), cles)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>morceau <span class="ot">&lt;-</span> <span class="cf">function</span>(N, T, phi, c0) { P <span class="ot">&lt;-</span> <span class="fu">series</span>(N, T, phi); <span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">-</span> c0) <span class="sc">*</span> P <span class="sc">+</span> <span class="fu">sqrt</span>(c0) <span class="sc">*</span> <span class="fu">matrix</span>(<span class="fu">normales</span>(T), N, T, <span class="at">byrow =</span> <span class="cn">TRUE</span>) }                                       <span class="co"># partie propre, persistante (phi), et choc commun de variance c0</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (s <span class="cf">in</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="st">"lent"</span>, <span class="dv">40</span>, <span class="dv">20</span>, <span class="fl">0.8</span>, <span class="dv">0</span>, <span class="fl">2.0227</span>, <span class="fl">2.0930</span>), <span class="fu">list</span>(<span class="st">"commun"</span>, <span class="dv">40</span>, <span class="dv">20</span>, <span class="dv">0</span>, <span class="fl">0.3</span>, <span class="fl">2.0227</span>, <span class="fl">2.0930</span>), <span class="fu">list</span>(<span class="st">"les_deux"</span>, <span class="dv">40</span>, <span class="dv">20</span>, <span class="fl">0.8</span>, <span class="fl">0.3</span>, <span class="fl">2.0227</span>, <span class="fl">2.0930</span>), <span class="fu">list</span>(<span class="st">"petit"</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="fl">0.8</span>, <span class="fl">0.3</span>, <span class="fl">2.2622</span>, <span class="fl">2.2622</span>))) {</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  N <span class="ot">&lt;-</span> s[[<span class="dv">2</span>]]; T <span class="ot">&lt;-</span> s[[<span class="dv">3</span>]]; z <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.96</span>, s[[<span class="dv">6</span>]], s[[<span class="dv">7</span>]], <span class="fu">max</span>(s[[<span class="dv">6</span>]], s[[<span class="dv">7</span>]]), s[[<span class="dv">7</span>]])                                                                                       <span class="co"># 1 000 panels par cas, vraie pente nulle ; seuils de Student à N - 1, T - 1 et min(N, T) - 1 degrés de liberté (6.5)</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  D <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, { X <span class="ot">&lt;-</span> <span class="fu">morceau</span>(N, T, s[[<span class="dv">4</span>]], s[[<span class="dv">5</span>]]); U <span class="ot">&lt;-</span> <span class="fu">morceau</span>(N, T, s[[<span class="dv">4</span>]], s[[<span class="dv">5</span>]]); m <span class="ot">&lt;-</span> <span class="fu">ecarts_types</span>(<span class="fu">intra</span>(U), <span class="fu">intra</span>(X), N <span class="sc">*</span> (T <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">$</span>m; <span class="fu">abs</span>(m[<span class="st">"b"</span>]) <span class="sc">&gt;</span> z <span class="sc">*</span> m[cles] })</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  R[[<span class="fu">paste0</span>(<span class="st">"sim_"</span>, s[[<span class="dv">1</span>]])]] <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">rowMeans</span>(D), cles)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">names</span>(R)) <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-28s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste0</span>(k, <span class="st">"_"</span>, <span class="fu">names</span>(R[[k]])), R[[k]]), <span class="at">sep =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie R (74 lignes)</summary>
+<pre class="sortie"><code>main_b                       2
+main_classique               1.341640786
+main_pays                    0.5
+main_annee                   1.443375673
+main_deux                    1.443375673
+main_croise                  1.333333333
+main_b_moyennes              2
+main_se_moyennes             2.886751346
+niveau_b                     0.5064351365
+niveau_classique             0.01031830344
+niveau_pays                  0.04647054858
+niveau_annee                 0.0148178253
+niveau_deux                  0.04694973972
+niveau_DK                    0.0218290081
+niveau_r1                    0.9239793441
+niveau_rho                   0.1149658142
+niveau_CD                    63.44925688
+croissance_b                 0.5500224238
+croissance_classique         0.03040532717
+croissance_pays              0.05149176563
+croissance_annee             0.03350842135
+croissance_deux              0.05149176563
+croissance_DK                0.03953611832
+croissance_r1                0.2239762096
+croissance_rho               0.09595678106
+croissance_CD                52.06811589
+crise_b                      -0.02153183361
+crise_classique              0.004880392026
+crise_pays                   0.004953745634
+crise_annee                  0.002172300398
+crise_deux                   0.004953745634
+crise_DK                     0.003213198094
+crise_annees                 3
+crise_p                      0.1034482759
+placebo_niveau_bruit_classique 0.812
+placebo_niveau_bruit_pays    0.936
+placebo_niveau_bruit_annee   0.089
+placebo_niveau_bruit_deux    0.088
+placebo_niveau_bruit_DK      0.109
+placebo_niveau_lente_classique 0.944
+placebo_niveau_lente_pays    0.95
+placebo_niveau_lente_annee   0.59
+placebo_niveau_lente_deux    0.587
+placebo_niveau_lente_DK      0.48
+placebo_croissance_bruit_classique 0.468
+placebo_croissance_bruit_pays 0.506
+placebo_croissance_bruit_annee 0.064
+placebo_croissance_bruit_deux 0.061
+placebo_croissance_bruit_DK  0.085
+placebo_croissance_lente_classique 0.657
+placebo_croissance_lente_pays 0.613
+placebo_croissance_lente_annee 0.258
+placebo_croissance_lente_deux 0.226
+placebo_croissance_lente_DK  0.212
+sim_lent_classique           0.271
+sim_lent_pays                0.054
+sim_lent_annee               0.306
+sim_lent_deux                0.045
+sim_lent_DK                  0.255
+sim_commun_classique         0.35
+sim_commun_pays              0.362
+sim_commun_annee             0.054
+sim_commun_deux              0.049
+sim_commun_DK                0.097
+sim_les_deux_classique       0.455
+sim_les_deux_pays            0.325
+sim_les_deux_annee           0.072
+sim_les_deux_deux            0.05
+sim_les_deux_DK              0.124
+sim_petit_classique          0.279
+sim_petit_pays               0.211
+sim_petit_annee              0.123
+sim_petit_deux               0.076
+sim_petit_DK                 0.189</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Python : inference.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inférence en panel, équations (6.1) à (6.9) : grappes par individu, par date, à deux dimensions, Driscoll et Kraay, placebos, NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> intra(Z):                                                        <span class="co"># retire la moyenne de l'individu</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Z <span class="op">-</span> Z.mean(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> double(Z):                                                       <span class="co"># retire aussi la moyenne de la date</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> intra(Z) <span class="op">-</span> intra(Z).mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ecarts_types(Y, X, ddl):                                         <span class="co"># Y et X déjà transformés ; une variable ; ddl : degrés de liberté de la formule classique</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    N, T <span class="op">=</span> Y.shape<span class="op">;</span> S <span class="op">=</span> (X<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()<span class="op">;</span> b <span class="op">=</span> (X <span class="op">*</span> Y).<span class="bu">sum</span>() <span class="op">/</span> S<span class="op">;</span> e <span class="op">=</span> Y <span class="op">-</span> b <span class="op">*</span> X<span class="op">;</span> s <span class="op">=</span> X <span class="op">*</span> e<span class="op">;</span> q <span class="op">=</span> s.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>)<span class="op">;</span> L <span class="op">=</span> math.floor(<span class="dv">4</span> <span class="op">*</span> (T <span class="op">/</span> <span class="dv">100</span>)<span class="op">**</span>(<span class="dv">2</span> <span class="op">/</span> <span class="dv">9</span>))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    V0 <span class="op">=</span> (s<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()<span class="op">;</span> VI <span class="op">=</span> N <span class="op">/</span> (N <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> (s.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()<span class="op">;</span> VT <span class="op">=</span> T <span class="op">/</span> (T <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> (q<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()<span class="op">;</span> V2 <span class="op">=</span> <span class="bu">max</span>(VI <span class="op">+</span> VT <span class="op">-</span> V0, VI, VT)                                     <span class="co"># (6.2), (6.3), (6.4)</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    VK <span class="op">=</span> q <span class="op">@</span> q <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> <span class="bu">sum</span>((<span class="dv">1</span> <span class="op">-</span> l <span class="op">/</span> (L <span class="op">+</span> <span class="dv">1</span>)) <span class="op">*</span> (q[l:] <span class="op">@</span> q[:<span class="op">-</span>l]) <span class="cf">for</span> l <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, L <span class="op">+</span> <span class="dv">1</span>))                                                                                   <span class="co"># (6.6)</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">dict</span>(b<span class="op">=</span>b, classique<span class="op">=</span>math.sqrt((e<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>() <span class="op">/</span> ddl <span class="op">/</span> S), pays<span class="op">=</span>math.sqrt(VI) <span class="op">/</span> S, annee<span class="op">=</span>math.sqrt(VT) <span class="op">/</span> S, deux<span class="op">=</span>math.sqrt(V2) <span class="op">/</span> S, DK<span class="op">=</span>math.sqrt(<span class="bu">max</span>(VK, <span class="dv">0</span>)) <span class="op">/</span> S), e</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dependance(E):                                                   <span class="co"># corrélation moyenne des résidus entre deux individus, et test CD (6.7)</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    N, T <span class="op">=</span> E.shape<span class="op">;</span> r <span class="op">=</span> np.corrcoef(E)[np.triu_indices(N, <span class="dv">1</span>)].mean()<span class="op">;</span> <span class="cf">return</span> r, math.sqrt(T <span class="op">*</span> N <span class="op">*</span> (N <span class="op">-</span> <span class="dv">1</span>) <span class="op">/</span> <span class="dv">2</span>) <span class="op">*</span> r</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>g0 <span class="op">=</span> <span class="dv">20270206</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> u01():</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">global</span> g0</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    g0 <span class="op">=</span> (g0 <span class="op">*</span> <span class="dv">1664525</span> <span class="op">+</span> <span class="dv">1013904223</span>) <span class="op">%</span> <span class="dv">4294967296</span><span class="op">;</span> <span class="cf">return</span> (g0 <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="dv">4294967296</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> normales(n):</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array([math.sqrt(<span class="op">-</span><span class="dv">2</span> <span class="op">*</span> math.log(u01())) <span class="op">*</span> math.cos(<span class="dv">2</span> <span class="op">*</span> math.pi <span class="op">*</span> u01()) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n)])</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> series(n, T, phi):                                               <span class="co"># n séries de T dates, variance 1, liées à la date précédente par phi</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> normales(n <span class="op">*</span> T).reshape(n, T)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, T): Z[:, t] <span class="op">=</span> phi <span class="op">*</span> Z[:, t <span class="op">-</span> <span class="dv">1</span>] <span class="op">+</span> math.sqrt(<span class="dv">1</span> <span class="op">-</span> phi <span class="op">*</span> phi) <span class="op">*</span> Z[:, t]</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Z</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> {}<span class="op">;</span> X <span class="op">=</span> np.array([[<span class="fl">1.0</span>, <span class="dv">2</span>, <span class="dv">3</span>]] <span class="op">*</span> <span class="dv">3</span>)<span class="op">;</span> Y <span class="op">=</span> np.array([[<span class="fl">6.0</span>, <span class="dv">13</span>, <span class="dv">11</span>], [<span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">6</span>], [<span class="dv">17</span>, <span class="dv">24</span>, <span class="dv">19</span>]])<span class="op">;</span> m, e <span class="op">=</span> ecarts_types(intra(Y), intra(X), <span class="dv">5</span>)<span class="op">;</span> s <span class="op">=</span> intra(X) <span class="op">*</span> e                 <span class="co"># calcul à la main : trois pays, trois années, même x pour tous</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> Y.mean(axis<span class="op">=</span><span class="dv">0</span>)<span class="op">;</span> c <span class="op">=</span> np.array([<span class="op">-</span><span class="fl">1.0</span>, <span class="dv">0</span>, <span class="dv">1</span>])<span class="op">;</span> b <span class="op">=</span> c <span class="op">@</span> v <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> r <span class="op">=</span> v <span class="op">-</span> v.mean() <span class="op">-</span> b <span class="op">*</span> c<span class="op">;</span> R[<span class="st">"main"</span>] <span class="op">=</span> {k: m[k] <span class="cf">for</span> k <span class="kw">in</span> (<span class="st">"b"</span>, <span class="st">"classique"</span>, <span class="st">"pays"</span>, <span class="st">"annee"</span>, <span class="st">"deux"</span>)} <span class="op">|</span> <span class="bu">dict</span>(croise<span class="op">=</span>math.sqrt(<span class="dv">9</span> <span class="op">+</span> <span class="dv">75</span> <span class="op">-</span> (s<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()) <span class="op">/</span> <span class="dv">6</span>, b_moyennes<span class="op">=</span>b, se_moyennes<span class="op">=</span>math.sqrt(r <span class="op">@</span> r <span class="op">/</span> <span class="dv">2</span>))</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/panel.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="va">None</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>)<span class="op">;</span> tab <span class="op">=</span> <span class="kw">lambda</span> c: d[c].astype(<span class="bu">float</span>).reshape(<span class="dv">144</span>, <span class="dv">30</span>)<span class="op">;</span> g <span class="op">=</span> d[<span class="st">"code"</span>][::<span class="dv">30</span>] <span class="op">!=</span> <span class="st">"VEN"</span>          <span class="co"># sans le Venezuela (chapitre 2)</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.log(tab(<span class="st">"pib_vol"</span>) <span class="op">/</span> tab(<span class="st">"emploi"</span>))[g]<span class="op">;</span> k <span class="op">=</span> np.log(tab(<span class="st">"capital_vol"</span>) <span class="op">/</span> tab(<span class="st">"emploi"</span>))[g]<span class="op">;</span> N, T <span class="op">=</span> y.shape<span class="op">;</span> dy <span class="op">=</span> y[:, <span class="dv">1</span>:] <span class="op">-</span> y[:, :<span class="op">-</span><span class="dv">1</span>]<span class="op">;</span> dk <span class="op">=</span> k[:, <span class="dv">1</span>:] <span class="op">-</span> k[:, :<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"niveau"</span>], e <span class="op">=</span> ecarts_types(double(y), double(k), (N <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> (T <span class="op">-</span> <span class="dv">1</span>) <span class="op">-</span> <span class="dv">1</span>)<span class="op">;</span> R[<span class="st">"niveau"</span>][<span class="st">"r1"</span>] <span class="op">=</span> np.corrcoef(e[:, <span class="dv">1</span>:].ravel(), e[:, :<span class="op">-</span><span class="dv">1</span>].ravel())[<span class="dv">0</span>, <span class="dv">1</span>]                       <span class="co"># r1 : corrélation des résidus d'une année à la suivante</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>_, e <span class="op">=</span> ecarts_types(intra(y), intra(k), <span class="dv">1</span>)<span class="op">;</span> r, cd <span class="op">=</span> dependance(e)<span class="op">;</span> R[<span class="st">"niveau"</span>] <span class="op">|=</span> <span class="bu">dict</span>(rho<span class="op">=</span>r, CD<span class="op">=</span>cd)</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"croissance"</span>], e <span class="op">=</span> ecarts_types(double(dy), double(dk), (N <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> (T <span class="op">-</span> <span class="dv">2</span>) <span class="op">-</span> <span class="dv">1</span>)<span class="op">;</span> R[<span class="st">"croissance"</span>][<span class="st">"r1"</span>] <span class="op">=</span> np.corrcoef(e[:, <span class="dv">1</span>:].ravel(), e[:, :<span class="op">-</span><span class="dv">1</span>].ravel())[<span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>_, e <span class="op">=</span> ecarts_types(intra(dy), intra(dk), <span class="dv">1</span>)<span class="op">;</span> r, cd <span class="op">=</span> dependance(e)<span class="op">;</span> R[<span class="st">"croissance"</span>] <span class="op">|=</span> <span class="bu">dict</span>(rho<span class="op">=</span>r, CD<span class="op">=</span>cd)</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> np.zeros((N, <span class="dv">29</span>))<span class="op">;</span> c[:, <span class="dv">2009</span> <span class="op">-</span> <span class="dv">1991</span>] <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> R[<span class="st">"crise"</span>], _ <span class="op">=</span> ecarts_types(intra(dy), intra(c), N <span class="op">*</span> <span class="dv">28</span> <span class="op">-</span> <span class="dv">1</span>)<span class="op">;</span> m <span class="op">=</span> dy.mean(axis<span class="op">=</span><span class="dv">0</span>)<span class="op">;</span> ecart <span class="op">=</span> (m <span class="op">-</span> m.mean()) <span class="op">*</span> <span class="dv">29</span> <span class="op">/</span> <span class="dv">28</span>             <span class="co"># indicatrice de 2009, puis écart de chaque année aux autres (6.9)</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"crise"</span>] <span class="op">|=</span> <span class="bu">dict</span>(annees<span class="op">=</span>(np.<span class="bu">abs</span>(ecart) <span class="op">&gt;=</span> <span class="bu">abs</span>(ecart[<span class="dv">18</span>]) <span class="op">-</span> <span class="fl">1e-12</span>).<span class="bu">sum</span>(), p<span class="op">=</span>np.mean(np.<span class="bu">abs</span>(ecart) <span class="op">&gt;=</span> <span class="bu">abs</span>(ecart[<span class="dv">18</span>]) <span class="op">-</span> <span class="fl">1e-12</span>))</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>cles <span class="op">=</span> (<span class="st">"classique"</span>, <span class="st">"pays"</span>, <span class="st">"annee"</span>, <span class="st">"deux"</span>, <span class="st">"DK"</span>)</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, Y <span class="kw">in</span> ((<span class="st">"niveau"</span>, intra(y)), (<span class="st">"croissance"</span>, intra(dy))):     <span class="co"># 1 000 variables tirées au hasard, les mêmes pour tous les pays : aucune n'a de vrai effet</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> phi, suf <span class="kw">in</span> ((<span class="fl">0.0</span>, <span class="st">"bruit"</span>), (<span class="fl">0.8</span>, <span class="st">"lente"</span>)):</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>        T <span class="op">=</span> Y.shape[<span class="dv">1</span>]<span class="op">;</span> seuils <span class="op">=</span> (<span class="fl">1.96</span>, <span class="fl">1.977</span>, <span class="fl">2.045</span>, <span class="fl">2.045</span>, <span class="fl">2.045</span>)<span class="op">;</span> D <span class="op">=</span> np.zeros((<span class="dv">1000</span>, <span class="dv">5</span>))</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1000</span>):</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>            m, _ <span class="op">=</span> ecarts_types(Y, intra(np.repeat(series(<span class="dv">1</span>, T, phi), N, axis<span class="op">=</span><span class="dv">0</span>)), N <span class="op">*</span> (T <span class="op">-</span> <span class="dv">1</span>) <span class="op">-</span> <span class="dv">1</span>)<span class="op">;</span> D[i] <span class="op">=</span> [<span class="bu">abs</span>(m[<span class="st">"b"</span>]) <span class="op">&gt;</span> c <span class="op">*</span> m[q] <span class="cf">for</span> q, c <span class="kw">in</span> <span class="bu">zip</span>(cles, seuils)]</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>        R[<span class="ss">f"placebo_</span><span class="sc">{</span>nom<span class="sc">}</span><span class="ss">_</span><span class="sc">{</span>suf<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>(cles, D.mean(axis<span class="op">=</span><span class="dv">0</span>)))</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> panel(N, T, phi, c):                                             <span class="co"># x et erreur : partie propre, persistante (phi), et choc commun de variance c ; vraie pente nulle</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [math.sqrt(<span class="dv">1</span> <span class="op">-</span> c) <span class="op">*</span> series(N, T, phi) <span class="op">+</span> math.sqrt(c) <span class="op">*</span> normales(T) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>)]</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, N, T, phi, c, q1, q2 <span class="kw">in</span> ((<span class="st">"lent"</span>, <span class="dv">40</span>, <span class="dv">20</span>, <span class="fl">0.8</span>, <span class="fl">0.0</span>, <span class="fl">2.0227</span>, <span class="fl">2.0930</span>), (<span class="st">"commun"</span>, <span class="dv">40</span>, <span class="dv">20</span>, <span class="fl">0.0</span>, <span class="fl">0.3</span>, <span class="fl">2.0227</span>, <span class="fl">2.0930</span>), (<span class="st">"les_deux"</span>, <span class="dv">40</span>, <span class="dv">20</span>, <span class="fl">0.8</span>, <span class="fl">0.3</span>, <span class="fl">2.0227</span>, <span class="fl">2.0930</span>), (<span class="st">"petit"</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="fl">0.8</span>, <span class="fl">0.3</span>, <span class="fl">2.2622</span>, <span class="fl">2.2622</span>)):</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>    D <span class="op">=</span> np.zeros((<span class="dv">1000</span>, <span class="dv">5</span>))                                          <span class="co"># 1 000 panels par cas ; seuils de Student à N - 1, T - 1 et min(N, T) - 1 degrés de liberté (6.5)</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1000</span>):</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>        X, U <span class="op">=</span> panel(N, T, phi, c)<span class="op">;</span> m, _ <span class="op">=</span> ecarts_types(intra(U), intra(X), N <span class="op">*</span> (T <span class="op">-</span> <span class="dv">1</span>) <span class="op">-</span> <span class="dv">1</span>)<span class="op">;</span> D[i] <span class="op">=</span> [<span class="bu">abs</span>(m[<span class="st">"b"</span>]) <span class="op">&gt;</span> z <span class="op">*</span> m[q] <span class="cf">for</span> q, z <span class="kw">in</span> <span class="bu">zip</span>(cles, (<span class="fl">1.96</span>, q1, q2, <span class="bu">max</span>(q1, q2), q2))]</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>    R[<span class="st">"sim_"</span> <span class="op">+</span> nom] <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>(cles, D.mean(axis<span class="op">=</span><span class="dv">0</span>)))</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, t <span class="kw">in</span> R.items():</span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c, val <span class="kw">in</span> t.items():</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom <span class="op">+</span> <span class="st">'_'</span> <span class="op">+</span> c<span class="sc">:&lt;28}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Python (74 lignes)</summary>
+<pre class="sortie"><code>main_b                       2
+main_classique               1.341640786
+main_pays                    0.5
+main_annee                   1.443375673
+main_deux                    1.443375673
+main_croise                  1.333333333
+main_b_moyennes              2
+main_se_moyennes             2.886751346
+niveau_b                     0.5064351365
+niveau_classique             0.01031830344
+niveau_pays                  0.04647054858
+niveau_annee                 0.0148178253
+niveau_deux                  0.04694973972
+niveau_DK                    0.0218290081
+niveau_r1                    0.9239793441
+niveau_rho                   0.1149658142
+niveau_CD                    63.44925688
+croissance_b                 0.5500224238
+croissance_classique         0.03040532717
+croissance_pays              0.05149176563
+croissance_annee             0.03350842135
+croissance_deux              0.05149176563
+croissance_DK                0.03953611832
+croissance_r1                0.2239762096
+croissance_rho               0.09595678106
+croissance_CD                52.06811589
+crise_b                      -0.02153183361
+crise_classique              0.004880392026
+crise_pays                   0.004953745634
+crise_annee                  0.002172300398
+crise_deux                   0.004953745634
+crise_DK                     0.003213198094
+crise_annees                 3
+crise_p                      0.1034482759
+placebo_niveau_bruit_classique 0.812
+placebo_niveau_bruit_pays    0.936
+placebo_niveau_bruit_annee   0.089
+placebo_niveau_bruit_deux    0.088
+placebo_niveau_bruit_DK      0.109
+placebo_niveau_lente_classique 0.944
+placebo_niveau_lente_pays    0.95
+placebo_niveau_lente_annee   0.59
+placebo_niveau_lente_deux    0.587
+placebo_niveau_lente_DK      0.48
+placebo_croissance_bruit_classique 0.468
+placebo_croissance_bruit_pays 0.506
+placebo_croissance_bruit_annee 0.064
+placebo_croissance_bruit_deux 0.061
+placebo_croissance_bruit_DK  0.085
+placebo_croissance_lente_classique 0.657
+placebo_croissance_lente_pays 0.613
+placebo_croissance_lente_annee 0.258
+placebo_croissance_lente_deux 0.226
+placebo_croissance_lente_DK  0.212
+sim_lent_classique           0.271
+sim_lent_pays                0.054
+sim_lent_annee               0.306
+sim_lent_deux                0.045
+sim_lent_DK                  0.255
+sim_commun_classique         0.35
+sim_commun_pays              0.362
+sim_commun_annee             0.054
+sim_commun_deux              0.049
+sim_commun_DK                0.097
+sim_les_deux_classique       0.455
+sim_les_deux_pays            0.325
+sim_les_deux_annee           0.072
+sim_les_deux_deux            0.05
+sim_les_deux_DK              0.124
+sim_petit_classique          0.279
+sim_petit_pays               0.211
+sim_petit_annee              0.123
+sim_petit_deux               0.076
+sim_petit_DK                 0.189</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Julia : inference.jl</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inférence en panel, équations (6.1) à (6.9) : grappes par individu, par date, à deux dimensions, Driscoll et Kraay, placebos, bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">DelimitedFiles</span>, <span class="bu">LinearAlgebra</span>, <span class="bu">Printf</span>, <span class="bu">Statistics</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">intra</span>(Z) <span class="op">=</span> Z <span class="op">.-</span> <span class="fu">mean</span>(Z, dims <span class="op">=</span> <span class="fl">2</span>)                                    <span class="co"># retire la moyenne de l'individu</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">double</span>(Z) <span class="op">=</span> (W <span class="op">=</span> <span class="fu">intra</span>(Z); W <span class="op">.-</span> <span class="fu">mean</span>(W, dims <span class="op">=</span> <span class="fl">1</span>))                   <span class="co"># retire aussi la moyenne de la date</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> cles <span class="op">=</span> [<span class="st">"classique"</span>, <span class="st">"pays"</span>, <span class="st">"annee"</span>, <span class="st">"deux"</span>, <span class="st">"DK"</span>]</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">ecarts_types</span>(Y, X, ddl)                                     <span class="co"># Y et X déjà transformés ; une variable ; ddl : degrés de liberté de la formule classique</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    N, T <span class="op">=</span> <span class="fu">size</span>(Y); S <span class="op">=</span> <span class="fu">sum</span>(X <span class="op">.^</span> <span class="fl">2</span>); b <span class="op">=</span> <span class="fu">sum</span>(X <span class="op">.*</span> Y) <span class="op">/</span> S; <span class="cn">e</span> <span class="op">=</span> Y <span class="op">-</span> b <span class="op">*</span> X; s <span class="op">=</span> X <span class="op">.*</span> <span class="cn">e</span>; q <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">sum</span>(s, dims <span class="op">=</span> <span class="fl">1</span>)); L <span class="op">=</span> <span class="fu">floor</span>(<span class="dt">Int</span>, <span class="fl">4</span> <span class="op">*</span> (T <span class="op">/</span> <span class="fl">100</span>)<span class="op">^</span>(<span class="fl">2</span> <span class="op">/</span> <span class="fl">9</span>))</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    V0 <span class="op">=</span> <span class="fu">sum</span>(s <span class="op">.^</span> <span class="fl">2</span>); VI <span class="op">=</span> N <span class="op">/</span> (N <span class="op">-</span> <span class="fl">1</span>) <span class="op">*</span> <span class="fu">sum</span>(<span class="fu">sum</span>(s, dims <span class="op">=</span> <span class="fl">2</span>) <span class="op">.^</span> <span class="fl">2</span>); VT <span class="op">=</span> T <span class="op">/</span> (T <span class="op">-</span> <span class="fl">1</span>) <span class="op">*</span> <span class="fu">sum</span>(q <span class="op">.^</span> <span class="fl">2</span>); V2 <span class="op">=</span> <span class="fu">max</span>(VI <span class="op">+</span> VT <span class="op">-</span> V0, VI, VT)                                      <span class="co"># (6.2), (6.3), (6.4)</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    VK <span class="op">=</span> <span class="fu">sum</span>(q <span class="op">.^</span> <span class="fl">2</span>) <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu">sum</span>((<span class="fl">1</span> <span class="op">-</span> l <span class="op">/</span> (L <span class="op">+</span> <span class="fl">1</span>)) <span class="op">*</span> <span class="fu">dot</span>(q[l<span class="op">+</span><span class="fl">1</span><span class="op">:</span><span class="kw">end</span>], q[<span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span>l]) <span class="cf">for</span> l <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>L)                                                                              <span class="co"># (6.6)</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    b, [<span class="fu">sqrt</span>(<span class="fu">sum</span>(<span class="cn">e</span> <span class="op">.^</span> <span class="fl">2</span>) <span class="op">/</span> ddl <span class="op">/</span> S), <span class="fu">sqrt</span>(VI) <span class="op">/</span> S, <span class="fu">sqrt</span>(VT) <span class="op">/</span> S, <span class="fu">sqrt</span>(V2) <span class="op">/</span> S, <span class="fu">sqrt</span>(<span class="fu">max</span>(VK, <span class="fl">0</span>)) <span class="op">/</span> S], <span class="cn">e</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">dependance</span>(E) <span class="op">=</span> (N <span class="op">=</span> <span class="fu">size</span>(E, <span class="fl">1</span>); C <span class="op">=</span> <span class="fu">cor</span>(E, dims <span class="op">=</span> <span class="fl">2</span>); r <span class="op">=</span> <span class="fu">mean</span>(C[i, j] <span class="cf">for</span> j <span class="kw">in</span> <span class="fl">2</span><span class="op">:</span>N <span class="cf">for</span> i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>j<span class="op">-</span><span class="fl">1</span>); (r, <span class="fu">sqrt</span>(<span class="fu">size</span>(E, <span class="fl">2</span>) <span class="op">*</span> N <span class="op">*</span> (N <span class="op">-</span> <span class="fl">1</span>) <span class="op">/</span> <span class="fl">2</span>) <span class="op">*</span> r))                          <span class="co"># corrélation moyenne des résidus entre deux individus, et test CD (6.7)</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>etat <span class="op">=</span> <span class="fu">Ref</span>(<span class="fl">20270206</span>); <span class="fu">u01</span>() <span class="op">=</span> (etat[] <span class="op">=</span> <span class="fu">mod</span>(etat[] <span class="op">*</span> <span class="fl">1664525</span> <span class="op">+</span> <span class="fl">1013904223</span>, <span class="fl">4294967296</span>); (etat[] <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="fl">4294967296</span>); <span class="fu">normale</span>() <span class="op">=</span> (a <span class="op">=</span> <span class="fu">u01</span>(); <span class="fu">sqrt</span>(<span class="op">-</span><span class="fl">2</span> <span class="op">*</span> <span class="fu">log</span>(a)) <span class="op">*</span> <span class="fu">cos</span>(<span class="fl">2</span> <span class="op">*</span> <span class="cn">pi</span> <span class="op">*</span> <span class="fu">u01</span>())); <span class="fu">normales</span>(n) <span class="op">=</span> [<span class="fu">normale</span>() for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n]</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">series</span>(n, T, phi)                                           <span class="co"># n séries de T dates, variance 1, liées à la date précédente par phi</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> <span class="fu">permutedims</span>(<span class="fu">reshape</span>(<span class="fu">normales</span>(n <span class="op">*</span> T), T, n)); <span class="cf">for</span> t <span class="kw">in</span> <span class="fl">2</span><span class="op">:</span>T; Z[<span class="op">:</span>, t] <span class="op">=</span> phi <span class="op">*</span> Z[<span class="op">:</span>, t<span class="op">-</span><span class="fl">1</span>] <span class="op">+</span> <span class="fu">sqrt</span>(<span class="fl">1</span> <span class="op">-</span> phi<span class="op">^</span><span class="fl">2</span>) <span class="op">*</span> Z[<span class="op">:</span>, t]; <span class="cf">end</span>; Z</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(nom, t) <span class="op">=</span> <span class="cf">for</span> (c, val) <span class="kw">in</span> t; <span class="pp">@printf</span>(<span class="st">"%-28s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="st">"</span><span class="sc">$</span>(nom)<span class="st">_</span><span class="sc">$</span>c<span class="st">"</span>, val); <span class="cf">end</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> [<span class="fl">1.0</span> <span class="fl">2</span> <span class="fl">3</span>; <span class="fl">1</span> <span class="fl">2</span> <span class="fl">3</span>; <span class="fl">1</span> <span class="fl">2</span> <span class="fl">3</span>]; Y <span class="op">=</span> [<span class="fl">6.0</span> <span class="fl">13</span> <span class="fl">11</span>; <span class="fl">1</span> <span class="fl">8</span> <span class="fl">6</span>; <span class="fl">17</span> <span class="fl">24</span> <span class="fl">19</span>]; b, m, <span class="cn">e</span> <span class="op">=</span> <span class="fu">ecarts_types</span>(<span class="fu">intra</span>(Y), <span class="fu">intra</span>(X), <span class="fl">5</span>); s <span class="op">=</span> <span class="fu">intra</span>(X) <span class="op">.*</span> <span class="cn">e</span>; v <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">mean</span>(Y, dims <span class="op">=</span> <span class="fl">1</span>)); c0 <span class="op">=</span> [<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">0</span>, <span class="fl">1</span>]; bm <span class="op">=</span> <span class="fu">dot</span>(c0, v) <span class="op">/</span> <span class="fl">2</span>; r <span class="op">=</span> v <span class="op">.-</span> <span class="fu">mean</span>(v) <span class="op">-</span> bm <span class="op">*</span> c0   <span class="co"># calcul à la main : trois pays, trois années, même x pour tous</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"main"</span>, [<span class="st">"b"</span> <span class="op">=&gt;</span> b; [cles[i] <span class="op">=&gt;</span> m[i] for i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>]; <span class="st">"croise"</span> <span class="op">=&gt;</span> <span class="fu">sqrt</span>(<span class="fl">9</span> <span class="op">+</span> <span class="fl">75</span> <span class="op">-</span> <span class="fu">sum</span>(s <span class="op">.^</span> <span class="fl">2</span>)) <span class="op">/</span> <span class="fl">6</span>; <span class="st">"b_moyennes"</span> <span class="op">=&gt;</span> bm; <span class="st">"se_moyennes"</span> <span class="op">=&gt;</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(r <span class="op">.^</span> <span class="fl">2</span>) <span class="op">/</span> <span class="fl">2</span>)])</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/panel.csv"</span>, <span class="ch">','</span>, header <span class="op">=</span> <span class="cn">true</span>)[<span class="fl">1</span>]; garde <span class="op">=</span> d[<span class="fl">1</span><span class="op">:</span><span class="fl">30</span><span class="op">:</span><span class="kw">end</span>, <span class="fl">1</span>] <span class="op">.!=</span> <span class="st">"VEN"</span>; <span class="fu">col</span>(j) <span class="op">=</span> <span class="fu">permutedims</span>(<span class="fu">reshape</span>(<span class="fu">Float64</span>.(d[<span class="op">:</span>, j]), <span class="fl">30</span>, <span class="fl">144</span>))                    <span class="co"># sans le Venezuela (chapitre 2)</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> <span class="fu">log</span>.(<span class="fu">col</span>(<span class="fl">5</span>) <span class="op">./</span> <span class="fu">col</span>(<span class="fl">8</span>))[garde, <span class="op">:</span>]; k <span class="op">=</span> <span class="fu">log</span>.(<span class="fu">col</span>(<span class="fl">6</span>) <span class="op">./</span> <span class="fu">col</span>(<span class="fl">8</span>))[garde, <span class="op">:</span>]; N <span class="op">=</span> <span class="fl">143</span>; <span class="fu">diffe</span>(Z) <span class="op">=</span> Z[<span class="op">:</span>, <span class="fl">2</span><span class="op">:</span><span class="kw">end</span>] <span class="op">-</span> Z[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">1</span>]; dy <span class="op">=</span> <span class="fu">diffe</span>(y); dk <span class="op">=</span> <span class="fu">diffe</span>(k)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, A, B) <span class="kw">in</span> ((<span class="st">"niveau"</span>, y, k), (<span class="st">"croissance"</span>, dy, dk))</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="fu">size</span>(A, <span class="fl">2</span>); <span class="kw">local</span> b, m, <span class="cn">e</span> <span class="op">=</span> <span class="fu">ecarts_types</span>(<span class="fu">double</span>(A), <span class="fu">double</span>(B), (N <span class="op">-</span> <span class="fl">1</span>) <span class="op">*</span> (n <span class="op">-</span> <span class="fl">1</span>) <span class="op">-</span> <span class="fl">1</span>); <span class="kw">local</span> r, cd <span class="op">=</span> <span class="fu">dependance</span>(<span class="fu">ecarts_types</span>(<span class="fu">intra</span>(A), <span class="fu">intra</span>(B), <span class="fl">1</span>)[<span class="fl">3</span>])</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sortir</span>(nom, [<span class="st">"b"</span> <span class="op">=&gt;</span> b; cles <span class="op">.=&gt;</span> m; <span class="st">"r1"</span> <span class="op">=&gt;</span> <span class="fu">cor</span>(<span class="fu">vec</span>(<span class="cn">e</span>[<span class="op">:</span>, <span class="fl">2</span><span class="op">:</span><span class="kw">end</span>]), <span class="fu">vec</span>(<span class="cn">e</span>[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span><span class="kw">end</span><span class="op">-</span><span class="fl">1</span>])); <span class="st">"rho"</span> <span class="op">=&gt;</span> r; <span class="st">"CD"</span> <span class="op">=&gt;</span> cd])                                                          <span class="co"># r1 : corrélation des résidus d'une année à la suivante</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> <span class="fu">zeros</span>(N, <span class="fl">29</span>); X[<span class="op">:</span>, <span class="fl">19</span>] <span class="op">.=</span> <span class="fl">1</span>; b, m, _ <span class="op">=</span> <span class="fu">ecarts_types</span>(<span class="fu">intra</span>(dy), <span class="fu">intra</span>(X), N <span class="op">*</span> <span class="fl">28</span> <span class="op">-</span> <span class="fl">1</span>); v <span class="op">=</span> <span class="fu">vec</span>(<span class="fu">mean</span>(dy, dims <span class="op">=</span> <span class="fl">1</span>)); ecart <span class="op">=</span> (v <span class="op">.-</span> <span class="fu">mean</span>(v)) <span class="op">*</span> <span class="fl">29</span> <span class="op">/</span> <span class="fl">28</span>; plus <span class="op">=</span> <span class="fu">abs</span>.(ecart) <span class="op">.&gt;=</span> <span class="fu">abs</span>(ecart[<span class="fl">19</span>]) <span class="op">-</span> <span class="fl">1e-12</span>   <span class="co"># indicatrice de 2009, puis écart de chaque année aux autres (6.9)</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"crise"</span>, [<span class="st">"b"</span> <span class="op">=&gt;</span> b; cles <span class="op">.=&gt;</span> m; <span class="st">"annees"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(plus); <span class="st">"p"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(plus)])</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">placebo</span>(Y, phi)                                             <span class="co"># une variable tirée au hasard, la même pour tous les pays : elle n'a aucun vrai effet</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    N, T <span class="op">=</span> <span class="fu">size</span>(Y); b, m, _ <span class="op">=</span> <span class="fu">ecarts_types</span>(Y, <span class="fu">intra</span>(<span class="fu">repeat</span>(<span class="fu">series</span>(<span class="fl">1</span>, T, phi), N)), N <span class="op">*</span> (T <span class="op">-</span> <span class="fl">1</span>) <span class="op">-</span> <span class="fl">1</span>); (<span class="fu">abs</span>(b) <span class="op">.&gt;</span> [<span class="fl">1.96</span>, <span class="fl">1.977</span>, <span class="fl">2.045</span>, <span class="fl">2.045</span>, <span class="fl">2.045</span>] <span class="op">.*</span> m)<span class="ch">'</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, A) <span class="kw">in</span> ((<span class="st">"niveau"</span>, y), (<span class="st">"croissance"</span>, dy)), (suf, phi) <span class="kw">in</span> ((<span class="st">"bruit"</span>, <span class="fl">0.0</span>), (<span class="st">"lente"</span>, <span class="fl">0.8</span>))</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sortir</span>(<span class="st">"placebo_</span><span class="sc">$</span>(nom)<span class="st">_</span><span class="sc">$</span>suf<span class="st">"</span>, cles <span class="op">.=&gt;</span> <span class="fu">vec</span>(<span class="fu">mean</span>(<span class="fu">reduce</span>(vcat, [<span class="fu">placebo</span>(<span class="fu">intra</span>(A), phi) for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">1000</span>]), dims <span class="op">=</span> <span class="fl">1</span>)))</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a><span class="fu">morceau</span>(N, T, phi, c) <span class="op">=</span> (P <span class="op">=</span> <span class="fu">series</span>(N, T, phi); <span class="fu">sqrt</span>(<span class="fl">1</span> <span class="op">-</span> c) <span class="op">*</span> P <span class="op">.+</span> <span class="fu">sqrt</span>(c) <span class="op">*</span> <span class="fu">normales</span>(T)<span class="ch">')                                                                                 # partie propre, persistante (phi), et choc commun de variance c</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">essai</span>(N, T, phi, c, q1, q2)                                 <span class="co"># vraie pente nulle ; seuils de Student à N - 1, T - 1 et min(N, T) - 1 degrés de liberté (6.5)</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> <span class="fu">morceau</span>(N, T, phi, c); U <span class="op">=</span> <span class="fu">morceau</span>(N, T, phi, c); b, m, _ <span class="op">=</span> <span class="fu">ecarts_types</span>(<span class="fu">intra</span>(U), <span class="fu">intra</span>(X), N <span class="op">*</span> (T <span class="op">-</span> <span class="fl">1</span>) <span class="op">-</span> <span class="fl">1</span>); (<span class="fu">abs</span>(b) <span class="op">.&gt;</span> [<span class="fl">1.96</span>, q1, q2, <span class="fu">max</span>(q1, q2), q2] <span class="op">.*</span> m)<span class="ch">'</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, a<span class="op">...</span>) <span class="kw">in</span> ((<span class="st">"lent"</span>, <span class="fl">40</span>, <span class="fl">20</span>, <span class="fl">0.8</span>, <span class="fl">0.0</span>, <span class="fl">2.0227</span>, <span class="fl">2.0930</span>), (<span class="st">"commun"</span>, <span class="fl">40</span>, <span class="fl">20</span>, <span class="fl">0.0</span>, <span class="fl">0.3</span>, <span class="fl">2.0227</span>, <span class="fl">2.0930</span>), (<span class="st">"les_deux"</span>, <span class="fl">40</span>, <span class="fl">20</span>, <span class="fl">0.8</span>, <span class="fl">0.3</span>, <span class="fl">2.0227</span>, <span class="fl">2.0930</span>), (<span class="st">"petit"</span>, <span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">0.8</span>, <span class="fl">0.3</span>, <span class="fl">2.2622</span>, <span class="fl">2.2622</span>))</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sortir</span>(<span class="st">"sim_"</span> <span class="op">*</span> nom, cles <span class="op">.=&gt;</span> <span class="fu">vec</span>(<span class="fu">mean</span>(<span class="fu">reduce</span>(vcat, [<span class="fu">essai</span>(a<span class="op">...</span>) for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">1000</span>]), dims <span class="op">=</span> <span class="fl">1</span>)))                                                                         <span class="co"># 1 000 panels par cas</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Julia (74 lignes)</summary>
+<pre class="sortie"><code>main_b                       2
+main_classique               1.341640786
+main_pays                    0.5
+main_annee                   1.443375673
+main_deux                    1.443375673
+main_croise                  1.333333333
+main_b_moyennes              2
+main_se_moyennes             2.886751346
+niveau_b                     0.5064351365
+niveau_classique             0.01031830344
+niveau_pays                  0.04647054858
+niveau_annee                 0.0148178253
+niveau_deux                  0.04694973972
+niveau_DK                    0.0218290081
+niveau_r1                    0.9239793441
+niveau_rho                   0.1149658142
+niveau_CD                    63.44925688
+croissance_b                 0.5500224238
+croissance_classique         0.03040532717
+croissance_pays              0.05149176563
+croissance_annee             0.03350842135
+croissance_deux              0.05149176563
+croissance_DK                0.03953611832
+croissance_r1                0.2239762096
+croissance_rho               0.09595678106
+croissance_CD                52.06811589
+crise_b                      -0.02153183361
+crise_classique              0.004880392026
+crise_pays                   0.004953745634
+crise_annee                  0.002172300398
+crise_deux                   0.004953745634
+crise_DK                     0.003213198094
+crise_annees                 3
+crise_p                      0.1034482759
+placebo_niveau_bruit_classique 0.812
+placebo_niveau_bruit_pays    0.936
+placebo_niveau_bruit_annee   0.089
+placebo_niveau_bruit_deux    0.088
+placebo_niveau_bruit_DK      0.109
+placebo_niveau_lente_classique 0.944
+placebo_niveau_lente_pays    0.95
+placebo_niveau_lente_annee   0.59
+placebo_niveau_lente_deux    0.587
+placebo_niveau_lente_DK      0.48
+placebo_croissance_bruit_classique 0.468
+placebo_croissance_bruit_pays 0.506
+placebo_croissance_bruit_annee 0.064
+placebo_croissance_bruit_deux 0.061
+placebo_croissance_bruit_DK  0.085
+placebo_croissance_lente_classique 0.657
+placebo_croissance_lente_pays 0.613
+placebo_croissance_lente_annee 0.258
+placebo_croissance_lente_deux 0.226
+placebo_croissance_lente_DK  0.212
+sim_lent_classique           0.271
+sim_lent_pays                0.054
+sim_lent_annee               0.306
+sim_lent_deux                0.045
+sim_lent_DK                  0.255
+sim_commun_classique         0.35
+sim_commun_pays              0.362
+sim_commun_annee             0.054
+sim_commun_deux              0.049
+sim_commun_DK                0.097
+sim_les_deux_classique       0.455
+sim_les_deux_pays            0.325
+sim_les_deux_annee           0.072
+sim_les_deux_deux            0.05
+sim_les_deux_DK              0.124
+sim_petit_classique          0.279
+sim_petit_pays               0.211
+sim_petit_annee              0.123
+sim_petit_deux               0.076
+sim_petit_DK                 0.189</code></pre>
+</details>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-06-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-interpretation">L’interprétation économique</h2>
+<section id="la-production-et-le-capital-les-grappes-par-pays-suffisaient" class="level3">
+<h3 class="anchored" data-anchor-id="la-production-et-le-capital-les-grappes-par-pays-suffisaient">La production et le capital&nbsp;: les grappes par pays suffisaient</h3>
+<p>Reprenons la régression à deux effets fixes du chapitre 3, sur 143 pays.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Cinq écarts-types pour la même pente</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 25%">
+<col style="width: 18%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Écart-type</th>
+<th style="text-align: right;">En niveau (pente 0,51)</th>
+<th style="text-align: right;">Rapport <span class="math inline">\(t\)</span></th>
+<th style="text-align: right;">En croissance (pente 0,55)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">classique</td>
+<td style="text-align: right;">0,010</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">0,030</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">par année</td>
+<td style="text-align: right;">0,015</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">0,034</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Driscoll et Kraay</td>
+<td style="text-align: right;">0,022</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">0,040</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">par pays</td>
+<td style="text-align: right;"><strong>0,046</strong></td>
+<td style="text-align: right;"><strong>11</strong></td>
+<td style="text-align: right;"><strong>0,051</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">deux dimensions</td>
+<td style="text-align: right;"><strong>0,047</strong></td>
+<td style="text-align: right;"><strong>11</strong></td>
+<td style="text-align: right;"><strong>0,051</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>La pente ne change pas. L’écart-type va de un à cinq. <strong>Ici, c’est la persistance qui compte</strong>&nbsp;: la corrélation entre les résidus de deux années voisines est 0,92. Les grappes par pays en tiennent compte. Celles par année l’ignorent.</p>
+<p>Pourquoi les chocs communs comptent-ils si peu ? Parce que le capital est très différent d’un pays à l’autre, et que l’on a retiré les années. La méthode de Driscoll et Kraay donne un nombre trop petit&nbsp;: avec trente ans et une telle persistance, ses conditions ne sont pas remplies.</p>
+<p>Les chocs communs existent pourtant. Avec les seuls effets de pays, la corrélation moyenne des résidus entre deux pays est 0,11. C’est peu, mais il y a plus de 10 000 paires&nbsp;: <span class="insecable"><span class="math inline">\(CD = 63\)</span>,</span> pour un seuil de 1,96.</p>
+</section>
+<section id="une-variable-tirée-au-hasard" class="level3">
+<h3 class="anchored" data-anchor-id="une-variable-tirée-au-hasard">Une variable tirée au hasard</h3>
+<p>Voici l’expérience du début. <span class="citation" data-cites="bertrand2004">Bertrand et al. (<a href="#ref-bertrand2004" role="doc-biblioref">2004</a>)</span> ont fait connaître cette façon de vérifier un écart-type&nbsp;: on invente une variable sans effet, et l’on compte les fausses découvertes.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Part des mille variables sans effet déclarées «&nbsp;significatives&nbsp;»</caption>
+<colgroup>
+<col style="width: 27%">
+<col style="width: 28%">
+<col style="width: 22%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable expliquée</th>
+<th style="text-align: left;">Variable tirée au hasard</th>
+<th style="text-align: right;">Grappes par pays</th>
+<th style="text-align: right;">Grappes par année</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">production, en niveau</td>
+<td style="text-align: left;">sans mémoire</td>
+<td style="text-align: right;"><strong>94&nbsp;%</strong></td>
+<td style="text-align: right;">9&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">production, en niveau</td>
+<td style="text-align: left;">lente</td>
+<td style="text-align: right;"><strong>95&nbsp;%</strong></td>
+<td style="text-align: right;"><strong>59&nbsp;%</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">croissance</td>
+<td style="text-align: left;">sans mémoire</td>
+<td style="text-align: right;"><strong>51&nbsp;%</strong></td>
+<td style="text-align: right;">6&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">croissance</td>
+<td style="text-align: left;">lente</td>
+<td style="text-align: right;"><strong>61&nbsp;%</strong></td>
+<td style="text-align: right;"><strong>26&nbsp;%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Les grappes par pays échouent complètement.</strong> Elles croient avoir 143 témoins indépendants. Mais tous ont vécu les mêmes trente années.</p>
+<p><strong>Les grappes par année règlent le problème si la variable n’a pas de mémoire.</strong> Or, le prix du pétrole ou un taux d’intérêt changent lentement. Alors, même ces grappes échouent. Deux séries lentes ont l’air liées sans l’être (F-UNI, chapitre 5).</p>
+<div id="fig-inference" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, trois grilles de 16 sur 16. Par pays : quatre blocs pleins sur la diagonale. Par année : des diagonales parallèles. À deux dimensions : les deux dessins réunis. À droite, quatre paires de barres. Par pays : 94, 95, 51 et 61 pour cent. Par année : 9, 59, 6 et 26 pour cent. Un trait marque les 5 pour cent attendus.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-inference-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/inference.svg" class="img-fluid figure-img" style="width:100.0%" alt="À gauche, trois grilles de 16 sur 16. Par pays : quatre blocs pleins sur la diagonale. Par année : des diagonales parallèles. À deux dimensions : les deux dessins réunis. À droite, quatre paires de barres. Par pays : 94, 95, 51 et 61 pour cent. Par année : 9, 59, 6 et 26 pour cent. Un trait marque les 5 pour cent attendus.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-inference-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: À gauche&nbsp;: les paires de lignes que chaque méthode accepte comme liées, pour quatre pays et quatre années. À droite&nbsp;: les fausses découvertes avec mille variables tirées au hasard, les mêmes pour tous les pays.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="la-crise-de-2009" class="level3">
+<h3 class="anchored" data-anchor-id="la-crise-de-2009">La crise de 2009</h3>
+<p>En 2009, la production par travailleur a augmenté de 2,2 points de moins que les autres années, en moyenne sur les pays. Est-ce exceptionnel ?</p>
+<div class="defile"><table class="caption-top table">
+<caption>L’écart de 2009, en points de croissance</caption>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Calcul</th>
+<th style="text-align: right;">Écart-type</th>
+<th style="text-align: right;">Rapport <span class="math inline">\(t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">grappes par pays</td>
+<td style="text-align: right;">0,50</td>
+<td style="text-align: right;"><span class="math inline">\(-4{,}3\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">grappes par année</td>
+<td style="text-align: right;">0,22</td>
+<td style="text-align: right;"><span class="math inline">\(-9{,}9\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Les deux calculs annoncent une certitude, et les deux ont tort. Le second est même le pire&nbsp;: avec une seule année touchée, le résidu moyen de cette année est nul par construction, et la formule ne voit aucune incertitude.</p>
+<p>La règle (6.9) est plus honnête. <strong>Trois années sur 29</strong> ont un écart au moins aussi grand&nbsp;: 1991, 1992 et 2009. Donc <span class="insecable"><span class="math inline">\(p = 0{,}10\)</span>.</span> La crise de 2009 est une très mauvaise année, mais ce n’est pas la seule. Le début des années 1990, avec la fin de l’économie planifiée en Europe de l’Est, a été aussi dur.</p>
+</section>
+<section id="quelle-méthode-résiste" class="level3">
+<h3 class="anchored" data-anchor-id="quelle-méthode-résiste">Quelle méthode résiste ?</h3>
+<p>On simule mille panels où <span class="math inline">\(x\)</span> et les erreurs sont propres à chaque individu, avec une part commune ou non. La vraie pente est nulle.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Fausses découvertes à 5&nbsp;% ; 40 individus et 20 dates, sauf la dernière ligne</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 13%">
+<col style="width: 15%">
+<col style="width: 13%">
+<col style="width: 16%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ce qui lie les lignes</th>
+<th style="text-align: right;">Classique</th>
+<th style="text-align: right;">Par individu</th>
+<th style="text-align: right;">Par date</th>
+<th style="text-align: right;">Driscoll et Kraay</th>
+<th style="text-align: right;">Deux dimensions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">la persistance</td>
+<td style="text-align: right;">27&nbsp;%</td>
+<td style="text-align: right;">5&nbsp;%</td>
+<td style="text-align: right;">31&nbsp;%</td>
+<td style="text-align: right;">26&nbsp;%</td>
+<td style="text-align: right;"><strong>5&nbsp;%</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">un choc commun</td>
+<td style="text-align: right;">35&nbsp;%</td>
+<td style="text-align: right;">36&nbsp;%</td>
+<td style="text-align: right;">5&nbsp;%</td>
+<td style="text-align: right;">10&nbsp;%</td>
+<td style="text-align: right;"><strong>5&nbsp;%</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">les deux</td>
+<td style="text-align: right;">46&nbsp;%</td>
+<td style="text-align: right;">33&nbsp;%</td>
+<td style="text-align: right;">7&nbsp;%</td>
+<td style="text-align: right;">12&nbsp;%</td>
+<td style="text-align: right;"><strong>5&nbsp;%</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">les deux, 10 individus et 10 dates</td>
+<td style="text-align: right;">28&nbsp;%</td>
+<td style="text-align: right;">21&nbsp;%</td>
+<td style="text-align: right;">12&nbsp;%</td>
+<td style="text-align: right;">19&nbsp;%</td>
+<td style="text-align: right;"><strong>8&nbsp;%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Les grappes à deux dimensions sont les seules qui tiennent dans tous les cas.</strong> Mais avec dix individus et dix dates, elles se trompent encore un peu trop.</p>
+</section>
+<section id="que-faire-en-pratique" class="level3">
+<h3 class="anchored" data-anchor-id="que-faire-en-pratique">Que faire en pratique ?</h3>
+<ol type="1">
+<li><strong>Regarder d’où vient <span class="insecable"><span class="math inline">\(x\)</span>.</span></strong> Est-elle propre à chaque individu, ou commune à une année ?</li>
+<li><strong>Variable propre à l’individu</strong>&nbsp;: effets d’année, puis grappes par individu, et vérifier avec deux dimensions.</li>
+<li><strong>Variable commune à tous</strong>&nbsp;: calculer les moyennes annuelles (6.8), et travailler comme avec une série temporelle, en différences si elle est lente (F-UNI).</li>
+<li><strong>Peu de grappes</strong>&nbsp;: utiliser la loi de Student (6.5), et si possible un bootstrap par grappes <span class="citation" data-cites="cameron2008">(<a href="#ref-cameron2008" role="doc-biblioref">Cameron et al., 2008</a>)</span>.</li>
+<li><strong>En cas de doute, tirer des variables au hasard</strong>, et compter.</li>
+<li><strong>Écrire <span class="math inline">\(N\)</span> et <span class="math inline">\(T\)</span></strong>, et dire lequel des deux limite le résultat.</li>
+</ol>
+</section>
+</section>
+<section id="sec-06-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-limites">Les limites</h2>
+<ol type="1">
+<li><strong>Les crises se propagent avec un retard.</strong> Les grappes à deux dimensions supposent que l’Algérie de 2008 et la Tunisie de 2009 n’ont pas de lien. Driscoll et Kraay l’acceptent, mais demandent un long <span class="insecable"><span class="math inline">\(T\)</span>.</span></li>
+<li><strong>Les pays voisins se ressemblent plus.</strong> Des grappes par région sont parfois meilleures, mais il y a peu de régions.</li>
+<li><strong>Le test <span class="math inline">\(CD\)</span> peut se taire à tort</strong> si des corrélations positives et négatives se compensent. Il est aussi difficile à lire après avoir retiré les effets d’année.</li>
+<li><strong>La règle (6.9) suppose que toutes les années se valent.</strong> Une année de crise et la suivante ne sont pas indépendantes.</li>
+<li><strong>Le choix des grappes se décide avant de voir les résultats</strong> <span class="citation" data-cites="mackinnon2023">(<a href="#ref-mackinnon2023" role="doc-biblioref">MacKinnon et al., 2023</a>)</span>. Essayer cinq écarts-types et garder le plus petit n’est pas une méthode.</li>
+</ol>
+</section>
+<section id="sec-06-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-exercices">Exercices</h2>
+<div id="exr-deux-dimensions" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application&nbsp;: assembler les trois sommes)</strong></span> On suit 30 wilayas pendant 12 ans. <span class="math inline">\(\hat\beta = 0{,}35\)</span> et <span class="insecable"><span class="math inline">\(S = 50\)</span>.</span> Avec leurs corrections, les sommes valent 40 par wilaya et 25 par année ; la somme des carrés est 15. Calculer l’écart-type à deux dimensions, puis <span class="insecable"><span class="math inline">\(t\)</span>.</span> Conclure avec le bon seuil.</p>
+</div>
+<div id="exr-petrole" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application&nbsp;: le pétrole et le chômage)</strong></span> Un étudiant explique le taux de chômage de 48 wilayas pendant 10 ans par le prix du pétrole, avec des effets fixes de wilaya et des grappes par wilaya. Il trouve <span class="insecable"><span class="math inline">\(t = 9\)</span>.</span> Quel est le nombre d’observations utiles ? Peut-il ajouter des effets d’année ? Que lui conseiller ?</p>
+</div>
+<div id="exr-permutation" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: une année à part ?)</strong></span> Une loi est votée en 2015. On a 20 années. L’écart de 2015 est le deuxième plus grand. Calculer <span class="insecable"><span class="math inline">\(p\)</span>.</span> Quel est le plus petit <span class="math inline">\(p\)</span> possible avec 20 années ? Que peut-on en conclure pour ce genre d’étude ?</p>
+</div>
+<div id="exr-facteur-commun" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé&nbsp;: de combien les grappes par pays se trompent)</strong></span> La variable <span class="math inline">\(x_t\)</span> est commune, et <span class="insecable"><span class="math inline">\(u_{it} = c_t + v_{it}\)</span>,</span> où <span class="math inline">\(c_t\)</span> (variance <span class="insecable"><span class="math inline">\(\sigma_c^2\)</span>)</span> est commun et <span class="math inline">\(v_{it}\)</span> (variance <span class="insecable"><span class="math inline">\(\sigma_v^2\)</span>)</span> propre au pays ; tout est sans mémoire. Montrer que la vraie variance de <span class="math inline">\(\hat\beta\)</span> est <span class="insecable"><span class="math inline">\(\frac{N\sigma_c^2 + \sigma_v^2}{S}\)</span>,</span> et que les grappes par pays visent environ <span class="insecable"><span class="math inline">\(\frac{\sigma_c^2 + \sigma_v^2}{S}\)</span>.</span> Application&nbsp;: <span class="math inline">\(N = 143\)</span> et <span class="math inline">\(\sigma_c^2\)</span> égal à 10&nbsp;% du total.</p>
+</div>
+<div id="exr-negatif-deux" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: une variance négative)</strong></span> Construire un tableau de <span class="math inline">\(s_{it}\)</span> à deux lignes et deux colonnes où (6.4) donne un nombre négatif. Expliquer pourquoi il faut alors garder la plus grande des trois valeurs.</p>
+</div>
+</section>
+<section id="sec-06-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-corriges">Corrigés</h2>
+<p><strong><a href="#exr-deux-dimensions" class="quarto-xref">Exercice&nbsp;1</a>.</strong> <span class="insecable"><span class="math inline">\(40 + 25 - 15 = 50\)</span>.</span> L’écart-type est <span class="insecable"><span class="math inline">\(\sqrt{50}/50 = 0{,}141\)</span>,</span> plus grand que celui par wilaya (<span class="insecable"><span class="math inline">\(\sqrt{40}/50 = 0{,}126\)</span>).</span> Donc <span class="insecable"><span class="math inline">\(t = 0{,}35/0{,}141 = 2{,}47\)</span>.</span> Le nombre de degrés de liberté est <span class="insecable"><span class="math inline">\(12 - 1 = 11\)</span>,</span> et le seuil 2,20&nbsp;: on rejette, avec moins de marge que ne l’annonçait la loi normale.</p>
+<p><strong><a href="#exr-petrole" class="quarto-xref">Exercice&nbsp;2</a>.</strong> Dix années, donc dix observations utiles, et non 480. Des effets d’année absorberaient entièrement le prix du pétrole&nbsp;: sa pente ne pourrait plus être estimée. Conseils&nbsp;: calculer la moyenne annuelle du chômage, dire franchement que dix points sont trop peu, puis changer de question. Par exemple&nbsp;: le chômage réagit-il <strong>plus</strong> dans les wilayas qui dépendent du pétrole ? Cette variable change d’une wilaya à l’autre, et les effets d’année redeviennent possibles.</p>
+<p><strong><a href="#exr-permutation" class="quarto-xref">Exercice&nbsp;3</a>.</strong> <span class="insecable"><span class="math inline">\(p = 2/20 = 0{,}10\)</span>.</span> Le plus petit <span class="math inline">\(p\)</span> possible est <span class="insecable"><span class="math inline">\(1/20 = 0{,}05\)</span>&nbsp;:</span> même si 2015 était l’année la plus extrême, on atteindrait à peine le seuil habituel. Une loi nationale, appliquée partout la même année, est donc très difficile à évaluer sans groupe de comparaison.</p>
+<p><strong><a href="#exr-facteur-commun" class="quarto-xref">Exercice&nbsp;4</a>.</strong> <span class="insecable"><span class="math inline">\(\hat\beta - \beta = \frac1S\sum_t\tilde x_t\sum_iu_{it}\)</span>.</span> La somme <span class="math inline">\(\sum_iu_{it} = Nc_t + \sum_iv_{it}\)</span> a pour variance <span class="insecable"><span class="math inline">\(N^2\sigma_c^2 + N\sigma_v^2\)</span>.</span> Avec <span class="insecable"><span class="math inline">\(\sum_t\tilde x_t^2 = S/N\)</span>,</span> la variance est <span class="insecable"><span class="math inline">\(\frac{1}{S^2}\cdot\frac SN\,(N^2\sigma_c^2 + N\sigma_v^2) = \frac{N\sigma_c^2 + \sigma_v^2}{S}\)</span>.</span> Les grappes par pays additionnent des pays supposés indépendants&nbsp;: elles voient <span class="insecable"><span class="math inline">\(\sigma_c^2 + \sigma_v^2\)</span>,</span> une seule fois chacun. Avec un total égal à 1&nbsp;: <span class="math inline">\(143 \times 0{,}1 + 0{,}9 = 15{,}2\)</span> au lieu de 1. L’écart-type est presque quatre fois trop petit. Une petite part commune suffit.</p>
+<p><strong><a href="#exr-negatif-deux" class="quarto-xref">Exercice&nbsp;5</a>.</strong> Prenons <span class="insecable"><span class="math inline">\(s = \begin{pmatrix} 1 &amp; -1 \\ -1 &amp; 1 \end{pmatrix}\)</span>.</span> Toutes les lignes et toutes les colonnes ont une somme nulle, donc <span class="insecable"><span class="math inline">\(\hat V_I = \hat V_T = 0\)</span>,</span> et <span class="insecable"><span class="math inline">\(\hat V_0 = 4/S^2\)</span>.</span> Le total est <span class="insecable"><span class="math inline">\(-4/S^2\)</span>.</span> Une variance ne peut pas être négative&nbsp;: la formule est une estimation, et elle peut être très mauvaise avec peu de grappes. Garder la plus grande valeur évite d’annoncer une précision qui n’existe pas.</p>
+</section>
+<section id="sec-06-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 34%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Grappes par individu</td>
+<td style="text-align: left;">sommes des lignes</td>
+<td style="text-align: left;">contre la persistance</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Grappes par date</td>
+<td style="text-align: left;">sommes des colonnes</td>
+<td style="text-align: left;">contre les chocs communs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Deux dimensions</td>
+<td style="text-align: left;"><span class="math inline">\(\hat V_I + \hat V_T - \hat V_0\)</span></td>
+<td style="text-align: left;">le choix le plus sûr</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Degrés de liberté</td>
+<td style="text-align: left;"><span class="math inline">\(\min(N, T) - 1\)</span></td>
+<td style="text-align: left;">la dimension courte décide</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Variable commune</td>
+<td style="text-align: left;">moyennes annuelles</td>
+<td style="text-align: left;"><span class="math inline">\(T\)</span> observations, pas <span class="math inline">\(NT\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Vérification</td>
+<td style="text-align: left;">variables au hasard</td>
+<td style="text-align: left;">94&nbsp;% de fausses découvertes ici</td>
+</tr>
+</tbody>
+</table></div>
+<p>Jusqu’ici, un panel avait deux dimensions&nbsp;: des individus et des dates. Beaucoup de données en ont plus&nbsp;: des élèves dans des classes, des classes dans des écoles, des écoles dans des wilayas. Et l’effet d’une variable peut changer d’un groupe à l’autre. C’est le sujet du dernier chapitre, <strong>«&nbsp;Modèles multiniveaux&nbsp;»</strong>.</p>
+</section>
+<section id="sec-06-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="3"><legend>1. Le prix du pétrole est le même pour 48 wilayas. On a 10 années. Combien d'observations utiles&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>480</span></label><label><input type="radio" name="quiz-1" value="2"> <span>48</span></label><label><input type="radio" name="quiz-1" value="3"> <span>10</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Pourquoi retire-t-on <span class="math inline">\(\hat V_0\)</span> dans les grappes à deux dimensions&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Chaque ligne est comptée deux fois</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Pour réduire l'écart-type</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Pour corriger la pente</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>3. On suit 200 entreprises pendant 6 ans, avec des grappes à deux dimensions. Combien de degrés de liberté pour <span class="math inline">\(t\)</span>&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>199</span></label><label><input type="radio" name="quiz-3" value="2"> <span>5</span></label><label><input type="radio" name="quiz-3" value="3"> <span>1 199</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>4. Comment vérifier un écart-type sur ses propres données&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Prendre le plus petit</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Comparer deux logiciels</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Tirer des variables au hasard et compter les fausses découvertes</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>10.</strong> <span class="pourquoi">La pente est celle des moyennes annuelles sur le prix&nbsp;: dix points.</span></li><li><strong>Chaque ligne est comptée deux fois.</strong> <span class="pourquoi">Une ligne est à la fois dans son individu et dans sa date.</span></li><li><strong>5.</strong> <span class="pourquoi"><span class="math inline">\(\min(200, 6) - 1 = 5\)</span>&nbsp;: la dimension la plus courte décide.</span></li><li><strong>Tirer des variables au hasard et compter les fausses découvertes.</strong> <span class="pourquoi">Un bon écart-type ne se trompe que 5 fois sur 100 avec des variables sans effet.</span></li></ol></details></form>
+</section>
+<section id="sec-06-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-06-figure">À manipuler</h2>
+<section id="quelles-lignes-se-ressemblent" class="level3">
+<h3 class="anchored" data-anchor-id="quelles-lignes-se-ressemblent">Quelles lignes se ressemblent ?</h3>
+<figure class="demo figure" id="demo-grilles" data-demo="grilles"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Seize lignes : quatre pays, quatre années. Une case pleine : la méthode accepte que ces deux lignes se ressemblent. Une case vide : elle suppose que non.</figcaption></figure>
+</section>
+<section id="une-variable-tirée-au-hasard-1" class="level3">
+<h3 class="anchored" data-anchor-id="une-variable-tirée-au-hasard-1">Une variable tirée au hasard</h3>
+<figure class="demo figure" id="demo-hasard" data-demo="hasard"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Trait vert : croissance moyenne des 143 pays. L'autre trait : une variable tirée au hasard. Un bon écart-type ne devrait se tromper que 5 fois sur 100.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+</section>
+<section id="citer-ce-chapitre" class="level2">
+<h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
+<div class="citer"><p>Kebieche, H. (2026). Inférence en panel. Dans <cite>Panels statiques</cite> (E-STA, chapitre 6, version 0.6.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/e-sta/06-inference-panel.html">https://kebhic.github.io/econometrics/lecture/e-sta/06-inference-panel.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_esta_06,
+  author    = {Kebieche, Hicham},
+  title     = {Inférence en panel},
+  booktitle = {Panels statiques},
+  chapter   = {6},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.6.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/e-sta/06-inference-panel.html}
+}</code></pre></details></div>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-bertrand2004" class="csl-entry" role="listitem">
+Bertrand, M., Duflo, E., &amp; Mullainathan, S. (2004). How much should we trust differences-in-differences estimates? <em>The Quarterly Journal of Economics</em>, <em>119</em>(1), 249‑275. <a href="https://doi.org/10.1162/003355304772839588">https://doi.org/10.1162/003355304772839588</a>
+</div>
+<div id="ref-cameron2008" class="csl-entry" role="listitem">
+Cameron, A. C., Gelbach, J. B., &amp; Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. <em>The Review of Economics and Statistics</em>, <em>90</em>(3), 414‑427. <a href="https://doi.org/10.1162/rest.90.3.414">https://doi.org/10.1162/rest.90.3.414</a>
+</div>
+<div id="ref-cameron2011" class="csl-entry" role="listitem">
+Cameron, A. C., Gelbach, J. B., &amp; Miller, D. L. (2011). Robust inference with multiway clustering. <em>Journal of Business &amp; Economic Statistics</em>, <em>29</em>(2), 238‑249. <a href="https://doi.org/10.1198/jbes.2010.07136">https://doi.org/10.1198/jbes.2010.07136</a>
+</div>
+<div id="ref-driscoll1998" class="csl-entry" role="listitem">
+Driscoll, J. C., &amp; Kraay, A. C. (1998). Consistent covariance matrix estimation with spatially dependent panel data. <em>Review of Economics and Statistics</em>, <em>80</em>(4), 549‑560. <a href="https://doi.org/10.1162/003465398557825">https://doi.org/10.1162/003465398557825</a>
+</div>
+<div id="ref-mackinnon2023" class="csl-entry" role="listitem">
+MacKinnon, J. G., Nielsen, M. Ø., &amp; Webb, M. D. (2023). Cluster-robust inference: A guide to empirical practice. <em>Journal of Econometrics</em>, <em>232</em>(2), 272‑299. <a href="https://doi.org/10.1016/j.jeconom.2022.04.001">https://doi.org/10.1016/j.jeconom.2022.04.001</a>
+</div>
+<div id="ref-pesaran2021" class="csl-entry" role="listitem">
+Pesaran, M. H. (2021). General diagnostic tests for cross-sectional dependence in panels. <em>Empirical Economics</em>, <em>60</em>(1), 13‑50. <a href="https://doi.org/10.1007/s00181-020-01875-7">https://doi.org/10.1007/s00181-020-01875-7</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="05-specification-mundlak.html"><span>Chapitre précédent</span>Tests de spécification et approche de Mundlak</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Textes et figures&nbsp;: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Détail des licences</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

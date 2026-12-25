@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.39.0, 25 décembre 2026
+
+- E-STA, chapitre 6, « Inférence en panel » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Grappes par date et à deux dimensions, Driscoll et Kraay, variable commune à tous, variables tirées au hasard, crise de 2009.
+- Figures interactives « Quelles lignes se ressemblent ? » et « Une variable tirée au hasard ».
+- Site : « Examiner votre panel » donne les écarts-types à deux dimensions, reconnaît une variable commune à tous les individus, et propose un troisième programme R.
+
 ## 0.38.0, 25 décembre 2026
 
 - E-STA, chapitre 5, « Tests de spécification et approche de Mundlak » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Test de Hausman, modèle de Mundlak, version par grappes, écart visible et recette en deux étapes.

@@ -1,5 +1,5 @@
 <!-- titre : Examiner votre panel -->
-<p>Collez un tableau : une ligne par individu et par date. L'examen refait les calculs des chapitres 1 à 5, puis vous dit quoi lire. Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<p>Collez un tableau : une ligne par individu et par date. L'examen refait les calculs des chapitres 1 à 6, puis vous dit quoi lire. Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
 <form class="examen" data-panel-examen>
 <label for="ex-panel">Votre tableau, quatre colonnes : individu, date, y, x</label>
 <textarea id="ex-panel" rows="7" spellcheck="false" autocomplete="off" aria-describedby="ex-panel-aide"></textarea>
@@ -9,7 +9,7 @@
 <div class="resultat" role="status" aria-live="polite"></div>
 <div class="actions apres" hidden><button type="button" class="bouton second" data-copier>Copier ces résultats</button><span class="note-copie" role="status"></span></div>
 </form>
-<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 à 5.</p></noscript>
+<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 à 6.</p></noscript>
 <details class="code-r"><summary>Refaire ce calcul en R</summary>
 <p>Avec R de base, sans autre package. Le fichier a quatre colonnes, séparées par des points-virgules, avec une première ligne pour les noms et la virgule pour les décimales.</p>
 <pre tabindex="0" aria-label="Programme R"><code>d &lt;- read.csv2("panel.csv")
@@ -39,6 +39,15 @@ N &lt;- nrow(S); n &lt;- nrow(Z); k &lt;- ncol(Z)
 V &lt;- N / (N - 1) * (n - 1) / (n - k) * A %*% crossprod(S) %*% A
 cbind(pente = coef(m), ecart_type = sqrt(diag(V)), t = coef(m) / sqrt(diag(V)))</code></pre>
 <p>Ligne <code>x</code> : la pente dans le temps. Ligne <code>moyenne</code> : l'écart entre la pente inter et la pente intra. Si son <code>t</code> est grand, l'effet individuel est lié à x.</p>
+</details>
+<details class="code-r"><summary>Écarts-types à deux dimensions en R</summary>
+<p>Ce programme continue le premier : il utilise <code>d</code>, <code>x</code>, <code>e</code> et <code>N</code> (chapitre 6).</p>
+<pre tabindex="0" aria-label="Programme R des écarts-types à deux dimensions"><code>T &lt;- length(unique(d$date))
+par_individu &lt;- N / (N - 1) * sum(tapply(x * e, d$individu, sum)^2)
+par_date &lt;- T / (T - 1) * sum(tapply(x * e, d$date, sum)^2)
+deux &lt;- max(par_individu + par_date - sum((x * e)^2), par_individu, par_date)
+c(individu = sqrt(par_individu), date = sqrt(par_date), deux = sqrt(deux)) / sum(x^2)
+qt(0.975, min(N, T) - 1)             # seuil à 5 % pour t</code></pre>
 </details>
 <p class="note">C'est un premier examen, avec une seule variable x. Aucune de ces pentes n'est un effet causal par elle-même.</p>
 <script src="../../commun/web/js/examen-panel.js"></script>

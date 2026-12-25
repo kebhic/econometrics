@@ -1,0 +1,70 @@
+---
+title: "Inférence en panel"
+subtitle: "[Panels statiques](index.qmd), chapitre 6 sur 7. Première version, en attente de relecture."
+description: "Une variable tirée au hasard peut-elle paraître importante presque à coup sûr ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/E-STA-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/E-STA-BEA-06-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/E-STA-BEA-06-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/e-sta/carnets/06-inference-panel-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/e-sta/carnets/06-inference-panel-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/e-sta/carnets/06-inference-panel-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-06">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../e-sta/03-effets-fixes.html">Effets fixes</a> <span>(E-STA, chapitre 3)</span></li><li><a href="../d-dia/05-inference-par-grappes.html">Inférence par grappes</a> <span>(D-DIA, chapitre 5)</span></li><li><a href="../d-dia/03-autocorrelation.html">Autocorrélation et variances HAC</a> <span>(D-DIA, chapitre 3)</span></li></ul></div>
+```
+
+{{< include ../../manuels/e-sta/chapitres/_06-inference-panel.qmd >}}
+
+## Vérifiez vos acquis {#sec-06-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="3"><legend>1. Le prix du pétrole est le même pour 48 wilayas. On a 10 années. Combien d'observations utiles ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>480</span></label><label><input type="radio" name="quiz-1" value="2"> <span>48</span></label><label><input type="radio" name="quiz-1" value="3"> <span>10</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Pourquoi retire-t-on <span class="math inline">\(\hat V_0\)</span> dans les grappes à deux dimensions ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Chaque ligne est comptée deux fois</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Pour réduire l'écart-type</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Pour corriger la pente</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>3. On suit 200 entreprises pendant 6 ans, avec des grappes à deux dimensions. Combien de degrés de liberté pour <span class="math inline">\(t\)</span> ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>199</span></label><label><input type="radio" name="quiz-3" value="2"> <span>5</span></label><label><input type="radio" name="quiz-3" value="3"> <span>1 199</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>4. Comment vérifier un écart-type sur ses propres données ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Prendre le plus petit</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Comparer deux logiciels</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Tirer des variables au hasard et compter les fausses découvertes</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>10.</strong> <span class="pourquoi">La pente est celle des moyennes annuelles sur le prix : dix points.</span></li><li><strong>Chaque ligne est comptée deux fois.</strong> <span class="pourquoi">Une ligne est à la fois dans son individu et dans sa date.</span></li><li><strong>5.</strong> <span class="pourquoi"><span class="math inline">\(\min(200, 6) - 1 = 5\)</span> : la dimension la plus courte décide.</span></li><li><strong>Tirer des variables au hasard et compter les fausses découvertes.</strong> <span class="pourquoi">Un bon écart-type ne se trompe que 5 fois sur 100 avec des variables sans effet.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-06-figure}
+
+### Quelles lignes se ressemblent ?
+
+```{=html}
+<figure class="demo" id="demo-grilles" data-demo="grilles"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Seize lignes : quatre pays, quatre années. Une case pleine : la méthode accepte que ces deux lignes se ressemblent. Une case vide : elle suppose que non.</figcaption></figure>
+```
+
+### Une variable tirée au hasard
+
+```{=html}
+<figure class="demo" id="demo-hasard" data-demo="hasard"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Trait vert : croissance moyenne des 143 pays. L'autre trait : une variable tirée au hasard. Un bon écart-type ne devrait se tromper que 5 fois sur 100.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Inférence en panel. Dans <cite>Panels statiques</cite> (E-STA, chapitre 6, version 0.6.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/e-sta/06-inference-panel.html">https://kebhic.github.io/econometrics/lecture/e-sta/06-inference-panel.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_esta_06,
+  author    = {Kebieche, Hicham},
+  title     = {Inférence en panel},
+  booktitle = {Panels statiques},
+  chapter   = {6},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.6.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/e-sta/06-inference-panel.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="05-specification-mundlak.html"><span>Chapitre précédent</span>Tests de spécification et approche de Mundlak</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+```

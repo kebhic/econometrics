@@ -1,0 +1,353 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- reconnaître les deux ressemblances d'un panel : dans le temps, et entre individus ;
+- calculer des écarts-types par grappes à deux dimensions ;
+- traiter une variable qui est la même pour tous les individus ;
+- vérifier un écart-type avec des variables tirées au hasard ;
+- dire combien d'observations comptent vraiment.
+:::
+
+## Le problème économique {#sec-06-probleme}
+
+Prenons une variable **tirée au hasard**, une valeur par année, la même pour tous les pays. Elle n'a évidemment aucun effet sur la production. Expliquons quand même la production des 143 pays par cette variable, avec des effets fixes et des grappes par pays, comme nous l'avons appris. Recommençons mille fois.
+
+**Le résultat paraît « significatif » dans 94 % des cas.** Il ne devrait l'être que dans 5 % des cas.
+
+Ce n'est pas un jeu. Beaucoup d'études expliquent ce qui se passe dans de nombreux pays ou wilayas par une variable commune : le prix du pétrole, un taux d'intérêt mondial, une crise, une loi nationale. Ce chapitre montre pourquoi l'erreur est si grande, et comment l'éviter.
+
+## Le modèle {#sec-06-modele}
+
+On note $\tilde x_{it}$ et $\tilde y_{it}$ les variables après transformation : on a retiré les effets de pays, et parfois ceux des années (chapitre 3). Avec une seule variable, $\hat\beta = \sum\tilde x_{it}\tilde y_{it}/S$, où $S = \sum\tilde x_{it}^2$. Soit $s_{it} = \tilde x_{it}u_{it}$. La vraie variance est
+
+$$
+\operatorname{Var}(\hat\beta) = \frac{1}{S^2}\sum_{i,t}\sum_{j,r}\operatorname{Cov}(s_{it}, s_{jr}) .
+\tag{6.1}
+$$
+
+Avec 143 pays et 30 ans, il y a plus de 18 millions de paires. On ne peut pas toutes les estimer. Il faut décider **lesquelles sont nulles** :
+
+| Paire | Exemple | Pourquoi une ressemblance ? |
+|:-----|:-----|:------|
+| même pays, années différentes | Algérie 2008 et Algérie 2009 | ce qui dure dans un pays |
+| pays différents, même année | Algérie 2009 et Tunisie 2009 | une crise mondiale |
+| pays et années différents | Algérie 2008 et Tunisie 2009 | une crise qui se propage |
+
+: Trois sortes de paires dans un panel {tbl-colwidths="[34,34,32]"}
+
+Les grappes par pays gardent seulement la première ligne.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $s_{it}$ | produit $\tilde x_{it}\hat u_{it}$ ; $S$ est la somme des $\tilde x_{it}^2$ |
+| $\hat V_I,\ \hat V_T$ | variances avec des grappes par individu, par date |
+| $\hat V_0$ | variance sans aucun lien entre les lignes |
+| $\hat V_{IT}$ | variance avec des grappes à deux dimensions |
+| $\hat\rho_{ij}$ | corrélation des résidus de deux individus |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-06-hypotheses}
+
+| Méthode | Ce qu'elle suppose | Ce qu'il lui faut |
+|:-----|:-----|:-----|
+| grappes par individu | aucun choc commun à une année | beaucoup d'individus |
+| grappes par date | rien ne dure d'une année à l'autre | beaucoup de dates |
+| grappes à deux dimensions | aucun lien entre pays différents **et** années différentes | beaucoup des deux |
+| Driscoll et Kraay | des chocs communs qui s'effacent assez vite | beaucoup de dates |
+
+: Quatre façons de choisir les paires nulles {tbl-colwidths="[27,43,30]"}
+
+**Aucune méthode ne crée de l'information.** Un écart-type par grappes est fiable seulement si les grappes sont nombreuses.
+
+## La méthode {#sec-06-methode}
+
+### Grappes dans une dimension
+
+Par individu, comme aux chapitres 2 et 3, ou par date :
+
+$$
+\hat V_I = \frac{1}{S^2}\,\frac{N}{N - 1}\sum_i\Big(\sum_ts_{it}\Big)^2 ,
+\tag{6.2}
+$$
+
+$$
+\hat V_T = \frac{1}{S^2}\,\frac{T}{T - 1}\sum_t\Big(\sum_is_{it}\Big)^2 .
+\tag{6.3}
+$$
+
+La première additionne chaque **ligne** du tableau des $s_{it}$, la seconde chaque **colonne**.
+
+### Grappes à deux dimensions
+
+::: {#prp-deux-dimensions}
+## Additionner, puis retirer ce qui est compté deux fois
+
+Si seules les paires du même individu ou de la même date sont liées, on estime la variance par
+
+$$
+\hat V_{IT} = \hat V_I + \hat V_T - \hat V_0 , \qquad \hat V_0 = \frac{1}{S^2}\sum_{i,t}s_{it}^2 .
+\tag{6.4}
+$$
+:::
+
+::: {.proof}
+On oublie les corrections de petit échantillon. $S^2\hat V_I$ est la somme des $s_{it}s_{jr}$ sur les paires où $i = j$. $S^2\hat V_T$ est la même somme sur les paires où $t = r$. Une paire est dans les deux sommes si $i = j$ **et** $t = r$, c'est-à-dire si c'est la même ligne. Il faut donc retirer une fois $\sum s_{it}^2$.
+:::
+
+C'est la méthode de @cameron2011. Le nombre obtenu peut être plus petit que $\hat V_I$ ou $\hat V_T$, et même négatif. **Par prudence, nous gardons la plus grande des trois valeurs.** On compare ensuite $t$ à une loi de Student qui a, comme degrés de liberté,
+
+$$
+\min(N, T) - 1 .
+\tag{6.5}
+$$
+
+C'est la dimension **la plus courte** qui décide.
+
+### Driscoll et Kraay
+
+@driscoll1998 additionnent d'abord tous les pays d'une même année : $q_t = \sum_is_{it}$. Il reste une seule série, de $T$ valeurs. On lui applique la méthode de Newey et West (D-DIA, chapitre 3) :
+
+$$
+\hat V_{DK} = \frac{1}{S^2}\Big[\sum_tq_t^2 + 2\sum_{\ell=1}^L\Big(1 - \frac{\ell}{L + 1}\Big)\sum_{t=\ell+1}^Tq_tq_{t-\ell}\Big] .
+\tag{6.6}
+$$
+
+Cette méthode accepte toutes les formes de lien entre pays, même avec un retard. Mais elle demande un $T$ grand, et des liens qui s'effacent vite.
+
+### Y a-t-il un choc commun ?
+
+@pesaran2021 propose un test simple. On calcule la corrélation des résidus pour chaque paire de pays, puis
+
+$$
+CD = \sqrt{\frac{2T}{N(N - 1)}}\ \sum_{i<j}\hat\rho_{ij} , \quad \text{comparé à une loi normale}.
+\tag{6.7}
+$$
+
+### Une variable commune à tous
+
+::: {#prp-commune}
+## Trente années, et non 4 290 lignes
+
+Si $x_t$ est la même pour tous les individus, et si le panel est équilibré, la pente avec effets fixes est **exactement** celle de la régression des moyennes annuelles $\bar y_{\cdot t}$ sur $x_t$ :
+
+$$
+\hat\beta = \frac{\sum_t(x_t - \bar x)\,\bar y_{\cdot t}}{\sum_t(x_t - \bar x)^2} .
+\tag{6.8}
+$$
+:::
+
+::: {.proof}
+Ici, $\tilde x_{it} = x_t - \bar x$ pour tous les individus. Donc $\sum_{i,t}\tilde x_{it}y_{it} = \sum_t(x_t - \bar x)\sum_iy_{it} = N\sum_t(x_t - \bar x)\bar y_{\cdot t}$, et $S = N\sum_t(x_t - \bar x)^2$. Le $N$ se simplifie.
+:::
+
+**Ajouter des pays n'ajoute donc aucune année.** On a une petite série temporelle de $T$ points, et il faut la traiter comme telle. Des effets d'année ne peuvent pas aider : ils absorbent entièrement $x_t$.
+
+### Une seule année touchée
+
+Quand la variable vaut 1 une seule année, par exemple en 2009, même les grappes par date échouent. On peut alors comparer cette année à toutes les autres. Soit $\hat\beta_r$ l'écart entre l'année $r$ et les autres. On calcule
+
+$$
+p = \frac{\text{nombre d'années où } |\hat\beta_r| \geq |\hat\beta_{2009}|}{T} .
+\tag{6.9}
+$$
+
+On demande simplement : **2009 est-elle vraiment une année à part ?**
+
+## Le calcul à la main {#sec-06-main}
+
+Trois pays, trois années. La variable $x$ vaut 1, 2, 3, **la même pour tous**.
+
+| Pays | Valeurs de $y$ | Résidus $\hat u$ | Produits $s = \tilde x\hat u$ | Somme de la ligne |
+|:--|:--|:--|:--|--:|
+| A | 6 ; 13 ; 11 | $-2$ ; 3 ; $-1$ | 2 ; 0 ; $-1$ | 1 |
+| B | 1 ; 8 ; 6 | $-2$ ; 3 ; $-1$ | 2 ; 0 ; $-1$ | 1 |
+| C | 17 ; 24 ; 19 | $-1$ ; 4 ; $-3$ | 1 ; 0 ; $-3$ | $-2$ |
+| **Colonne** | | | **5 ; 0 ; $-5$** | |
+
+: Le tableau des produits {tbl-colwidths="[13,22,22,25,18]"}
+
+**Étape 1. La pente.** $\tilde x = -1, 0, 1$ dans chaque pays, donc $S = 6$. La pente est 2.
+
+**Étape 2. Grappes par pays.** On additionne les lignes : $1 + 1 + 4 = 6$. Avec $\frac32$ : 9. Écart-type : $\sqrt9/6 = 0{,}50$. Donc $t = 4$ : l'effet paraît net.
+
+**Étape 3. Grappes par année.** On additionne les colonnes : $25 + 0 + 25 = 50$. Avec $\frac32$ : 75. Écart-type : $\sqrt{75}/6 = 1{,}44$. Donc $t = 1{,}4$.
+
+**Étape 4. Deux dimensions.** Somme des carrés de toutes les cases : 20. Donc $9 + 75 - 20 = 64$, et $\sqrt{64}/6 = 1{,}33$. C'est moins que par année : on garde la plus grande valeur, 1,44.
+
+**Étape 5. Les trois moyennes.** Les moyennes annuelles de $y$ sont 8, 15, 12. La pente est $(12 - 8)/2 = 2$ : la même, comme le dit (6.8). Mais il n'y a que **trois points**, et un seul degré de liberté. L'écart-type est 2,89, et $t = 0{,}7$.
+
+Les trois pays ont connu la même bonne année 2. Les compter trois fois donnait une fausse assurance.
+
+## La vérification dans trois langages {#sec-06-codes}
+
+Le programme refait ce calcul. Il compare les écarts-types sur les données, tire des variables au hasard, puis simule quatre sortes de panels.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="inference.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="inference.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="inference.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## L'interprétation économique {#sec-06-interpretation}
+
+### La production et le capital : les grappes par pays suffisaient
+
+Reprenons la régression à deux effets fixes du chapitre 3, sur 143 pays.
+
+| Écart-type | En niveau (pente 0,51) | Rapport $t$ | En croissance (pente 0,55) |
+|:------|--:|--:|--:|
+| classique | 0,010 | 49 | 0,030 |
+| par année | 0,015 | 34 | 0,034 |
+| Driscoll et Kraay | 0,022 | 23 | 0,040 |
+| par pays | **0,046** | **11** | **0,051** |
+| deux dimensions | **0,047** | **11** | **0,051** |
+
+: Cinq écarts-types pour la même pente {tbl-colwidths="[28,25,18,29]"}
+
+La pente ne change pas. L'écart-type va de un à cinq. **Ici, c'est la persistance qui compte** : la corrélation entre les résidus de deux années voisines est 0,92. Les grappes par pays en tiennent compte. Celles par année l'ignorent.
+
+Pourquoi les chocs communs comptent-ils si peu ? Parce que le capital est très différent d'un pays à l'autre, et que l'on a retiré les années. La méthode de Driscoll et Kraay donne un nombre trop petit : avec trente ans et une telle persistance, ses conditions ne sont pas remplies.
+
+Les chocs communs existent pourtant. Avec les seuls effets de pays, la corrélation moyenne des résidus entre deux pays est 0,11. C'est peu, mais il y a plus de 10 000 paires : $CD = 63$, pour un seuil de 1,96.
+
+### Une variable tirée au hasard
+
+Voici l'expérience du début. @bertrand2004 ont fait connaître cette façon de vérifier un écart-type : on invente une variable sans effet, et l'on compte les fausses découvertes.
+
+| Variable expliquée | Variable tirée au hasard | Grappes par pays | Grappes par année |
+|:-----|:-----|--:|--:|
+| production, en niveau | sans mémoire | **94 %** | 9 % |
+| production, en niveau | lente | **95 %** | **59 %** |
+| croissance | sans mémoire | **51 %** | 6 % |
+| croissance | lente | **61 %** | **26 %** |
+
+: Part des mille variables sans effet déclarées « significatives » {tbl-colwidths="[27,29,22,22]"}
+
+**Les grappes par pays échouent complètement.** Elles croient avoir 143 témoins indépendants. Mais tous ont vécu les mêmes trente années.
+
+**Les grappes par année règlent le problème si la variable n'a pas de mémoire.** Or, le prix du pétrole ou un taux d'intérêt changent lentement. Alors, même ces grappes échouent. Deux séries lentes ont l'air liées sans l'être (F-UNI, chapitre 5).
+
+![À gauche : les paires de lignes que chaque méthode accepte comme liées, pour quatre pays et quatre années. À droite : les fausses découvertes avec mille variables tirées au hasard, les mêmes pour tous les pays.](../../commun/figures/inference){#fig-inference fig-alt="À gauche, trois grilles de 16 sur 16. Par pays : quatre blocs pleins sur la diagonale. Par année : des diagonales parallèles. À deux dimensions : les deux dessins réunis. À droite, quatre paires de barres. Par pays : 94, 95, 51 et 61 pour cent. Par année : 9, 59, 6 et 26 pour cent. Un trait marque les 5 pour cent attendus." width=100%}
+
+### La crise de 2009
+
+En 2009, la production par travailleur a augmenté de 2,2 points de moins que les autres années, en moyenne sur les pays. Est-ce exceptionnel ?
+
+| Calcul | Écart-type | Rapport $t$ |
+|:------|--:|--:|
+| grappes par pays | 0,50 | $-4{,}3$ |
+| grappes par année | 0,22 | $-9{,}9$ |
+
+: L'écart de 2009, en points de croissance {tbl-colwidths="[50,25,25]"}
+
+Les deux calculs annoncent une certitude, et les deux ont tort. Le second est même le pire : avec une seule année touchée, le résidu moyen de cette année est nul par construction, et la formule ne voit aucune incertitude.
+
+La règle (6.9) est plus honnête. **Trois années sur 29** ont un écart au moins aussi grand : 1991, 1992 et 2009. Donc $p = 0{,}10$. La crise de 2009 est une très mauvaise année, mais ce n'est pas la seule. Le début des années 1990, avec la fin de l'économie planifiée en Europe de l'Est, a été aussi dur.
+
+### Quelle méthode résiste ?
+
+On simule mille panels où $x$ et les erreurs sont propres à chaque individu, avec une part commune ou non. La vraie pente est nulle.
+
+| Ce qui lie les lignes | Classique | Par individu | Par date | Driscoll et Kraay | Deux dimensions |
+|:------|--:|--:|--:|--:|--:|
+| la persistance | 27 % | 5 % | 31 % | 26 % | **5 %** |
+| un choc commun | 35 % | 36 % | 5 % | 10 % | **5 %** |
+| les deux | 46 % | 33 % | 7 % | 12 % | **5 %** |
+| les deux, 10 individus et 10 dates | 28 % | 21 % | 12 % | 19 % | **8 %** |
+
+: Fausses découvertes à 5 % ; 40 individus et 20 dates, sauf la dernière ligne {tbl-colwidths="[28,13,15,13,16,15]"}
+
+**Les grappes à deux dimensions sont les seules qui tiennent dans tous les cas.** Mais avec dix individus et dix dates, elles se trompent encore un peu trop.
+
+### Que faire en pratique ?
+
+1. **Regarder d'où vient $x$.** Est-elle propre à chaque individu, ou commune à une année ?
+2. **Variable propre à l'individu** : effets d'année, puis grappes par individu, et vérifier avec deux dimensions.
+3. **Variable commune à tous** : calculer les moyennes annuelles (6.8), et travailler comme avec une série temporelle, en différences si elle est lente (F-UNI).
+4. **Peu de grappes** : utiliser la loi de Student (6.5), et si possible un bootstrap par grappes [@cameron2008].
+5. **En cas de doute, tirer des variables au hasard**, et compter.
+6. **Écrire $N$ et $T$**, et dire lequel des deux limite le résultat.
+
+## Les limites {#sec-06-limites}
+
+1. **Les crises se propagent avec un retard.** Les grappes à deux dimensions supposent que l'Algérie de 2008 et la Tunisie de 2009 n'ont pas de lien. Driscoll et Kraay l'acceptent, mais demandent un long $T$.
+2. **Les pays voisins se ressemblent plus.** Des grappes par région sont parfois meilleures, mais il y a peu de régions.
+3. **Le test $CD$ peut se taire à tort** si des corrélations positives et négatives se compensent. Il est aussi difficile à lire après avoir retiré les effets d'année.
+4. **La règle (6.9) suppose que toutes les années se valent.** Une année de crise et la suivante ne sont pas indépendantes.
+5. **Le choix des grappes se décide avant de voir les résultats** [@mackinnon2023]. Essayer cinq écarts-types et garder le plus petit n'est pas une méthode.
+
+## Exercices {#sec-06-exercices}
+
+::: {#exr-deux-dimensions}
+## Application : assembler les trois sommes
+
+On suit 30 wilayas pendant 12 ans. $\hat\beta = 0{,}35$ et $S = 50$. Avec leurs corrections, les sommes valent 40 par wilaya et 25 par année ; la somme des carrés est 15. Calculer l'écart-type à deux dimensions, puis $t$. Conclure avec le bon seuil.
+:::
+
+::: {#exr-petrole}
+## Application : le pétrole et le chômage
+
+Un étudiant explique le taux de chômage de 48 wilayas pendant 10 ans par le prix du pétrole, avec des effets fixes de wilaya et des grappes par wilaya. Il trouve $t = 9$. Quel est le nombre d'observations utiles ? Peut-il ajouter des effets d'année ? Que lui conseiller ?
+:::
+
+::: {#exr-permutation}
+## Application : une année à part ?
+
+Une loi est votée en 2015. On a 20 années. L'écart de 2015 est le deuxième plus grand. Calculer $p$. Quel est le plus petit $p$ possible avec 20 années ? Que peut-on en conclure pour ce genre d'étude ?
+:::
+
+::: {#exr-facteur-commun}
+## Avancé : de combien les grappes par pays se trompent
+
+La variable $x_t$ est commune, et $u_{it} = c_t + v_{it}$, où $c_t$ (variance $\sigma_c^2$) est commun et $v_{it}$ (variance $\sigma_v^2$) propre au pays ; tout est sans mémoire. Montrer que la vraie variance de $\hat\beta$ est $\frac{N\sigma_c^2 + \sigma_v^2}{S}$, et que les grappes par pays visent environ $\frac{\sigma_c^2 + \sigma_v^2}{S}$. Application : $N = 143$ et $\sigma_c^2$ égal à 10 % du total.
+:::
+
+::: {#exr-negatif-deux}
+## Avancé : une variance négative
+
+Construire un tableau de $s_{it}$ à deux lignes et deux colonnes où (6.4) donne un nombre négatif. Expliquer pourquoi il faut alors garder la plus grande des trois valeurs.
+:::
+
+## Corrigés {#sec-06-corriges}
+
+**@Exr-deux-dimensions.** $40 + 25 - 15 = 50$. L'écart-type est $\sqrt{50}/50 = 0{,}141$, plus grand que celui par wilaya ($\sqrt{40}/50 = 0{,}126$). Donc $t = 0{,}35/0{,}141 = 2{,}47$. Le nombre de degrés de liberté est $12 - 1 = 11$, et le seuil 2,20 : on rejette, avec moins de marge que ne l'annonçait la loi normale.
+
+**@Exr-petrole.** Dix années, donc dix observations utiles, et non 480. Des effets d'année absorberaient entièrement le prix du pétrole : sa pente ne pourrait plus être estimée. Conseils : calculer la moyenne annuelle du chômage, dire franchement que dix points sont trop peu, puis changer de question. Par exemple : le chômage réagit-il **plus** dans les wilayas qui dépendent du pétrole ? Cette variable change d'une wilaya à l'autre, et les effets d'année redeviennent possibles.
+
+**@Exr-permutation.** $p = 2/20 = 0{,}10$. Le plus petit $p$ possible est $1/20 = 0{,}05$ : même si 2015 était l'année la plus extrême, on atteindrait à peine le seuil habituel. Une loi nationale, appliquée partout la même année, est donc très difficile à évaluer sans groupe de comparaison.
+
+**@Exr-facteur-commun.** $\hat\beta - \beta = \frac1S\sum_t\tilde x_t\sum_iu_{it}$. La somme $\sum_iu_{it} = Nc_t + \sum_iv_{it}$ a pour variance $N^2\sigma_c^2 + N\sigma_v^2$. Avec $\sum_t\tilde x_t^2 = S/N$, la variance est $\frac{1}{S^2}\cdot\frac SN\,(N^2\sigma_c^2 + N\sigma_v^2) = \frac{N\sigma_c^2 + \sigma_v^2}{S}$. Les grappes par pays additionnent des pays supposés indépendants : elles voient $\sigma_c^2 + \sigma_v^2$, une seule fois chacun. Avec un total égal à 1 : $143 \times 0{,}1 + 0{,}9 = 15{,}2$ au lieu de 1. L'écart-type est presque quatre fois trop petit. Une petite part commune suffit.
+
+**@Exr-negatif-deux.** Prenons $s = \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$. Toutes les lignes et toutes les colonnes ont une somme nulle, donc $\hat V_I = \hat V_T = 0$, et $\hat V_0 = 4/S^2$. Le total est $-4/S^2$. Une variance ne peut pas être négative : la formule est une estimation, et elle peut être très mauvaise avec peu de grappes. Garder la plus grande valeur évite d'annoncer une précision qui n'existe pas.
+
+## Synthèse {#sec-06-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Grappes par individu | sommes des lignes | contre la persistance |
+| Grappes par date | sommes des colonnes | contre les chocs communs |
+| Deux dimensions | $\hat V_I + \hat V_T - \hat V_0$ | le choix le plus sûr |
+| Degrés de liberté | $\min(N, T) - 1$ | la dimension courte décide |
+| Variable commune | moyennes annuelles | $T$ observations, pas $NT$ |
+| Vérification | variables au hasard | 94 % de fausses découvertes ici |
+
+: Ce qu'il faut retenir {tbl-colwidths="[28,34,38]"}
+
+Jusqu'ici, un panel avait deux dimensions : des individus et des dates. Beaucoup de données en ont plus : des élèves dans des classes, des classes dans des écoles, des écoles dans des wilayas. Et l'effet d'une variable peut changer d'un groupe à l'autre. C'est le sujet du dernier chapitre, **« Modèles multiniveaux »**.
