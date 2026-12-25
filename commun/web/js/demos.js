@@ -713,6 +713,30 @@
       trace();
     },
 
+    /* sommet : log-vraisemblance (2.6) d'un logit sur le crédit, courbe réglée à la main */
+    sommet(fig) {
+      const W = 560, H = 330, g = 46, svg = cadre(fig, W, H, "Refus de crédit selon les charges, et courbe logit"), px = v => g + v / 1.2 * (W - g - 14), py = p => 274 - p * 230; for (const p of [0, 0.25, 0.5, 0.75, 1]) { el("line", { x1: g, x2: W - 14, y1: py(p), y2: py(p), class: p ? "grille" : "axe" }, svg); txt(svg, g - 6, py(p) + 4, fr(100 * p, 0), { "text-anchor": "end" }); } for (const v of [0, 0.4, 0.8, 1.2]) txt(svg, px(v), 294, fr(v, 1), { "text-anchor": v === 1.2 ? "end" : "middle" }); txt(svg, 4, 24, "refus, en %"); txt(svg, W - 14, 318, "charges, en part du revenu", { "text-anchor": "end" });
+      const C = el("path", { class: "courbe" }, svg), G = el("g", {}, svg), d = commandes(fig); let m = 0.9, c = 3; const S = curseur(d, "Charges qui donnent 50 % de refus", 0.4, 1.5, 0.01, 0.9, 2, v => { m = v; trace(); }), T = curseur(d, "Raideur de la courbe", 0, 15, 0.1, 3, 1, v => { c = v; trace(); }); bouton(d, "Aller au sommet", () => { m = 0.684584; c = 5.884498; S(m); T(c); trace(); }); const o = sortie(d); let best = -Infinity;
+      function trace() {
+        if (!window.BINAIRE) return; const [Y, X] = BINAIRE.credit; if (!G.childNodes.length) for (const [u, v] of [[0, 0.2], [0.2, 0.3], [0.3, 0.4], [0.4, 0.5], [0.5, 9]]) { const J = X.map((_, i) => i).filter(i => X[i] >= u && X[i] < v); el("circle", { cx: px(J.reduce((s, i) => s + X[i], 0) / J.length), cy: py(J.reduce((s, i) => s + Y[i], 0) / J.length), r: 6, class: "point" }, G); }
+        let l = 0; X.forEach((x, i) => { const z = c * (x - m); l -= Math.log1p(Math.exp(Y[i] ? -z : z)); }); const nouveau = l > best + 0.05; best = Math.max(best, l); C.setAttribute("d", chemin(Array.from({ length: 121 }, (_, k) => [px(k / 100), py(1 / (1 + Math.exp(-c * (k / 100 - m))))])));
+        o.textContent = `Log-vraisemblance : ${fr(l, 1)}. Votre meilleur essai : ${fr(best, 1)}. ` + (l > -830.2 ? "Vous êtes au sommet : aucune autre courbe logit ne rend ces réponses plus probables." : `Il manque ${fr(-830.094 - l, 1)} pour atteindre le sommet. ` + (nouveau ? "C'est mieux." : l < best - 0.05 ? "Vous vous éloignez." : ""));
+      }
+      binaire(trace);
+    },
+
+    /* cotes : effet d'un rapport de cotes sur une probabilité (2.5) */
+    cotes(fig) {
+      const W = 560, H = 350, g = 50, svg = cadre(fig, W, H, "Probabilité avant et après, pour un rapport de cotes constant"), k = 270, px = p => g + p * (W - g - 14), py = p => 24 + (1 - p) * k; for (const p of [0, 0.25, 0.5, 0.75, 1]) { el("line", { x1: g, x2: W - 14, y1: py(p), y2: py(p), class: p ? "grille" : "axe" }, svg); txt(svg, g - 6, py(p) + 5, fr(100 * p, 0), { "text-anchor": "end" }); txt(svg, px(p), 312, fr(100 * p, 0), { "text-anchor": p === 1 ? "end" : "middle" }); } txt(svg, W - 14, 338, "probabilité avant, en %", { "text-anchor": "end" }); txt(svg, g + 8, 40, "probabilité après, en %");
+      el("line", { x1: px(0), y1: py(0), x2: px(1), y2: py(1), class: "reference" }, svg); const C = el("path", { class: "courbe" }, svg), E = el("line", { class: "droite" }, svg), A = el("circle", { r: 7, class: "cible" }, svg), d = commandes(fig), ap = (p, r) => p * r / (1 - p + p * r); let p = 0.9, r = 0.236;
+      curseur(d, "Probabilité avant, en %", 1, 99, 1, 90, 0, v => { p = v / 100; trace(); }); const R = curseur(d, "Rapport de cotes", 0.05, 6, 0.01, 0.24, 2, v => { r = v; trace(); }); [["Un jeune enfant", 0.236], ["Un an d'études", 1.248], ["Cote doublée", 2]].forEach(([n, v]) => bouton(d, n, () => { r = v; R(v); trace(); })); const o = sortie(d);
+      function trace() {
+        const q = ap(p, r), e = 100 * (q - p); C.setAttribute("d", chemin(Array.from({ length: 101 }, (_, i) => [px(i / 100), py(ap(i / 100, r))]))); for (const [a, v] of [["x1", px(p)], ["x2", px(p)], ["y1", py(p)], ["y2", py(q)]]) E.setAttribute(a, v); A.setAttribute("cx", px(p)); A.setAttribute("cy", py(q));
+        o.textContent = `Cote avant : ${fr(p / (1 - p), 2)} ; après : ${fr(p / (1 - p) * r, 2)}. La probabilité passe de ${fr(100 * p, 0)}\u00a0% à ${fr(100 * q, 0)}\u00a0%, soit ${fr(Math.abs(e), 0)} point${Math.abs(e) >= 1.5 ? "s" : ""} ${e < 0 ? "de moins" : "de plus"}. ` + (Math.abs(r - 1) < 0.005 ? "Un rapport de 1 ne change rien." : `La cote est multipliée par ${fr(r, 2)}, mais la probabilité seulement par ${fr(q / p, 2)}.`);
+      }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
