@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 0.52.0, 26 décembre 2026
+
+- H-CAU, chapitre 4, « Différences de différences » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Double différence, tendances parallèles, une variation par groupe, étude d'événement, choix de l'unité, un seul groupe touché, fausses lois.
+- Application algérienne : le crédit sans intérêt des dix wilayas du Sud, avril 2013, avec les textes du Journal officiel et les créations d'entreprises de 48 wilayas.
+- Données : 7 150 accidents du travail ; don d'organes dans 27 États américains ; créations d'entreprises et indicatrice du Sud.
+- Page « L'Algérie en données » : deux nouveaux résultats.
+- Figures interactives « Des tendances parallèles ou non » et « Inventer des lois », sur les données réelles des wilayas.
+- Site : outil « Comparer deux évolutions » dans le volume H-CAU. Il calcule la double différence, son écart-type entre groupes, un test par permutation et un graphique date par date.
+
 ## 0.51.0, 26 décembre 2026
 
 - H-CAU, chapitre 3, « Sélection sur observables : appariement et pondération » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Score, poids, appariement, équilibre, formule doublement robuste, poids d'entropie, personnes utiles, essais à blanc.

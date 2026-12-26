@@ -1,0 +1,410 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- comparer deux évolutions au lieu de deux niveaux ;
+- dire quelle hypothèse remplace le tirage au sort, et la mettre à l'épreuve ;
+- réduire un grand tableau à **un nombre par groupe** ;
+- tester un effet quand une seule région est touchée ;
+- lire la loi avant de regarder les données.
+:::
+
+## Le problème économique {#sec-04-probleme}
+
+Le chapitre 3 finit sur un échec. Les futurs formés étaient déjà différents avant la formation. Et si cette différence était la même chaque année ? On pourrait la retrancher. Trois politiques réelles servent de guide.
+
+**Une indemnité plus élevée.** Aux États-Unis, un salarié blessé au travail reçoit une indemnité, avec un plafond. Au début des années 1980, le Kentucky relève ce plafond. Seuls les hauts salaires en profitent. Restent-ils plus longtemps en arrêt [@meyer1995] ?
+
+**Une question sur un formulaire.** En Californie, à partir de juillet 2011, il faut répondre « oui » ou « non » à la question du don d'organes. Avant, on pouvait laisser la case vide. Y a-t-il plus de donneurs [@kessler2014] ?
+
+**Des crédits sans intérêt pour le Sud algérien.** En avril 2013, l'État prend en charge 100 % des intérêts pour les jeunes entrepreneurs de dix wilayas du Sud. Ailleurs, la part est de 60 à 95 % [@decret13125]. Crée-t-on plus d'entreprises dans le Sud ?
+
+## Le modèle {#sec-04-modele}
+
+Il y a deux groupes et deux périodes. Le groupe $g = 1$ est touché par la politique à la période $t = 1$. Le groupe $g = 0$ ne l'est jamais. Pour le groupe touché, on voit $y_1$ après la politique. On ne voit pas $y_0$ : ce qui serait arrivé sans elle.
+
+**Deux mauvaises réponses.**
+
+- Comparer les deux groupes après : ils étaient peut-être déjà différents.
+- Comparer le groupe touché avant et après : tout a peut-être changé, partout.
+
+**La bonne idée** est de faire les deux à la fois. On prend la variation du groupe touché. On en retire la variation de l'autre groupe :
+
+$$
+\hat\delta = (\bar y_{11} - \bar y_{10}) - (\bar y_{01} - \bar y_{00}) .
+\tag{4.1}
+$$
+
+C'est la **différence de différences** (*difference-in-differences*). Le premier indice est le groupe, le second est la période.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $\bar y_{gt}$ | résultat moyen du groupe $g$ à la période $t$ |
+| $\delta$ | effet de la politique sur le groupe touché |
+| $a_i,\ \lambda_t$ | niveau propre au groupe $i$ ; choc commun de la date $t$ |
+| $\Delta_i$ | variation du groupe $i$ : moyenne d'après, moins moyenne d'avant |
+| $\delta_k$ | écart entre les groupes, $k$ dates après la politique |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-04-hypotheses}
+
+**1. Tendances parallèles.** Sans la politique, les deux groupes auraient changé de la même quantité :
+
+$$
+E[y_0 \mid g = 1, t = 1] - E[y_0 \mid g = 1, t = 0] = E[y_0 \mid g = 0, t = 1] - E[y_0 \mid g = 0, t = 0] .
+\tag{4.2}
+$$
+
+Les niveaux peuvent être très différents. Seules les **variations** doivent être égales.
+
+**2. Pas d'anticipation.** Avant la politique, le groupe touché n'a pas encore changé de comportement :
+
+$$
+E[y \mid g = 1, t = 0] = E[y_0 \mid g = 1, t = 0] .
+\tag{4.3}
+$$
+
+**3. Pas de contagion.** La politique ne change rien pour l'autre groupe.
+
+**4. Rien d'autre au même moment.** Aucun autre choc ne touche un seul des deux groupes. C'est une partie de (4.2), et c'est la plus oubliée.
+
+## La méthode {#sec-04-methode}
+
+### Pourquoi la double différence est juste
+
+::: {#prp-double}
+## Identification
+
+Sous (4.2) et (4.3), et sans contagion, l'espérance de (4.1) est l'effet moyen de la politique sur le groupe touché, après sa mise en place.
+:::
+
+::: {.proof}
+Pour le groupe touché, la variation espérée est $E[y_1 \mid 1, 1] - E[y_0 \mid 1, 0]$, avec (4.3). On ajoute et on retire $E[y_0 \mid 1, 1]$ :
+$$
+\underbrace{E[y_1 - y_0 \mid 1, 1]}_{\text{effet}} + \underbrace{E[y_0 \mid 1, 1] - E[y_0 \mid 1, 0]}_{\text{variation sans la politique}} .
+$$
+Le second terme est égal à la variation de l'autre groupe, d'après (4.2). La soustraction l'enlève.
+:::
+
+**Si les tendances ne sont pas parallèles**, l'erreur est exactement la différence des deux tendances. Rien dans le calcul ne la signale.
+
+### Avec une régression
+
+On obtient le même nombre avec
+
+$$
+y = \alpha + \beta\,g + \gamma\,t + \delta\,g\,t + e .
+\tag{4.4}
+$$
+
+Il y a quatre coefficients et quatre moyennes : le modèle passe exactement par elles. $\alpha$ est le niveau de départ, $\beta$ l'écart de départ, $\gamma$ le changement commun, $\delta$ la double différence.
+
+Avec beaucoup de groupes et de dates, on écrit
+
+$$
+y_{it} = a_i + \lambda_t + \delta\,D_{it} + e_{it} ,
+\tag{4.5}
+$$
+
+où $D_{it} = 1$ si le groupe $i$ est touché à la date $t$. C'est le modèle à effets fixes de E-STA.
+
+### Un nombre par groupe
+
+::: {#prp-groupe}
+## Un panel entier tient dans une petite colonne
+
+Supposons que tous les groupes touchés le sont à la même date, et qu'aucune donnée ne manque. Pour chaque groupe, on calcule
+
+$$
+\Delta_i = \bar y_{i,\text{après}} - \bar y_{i,\text{avant}} .
+\tag{4.6}
+$$
+
+Alors l'estimateur des moindres carrés de $\delta$ dans (4.5) est la moyenne des $\Delta_i$ touchés, moins la moyenne des autres.
+:::
+
+::: {.proof}
+On note $G_i = 1$ si le groupe est touché, et $P_t = 1$ après la politique : $D_{it} = G_iP_t$. Retirer les effets fixes revient à retirer les moyennes de chaque groupe et de chaque date (E-STA, chapitre 2). Il reste $\tilde D_{it} = (G_i - \bar G)(P_t - \bar P)$. Donc
+$$
+\hat\delta = \frac{\sum_i(G_i - \bar G)\sum_t(P_t - \bar P)\,y_{it}}{\sum_i(G_i - \bar G)^2\sum_t(P_t - \bar P)^2} .
+$$
+Soit $T$ le nombre de dates. On vérifie que $\sum_t(P_t - \bar P)y_{it} = T\bar P(1 - \bar P)\,\Delta_i$ et $\sum_t(P_t - \bar P)^2 = T\bar P(1 - \bar P)$. Il reste $\frac{\sum_i(G_i - \bar G)\Delta_i}{\sum_i(G_i - \bar G)^2}$ : la pente d'une régression de $\Delta_i$ sur $G_i$, donc un écart de deux moyennes.
+:::
+
+**La conséquence est importante.** Avec 48 wilayas et 16 années, on a 768 lignes. Mais on n'a que **48 nombres** pour juger l'effet. L'écart-type se calcule sur ces 48 variations, avec la formule (2.2) du chapitre 2.
+
+Pourquoi ? Une wilaya qui va bien une année va souvent bien l'année suivante. Ses lignes se répètent. @bertrand2004 ont inventé de fausses lois sur de vraies données américaines. Avec l'écart-type habituel, jusqu'à 45 % des fausses lois ont un « effet ».
+
+### Regarder chaque date
+
+On compare les deux groupes à chaque date, par rapport à la dernière date avant la politique :
+
+$$
+\hat\delta_k = \big(\bar y_{1,k} - \bar y_{1,-1}\big) - \big(\bar y_{0,k} - \bar y_{0,-1}\big) .
+\tag{4.7}
+$$
+
+C'est l'**étude d'événement** (*event study*). **Avant** la politique, les $\hat\delta_k$ doivent être proches de zéro. Après, ils montrent comment l'effet grandit ou s'éteint.
+
+**Attention.** Des tendances parallèles avant n'obligent pas à des tendances parallèles après. Et un test qui ne voit rien peut manquer de puissance [@roth2022].
+
+### Niveaux ou pourcentages ?
+
+::: {#prp-unites}
+## Les tendances parallèles dépendent de l'unité
+
+Sans politique, le groupe A passe de $a$ à $a'$ et le groupe B de $b$ à $b'$, avec $a \ne b$. Si les tendances sont parallèles en niveau **et** en logarithme, alors rien n'a changé : $a' = a$ et $b' = b$.
+:::
+
+::: {.proof}
+En niveau, $a' = a + c$ et $b' = b + c$. En logarithme, $\frac{a + c}a = \frac{b + c}b$, donc $\frac ca = \frac cb$. Comme $a \ne b$, il faut $c = 0$.
+:::
+
+Il faut donc **choisir** l'unité avant, avec une raison économique [@roth2023forme]. Des wilayas de tailles très différentes grandissent plutôt du même pourcentage que du même nombre.
+
+### Avec des variables de contrôle
+
+Parfois, les tendances ne sont parallèles qu'entre gens semblables. On remplace alors le résultat par sa **variation** $y_{i1} - y_{i0}$, et l'on applique la formule double du chapitre 3 :
+
+$$
+\hat\delta = \frac1{n_1}\sum_{g_i = 1}\big(\Delta y_i - \hat m_0(x_i)\big) - \sum_{g_i = 0}w_i\,\big(\Delta y_i - \hat m_0(x_i)\big) , \qquad w_i \propto \frac{\hat e(x_i)}{1 - \hat e(x_i)} .
+\tag{4.8}
+$$
+
+$\hat m_0$ prédit la variation des non-traités. C'est l'estimateur de @santanna2020.
+
+### Une seule région touchée
+
+Avec un seul groupe touché, on ne peut pas calculer la dispersion des groupes touchés. L'écart-type par groupe existe dans les logiciels, mais il est beaucoup trop petit [@conley2011]. On fait comme au chapitre 2 : **on imagine que la politique a touché chacune des autres régions**, et l'on regarde où tombe la vraie :
+
+$$
+P = \frac{\text{nombre de régions } j \text{ telles que } |\hat\delta_j| \ge |\hat\delta|}{\text{nombre de régions}} .
+\tag{4.9}
+$$
+
+## Le calcul à la main {#sec-04-main}
+
+### Quatre nombres
+
+Taux d'emploi de deux wilayas inventées, en % :
+
+| Wilaya | Avant | Après | Variation |
+|:--|--:|--:|--:|
+| aidée | 40 | 52 | 12 |
+| non aidée | 50 | 57 | 7 |
+| **écart** | $-10$ | $-5$ | **5** |
+
+: Une double différence {tbl-colwidths="[34,22,22,22]"}
+
+Après, la wilaya aidée est encore en retard de 5 points. Un simple écart dirait que l'aide est mauvaise. L'avant-après dirait $+12$. **La réponse est 5.** Sans l'aide, elle serait à $40 + 7 = 47$ %, et non à 52 %.
+
+### L'unité change la réponse
+
+A passe de 20 à 30 entreprises, B de 40 à 50. En niveau : $10 - 10 = 0$. En logarithme : $\ln 1{,}5 - \ln 1{,}25 = 0{,}18$, soit $+18$ % environ. **Même tableau, deux conclusions.**
+
+### Un nombre par groupe
+
+Trois wilayas touchées ont des variations de 6, 4 et 5. Trois autres ont 1, 3 et 2. L'effet est $5 - 2 = 3$. L'écart-type est $\sqrt{1/3 + 1/3} = 0{,}82$. Il ne dépend pas du nombre d'années.
+
+## La vérification dans trois langages {#sec-04-codes}
+
+Le programme refait ces calculs. Il étudie ensuite les trois politiques, année par année. Il invente enfin 2 000 fausses lois sur les 48 wilayas.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="evolutions.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="evolutions.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="evolutions.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-04-interpretation}
+
+### L'indemnité : des arrêts plus longs
+
+Voici la moyenne du logarithme de la durée d'arrêt, dans le Kentucky.
+
+| Salariés | Avant | Après | Variation |
+|:--|--:|--:|--:|
+| hauts salaires | 1,382 | 1,580 | 0,198 |
+| bas salaires | 1,126 | 1,133 | 0,008 |
+| **double différence** | | | **0,191** (0,069) |
+
+: Durée d'arrêt de travail, 5 626 dossiers ; écart-type entre parenthèses [@meyer1995] {tbl-colwidths="[40,18,18,24]"}
+
+**La politique a bien touché les hauts salaires, et eux seuls.** Leur indemnité moyenne passe de 151 à 239 dollars par semaine. Celle des bas salaires ne bouge pas : 119, puis 118.
+
+**L'effet.** Les arrêts durent environ $e^{0{,}191} - 1 = 21$ % de plus. L'indemnité monte de 58 %. L'élasticité est donc d'environ $0{,}191/0{,}459 = 0{,}4$.
+
+**L'unité compte.** En semaines, l'effet est de 0,95 semaine, avec un écart-type de 1,28. Quelques arrêts très longs font la moyenne, et l'on ne voit plus rien. Le logarithme est ici plus parlant.
+
+**Une seconde expérience.** Le Michigan a aussi relevé son plafond. On trouve 0,192. C'est presque le même nombre, mais avec 1 524 dossiers l'écart-type est de 0,158. Seul, il ne prouverait rien.
+
+### Le don d'organes : un seul État change
+
+| États | Avant | Après | Variation |
+|:--|--:|--:|--:|
+| Californie | 27,1 % | 26,3 % | $-0{,}85$ |
+| 26 autres | 44,5 % | 45,9 % | $+1{,}39$ |
+| **double différence** | | | **$-2{,}25$** |
+
+: Part de personnes inscrites comme donneuses, six trimestres [@kessler2014] {tbl-colwidths="[40,18,18,24]"}
+
+Obliger à répondre n'augmente pas les dons. La baisse arrive dès le premier trimestre, et reste : $-2{,}2$, $-2{,}0$, $-2{,}2$ points. Avant, l'écart était stable.
+
+**Est-ce significatif ?** Un logiciel donne un écart-type par État de 0,60, donc $t = -3{,}7$. C'est très convaincant, et c'est **faux** : il n'y a qu'un seul État touché.
+
+**On imagine que la réforme a eu lieu dans chacun des 26 autres.** Quatre États bougent encore plus que la Californie, sans aucune réforme. Avec elle, cela fait 5 États sur 27 : $P = 0{,}19$. Avec ces seules données, on ne peut pas exclure le hasard. Les auteurs ont des données plus riches. Le chapitre 8 montrera une autre façon de traiter un cas unique.
+
+### Le Sud algérien : lire la loi d'abord
+
+Le bulletin de la PME donne les entreprises créées chaque année dans 48 wilayas. On compare les dix wilayas du décret aux 38 autres. On travaille en logarithme, car les wilayas sont de tailles très différentes. L'année 2020 est retirée : une wilaya n'a aucune création.
+
+| Calcul | Effet | Écart-type |
+|:------|--:|--:|
+| logarithme, écart-type naïf | $-0{,}23$ | 0,03 |
+| logarithme, une variation par wilaya | $-0{,}23$ | **0,06** |
+| nombre d'entreprises par wilaya | $-209$ | 42 |
+
+: Créations d'entreprises dans le Sud après 2013, par rapport aux autres wilayas {tbl-colwidths="[56,22,22]"}
+
+**Que dit ce tableau ?** Après 2013, les créations dans le Sud perdent environ 20 % par rapport au reste du pays. Aucun des 4 000 tirages refaits ne va aussi loin. Avant 2013, l'écart était stable depuis dix ans. Tous les tests habituels sont réussis.
+
+**Conclusion pressée : le crédit sans intérêt a détruit des entreprises.** C'est absurde. Où est l'erreur ?
+
+**Elle est dans la loi.** L'avantage du Sud est publié le 17 avril 2013. Le 7 juillet 2013, un nouveau décret donne les 100 % à **tout le pays** [@decret13253]. L'avantage n'a duré que **moins de trois mois**. Ensuite, pour ces crédits, il n'y a plus de différence entre le Sud et le Nord.
+
+![À gauche : l'écart entre le Sud et les autres wilayas, année par année, par rapport à 2012, avec un intervalle à 95 %. À droite : la part de fausses lois qui paraissent significatives, selon l'écart-type.](../../commun/figures/evolutions){#fig-evolutions fig-alt="À gauche, seize points ; de 2003 à 2013, ils restent près de zéro, entre moins 0,06 et plus 0,07 ; en 2014 ils tombent à moins 0,20, puis moins 0,40 en 2017 et moins 0,29 en 2022. Une bande étroite marque 2013, seule année où l'avantage a existé. À droite, trois barres : 26 % avec l'écart-type naïf, 7 % avec l'écart-type par wilaya, 6 % avec une variation par wilaya ; un trait marque 5 %." width=100%}
+
+**Ce que l'on peut dire de cette politique.** En 2013, seule année où l'avantage a existé, l'écart est de $-0{,}02$, avec un écart-type de 0,09. On ne voit aucun effet. Mais trois mois sont trop courts pour créer une entreprise. Et le fichier compte toutes les entreprises, pas seulement celles des jeunes aidés.
+
+**Et la chute de 2014 ?** Elle est réelle : $-0{,}20$, puis $-0{,}40$ en 2017. **Autre chose** a touché le Sud plus que le Nord. La baisse du prix du pétrole à partir de 2014 est une piste, car elle réduit les chantiers et les commandes dans ces wilayas. D'autres avantages propres au Sud existent aussi, et des textes les ont modifiés en juin 2013 [@decret13211]. Nous n'avons testé aucune de ces pistes. C'est un sujet de mémoire.
+
+**La leçon.** Une étude d'événement parfaite ne remplace pas la lecture des textes. Il faut savoir **qui** reçoit **quoi**, et **jusqu'à quand**.
+
+### Deux mille fausses lois en Algérie
+
+On tire au sort dix wilayas et une année entre 2006 et 2011. On invente une loi. Elle n'a jamais existé, donc son effet est nul. On teste, et l'on recommence 2 000 fois.
+
+| Écart-type | Fausses lois « significatives » à 5 % |
+|:------|--:|
+| naïf, 576 lignes | **26 %** |
+| par wilaya | 7 % |
+| une variation par wilaya, (4.6) | 6 % |
+
+: Part de fausses alertes, créations d'entreprises de 2003 à 2014 {tbl-colwidths="[56,44]"}
+
+**Une fausse loi sur quatre paraît efficace** avec le calcul naïf. Le résultat de @bertrand2004 vaut aussi pour nos données.
+
+### La formation du chapitre 3
+
+On compare maintenant la **variation** du revenu entre 1975 et 1978.
+
+| Calcul | Effet, en dollars |
+|:------|--:|
+| chapitre 3, formule double en niveau | 738 (637) |
+| double différence simple | 3 621 |
+| double différence entre gens semblables, (4.8) | **1 235** (635) |
+| tirage au sort | 1 794 (671) |
+
+: Effet d'une formation, trois façons de se passer du tirage au sort {tbl-colwidths="[62,38]"}
+
+La double différence simple est bien trop grande. Beaucoup de formés étaient au plus bas en 1975 : leur revenu aurait remonté de toute façon. Entre gens au même passé, on trouve 1 235 dollars. **C'est le résultat le plus proche du tirage au sort.** @smith2005 arrivent à la même conclusion.
+
+### Que faire en pratique ?
+
+1. **Lire le texte de loi** : qui, quoi, à partir de quand, jusqu'à quand ? Chercher les textes suivants.
+2. **Dessiner les deux courbes**, avant et après.
+3. **Choisir l'unité** avec une raison économique, et l'annoncer.
+4. **Montrer chaque date** avec (4.7), surtout avant.
+5. **Calculer une variation par groupe**, puis l'écart-type entre groupes.
+6. **Avec peu de groupes touchés**, imaginer la politique dans les autres, avec (4.9).
+7. **Chercher ce qui a changé d'autre** au même moment.
+
+## Les limites {#sec-04-limites}
+
+1. **Les tendances parallèles ne se prouvent pas.** On voit le passé, pas ce qui serait arrivé après.
+2. **On mesure l'effet sur le groupe touché**, pas sur les autres.
+3. **Une politique est rarement seule.** Une crise, une élection ou une autre loi peut toucher un seul groupe.
+4. **Le groupe de comparaison peut être touché à distance** : des entreprises déménagent, des travailleurs aussi.
+5. **La composition peut changer.** Si l'indemnité plus haute fait déclarer plus d'accidents, on ne compare plus les mêmes personnes.
+6. **Si les dates d'adoption diffèrent**, (4.5) peut donner une réponse fausse, même du mauvais signe. C'est le chapitre 5.
+
+@roth2023 font le point sur les travaux récents.
+
+## Exercices {#sec-04-exercices}
+
+::: {#exr-prix}
+## Application : une subvention du lait
+
+Dans une ville, le prix du litre passe de 90 à 84 dinars après une subvention locale. Dans une ville voisine, sans subvention, il passe de 80 à 86. Calculer la double différence. Quel serait le prix sans la subvention ?
+:::
+
+::: {#exr-unite}
+## Application : la bonne unité
+
+Le nombre de PME passe de 1 000 à 1 300 dans une petite wilaya aidée, et de 10 000 à 12 000 dans une grande wilaya non aidée. Calculer la double différence en nombre, puis en logarithme. Laquelle choisir ?
+:::
+
+::: {#exr-permutation}
+## Application : un seul groupe touché
+
+Une région adopte une réforme. Sa variation est de $-4$. Les variations des neuf autres sont : $1, 0, 2, -1, 3, 1, -5, 0, 2$. Comparer chaque région à la moyenne des neuf autres, puis calculer (4.9).
+:::
+
+::: {#exr-tendance}
+## Avancé : des tendances différentes
+
+Sans politique, $y_{it} = a_i + b_g\,t + e_{it}$, où $b_g$ dépend du groupe. Il y a $T_0$ dates avant et $T_1$ après. Montrer que la double différence a pour espérance $\delta + (b_1 - b_0)\frac{T_0 + T_1}2$. Que se passe-t-il quand on ajoute des années ?
+:::
+
+::: {#exr-correlation}
+## Avancé : des lignes qui se répètent
+
+Les erreurs $e_{it}$ d'un groupe ont la variance $\sigma^2$ et, entre deux dates, la covariance $\rho\sigma^2$. Il y a $T_0$ dates avant et $T_1$ après. Calculer $\operatorname{Var}(\Delta_i)$. Que se passe-t-il si la corrélation est la même entre toutes les dates ? Et pourquoi est-ce différent quand elle diminue avec la distance ?
+:::
+
+## Corrigés {#sec-04-corriges}
+
+**@Exr-prix.** $(84 - 90) - (86 - 80) = -12$ dinars. Sans la subvention, le prix serait $90 + 6 = 96$ dinars.
+
+**@Exr-unite.** En nombre : $300 - 2\,000 = -1\,700$. En logarithme : $\ln 1{,}3 - \ln 1{,}2 = 0{,}08$. Les tailles sont très différentes : une hausse de 2 000 PME n'a pas de sens dans une wilaya qui en compte 1 000. Le logarithme est le bon choix.
+
+**@Exr-permutation.** La somme des dix variations est $-4 + 3 = -1$. Pour la région $j$, l'écart est $v_j - \frac{-1 - v_j}9 = \frac{10v_j + 1}9$. Pour la région réformée : $-39/9 = -4{,}33$. Pour celle à $-5$ : $-49/9 = -5{,}44$. Pour celle à 3 : $31/9 = 3{,}44$. Deux régions sur dix vont aussi loin : $P = 0{,}20$. On ne peut pas conclure.
+
+**@Exr-tendance.** Les dates vont de 1 à $T_0 + T_1$. La date moyenne d'avant est $\frac{T_0 + 1}2$, celle d'après $T_0 + \frac{T_1 + 1}2$. Leur différence est $\frac{T_0 + T_1}2$. La variation d'un groupe contient $b_g\frac{T_0 + T_1}2$, d'où le résultat. **Plus on ajoute d'années, plus l'erreur grandit.** Une longue période n'est pas toujours un avantage.
+
+**@Exr-correlation.** Si la corrélation est la même partout, la moyenne de $T$ erreurs a pour variance $\frac{\sigma^2}T\big(1 + (T - 1)\rho\big)$, et la covariance entre les deux moyennes est $\rho\sigma^2$. On trouve
+$$
+\operatorname{Var}(\Delta_i) = \sigma^2(1 - \rho)\Big(\frac1{T_0} + \frac1{T_1}\Big) .
+$$
+La partie commune disparaît dans la différence : l'effet fixe suffit, et le calcul naïf est correct. Mais si la corrélation diminue avec la distance, deux années voisines se ressemblent plus que deux années éloignées. Les erreurs d'une même période vont ensemble, et ne s'annulent plus avec celles de l'autre période. La variance est alors plus grande que la formule : c'est le cas des wilayas.
+
+## Synthèse {#sec-04-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Double différence | $(\bar y_{11} - \bar y_{10}) - (\bar y_{01} - \bar y_{00})$ | comparer des évolutions |
+| Tendances parallèles | même variation sans la politique | ne se prouve pas |
+| Un nombre par groupe | $\Delta_i$ | l'écart-type se calcule entre groupes |
+| Étude d'événement | $\hat\delta_k$ | proche de zéro avant |
+| Unité | niveau ou logarithme | à choisir avant |
+| Un seul groupe touché | (4.9) | imaginer la politique ailleurs |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,38,38]"}
+
+Dans ce chapitre, tous les groupes touchés l'étaient le même jour. En réalité, une réforme arrive souvent région après région. On croit pouvoir garder (4.5). C'est un piège, et il a trompé beaucoup d'études. C'est le sujet du chapitre 5, **« Adoption échelonnée et effets hétérogènes »**.
