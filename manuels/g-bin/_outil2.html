@@ -1,0 +1,38 @@
+<!-- titre : Simuler un marché -->
+<p>Donnez le prix et la durée de chaque solution, puis la valeur du temps des clients. La page calcule la part de chaque solution de deux façons : tous les clients ont le même goût (chapitre 5), ou chacun a le sien (chapitre 6). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen marche" data-marche>
+<label for="ma-table">Vos solutions : nom, prix, durée en minutes</label>
+<textarea id="ma-table" rows="5" spellcheck="false" autocomplete="off" aria-describedby="ma-aide">train rapide;60;90
+train lent;40;150
+bus;25;180</textarea>
+<p class="note" id="ma-aide">Une ligne par solution, de deux à huit. Séparez par des points-virgules, ou copiez les colonnes d'un tableur. Une quatrième colonne est possible : l'attrait, en argent. Par exemple 10 si les clients paieraient 10 de plus pour le confort.</p>
+<div class="champs">
+<label for="ma-valeur">Valeur moyenne d'une heure<input id="ma-valeur" type="text" inputmode="decimal" value="14" autocomplete="off"></label>
+<label for="ma-ecart">Dispersion entre les clients<input id="ma-ecart" type="text" inputmode="decimal" value="16" autocomplete="off"></label>
+<label for="ma-prix">Effet du prix : perte d'utilité pour 10 de plus<input id="ma-prix" type="text" inputmode="decimal" value="1,5" autocomplete="off"></label>
+<label for="ma-hausse">Changement de prix de la première solution<input id="ma-hausse" type="text" inputmode="decimal" value="10" autocomplete="off"></label>
+</div>
+<div class="actions"><button type="submit" class="bouton">Calculer</button><button type="button" class="bouton second" data-exemple="trains">Exemple : trois trajets</button><button type="button" class="bouton second" data-exemple="bus">Exemple : deux bus et une voiture</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire ce calcul en R</summary>
+<p>Avec R de base. Changez les nombres des quatre premières lignes.</p>
+<pre tabindex="0" aria-label="Programme R du marché"><code>prix &lt;- c(rapide = 60, lent = 40, bus = 25)
+heures &lt;- c(90, 150, 180) / 60
+valeur &lt;- 14; dispersion &lt;- 16      # valeur d'une heure
+effet &lt;- 1.5                         # perte d'utilité pour 10 de plus
+
+# Part de chaque solution : moyenne des logits (6.4) sur les goûts
+parts &lt;- function(prix, s) {
+  w &lt;- valeur + s * qnorm((1:2000 - 0.5) / 2000)
+  e &lt;- exp(-effet / 10 * outer(w, heures) - rep(effet / 10 * prix, each = 2000))
+  setNames(colMeans(e / rowSums(e)), names(prix))
+}
+avant &lt;- cbind(meme_gout = parts(prix, 0), gouts_differents = parts(prix, dispersion))
+prix[1] &lt;- prix[1] + 10
+apres &lt;- cbind(meme_gout = parts(prix, 0), gouts_differents = parts(prix, dispersion))
+round(100 * avant, 1); round(100 * (apres - avant), 1)</code></pre>
+</details>
+<p class="note">Les nombres de départ sont proches de ceux du chapitre 6. Pour un vrai marché, il faut les estimer avec des données.</p>
+<script src="../../commun/web/js/marche.js"></script>

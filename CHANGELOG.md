@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.46.0, 26 décembre 2026
+
+- G-BIN, chapitre 6, « Probit multinomial et logit mixte » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Erreurs corrélées et méthode GHK, suites de Halton, goûts différents, choix répétés, vraisemblance simulée, loi de la valeur du temps.
+- Données : 2 929 choix de 235 voyageurs entre deux trains, Pays-Bas, 1987.
+- Figures interactives « Qui paie pour gagner du temps ? » et « Combien de tirages ? ».
+- Site : nouvel outil « Simuler un marché » dans le volume G-BIN. Il compare les parts de deux à huit solutions quand les clients ont le même goût ou des goûts différents, avec un programme R.
+
 ## 0.45.0, 26 décembre 2026
 
 - G-BIN, chapitre 5, « Logit multinomial, conditionnel et emboîté » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Utilité, valeur du temps, indépendance des autres solutions et son test, nids, scénarios, échantillon tiré selon le choix.
