@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.56.0, 26 décembre 2026
+
+- H-CAU, chapitre 8, « Contrôle synthétique » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Poids positifs, essais à blanc, quatre listes de donneurs, surajustement.
+- Données : ventes de cigarettes dans 39 États américains ; revenu par habitant de l'Algérie et de 32 pays, 1970 à 1991.
+- Page « L'Algérie en données » : un nouveau résultat sur le choc pétrolier de 1986.
+- Figures interactives « Deux donneurs, un jumeau » et « Un suivi trop beau ».
+- Site : outil « Construire un jumeau » dans le volume H-CAU. Il calcule les poids, donne le choc à chaque autre unité, et montre l'effet selon plusieurs méthodes.
+
 ## 0.55.0, 26 décembre 2026
 
 - H-CAU, chapitre 7, « Régression sur discontinuité » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Droites locales, choix de la fenêtre, correction du biais, seuil flou, test de densité.

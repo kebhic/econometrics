@@ -1,0 +1,404 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- mesurer l'effet d'un choc quand un seul pays est touché ;
+- construire un « jumeau » avec un mélange d'autres pays ;
+- lire les poids, et refuser un jumeau absurde ;
+- faire des essais à blanc sur les autres pays et sur une fausse date ;
+- montrer ce que devient le résultat avec une autre méthode.
+:::
+
+## Le problème économique {#sec-08-probleme}
+
+En 1986, le prix du pétrole s'effondre. En décembre, le ministre des finances algérien annonce 5,8 milliards de dollars de recettes pétrolières pour l'année, au lieu des 10,4 du premier budget [@mees1986]. **Combien ce choc a-t-il coûté à l'économie ?**
+
+Il n'y a qu'une seule Algérie. On ne peut pas tirer au sort. Il n'y a ni seuil, ni groupe de pays touchés. Et la comparaison simple est trompeuse :
+
+- **Avant et après** : le revenu par habitant baisse de 13 % entre 1985 et 1991. Mais sans le choc, il aurait peut-être augmenté.
+- **Avec un voisin** : lequel choisir ? Aucun voisin n'a la même taille, le même revenu et la même dépendance au pétrole.
+
+**L'idée.** Aucun pays ne ressemble vraiment à l'Algérie. Mais un **mélange** de pays peut lui ressembler. Un peu de Thaïlande, un peu de Corée, un peu de Jamaïque. Si ce mélange a suivi l'Algérie pendant quinze ans, il peut donner une idée de ce qu'elle serait devenue.
+
+@abadiegardeazabal2003 ont proposé cette méthode pour mesurer le coût du conflit au Pays basque espagnol. Des économistes l'ont utilisée pour la Tunisie après 2011 [@matta2019].
+
+## Le modèle {#sec-08-modele}
+
+L'unité 1 est touchée après la date $T_0$. Les unités $2, \dots, J + 1$ ne le sont jamais : ce sont les **donneurs**. L'effet à la date $t$ est
+
+$$
+\tau_t = y_{1t} - y_{1t}(0) , \qquad t > T_0 .
+\tag{8.1}
+$$
+
+On voit $y_{1t}$. On ne voit pas $y_{1t}(0)$, ce qui serait arrivé sans le choc. On le remplace par le **jumeau** :
+
+$$
+\hat y_{1t} = \sum_{j = 2}^{J + 1} w_j\,y_{jt} , \qquad w_j \ge 0 , \quad \sum_j w_j = 1 .
+\tag{8.2}
+$$
+
+Les poids sont positifs, et leur somme est 1. **Le jumeau est donc une moyenne de pays réels.** À chaque date, il reste entre le plus petit et le plus grand des donneurs.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $T_0$ | dernière date avant le choc |
+| $J$ | nombre de donneurs |
+| $w_j$ | poids du donneur $j$ |
+| $\tau_t$ | effet à la date $t$ |
+| $\lambda_t,\ \mu_i$ | choc commun, sensibilité de l'unité $i$ |
+| $M$ | matrice des écarts d'avant entre les donneurs et l'unité touchée |
+| $R_i$ | rapport des erreurs après et avant, pour l'unité $i$ |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-08-hypotheses}
+
+**1. Des chocs communs, des sensibilités différentes.** Sans l'événement,
+
+$$
+y_{it}(0) = \lambda_t\,\mu_i + e_{it} .
+\tag{8.3}
+$$
+
+Une crise mondiale $\lambda_t$ frappe tout le monde, mais pas avec la même force $\mu_i$. **C'est plus souple que les tendances parallèles**, qui demandent la même force pour tous.
+
+**2. Les donneurs ne sont pas touchés**, ni directement, ni par ricochet.
+
+**3. Pas d'autre choc propre à un pays**, chez l'unité touchée ou chez un donneur important, après $T_0$.
+
+**4. Pas d'anticipation**, comme avant.
+
+## La méthode {#sec-08-methode}
+
+### Choisir les poids
+
+On choisit les poids qui suivent le mieux l'unité touchée **avant** le choc :
+
+$$
+\min_{w}\ \sum_{t \le T_0}\Big(y_{1t} - \sum_j w_j\,y_{jt}\Big)^2 \qquad \text{avec } w_j \ge 0 ,\ \sum_j w_j = 1 .
+\tag{8.4}
+$$
+
+Les dates d'après ne servent pas. On peut donc fixer les poids sans connaître le résultat. C'est une bonne protection, **à condition de le faire vraiment**.
+
+@abadie2010 suivent aussi d'autres variables, comme le revenu ou le prix. Ici, on suit seulement le résultat.
+
+::: {#prp-poids}
+## La forme de la solution
+
+Soit $d_{jt} = y_{jt} - y_{1t}$ l'écart entre le donneur $j$ et l'unité touchée, et $M_{jk} = \sum_{t \le T_0} d_{jt}\,d_{kt}$. Le problème (8.4) revient à minimiser $w'Mw$. Pour les donneurs dont le poids est positif, si leur matrice $M_P$ est inversible,
+
+$$
+w_P = \frac{M_P^{-1}\mathbf 1}{\mathbf 1'M_P^{-1}\mathbf 1} .
+\tag{8.5}
+$$
+:::
+
+::: {.proof}
+La somme des poids est 1, donc $\sum_j w_jy_{jt} - y_{1t} = \sum_j w_jd_{jt}$. La somme des carrés est $w'Mw$. Pour les poids positifs, seule compte la contrainte $\mathbf 1'w = 1$. La condition du premier ordre est $M_Pw_P = \ell\,\mathbf 1$, où $\ell$ est un nombre. Donc $w_P = \ell\,M_P^{-1}\mathbf 1$, et la contrainte donne $\ell$.
+:::
+
+L'ordinateur cherche quels donneurs ont un poids positif. Il en ajoute un à la fois, et retire ceux dont le poids devient négatif. **En général, peu de donneurs restent.** C'est un avantage : on peut lire la liste et la discuter.
+
+### Pourquoi un bon suivi avant rassure
+
+::: {#prp-erreur}
+## L'erreur du jumeau
+
+Sous (8.3), pour des poids fixés, l'écart entre l'unité touchée sans le choc et son jumeau est
+
+$$
+y_{1t}(0) - \hat y_{1t} = \lambda_t\Big(\mu_1 - \sum_j w_j\mu_j\Big) + e_{1t} - \sum_j w_je_{jt} .
+$$
+
+Si le mélange a la même sensibilité que l'unité touchée, $\mu_1 = \sum_j w_j\mu_j$, le premier terme disparaît à toutes les dates.
+:::
+
+::: {.proof}
+On remplace chaque $y_{it}(0)$ par (8.3), et on met $\lambda_t$ en facteur.
+:::
+
+Si le jumeau suit bien l'unité pendant **longtemps**, avec des hauts et des bas, sa sensibilité est sans doute proche. S'il la suit pendant quatre ans seulement, c'est peut-être du hasard : les poids ont copié les erreurs $e_{it}$. C'est le **surajustement**.
+
+### Quand le niveau est différent
+
+Si l'unité touchée est plus basse que presque tous les donneurs, un mélange a du mal à la rejoindre. On peut alors comparer les **variations** : on retire à chaque unité sa moyenne d'avant,
+
+$$
+\tilde y_{it} = y_{it} - \frac1{T_0}\sum_{s \le T_0} y_{is} ,
+\tag{8.6}
+$$
+
+puis on calcule les poids avec $\tilde y$. C'est le jumeau **avec constante**, étudié par @fermanpinto2021.
+
+**Un lien utile.** Avec (8.6) et des poids **égaux**, $w_j = 1/J$, on retrouve exactement la double différence du chapitre 4. Le jumeau avec constante est donc une double différence dont les poids sont choisis par les données. @arkhangelsky2021 combinent les deux idées.
+
+### Est-ce le hasard ? Les essais à blanc
+
+Un seul pays est touché : il n'y a pas d'écart-type habituel. On fait donc comme si **chaque donneur** avait été touché à son tour. On lui construit un jumeau, et on mesure son écart. Pour chaque unité $i$, on calcule
+
+$$
+R_i = \frac{\text{erreur moyenne après } T_0}{\text{erreur moyenne avant } T_0} , \qquad \text{erreur moyenne} = \sqrt{\text{moyenne des écarts au carré}} .
+\tag{8.7}
+$$
+
+Si le choc a un effet, $R_1$ doit être parmi les plus grands :
+
+$$
+p = \frac{\text{nombre d'unités avec } R_i \ge R_1}{J + 1} .
+\tag{8.8}
+$$
+
+::: {#prp-permutation}
+## Ce que vaut cette p-valeur
+
+Si l'unité touchée a été tirée au sort parmi les $J + 1$ unités, si le choc n'a aucun effet, et si chaque $R_i$ est calculé avec toutes les autres unités, alors $P(p \le a) \le a$ pour tout $a$.
+:::
+
+::: {.proof}
+Sans effet, les nombres $R_1, \dots, R_{J + 1}$ sont les mêmes quelle que soit l'unité tirée. Le rang de l'unité tirée est donc au hasard. Au plus $a(J + 1)$ unités ont un rang inférieur ou égal à $a(J + 1)$, d'où l'inégalité.
+:::
+
+**Trois limites.** L'Algérie n'a pas été tirée au sort. En pratique, on ne met pas l'unité touchée dans le jumeau des autres, et le résultat n'est plus tout à fait exact. Enfin, avec 21 donneurs, la plus petite valeur possible est $1/22 = 0{,}045$.
+
+**Deux autres vérifications.** Le **faux essai dans le temps** place le choc à une date où il ne s'est rien passé. Et l'on refait le calcul en **retirant un donneur** à la fois.
+
+### L'effet en pourcentage
+
+Quand $y$ est un logarithme, un écart $\hat\tau$ veut dire
+
+$$
+\text{effet en \%} = 100\,\big(\mathrm e^{\hat\tau} - 1\big) .
+\tag{8.9}
+$$
+
+## Le calcul à la main {#sec-08-main}
+
+Un pays est touché après l'année 2. Il y a deux donneurs.
+
+| Pays | Année 1 | Année 2 | Année 3, après |
+|:--|--:|--:|--:|
+| touché | 10 | 12 | 11 |
+| A | 8 | 9 | 12 |
+| B | 14 | 18 | 21 |
+
+: Un pays touché et deux donneurs {tbl-colwidths="[25,25,25,25]"}
+
+**Les poids.** On cherche $w$ pour que $8w + 14(1 - w) = 10$. On trouve $w = \frac23$. On vérifie avec l'année 2 : $9 \times \frac23 + 18 \times \frac13 = 6 + 6 = 12$. C'est juste. **Le jumeau suit parfaitement le pays avant le choc.**
+
+**Le jumeau après** : $12 \times \frac23 + 21 \times \frac13 = 8 + 7 = 15$.
+
+**L'effet** : $11 - 15 = -4$. Le pays n'a perdu que 1 entre l'année 2 et l'année 3. Mais son jumeau a gagné 3.
+
+**La double différence**, avec des poids égaux : le pays touché passe de 11 en moyenne à 11, soit 0. Les donneurs passent de 12,25 à 16,5, soit $+4{,}25$. L'effet est $-4{,}25$. C'est proche, ici.
+
+## La vérification dans trois langages {#sec-08-codes}
+
+Le programme refait ce calcul. Il étudie ensuite le tabac en Californie, puis l'Algérie, avec quatre listes de donneurs. Il finit par une simulation du surajustement.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="jumeau.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="jumeau.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="jumeau.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-08-interpretation}
+
+### Un exemple célèbre : le tabac en Californie
+
+En 1988, la Californie vote un programme contre le tabac, la Proposition 99. @abadie2010 comparent ses ventes de cigarettes à celles de 38 autres États, de 1970 à 2000.
+
+**Le jumeau** : Utah (39 %), Montana (23 %), Nevada (20 %), Connecticut (11 %), et un peu de New Hampshire et de Colorado. Avant 1989, il suit la Californie à 1,7 paquet près.
+
+**L'effet** : $-8$ paquets par personne en 1989, $-22$ en 1994, $-27$ en 2000.
+
+| Méthode | Effet moyen, 1989-2000 |
+|:------|--:|
+| double différence, poids égaux | $-27{,}3$ |
+| **contrôle synthétique** | **$-19{,}5$** |
+| en retirant un donneur à la fois | de $-20{,}5$ à $-18{,}0$ |
+| contrôle synthétique avec constante | $-11{,}1$ |
+
+: Paquets de cigarettes par personne et par an {tbl-colwidths="[62,38]"}
+
+**Toutes les méthodes trouvent une baisse, mais sa taille est incertaine.** Elle va de 11 à 27 paquets. Deux signes demandent de la prudence.
+
+- **Les essais à blanc.** Le rapport de la Californie est le 3^e^ sur 39 : $p = 0{,}08$. Deux autres États ont un rapport plus grand.
+- **Le faux essai.** On place la loi en 1980. Le jumeau s'écarte déjà en 1987 et 1988, de près de 9 paquets. La consommation baissait peut-être plus vite en Californie avant la loi.
+
+@abadie2010 utilisent plus de variables, et étudient aussi les rapports sans les États mal suivis. Leur conclusion est plus nette que la nôtre.
+
+### L'Algérie et le choc pétrolier de 1986
+
+**Les données.** Le revenu par habitant, en dollars constants, de 1970 à 1991. On s'arrête en 1991 : les violences des années 1990 sont un autre choc.
+
+**La liste des donneurs est le vrai choix du chercheur.** La nôtre suit quatre règles :
+
+1. un revenu par habitant entre le tiers et le triple de celui de l'Algérie en 1985 ;
+2. pas d'exportateur important de pétrole ou de gaz : ils ont subi le même choc ;
+3. pas de pays du bloc soviétique : ils ont leur propre choc en 1989-1991 ;
+4. au moins un million d'habitants.
+
+**Ce que nous avons fait, et dans quel ordre.** Nous n'avons **pas** fixé ces règles avant le calcul. Nous avons d'abord essayé des listes plus larges ou plus étroites, avec les règles 1 et 2. Un premier jumeau était absurde : vous le verrez plus bas. Nous avons **ensuite** ajouté les règles 3 et 4, et nous avions déjà vu des résultats. Ces règles ont de bonnes raisons. Mais elles viennent après, et la p-valeur en est moins crédible. Prenez donc cette étude comme une **exploration**, pas comme une preuve.
+
+Il reste 21 pays. **Le jumeau** : Thaïlande (25 %), Corée du Sud (22 %), Jamaïque (14 %), Brésil (11 %), Salvador (10 %), Paraguay (8 %), Botswana (6 %), et un peu de Philippines et de Turquie. De 1970 à 1985, il suit l'Algérie à 4 % près.
+
+| Année | Écart entre l'Algérie et son jumeau |
+|--:|--:|
+| 1986 | $-7$ % |
+| 1987 | $-15$ % |
+| 1988 | $-23$ % |
+| 1989 | $-26$ % |
+| 1990 | $-31$ % |
+| 1991 | $-36$ % |
+
+: Revenu par habitant, écart calculé avec (8.9) {tbl-colwidths="[35,65]"}
+
+![Trait plein : ce qui s'est passé. Tirets : le jumeau. À gauche : cigarettes vendues par personne en Californie. À droite : revenu par habitant en Algérie, en dollars constants.](../../commun/figures/jumeau){#fig-jumeau fig-alt="À gauche, la Californie et son jumeau se suivent jusqu'en 1988, puis la Californie baisse plus vite : 42 paquets en 2000, contre 68 pour le jumeau. À droite, l'Algérie et son jumeau montent ensemble jusqu'en 1985, vers 2 000 dollars ; ensuite l'Algérie descend vers 1 700 dollars, et le jumeau monte vers 2 700." width=100%}
+
+**Ce que disent les vérifications.**
+
+- **Un donneur en moins** : l'effet moyen reste entre $-21$ et $-24$ %. Aucun pays ne porte seul le résultat.
+- **Le faux essai** : on place le choc en 1980. De 1980 à 1985, l'écart moyen est de $-2$ %. Il ne se passe presque rien, comme prévu.
+- **Les essais à blanc** : l'Algérie est 2^e^ sur 22, derrière le Panama. $p = 0{,}09$.
+
+**Et pourtant, la double différence donne $-2$ %.** Pourquoi un tel écart ? Avec des poids égaux, on compare l'Algérie à la moyenne des 21 pays. Beaucoup sont en Amérique latine ou en Afrique, et les années 1980 y sont difficiles. L'Algérie n'a pas fait pire que cette moyenne.
+
+Le jumeau, lui, est à 47 % thaïlandais et coréen. Pourquoi ? Parce que l'Algérie **grandissait vite** avant 1985, comme eux. Le calcul dit donc : *sans le choc, l'Algérie aurait continué un peu comme la Thaïlande et la Corée.* **Est-ce crédible ?** Une partie de la croissance d'avant venait sans doute du pétrole cher. C'est à l'économiste de répondre, pas à l'ordinateur.
+
+**Conclusion honnête.** Après 1986, le revenu de l'Algérie baisse alors que celui de son jumeau monte. Le choc a probablement coûté cher. Mais ces calculs ne donnent pas un chiffre sûr : la réponse va de $-2$ % à $-24$ % en moyenne, selon la comparaison et la liste. L'écart mélange aussi le choc, les réformes et la crise politique de 1988. Et des pays importateurs de pétrole, comme la Corée, ont pu **gagner** à la baisse du prix : le jumeau est peut-être trop beau.
+
+### Un bon suivi ne fait pas un bon jumeau
+
+Voici notre premier jumeau, sans les règles 3 et 4. On a 32 donneurs. Le suivi est **meilleur** : 3 % d'erreur, au lieu de 4 %.
+
+> Saint-Vincent (32 %), Malte (22 %), Belize (14 %), Kiribati (13 %), Géorgie soviétique (11 %), Thaïlande (9 %).
+
+**L'Algérie serait donc surtout un mélange de très petits pays.** Kiribati n'a pas cent mille habitants. Il est difficile de défendre ce jumeau. Le résultat est aussi plus fragile : en retirant un seul donneur, l'effet moyen va de $-9$ à $-22$ %. L'Algérie n'est plus que 8^e^ sur 33 : $p = 0{,}24$.
+
+### Quatre listes, quatre réponses
+
+La règle 1 est aussi un choix. Pourquoi le tiers et le triple, et non la moitié et le double ? Voici les quatre listes.
+
+| Liste | Donneurs | Effet moyen | Écart en 1991 | Valeur $p$ | Double différence |
+|:-----|--:|--:|--:|--:|--:|
+| tiers à triple, règles 1 et 2 | 32 | $-19$ % | $-28$ % | 0,24 | $-6$ % |
+| **tiers à triple, quatre règles** | 21 | $-24$ % | $-36$ % | 0,09 | $-2$ % |
+| moitié à double, règles 1 et 2 | 21 | $-10$ % | $-10$ % | 0,36 | $-6$ % |
+| moitié à double, quatre règles | 15 | $-18$ % | $-27$ % | 0,06 | $-3$ % |
+
+: L'Algérie après 1986, selon la liste des donneurs {tbl-colwidths="[34,14,14,15,8,15]"}
+
+**Tous les effets sont négatifs. Leur taille varie du simple au double.** La liste que nous avons présentée donne l'effet le plus fort. Un article qui montrerait seulement cette ligne tromperait ses lecteurs.
+
+**La leçon.** Le calcul trouve toujours un mélange. Il faut lire les poids, et se demander : *est-ce que je peux raconter cette histoire ?* Et il faut **montrer toutes les listes essayées**, pas seulement celle qui plaît.
+
+### Le surajustement, en chiffres
+
+On simule 20 donneurs et **aucun effet**. On fait varier le nombre de dates avant le choc.
+
+| Dates avant | Erreur avant | Erreur après | Double différence, après |
+|--:|--:|--:|--:|
+| 4 | **0,38** | **1,39** | 1,39 |
+| 12 | 0,75 | 1,24 | 1,39 |
+| 40 | 0,97 | 1,17 | 1,77 |
+
+: Erreur moyenne sur 300 échantillons, sans aucun effet {tbl-colwidths="[20,22,22,36]"}
+
+**Avec quatre dates, le suivi paraît excellent, et il ne sert à rien** : le jumeau ne fait pas mieux que la double différence. Avec quarante dates, le suivi paraît moins bon, mais il est honnête, et la prévision est meilleure.
+
+### Que faire en pratique ?
+
+1. **Écrire la liste des donneurs avant le calcul**, avec des raisons. Si on la change après, le dire.
+2. **Avoir beaucoup de dates avant** le choc.
+3. **Lire les poids** et raconter l'histoire du jumeau.
+4. **Faire le graphique** : si le suivi d'avant est mauvais, s'arrêter là.
+5. **Montrer les essais à blanc**, dans l'espace et dans le temps.
+6. **Retirer un donneur** à la fois.
+7. **Donner aussi la double différence** et le jumeau avec constante.
+
+## Les limites {#sec-08-limites}
+
+1. **Un seul cas reste un seul cas.** Un autre événement la même année se confond avec le choc.
+2. **La p-valeur est grossière**, et l'unité touchée n'est jamais tirée au sort.
+3. **Les donneurs peuvent être touchés.** Le prix du pétrole change la vie de tous les pays.
+4. **Si l'unité est extrême**, aucun mélange ne lui ressemble. Le pays le plus riche n'a pas de jumeau.
+5. **Le choix du chercheur compte** : la liste, les dates, le niveau ou le logarithme. Il faut tout dire.
+6. **Les données de revenu sont révisées.** Les nôtres viennent de la Banque mondiale, dans une version ancienne, reprise par le package R dslabs.
+
+@abadie2021 explique quand la méthode est utile, et quand il ne faut pas l'employer.
+
+## Exercices {#sec-08-exercices}
+
+::: {#exr-deux}
+## Application : deux donneurs
+
+Le pays touché vaut 20 puis 26 avant le choc, et 24 après. Le donneur A vaut 10, 14, puis 18. Le donneur B vaut 25, 32, puis 36. Trouver les poids, le jumeau et l'effet.
+:::
+
+::: {#exr-pvaleur}
+## Application : le rang
+
+Un pays est touché. Il y a 14 donneurs. Son rapport $R$ est de 6,2. Un seul donneur a un rapport plus grand. Quelle est la p-valeur ? Quelle est la plus petite p-valeur possible ?
+:::
+
+::: {#exr-log}
+## Application : du logarithme au pourcentage
+
+L'écart du logarithme est de $-0{,}30$. Quel est l'effet en pourcentage ? Pourquoi n'est-ce pas $-30$ % ?
+:::
+
+::: {#exr-formule}
+## Avancé : la formule des poids
+
+Deux donneurs, trois dates avant. Les écarts avec le pays touché sont $(1, 0, -1)$ pour A et $(-1, 1, 0)$ pour B. Calculer $M$, puis les poids avec (8.5). Quelle erreur reste-t-il avant le choc ?
+:::
+
+::: {#exr-hors}
+## Avancé : hors du mélange
+
+Montrer que si $y_{1t} > \max_j y_{jt}$ à une date d'avant, aucun jumeau de la forme (8.2) ne suit parfaitement le pays touché. Que change la constante (8.6) ?
+:::
+
+## Corrigés {#sec-08-corriges}
+
+**@Exr-deux.** $10w + 25(1 - w) = 20$ donne $w = \frac13$. On vérifie : $14 \times \frac13 + 32 \times \frac23 = 26$. Le jumeau après est $18 \times \frac13 + 36 \times \frac23 = 30$. L'effet est $24 - 30 = -6$.
+
+**@Exr-pvaleur.** Le pays est 2^e^ sur 15 : $p = 2/15 = 0{,}13$. La plus petite valeur possible est $1/15 = 0{,}07$. Avec 14 donneurs, on ne peut jamais descendre sous 5 %.
+
+**@Exr-log.** $\mathrm e^{-0{,}30} - 1 = -0{,}26$, soit $-26$ %. Le logarithme et le pourcentage sont proches seulement pour les petits écarts.
+
+**@Exr-formule.** $M_{AA} = 2$, $M_{BB} = 2$, $M_{AB} = -1$. L'inverse de $M$ est $\frac13\begin{pmatrix}2 & 1\\ 1 & 2\end{pmatrix}$, donc $M^{-1}\mathbf 1 = (1, 1)'$ et les poids sont $\frac12$ et $\frac12$. Les écarts du jumeau sont $(0, \frac12, -\frac12)$. La somme des carrés est $\frac12$, et l'erreur moyenne est $\sqrt{1/6} \approx 0{,}41$.
+
+**@Exr-hors.** $\sum_jw_jy_{jt} \le \max_jy_{jt}\sum_jw_j = \max_jy_{jt} < y_{1t}$ : à cette date, le jumeau est toujours trop bas. Avec la constante, on compare des écarts à la moyenne. Un pays plus haut, mais qui varie comme les autres, peut retrouver un jumeau.
+
+## Synthèse {#sec-08-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Jumeau | $\sum_j w_jy_{jt}$ (8.2) | une moyenne de pays réels |
+| Poids | suivi d'avant (8.4) | choisis sans regarder l'après |
+| Constante | (8.6) | comparer des variations |
+| Essais à blanc | $R_i$, $p$ (8.8) | donner le choc aux autres |
+| Surajustement | peu de dates avant | un beau suivi peut mentir |
+| Lecture des poids | liste des donneurs | puis-je défendre ce jumeau ? |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,34,42]"}
+
+Parfois, un choc national touche tout le pays, mais pas toutes les régions avec la même force. Une région pleine d'usines textiles souffre plus des importations. On peut alors construire un instrument, avec la structure de chaque région. C'est le sujet du chapitre 9, **« Instruments de type *shift-share* »**.
