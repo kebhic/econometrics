@@ -1,4 +1,4 @@
-/* Examiner une réponse par oui ou non : droite de probabilité, écart-type robuste, prévisions impossibles, parts par tranche (G-BIN, chapitre 1), courbe logit (chapitre 2), qualité de la prévision (chapitre 3), réponse à plusieurs niveaux (chapitre 4).
+/* Examiner une réponse par oui ou non : droite de probabilité, écart-type robuste, prévisions impossibles, parts par tranche (G-BIN, chapitre 1), courbe logit (chapitre 2), qualité de la prévision (chapitre 3), réponse à plusieurs niveaux (chapitre 4), choix sans ordre (chapitre 5).
    Tout est calculé dans la page ; rien n'est envoyé ni enregistré. */
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
@@ -15,10 +15,12 @@ document.addEventListener("DOMContentLoaded", function () {
     for (let i = 0; i < L.length; i++) {
       const c = L[i].trim().split(sep); if (c.length !== 2) throw `Ligne ${i + 1} : ${c.length} colonne${c.length > 1 ? "s" : ""} au lieu de 2.`;
       const m = c[0].trim().toLowerCase(), v = nombre(c[0]), y = OUI.has(m) || v === 1 ? 1 : NON.has(m) || v === 0 ? 0 : NaN, x = nombre(c[1]); if (i === 0 && Number.isNaN(y) && Number.isNaN(x)) continue;
-      const z = OUI.has(m) ? 1 : NON.has(m) ? 0 : v; if (Number.isNaN(y) && !faute) faute = `Ligne ${i + 1} : « ${c[0].slice(0, 30)} » n'est ni oui (1), ni non (0). Pour une réponse à plusieurs niveaux, codez-les 1, 2, 3, dans l'ordre.`; niv.add(z); if (!Number.isFinite(x)) throw `Ligne ${i + 1} : « ${c[1].slice(0, 30)} » n'est pas un nombre. Retirez les lignes incomplètes.`; D.push([y, x, z]);
+      const z = OUI.has(m) ? 1 : NON.has(m) ? 0 : v; if (Number.isNaN(y) && !faute) faute = `Ligne ${i + 1} : « ${c[0].slice(0, 30)} » n'est ni oui (1), ni non (0). Pour une réponse à plusieurs niveaux, codez-les 1, 2, 3, dans l'ordre. Pour un choix sans ordre, écrivez de deux à huit mots, avec au moins cinq lignes chacun.`; niv.add(z); if (!Number.isFinite(x)) throw `Ligne ${i + 1} : « ${c[1].slice(0, 30)} » n'est pas un nombre. Retirez les lignes incomplètes.`; D.push([y, x, z, m]);
     }
     /* de trois à dix nombres entiers : une réponse ordonnée, sinon l'erreur de la première ligne mal codée */
     if (niv.size > 2 && niv.size <= 10 && [...niv].every(Number.isInteger)) { D.codes = [...niv].sort((a, b) => a - b); D.forEach(r => { r[0] = D.codes.indexOf(r[2]) + 1; }); return D; }
+    /* des mots : un choix sans ordre */
+    if (faute && D.every(r => Number.isNaN(r[2]) || OUI.has(r[3]) || NON.has(r[3])) && D.every(r => !/^[\d.,+-]+$/.test(r[3]))) { const c = new Map(); D.forEach(r => c.set(r[3], (c.get(r[3]) || 0) + 1)); if (c.size >= 2 && c.size <= 8 && Math.min(...c.values()) >= 5) { D.mots = [...c].sort((a, b) => b[1] - a[1]).map(a => a[0]); return D; } }
     if (faute) throw faute; return D;
   }
   function tableau(titre, tete, lignes) { const t = document.createElement("table"), c = document.createElement("caption"), h = document.createElement("thead"), b = document.createElement("tbody"), w = document.createElement("div"); c.textContent = titre; const l = (p, L, k) => { const r = document.createElement("tr"); L.forEach(s => { const e = document.createElement(k); if (k === "th") e.scope = "col"; e.textContent = s; r.append(e); }); p.append(r); }; l(h, tete, "th"); lignes.forEach(L => l(b, L, "td")); t.append(c, h, b); w.className = "tableau"; w.append(t); return w; }
@@ -57,9 +59,28 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     apres.hidden = false; f.dataset.ordre = JSON.stringify({ n, N, b, s, k: m.t.slice(1).map(k => k + b * mx), v: m.v, E, pentes: S.map(o => o.b / ec), T });
   }
+  const LIMITES = [3.84, 5.99, 7.81, 9.49, 11.07, 12.59, 14.07, 15.51];
+  /* choix sans ordre : logit multinomial (5.3) sur une variable, la réponse la plus fréquente en référence */
+  function choix(D) {
+    ["brut", "logit", "qualite"].forEach(k => delete f.dataset[k]); const n = D.length, M = D.mots, J = M.length, Y = D.map(r => M.indexOf(r[3])), mx = som(D.map(r => r[1])) / n, ec = Math.sqrt(som(D.map(r => (r[1] - mx) ** 2)) / n); if (ec < 1e-6 * (1 + Math.abs(mx))) return refus("La variable x ne change pas : aucune pente n'est calculable."); const Z = D.map(r => (r[1] - mx) / ec), N = M.map((_, j) => Y.filter(y => y === j).length), K = J - 1, nom = m => `« ${m} »`;
+    const prob = (b, z) => { const e = [0, ...Array.from({ length: K }, (_, k) => b[k] + b[K + k] * z)], h = Math.max(...e), q = e.map(v => Math.exp(v - h)), s = som(q); return q.map(v => v / s); }, vrais = b => som(Y.map((y, i) => Math.log(prob(b, Z[i])[y])));
+    let b = [...N.slice(1).map(c => Math.log(c / N[0])), ...new Array(K).fill(0)], V = null, v = vrais(b), v0 = v, fini = false;
+    for (let t = 0; t < 60 && !fini; t++) {
+      const g = new Array(2 * K).fill(0), H = g.map(() => new Array(2 * K).fill(0)); Z.forEach((z, i) => { const p = prob(b, z); for (let k = 0; k < K; k++) { const e = (Y[i] === k + 1) - p[k + 1]; g[k] += e; g[K + k] += e * z; for (let m = 0; m < K; m++) { const w = p[k + 1] * ((k === m) - p[m + 1]); H[k][m] += w; H[k][K + m] += w * z; H[K + k][m] += w * z; H[K + k][K + m] += w * z * z; } } });
+      V = inverse(H); if (!V) break; const pas = V.map(l => som(l.map((x, j) => x * g[j]))); let s = 1, u, w; do { u = b.map((x, j) => x + s * pas[j]); w = vrais(u); s /= 2; } while (!(w >= v - 1e-9) && s > 1e-6); b = u; v = w; if (Math.max(...b.map(Math.abs)) > 40) break; fini = Math.max(...pas.map(Math.abs)) < 1e-10;
+    }
+    bloc("1. Vos réponses", `${fr(n, 0)} lignes et ${J} choix : ${M.map((m, j) => `${nom(m)} (${pc(N[j] / n)})`).join(", ")}. L'examen les traite comme des choix sans ordre. S'il y a un ordre, codez-les 1, 2, 3 (chapitre 4).`, "05-logit-multinomial.html", "Chapitre 5");
+    if (!fini) { bloc("2. Le logit multinomial", "Le calcul n'a pas de solution : x sépare trop bien les choix. Il faut plus de données, ou réunir des choix."); apres.hidden = false; return; }
+    const LR = 2 * (v - v0), lim = LIMITES[K - 1], c = b.slice(K).map(x => x / ec), se = c.map((_, k) => Math.sqrt(V[K + k][K + k]) / ec);
+    bloc("2. Le logit multinomial", `Chaque choix est comparé à la référence, ${nom(M[0])}. Test de toutes les pentes : ${fr(LR, 1)}, pour une limite de ${fr(lim, 2)} (${K} degré${K > 1 ? "s" : ""} de liberté, 5\u00a0%). ` + (LR > lim ? "La variable x compte dans le choix." : "Le lien entre x et le choix ne se distingue pas du hasard."), "05-logit-multinomial.html", "Chapitre 5").append(tableau(`Coefficient de x, par rapport à ${nom(M[0])}`, ["Choix", "Coefficient", "Écart-type"], M.slice(1).map((m, k) => [m, signif(c[k]), signif(se[k])])));
+    const E = new Array(J).fill(0), Q = Z.map(z => prob(b, z)); Z.forEach((z, i) => prob(b, z + 1 / ec).forEach((p, j) => { E[j] += (p - Q[i][j]) / n; }));
+    bloc("3. L'effet sur chaque choix", "Quand x augmente de 1, chaque choix gagne ou perd des points ; la somme est nulle. Un coefficient proche de zéro veut dire « comme la référence », et non « pas d'effet » : lisez plutôt cette colonne.", "05-logit-multinomial.html", "Chapitre 5").append(tableau("Effet moyen d'une unité de x en plus, en points", ["Choix", "Observé", "Effet"], M.map((m, j) => [m, pc(N[j] / n), (E[j] > 0 ? "+" : "") + signif(100 * E[j])])));
+    const S = som(Q.map(p => p[1])), F = M.map((_, k) => k === 1 ? 0 : som(Q.map(p => p[1] * p[k] / (1 - p[1]))) / S); if (J > 2) bloc("4. Ce que ce modèle suppose", `Imaginons que ${nom(M[1])} disparaisse. Le modèle partage ses clients ainsi : ${M.map((m, k) => k === 1 ? null : `${nom(m)} ${pc(F[k])}`).filter(Boolean).join(", ")}. Il ne sait pas si deux choix se ressemblent. Si ce partage vous paraît faux, il faut un nid. Les prix et les durées de chaque choix ne sont pas dans cet examen ; les carnets du chapitre montrent comment les ajouter.`, "05-logit-multinomial.html", "Chapitre 5");
+    apres.hidden = false; f.dataset.choix = JSON.stringify({ M, N, c, se, v, LR, E, F });
+  }
   function examiner() {
     sortie.replaceChildren(); dit_copie.textContent = ""; let D; try { D = lire(); } catch (e) { if (typeof e !== "string") throw e; return refus(e); }
-    const n = D.length; if (n < 20) return refus(`Il y a ${n} ligne${n > 1 ? "s" : ""}. Il en faut au moins 20.`); delete f.dataset.ordre; if (D.codes) return ordre(D);
+    const n = D.length; if (n < 20) return refus(`Il y a ${n} ligne${n > 1 ? "s" : ""}. Il en faut au moins 20.`); delete f.dataset.ordre; delete f.dataset.choix; if (D.codes) return ordre(D); if (D.mots) return choix(D);
     const oui = som(D.map(r => r[0])), my = oui / n, mx = som(D.map(r => r[1])) / n, S = som(D.map(r => (r[1] - mx) ** 2)); if (oui === 0 || oui === n) return refus("Toutes les réponses sont les mêmes : il n'y a rien à expliquer."); if (S < 1e-12 * (1 + n * mx * mx)) return refus("La variable x ne change jamais : il n'y a rien à comparer.");
     /* droite (1.3), écart-type robuste (1.5) */
     const b = som(D.map(r => (r[1] - mx) * r[0])) / S, a = my - b * mx, P = D.map(r => a + b * r[1]), E = D.map((r, i) => r[0] - P[i]), rob = Math.sqrt(n / (n - 2) * som(D.map((r, i) => ((r[1] - mx) * E[i]) ** 2))) / S, cl = Math.sqrt(som(E.map(e => e * e)) / (n - 2) / S), t = b / rob, min = P.reduce((p, q) => Math.min(p, q)), max = P.reduce((p, q) => Math.max(p, q)), bas = P.filter(p => p < -1e-12).length, haut = P.filter(p => p > 1 + 1e-12).length, vals = [...new Set(D.map(r => r[1]))].sort((p, q) => p - q);
