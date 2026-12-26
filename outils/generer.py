@@ -137,8 +137,11 @@ for b, d in B.items():
     for i in vols[b]:
         v = V[i]
         s += f"## {i} : {v['titre']} {{#{i.lower()}}}\n\n::: {{.fiche}}\n"
-        s += f"[{v['statut']}]{{.statut .s-{'actif' if i in actifs else 'plan'}}} {niv(v)}, vague {v['vague']}"
+        ici = v["statut"] if "ailleurs" not in v else f"Dans {v['ailleurs']['site']}"
+        s += f"[{ici}]{{.statut .s-{'actif' if i in actifs else 'plan'}}} {niv(v)}, vague {v['vague']}"
         s += (", " + ", ".join(v["langages"]) if v["langages"] else "") + "\n:::\n\n"
+        if "ailleurs" in v:
+            s += f"**Ce volume s'écrit dans une autre bibliothèque, [{v['ailleurs']['site']}]({v['ailleurs']['adresse']}).** Le plan ci-dessous était le plan de départ ; il est développé là-bas.\n\n"
         if v["prerequis"]:
             s += "**Prérequis :** " + ", ".join(lien(p) for p in v["prerequis"]) + ".\n\n"
         aval_d = [q for q in V if i in V[q]["prerequis"]]

@@ -85,6 +85,8 @@ actifs = {r["volume"] for r in R.values() if r["volume"]}
 nch = lambda i: len(V[i]["chapitres"])
 def etat_volume(i, actif, n):
     """Ce que le lecteur trouve vraiment : le nombre de chapitres écrits, et non un simple « commencé »."""
+    if "ailleurs" in V[i]:
+        return f"dans la bibliothèque {V[i]['ailleurs']['site']}"
     ecrits = len(LEC.get(i, {}))
     if ecrits == n:
         return f"{n} chapitres écrits, en première version"
