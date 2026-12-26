@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.53.0, 26 décembre 2026
+
+- H-CAU, chapitre 5, « Adoption échelonnée et effets hétérogènes » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Comparaison interdite, poids négatifs, décomposition, effet par groupe et par date, imputation.
+- Données : emploi des jeunes dans 500 comtés américains, 2003 à 2007 ; dates d'ouverture des tramways d'Algérie.
+- Page « L'Algérie en données » : un nouveau résultat sur les tramways.
+- Figures interactives « La comparaison interdite » et « Des poids négatifs ».
+- Site : outil « Une réforme à des dates différentes » dans le volume H-CAU. Il compte les comparaisons interdites, puis calcule l'effet par groupe et par date.
+
 ## 0.52.0, 26 décembre 2026
 
 - H-CAU, chapitre 4, « Différences de différences » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Double différence, tendances parallèles, une variation par groupe, étude d'événement, choix de l'unité, un seul groupe touché, fausses lois.

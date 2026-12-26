@@ -1,0 +1,386 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- reconnaître une réforme qui arrive région après région ;
+- expliquer pourquoi le modèle à deux effets fixes peut donner le mauvais signe ;
+- calculer un effet pour chaque groupe et chaque date, puis une moyenne honnête ;
+- choisir les bonnes régions de comparaison ;
+- mesurer la place des mauvaises comparaisons dans une étude déjà publiée.
+:::
+
+## Le problème économique {#sec-05-probleme}
+
+Au chapitre 4, tous les groupes touchés l'étaient le même jour. Souvent, une réforme avance pas à pas. Deux cas réels servent de guide.
+
+**Le salaire minimum.** Aux États-Unis, chaque État peut fixer un salaire minimum plus haut que le minimum fédéral. Certains le font en 2004, d'autres en 2006 ou en 2007, d'autres jamais. Les jeunes perdent-ils des emplois [@callaway2021] ?
+
+**Le tramway.** En Algérie, il arrive à Alger en 2011, à Oran et Constantine en 2013, à Sidi Bel Abbès en 2017, à Ouargla et Sétif en 2018 [@tramway2023]. Crée-t-on plus d'entreprises dans ces wilayas ?
+
+Pendant longtemps, on a gardé le modèle du chapitre 4, avec un effet fixe par région et un par date. **Il peut donner un effet négatif alors que tous les effets sont positifs.** On ne l'a vraiment compris que vers 2020.
+
+## Le modèle {#sec-05-modele}
+
+Chaque région $i$ a une date d'adoption $G_i$. Une région jamais touchée a $G_i = \infty$. Une région touchée le reste. On note $y_{it}(g)$ le résultat à la date $t$ si l'adoption a lieu en $g$, et $y_{it}(\infty)$ le résultat sans adoption.
+
+L'effet peut dépendre du groupe et de la date. On cherche donc **un tableau d'effets**, et non un seul nombre :
+
+$$
+\tau(g, t) = E\big[y_{it}(g) - y_{it}(\infty) \mid G_i = g\big] , \qquad t \ge g .
+\tag{5.1}
+$$
+
+C'est l'effet moyen, à la date $t$, pour les régions qui ont adopté en $g$.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $G_i$ | date d'adoption de la région $i$ ; $\infty$ si jamais |
+| $D_{it}$ | 1 si la région $i$ est touchée à la date $t$ |
+| $\tau(g, t)$ | effet à la date $t$ pour le groupe qui a adopté en $g$ |
+| $k = t - g$ | nombre de dates depuis l'adoption |
+| $\omega_{it}$ | poids de la case $(i, t)$ dans le modèle à deux effets fixes |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-05-hypotheses}
+
+1. **Tendances parallèles.** Sans la réforme, toutes les régions auraient changé de la même quantité entre deux dates.
+2. **Pas d'anticipation.** Avant l'adoption, rien ne change.
+3. **Pas de retour en arrière.** Une région touchée le reste.
+4. **Pas de contagion** entre les régions.
+
+**Une hypothèse n'est pas dans la liste.** On ne suppose pas que l'effet est le même partout, ni qu'il est constant dans le temps. Le modèle à deux effets fixes, lui, en a besoin sans le dire.
+
+## La méthode {#sec-05-methode}
+
+### Le modèle habituel, et son secret
+
+$$
+y_{it} = a_i + \lambda_t + \delta\,D_{it} + e_{it} .
+\tag{5.2}
+$$
+
+Que calcule-t-il quand les dates diffèrent ? Le plus petit cas suffit pour le voir. Il y a trois dates. Le groupe **tôt** adopte à la date 2, le groupe **tard** à la date 3.
+
+::: {#prp-trois}
+## Trois dates, deux comparaisons
+
+Dans ce cas, les moindres carrés donnent
+
+$$
+\hat\delta = \frac12\underbrace{\big[(y_{\text{tôt}, 2} - y_{\text{tôt}, 1}) - (y_{\text{tard}, 2} - y_{\text{tard}, 1})\big]}_{\text{bonne comparaison}} + \frac12\underbrace{\big[(y_{\text{tard}, 3} - y_{\text{tard}, 2}) - (y_{\text{tôt}, 3} - y_{\text{tôt}, 2})\big]}_{\text{comparaison interdite}} .
+\tag{5.3}
+$$
+:::
+
+::: {.proof}
+On retire à $D$ ses moyennes par groupe et par date. Pour le groupe tôt, $D = (0, 1, 1)$ devient $\tilde D = (-\frac16, \frac13, -\frac16)$. Pour le groupe tard, $D = (0, 0, 1)$ devient $(\frac16, -\frac13, \frac16)$. La somme des carrés vaut $\frac13$. Donc $\hat\delta = 3\sum\tilde Dy$, soit
+$$
+\hat\delta = (y_{\text{tôt}, 2} - y_{\text{tard}, 2}) - \tfrac12(y_{\text{tôt}, 1} - y_{\text{tard}, 1}) - \tfrac12(y_{\text{tôt}, 3} - y_{\text{tard}, 3}) .
+$$
+On regroupe les termes deux par deux : on trouve (5.3).
+:::
+
+**Lisons la seconde partie.** Le groupe tard adopte à la date 3. On le compare au groupe tôt, qui est **déjà touché**. Si l'effet grandit encore chez les premiers, on retire cette hausse. Un bon effet qui grandit devient un effet négatif.
+
+### Des poids négatifs
+
+::: {#prp-negatifs}
+## Ce que le modèle additionne
+
+Sous les quatre hypothèses, l'espérance de $\hat\delta$ est une somme pondérée des effets de chaque case touchée :
+
+$$
+E[\hat\delta] = \sum_{D_{it} = 1}\omega_{it}\,\tau_{it} , \qquad \omega_{it} = \frac{\tilde D_{it}}{\sum_{j, s}\tilde D_{js}^2} , \qquad \tilde D_{it} = D_{it} - \bar D_i - \bar D_t + \bar D .
+\tag{5.4}
+$$
+
+Les poids des cases touchées ont pour somme 1. Certains peuvent être **négatifs**.
+:::
+
+::: {.proof}
+On a $\hat\delta = \sum\tilde D_{it}y_{it}/\sum\tilde D_{it}^2$. On remplace $y_{it}$ par $a_i + \lambda_t + D_{it}\tau_{it} + e_{it}$. Les $a_i$ et les $\lambda_t$ disparaissent, car les sommes de $\tilde D$ par région et par date sont nulles. Il reste $\sum\tilde D_{it}D_{it}\tau_{it}$ au numérateur. Pour la même raison, $\sum\tilde D_{it}D_{it} = \sum\tilde D_{it}^2$ : les poids ont pour somme 1. Pour une case touchée, $\tilde D_{it} = 1 - \bar D_i - \bar D_t + \bar D$. Ce nombre est négatif quand la région est touchée depuis longtemps ($\bar D_i$ grand) et quand presque toutes le sont ($\bar D_t$ grand).
+:::
+
+**Si l'effet est le même partout**, il sort de la somme, et tout va bien. Sinon, les effets anciens des premières régions comptent peu, ou comptent à l'envers [@dechaisemartin2020].
+
+### Ouvrir une étude déjà faite
+
+@goodmanbacon2021 généralise (5.3). Dans un panel complet, $\hat\delta$ est toujours une moyenne de doubles différences entre deux groupes :
+
+$$
+\hat\delta = \sum_c s_c\,\hat\delta_c , \qquad s_c \ge 0 , \qquad \sum_cs_c = 1 .
+\tag{5.5}
+$$
+
+Il y a trois sortes de comparaisons $c$ :
+
+- touchés contre **jamais touchés** : bonne ;
+- touchés contre **pas encore touchés** : bonne ;
+- nouveaux touchés contre **déjà touchés** : interdite.
+
+Les poids $s_c$ ne dépendent que des dates et des tailles des groupes. On peut donc calculer **la part des comparaisons interdites** avant de regarder le résultat.
+
+### La réparation : un effet par groupe et par date
+
+L'idée est simple : ne faire que de bonnes comparaisons, une par une, puis les réunir soi-même.
+
+::: {#prp-groupe-date}
+## Un effet par case
+
+Sous les hypothèses 1, 2 et 4, l'espérance de
+
+$$
+\hat\tau(g, t) = \big(\bar y_{g, t} - \bar y_{g, g - 1}\big) - \big(\bar y_{\infty, t} - \bar y_{\infty, g - 1}\big)
+\tag{5.6}
+$$
+
+est $\tau(g, t)$. L'indice $\infty$ désigne les régions jamais touchées, et $g - 1$ la dernière date avant l'adoption.
+:::
+
+::: {.proof}
+C'est la proposition du chapitre 4, avec deux groupes et deux dates : $g$ et jamais, $g - 1$ et $t$. À la date $g - 1$, le groupe $g$ n'est pas encore touché, et le groupe de comparaison ne l'est jamais.
+:::
+
+**Aucune région déjà touchée ne sert de comparaison.** S'il n'y a pas de région jamais touchée, on prend celles qui ne le sont pas encore à la date $t$.
+
+### Réunir les effets
+
+On obtient un tableau d'effets. On en fait la moyenne, avec des poids que l'on **choisit** et que l'on peut expliquer. Par exemple, chaque case touchée compte autant :
+
+$$
+\hat\tau = \frac{\sum_g\sum_{t \ge g}n_g\,\hat\tau(g, t)}{\sum_g\sum_{t \ge g}n_g} , \qquad \hat\tau_k = \frac{\sum_gn_g\,\hat\tau(g, g + k)}{\sum_gn_g} .
+\tag{5.7}
+$$
+
+$n_g$ est le nombre de régions du groupe. La seconde moyenne donne l'effet $k$ dates après l'adoption. Pour $k < 0$, elle doit être proche de zéro.
+
+**L'écart-type.** On fait comme au chapitre 4 : un nombre par région. Pour une région du groupe $g$, soit $z^g_i$ la somme de ses écarts $y_{it} - y_{i, g - 1}$ sur les dates $t \ge g$. Soit $a_g = n_g/N$, où $N$ est le nombre de cases touchées. Alors
+
+$$
+\widehat{\operatorname{Var}}(\hat\tau) = \sum_ga_g^2\,\frac{\operatorname{var}_g(z^g)}{n_g} + \frac{\operatorname{var}_\infty\big(\sum_ga_g\,z^g\big)}{n_\infty} .
+\tag{5.8}
+$$
+
+Le premier terme vient des régions touchées. Le second vient des régions de comparaison, qui servent plusieurs fois.
+
+### Une autre réparation : deviner ce qui manque
+
+@borusyak2024 proposent un autre chemin. On estime $a_i$ et $\lambda_t$ **seulement** sur les cases non touchées. Puis on devine le résultat sans réforme dans les cases touchées :
+
+$$
+\hat\tau_{it} = y_{it} - \hat a_i - \hat\lambda_t , \qquad D_{it} = 1 .
+\tag{5.9}
+$$
+
+On fait la moyenne des $\hat\tau_{it}$. Cette méthode utilise **toutes** les dates d'avant, et pas seulement la dernière. Elle est souvent plus précise. Mais elle demande des tendances parallèles sur toute la période.
+
+## Le calcul à la main {#sec-05-main}
+
+### Tous les effets sont positifs, le modèle dit moins un
+
+Sans la réforme, rien ne bouge. L'effet est de 2 la première année, et de 8 la deuxième.
+
+| Groupe | Date 1 | Date 2 | Date 3 |
+|:--|--:|--:|--:|
+| tôt, adopte en 2 | 0 | **2** | **8** |
+| tard, adopte en 3 | 0 | 0 | **2** |
+
+: Résultats observés ; en gras, les cases touchées {tbl-colwidths="[34,22,22,22]"}
+
+**La bonne comparaison** : $(2 - 0) - (0 - 0) = 2$.
+
+**La comparaison interdite** : $(2 - 0) - (8 - 2) = -4$.
+
+**Le modèle à deux effets fixes** : $\frac12 \times 2 + \frac12 \times (-4) = -1$.
+
+Les trois vrais effets sont 2, 8 et 2. Leur moyenne est 4. **Le modèle répond $-1$.**
+
+**Avec les poids (5.4)** : les trois cases touchées pèsent $1$, $-\frac12$ et $\frac12$. On vérifie : $1 \times 2 - \frac12 \times 8 + \frac12 \times 2 = -1$. Le plus grand effet compte à l'envers.
+
+### La réparation
+
+Ajoutons un groupe jamais touché, qui reste à 0. Avec (5.6) : $\hat\tau(2, 2) = 2$, $\hat\tau(2, 3) = 8$ et $\hat\tau(3, 3) = 2$. La moyenne est 4. Un an après l'adoption, $\hat\tau_1 = 8$.
+
+## La vérification dans trois langages {#sec-05-codes}
+
+Le programme refait ces calculs. Il étudie ensuite le salaire minimum et les tramways. Il finit par une simulation avec un effet constant, puis avec un effet qui grandit.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="echelonnee.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="echelonnee.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="echelonnee.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-05-interpretation}
+
+### Le salaire minimum et l'emploi des jeunes
+
+On suit 500 comtés américains de 2003 à 2007. 191 relèvent leur salaire minimum : 20 en 2004, 40 en 2006, 131 en 2007. Le résultat est le logarithme de l'emploi des jeunes.
+
+| Méthode | Effet | Écart-type |
+|:------|--:|--:|
+| deux effets fixes (5.2) | $-0{,}037$ | |
+| **groupe par groupe** (5.7) | **$-0{,}040$** | 0,012 |
+| imputation (5.9) | $-0{,}048$ | |
+
+: Hausse du salaire minimum et emploi des jeunes, 500 comtés [@callaway2021] {tbl-colwidths="[50,25,25]"}
+
+**L'emploi des jeunes baisse d'environ 4 %.** Les trois méthodes sont d'accord. Pourquoi, si la première est mauvaise ?
+
+**On ouvre la boîte avec (5.5).** 86 % des comparaisons se font avec les 309 comtés jamais touchés, 8 % avec des comtés pas encore touchés. Il ne reste que 5 % de comparaisons interdites. **Beaucoup de régions jamais touchées protègent le vieux modèle.**
+
+**Sans elles, tout change.** On refait le calcul avec les 191 comtés touchés seulement.
+
+| Échantillon | Deux effets fixes | Comparaisons interdites |
+|:-----|--:|--:|
+| 500 comtés | $-0{,}037$ | 5 % |
+| 191 comtés touchés un jour | **$-0{,}010$** | **39 %** |
+
+: La même réforme, avec et sans les comtés jamais touchés {tbl-colwidths="[46,26,28]"}
+
+L'effet paraît quatre fois plus petit. La réforme n'a pas changé. Ce sont les comparaisons qui ont changé.
+
+### L'effet grandit avec le temps
+
+| Années après la hausse | Effet | Écart-type |
+|--:|--:|--:|
+| 3 ans avant | 0,025 | 0,018 |
+| 2 ans avant | 0,024 | 0,014 |
+| l'année même | $-0{,}020$ | 0,012 |
+| 1 an après | $-0{,}051$ | 0,017 |
+| 2 ans après | $-0{,}137$ | 0,037 |
+| 3 ans après | $-0{,}101$ | 0,035 |
+
+: Effet selon le temps depuis la hausse, (5.7) ; l'année juste avant sert de référence {tbl-colwidths="[44,28,28]"}
+
+La première année, l'effet est petit. Deux ans après, il est bien plus fort. Un seul nombre cache cette histoire.
+
+**Deux prudences.** Les effets à 2 et 3 ans viennent des 20 comtés de 2004 seulement. Et avant la hausse, l'écart n'est pas tout à fait plat : ces comtés allaient peut-être déjà un peu moins bien.
+
+![À gauche : effet d'une hausse du salaire minimum sur l'emploi des jeunes, selon le temps, avec un intervalle à 95 %. À droite : dans une simulation où l'effet grandit, ce que trouve chaque méthode.](../../commun/figures/echelonnee){#fig-echelonnee fig-alt="À gauche, sept points : 0,025 et 0,024 deux et trois ans avant, zéro un an avant, puis moins 0,02, moins 0,05, moins 0,14 et moins 0,10. À droite, trois barres : deux effets fixes 2,0 ; groupe par groupe 3,5 ; imputation 3,5 ; un trait pointillé marque le vrai effet, 3,45." width=100%}
+
+### Le tramway : ne pas trop vite conclure
+
+On reprend les créations d'entreprises de 48 wilayas. Six ont un tramway avant la fin de 2022. Mostaganem, ouverte en 2023, sert de comparaison avec les 41 autres.
+
+| Méthode | Effet, en logarithme | Probabilité $P$ |
+|:-----|--:|--:|
+| deux effets fixes | 0,034 | 0,71 |
+| groupe par groupe | 0,090 | 0,31 |
+| imputation | 0,037 | |
+
+: Tramway et créations d'entreprises ; $P$ est calculée en donnant les six dates à des wilayas au hasard, 2 000 fois {tbl-colwidths="[42,32,26]"}
+
+**On ne voit pas d'effet clair.** Avec six wilayas touchées, un effet de 9 % arrive par hasard trois fois sur dix.
+
+**Les villes ne racontent pas la même histoire** : $+0{,}20$ pour Alger, $+0{,}12$ pour Oran et Constantine, $-0{,}12$ pour Sidi Bel Abbès, $+0{,}03$ pour Ouargla et Sétif.
+
+**Le cas d'Alger est une leçon.** Avant le tramway, l'écart entre Alger et les autres wilayas diminue chaque année à partir de 2005 : il perd 0,41 en cinq ans. **Les tendances n'étaient pas parallèles.** Les chiffres d'après ne mesurent donc pas l'effet du tramway. Et une ville reçoit un tramway parce qu'elle est grande et qu'elle change : ce n'est pas un hasard.
+
+### Quand le vieux modèle se trompe
+
+On simule 40 régions sur 10 dates : 15 adoptent à la date 4, 15 à la date 7, 10 jamais.
+
+| Effet de la réforme | Vrai effet moyen | Deux effets fixes | Groupe par groupe | Imputation |
+|:----|--:|--:|--:|--:|
+| toujours égal à 2 | 2,00 | 2,02 (0,19) | 2,02 (0,33) | 2,02 (0,22) |
+| 1, puis 2, puis 3… | 3,45 | **2,01** (0,19) | 3,50 (0,30) | 3,47 (0,22) |
+
+: Moyenne de 300 échantillons ; dispersion entre parenthèses {tbl-colwidths="[27,17,19,20,17]"}
+
+**Si l'effet est constant, le vieux modèle est juste, et le plus précis.** S'il grandit, il perd plus de 40 % de l'effet. L'imputation est ici juste et précise. Mais elle suppose des tendances parallèles à toutes les dates.
+
+### Que faire en pratique ?
+
+1. **Écrire les dates d'adoption** dans un tableau, et compter les régions de chaque groupe.
+2. **Calculer la part des comparaisons interdites** avec (5.5). Sous 5 à 10 %, le vieux modèle fait peu de dégâts.
+3. **Utiliser (5.6) et (5.7)**, avec les régions jamais touchées, ou pas encore touchées.
+4. **Montrer l'effet selon le temps**, avant et après.
+5. **Donner l'effet de chaque groupe** quand il y en a peu.
+6. **Se demander pourquoi** certaines régions ont adopté plus tôt.
+
+@baker2022 ont refait des études publiées avec ces méthodes : dans beaucoup de cas, le résultat change nettement.
+
+## Les limites {#sec-05-limites}
+
+1. **Les tendances parallèles restent une hypothèse.** Les nouvelles méthodes corrigent les comparaisons, pas les causes cachées.
+2. **La date d'adoption n'est pas un hasard.** Une région qui adopte tôt est souvent différente.
+3. **Les effets lointains reposent sur peu de régions** : seules les premières ont assez de recul.
+4. **Un traitement qui s'arrête**, ou qui change de force, demande d'autres outils.
+5. **La référence compte.** (5.6) dépend beaucoup de la seule date $g - 1$. Si cette année est étrange, tout est décalé.
+6. **Pour le tramway**, 2015, 2016, 2018 et 2020 manquent, et une wilaya entière est bien plus grande que le quartier de la ligne.
+
+## Exercices {#sec-05-exercices}
+
+::: {#exr-trois}
+## Application : trois dates
+
+Le groupe tôt passe par 0, 3, 5. Le groupe tard passe par 0, 0, 3. Sans la réforme, rien ne bouge. Calculer (5.3), puis la moyenne des vrais effets.
+:::
+
+::: {#exr-cases}
+## Application : un effet par case
+
+Les régions jamais touchées ont 10, 12, 13 aux dates 1, 2, 3. Le groupe qui adopte en 2 a 8, 13, 16. Calculer $\hat\tau(2, 2)$ et $\hat\tau(2, 3)$. L'effet grandit-il ?
+:::
+
+::: {#exr-interdites}
+## Application : bonne ou interdite ?
+
+Une vaccination des troupeaux arrive en 2015 dans la wilaya A, en 2018 dans la wilaya B, jamais dans la wilaya C. Pour chaque comparaison, dire si elle est bonne : A contre C, de 2014 à 2019 ; A contre B, de 2014 à 2016 ; B contre A, de 2017 à 2019 ; B contre C, de 2017 à 2019.
+:::
+
+::: {#exr-croissance}
+## Avancé : la taille de l'erreur
+
+Dans le cas à trois dates, l'effet est $a$ la première année et $a + c$ la deuxième. Montrer que $\hat\delta = a - \frac c2$ et que la moyenne des vrais effets est $a + \frac c3$. Quand le modèle a-t-il le mauvais signe ?
+:::
+
+::: {#exr-somme}
+## Avancé : des poids de somme 1
+
+Montrer que $\sum_{i, t}\tilde D_{it}D_{it} = \sum_{i, t}\tilde D_{it}^2$. En déduire que la somme des poids des cases touchées est 1, et que la somme des poids des cases non touchées est $-1$.
+:::
+
+## Corrigés {#sec-05-corriges}
+
+**@Exr-trois.** Bonne comparaison : $3 - 0 = 3$. Interdite : $3 - (5 - 3) = 1$. Donc $\hat\delta = \frac12 \times 3 + \frac12 \times 1 = 2$. Les vrais effets sont 3, 5 et 3 : leur moyenne est 3,67. Le modèle perd presque la moitié de l'effet.
+
+**@Exr-cases.** $\hat\tau(2, 2) = (13 - 8) - (12 - 10) = 3$ et $\hat\tau(2, 3) = (16 - 8) - (13 - 10) = 5$. Oui, l'effet grandit.
+
+**@Exr-interdites.** A contre C : bonne. A contre B, de 2014 à 2016 : bonne, car B n'est pas encore touchée. B contre A, de 2017 à 2019 : interdite, car A est touchée depuis 2015. B contre C : bonne.
+
+**@Exr-croissance.** Bonne comparaison : $a$. Interdite : le groupe tard gagne $a$, le groupe tôt gagne $c$, donc $a - c$. La moyenne est $a - \frac c2$. Les vrais effets sont $a$, $a + c$ et $a$ : leur moyenne est $a + \frac c3$. Si $a > 0$, le modèle a le mauvais signe dès que $c > 2a$ : l'effet de la deuxième année est plus de trois fois celui de la première.
+
+**@Exr-somme.** On écrit $D_{it} = \tilde D_{it} + \bar D_i + \bar D_t - \bar D$. On multiplie par $\tilde D_{it}$ et on additionne. Les sommes de $\tilde D$ par région et par date sont nulles, donc les trois derniers termes disparaissent. Il reste $\sum\tilde D_{it}^2$. On divise : la somme des $\omega_{it}$ sur les cases touchées est 1. La somme de tous les $\omega_{it}$ est nulle, donc celle des cases non touchées est $-1$.
+
+## Synthèse {#sec-05-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Un tableau d'effets | $\tau(g, t)$ | un seul nombre cache tout |
+| Comparaison interdite | contre des régions déjà touchées | retire un effet qui grandit |
+| Poids négatifs | $\omega_{it} < 0$ | un grand effet peut compter à l'envers |
+| Ouvrir une étude | (5.5) | calculer la part interdite |
+| Réparer | (5.6), puis (5.7) | jamais touchées ou pas encore touchées |
+| Imputer | $y_{it} - \hat a_i - \hat\lambda_t$ | précis, mais plus exigeant |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,34,42]"}
+
+Le tramway d'Alger nous a rappelé un problème : que faire quand les tendances ne sont pas parallèles ? Parfois, un troisième groupe aide à retirer ce qui reste. C'est le sujet du chapitre 6, **« Triple différence et études d'événement »**.

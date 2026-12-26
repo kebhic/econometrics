@@ -1,0 +1,70 @@
+---
+title: "Adoption échelonnée et effets hétérogènes"
+subtitle: "[Inférence causale et évaluation des politiques](index.qmd), chapitre 5 sur 10. Première version, en attente de relecture."
+description: "Une réforme arrive région après région. Comment mesurer son effet ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/H-CAU-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/H-CAU-BEA-05-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/H-CAU-BEA-05-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/h-cau/carnets/05-adoption-echelonnee-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/h-cau/carnets/05-adoption-echelonnee-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/h-cau/carnets/05-adoption-echelonnee-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-05">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../h-cau/04-differences.html">Différences de différences</a> <span>(H-CAU, chapitre 4)</span></li><li><a href="../e-sta/03-effets-fixes.html">Effets fixes</a> <span>(E-STA, chapitre 3)</span></li></ul></div>
+```
+
+{{< include ../../manuels/h-cau/chapitres/_05-adoption-echelonnee.qmd >}}
+
+## Vérifiez vos acquis {#sec-05-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Une réforme touche A en 2015, B en 2018, jamais C. Quelle comparaison est interdite ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>A avec C, de 2014 à 2019</span></label><label><input type="radio" name="quiz-1" value="2"> <span>B avec A, de 2017 à 2019</span></label><label><input type="radio" name="quiz-1" value="3"> <span>A avec B, de 2014 à 2016</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Quand le modèle à deux effets fixes est-il juste, malgré des dates différentes ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Quand l'effet est le même partout et tout le temps</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Quand l'effet grandit régulièrement</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Quand il y a beaucoup de dates</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Le groupe tôt : 0, 2, 8. Le groupe tard : 0, 0, 2. Pourquoi le modèle répond-il -1 ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Les données sont trop peu nombreuses</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Le groupe tard a un effet négatif</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Il compare le groupe tard au groupe tôt, qui gagne encore 6</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Pourquoi les régions jamais touchées sont-elles précieuses ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Elles rendent l'effet constant</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Elles servent de comparaison à toutes les dates</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Elles prouvent les tendances parallèles</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>B avec A, de 2017 à 2019.</strong> <span class="pourquoi">En 2017, A est déjà touchée. Si l'effet y grandit encore, on le retire à tort.</span></li><li><strong>Quand l'effet est le même partout et tout le temps.</strong> <span class="pourquoi">Un effet constant sort de la somme, et les poids ont pour somme 1.</span></li><li><strong>Il compare le groupe tard au groupe tôt, qui gagne encore 6.</strong> <span class="pourquoi">La comparaison interdite donne 2 - 6 = -4, et la bonne donne 2. La moyenne est -1.</span></li><li><strong>Elles servent de comparaison à toutes les dates.</strong> <span class="pourquoi">Elles ne sont jamais contaminées par la réforme. Dans l'exemple du salaire minimum, elles portent 86 % des comparaisons.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-05-figure}
+
+### La comparaison interdite
+
+```{=html}
+<figure class="demo" id="demo-interdite" data-demo="interdite"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Trait orange : les régions qui adoptent à la date 3. Trait vert : celles qui adoptent à la date 6. Augmentez la hausse annuelle : que devient la réponse du modèle ?</figcaption></figure>
+```
+
+### Des poids négatifs
+
+```{=html}
+<figure class="demo" id="demo-carrepoids" data-demo="carrepoids"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Vert : la case compte à l'endroit. Orange : elle compte à l'envers. Gris : pas encore touchée. Où sont les poids négatifs ?</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Adoption échelonnée et effets hétérogènes. Dans <cite>Inférence causale et évaluation des politiques</cite> (H-CAU, chapitre 5, version 0.5.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/h-cau/05-adoption-echelonnee.html">https://kebhic.github.io/econometrics/lecture/h-cau/05-adoption-echelonnee.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_hcau_05,
+  author    = {Kebieche, Hicham},
+  title     = {Adoption échelonnée et effets hétérogènes},
+  booktitle = {Inférence causale et évaluation des politiques},
+  chapter   = {5},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.5.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/h-cau/05-adoption-echelonnee.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="04-differences.html"><span>Chapitre précédent</span>Différences de différences</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+```

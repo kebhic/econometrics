@@ -992,6 +992,30 @@
       loi(); trace();
     },
 
+    /* interdite : adoption échelonnée, dix régions tôt (date 3), dix tard (date 6), et des régions jamais touchées ; deux effets fixes (5.2) et part interdite (5.5) */
+    interdite(fig) {
+      const W = 560, H = 290, svg = cadre(fig, W, H, "Trois groupes de régions et une réforme"), T = [1, 2, 3, 4, 5, 6, 7, 8], px = t => 40 + (t - 1) / 7 * (W - 130), py = v => 240 - v / 24 * 200; el("line", { x1: 30, x2: W - 78, y1: 240, y2: 240, class: "axe" }, svg); T.forEach(t => txt(svg, px(t), 260, fr(t, 0), { "text-anchor": "middle" })); txt(svg, 30, 22, "effet de la réforme"); const L = [["droite", "tôt"], ["courbe", "tard"], ["reference", "jamais"]].map(([c, n]) => [el("path", { class: c, fill: "none" }, svg), txt(svg, 0, 0, n)]);
+      let a = 2, c = 2, n = 0; const d = commandes(fig); curseur(d, "Effet la première année", 0, 4, 1, a, 0, v => { a = v; trace(); }); curseur(d, "Hausse de l'effet chaque année", 0, 4, 0.5, c, 1, v => { c = v; trace(); }); curseur(d, "Régions jamais touchées", 0, 40, 5, n, 0, v => { n = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const N = [10, 10, n], g = [3, 6, 99], D = g.map(q => T.map(t => t >= q ? 1 : 0)), Y = g.map(q => T.map(t => t >= q ? a + c * (t - q) : 0)), S = 20 + n, bi = D.map(v => v.reduce((p, q) => p + q, 0) / 8), bt = T.map((_, j) => D.reduce((s, v, i) => s + N[i] * v[j], 0) / S), b = bi.reduce((s, v, i) => s + N[i] * v, 0) / S; let q = 0, s = 0, e = 0, m = 0; D.forEach((v, i) => v.forEach((x, j) => { const z = x - bi[i] - bt[j] + b; q += N[i] * z * z; s += N[i] * z * Y[i][j]; if (x) { e += N[i] * Y[i][j]; m += N[i]; } })); const w = 100 * (bi[0] - bi[1]) * bi[1], w1 = 100 * (bi[0] - bi[1]) * (1 - bi[0]), w0 = 10 * n * (bi[0] * (1 - bi[0]) + bi[1] * (1 - bi[1])), r = s / q, v = e / m;
+        const F = [py(Y[0][7]) + 5, py(Y[1][7]) + 5, py(0) - 6]; F[1] = Math.min(F[1], F[2] - 17); F[0] = Math.min(F[0], F[1] - 17); L.forEach(([p, t], i) => { p.setAttribute("d", chemin(Y[i].map((y, j) => [px(T[j]), py(y)]))); t.setAttribute("x", px(8) + 8); t.setAttribute("y", F[i]); [p, t].forEach(z => z.setAttribute("visibility", i === 2 && !n ? "hidden" : "visible")); });
+        o.textContent = `Modèle à deux effets fixes : ${fr(r, 2)}. Vrai effet moyen : ${fr(v, 2)}. Comparaisons interdites : ${fr(100 * w / (w + w1 + w0), 0)}\u00a0%. ` + (Math.abs(r - v) < 0.005 ? "L'effet est constant : le modèle est juste." : r < -0.005 ? "Tous les effets sont positifs, et le modèle dit le contraire." : n >= 20 ? "Les régions jamais touchées réduisent l'erreur, sans l'effacer." : "Le modèle retire une partie de l'effet.");
+      }
+      trace();
+    },
+
+    /* carrepoids : signe des poids (5.4) pour quatre groupes de régions et huit dates */
+    carrepoids(fig) {
+      const W = 560, H = 270, svg = cadre(fig, W, H, "Poids de chaque case touchée dans le modèle à deux effets fixes"), C = [0, 1, 2, 3].map(i => Array.from({ length: 8 }, (_, j) => { const r = el("rect", { x: 92 + j * 57, y: 34 + i * 50, width: 53, height: 46, rx: 3 }, svg), t = txt(svg, 118.5 + j * 57, 62 + i * 50, "", { "text-anchor": "middle" }); return [r, t]; })); ["tôt", "milieu", "tard", "jamais"].forEach((n, i) => txt(svg, 84, 62 + i * 50, n, { "text-anchor": "end" })); for (let j = 0; j < 8; j++) txt(svg, 118.5 + j * 57, 24, fr(j + 1, 0), { "text-anchor": "middle" }); txt(svg, 84, 24, "date", { "text-anchor": "end" });
+      let a = 2, z = 6, n = 5; const d = commandes(fig); curseur(d, "Adoption du groupe tôt", 2, 4, 1, a, 0, v => { a = v; trace(); }); curseur(d, "Adoption du groupe tard", 6, 8, 1, z, 0, v => { z = v; trace(); }); curseur(d, "Régions jamais touchées, pour dix de chaque autre groupe", 0, 40, 5, n, 0, v => { n = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const N = [10, 10, 10, n], g = [a, 5, z, 99], S = 30 + n, D = g.map(q => Array.from({ length: 8 }, (_, j) => j + 1 >= q ? 1 : 0)), bi = D.map(v => v.reduce((p, q) => p + q, 0) / 8), bt = D[0].map((_, j) => D.reduce((s, v, i) => s + N[i] * v[j], 0) / S), b = bi.reduce((s, v, i) => s + N[i] * v, 0) / S, Z = D.map((v, i) => v.map((x, j) => x - bi[i] - bt[j] + b)); let q = 0, k = 0, m = 0; Z.forEach((v, i) => v.forEach(x => { q += N[i] * x * x; }));
+        C.forEach((L, i) => L.forEach(([r, t], j) => { const w = 100 * N[i] * Z[i][j] / q, x = D[i][j]; r.setAttribute("class", !x ? "zone-hasard" : w < -1e-9 ? "barres b1" : "barres"); t.textContent = x ? (w > 0.5 ? "+" : "") + fr(w, 0) : ""; t.setAttribute("class", x ? "sur-barre" : ""); if (x) { m++; k += w < -1e-9; } if (i === 3) { r.setAttribute("visibility", n ? "visible" : "hidden"); } }));
+        o.textContent = `Cases touchées : ${m}. Poids négatifs : ${k}. ` + (k ? "Dans ces cases, un bon effet fait baisser la réponse du modèle." : "Aucun effet ne compte à l'envers.") + " Les nombres sont en pour cent ; leur somme est 100.";
+      }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

@@ -1,0 +1,33 @@
+<!-- titre : Une réforme à des dates différentes -->
+<p>Une réforme arrive région après région. Collez vos données : la page compte les mauvaises comparaisons du modèle habituel, puis calcule l'effet avec les bonnes seulement (chapitre 5). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-echelonnee>
+<label for="ec-donnees">Vos données, une ligne par groupe et par date</label>
+<textarea id="ec-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="ec-aide"></textarea>
+<p class="note" id="ec-aide">La première ligne donne les titres : groupe, date, adoption, resultat. « adoption » est la première date touchée, répétée à toutes les lignes du groupe ; écrivez 0 si le groupe n'est jamais touché. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="ec-unite">Unité<select id="ec-unite"><option value="niveau">le niveau</option><option value="log">le logarithme (variations en %)</option></select></label></div>
+<div class="actions"><button type="submit" class="bouton">Calculer</button><button type="button" class="bouton second" data-exemple="tramway">Exemple : les tramways d'Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base, quand il existe des groupes jamais touchés. Chaque groupe doit être observé à toutes les dates.</p>
+<pre tabindex="0" aria-label="Programme R de l'adoption échelonnée"><code>d &lt;- read.csv("donnees.csv")
+Y &lt;- log(tapply(d$resultat, list(d$groupe, d$date), sum))   # retirez log() pour le niveau
+G &lt;- tapply(d$adoption, d$groupe, max); t &lt;- as.numeric(colnames(Y)); G[G == 0 | G &gt; max(t)] &lt;- Inf
+
+# Le modèle à deux effets fixes
+D &lt;- 1 * outer(G, t, "&lt;="); D0 &lt;- D - outer(rowMeans(D), colMeans(D), "+") + mean(D)
+sum(D0 * Y) / sum(D0^2)
+
+# Un effet par date d'adoption et par date, avec les groupes jamais touchés
+effets &lt;- do.call(rbind, lapply(sort(unique(G[is.finite(G)])), function(g) {
+  Z &lt;- Y - Y[, max(which(t &lt; g))]
+  data.frame(adoption = g, date = t, n = sum(G == g),
+    effet = colMeans(Z[G == g, , drop = FALSE]) - colMeans(Z[is.infinite(G), , drop = FALSE]))
+}))
+apres &lt;- subset(effets, date &gt;= adoption)
+weighted.mean(apres$effet, apres$n)
+sapply(split(apres, apres$adoption), function(x) mean(x$effet))</code></pre>
+</details>
+<p class="note">Dans l'exemple, l'écart entre Alger et les autres wilayas bougeait déjà avant 2011. Le chapitre 5 explique pourquoi on ne peut pas y lire l'effet du tramway.</p>
+<script src="../../commun/web/js/echelonnee.js"></script>
