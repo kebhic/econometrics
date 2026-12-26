@@ -1,0 +1,34 @@
+<!-- titre : De combien pouvez-vous vous tromper ? -->
+<p>Vos tendances ne sont peut-être pas parallèles. De combien peuvent-elles s'écarter avant que votre conclusion tombe ? Collez les points d'une étude d'événement, ou des données avec deux catégories : la page calcule alors aussi la triple différence (chapitre 6). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-rupture>
+<label for="ru-donnees">Vos points ou vos données</label>
+<textarea id="ru-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="ru-aide"></textarea>
+<p class="note" id="ru-aide">Pour des points déjà calculés, deux colonnes : date, effet. Vous pouvez ajouter ecart_type. Pour une triple différence, cinq colonnes : region, date, touchee, visee, resultat. « touchee » vaut 1 à toutes les lignes d'une région qui reçoit la réforme ; « visee » vaut 1 pour la catégorie visée. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="ru-avant">Dernière date d'avant<input id="ru-avant" type="text" inputmode="text" autocomplete="off"></label><label for="ru-force">Force des secousses M<input id="ru-force" type="text" inputmode="decimal" autocomplete="off" value="1"></label><label for="ru-unite">Unité des données<select id="ru-unite"><option value="niveau">le niveau</option><option value="log">le logarithme (variations en %)</option></select></label></div>
+<div class="actions"><button type="submit" class="bouton">Calculer</button><button type="button" class="bouton second" data-exemple="alcool">Exemple : l'âge légal de l'alcool</button><button type="button" class="bouton second" data-exemple="emploi">Exemple : le salaire minimum</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base, pour des données à deux catégories. Chaque région doit être observée à toutes les dates.</p>
+<pre tabindex="0" aria-label="Programme R de la triple différence"><code>d &lt;- read.csv("donnees.csv"); dernier &lt;- 1984             # dernière date d'avant
+d$resultat &lt;- log(d$resultat)                            # retirez cette ligne pour le niveau
+cube &lt;- tapply(d$resultat, list(d$region, d$date, d$visee), sum)
+Z &lt;- cube[, , "1"] - cube[, , "0"]                       # écart interne
+G &lt;- tapply(d$touchee, d$region, max) == 1; t &lt;- as.numeric(colnames(Z))
+
+# La triple différence
+v &lt;- rowMeans(Z[, t &gt; dernier, drop = FALSE]) - rowMeans(Z[, t &lt;= dernier])
+c(effet = mean(v[G]) - mean(v[!G]),
+  ecart_type = sqrt(var(v[G]) / sum(G) + var(v[!G]) / sum(!G)))
+
+# L'étude d'événement et le point de rupture
+z &lt;- Z - Z[, t == dernier]
+effet &lt;- colMeans(z[G, , drop = FALSE]) - colMeans(z[!G, , drop = FALSE])
+V &lt;- max(abs(diff(effet[t &lt;= dernier])))
+h &lt;- seq_len(sum(t &gt; dernier)); apres &lt;- effet[t &gt; dernier]
+data.frame(effet = apres, bas = apres - h * V, haut = apres + h * V,
+  rupture = abs(apres) / (h * V), moyenne_avant = apres - mean(effet[t &lt;= dernier]))</code></pre>
+</details>
+<p class="note">Dans l'exemple de l'alcool, la période d'après commence en 1985. Le chapitre 6 garde seulement 1987 et 1988 : la triple différence n'est donc pas exactement la même.</p>
+<script src="../../commun/web/js/rupture.js"></script>

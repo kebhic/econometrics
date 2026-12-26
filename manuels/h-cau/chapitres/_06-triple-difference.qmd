@@ -1,0 +1,393 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- utiliser un troisième groupe quand les tendances ne sont pas parallèles ;
+- dire quelle hypothèse la triple différence demande, et laquelle elle ne demande pas ;
+- faire un essai à blanc dans les mêmes régions, aux mêmes dates ;
+- choisir la date de référence d'une étude d'événement ;
+- mesurer de combien votre hypothèse peut être fausse avant que l'effet disparaisse.
+:::
+
+## Le problème économique {#sec-06-probleme}
+
+Aux chapitres 4 et 5, tout repose sur des tendances parallèles. Souvent, on n'y croit pas. Une région qui adopte une réforme change aussi pour d'autres raisons.
+
+**Un cas réel.** Aux États-Unis, en 1982, on peut acheter de l'alcool à 18, 19, 20 ou 21 ans selon l'État. En 1984, une loi fédérale pousse tous les États vers 21 ans [@miron2009]. 21 États relèvent leur âge légal entre 1985 et 1988. 24 autres étaient déjà à 21 ans. **La loi a-t-elle réduit les morts sur la route chez les 18-20 ans ?**
+
+La difficulté est claire. Les routes, les voitures et les contrôles de police changent aussi, et pas au même rythme dans chaque État.
+
+**L'idée.** Dans le même État, les 21-24 ans roulent sur les mêmes routes, avec la même police. Mais la loi ne les concerne pas. Si quelque chose d'autre a changé dans l'État, on doit le voir chez eux.
+
+## Le modèle {#sec-06-modele}
+
+On ajoute une dimension. Il y a la région (touchée ou non), la date (avant ou après) et la **catégorie** de personnes : visée par la loi ($A$) ou non visée ($B$).
+
+La **triple différence** est la double différence de la catégorie visée, moins celle de l'autre :
+
+$$
+\hat\delta_3 = \hat\delta_A - \hat\delta_B ,
+\tag{6.1}
+$$
+
+où $\hat\delta_A$ et $\hat\delta_B$ sont calculées avec la formule (4.1) du chapitre 4. Elle a été rendue célèbre par @gruber1994, sur l'assurance maternité.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $A,\ B$ | catégorie visée par la loi, catégorie non visée |
+| $\hat\delta_A,\ \hat\delta_B$ | double différence de chaque catégorie |
+| $\hat\delta_3$ | triple différence |
+| $\hat\delta_k$ | écart $k$ dates après la réforme, dans une étude d'événement |
+| $V$ | plus grande secousse observée avant la réforme |
+| $M$ | force des secousses d'après, comparée à celles d'avant |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-06-hypotheses}
+
+Soit $b_A$ l'erreur de la double différence pour la catégorie $A$ : la tendance des régions touchées, moins celle des autres, sans la loi. Soit $b_B$ la même erreur pour $B$.
+
+**1. Même erreur dans les deux catégories.**
+
+$$
+b_A = b_B .
+\tag{6.2}
+$$
+
+**On ne demande pas que ces erreurs soient nulles.** Une région peut aller moins bien que les autres. Il suffit qu'elle aille moins bien **de la même façon** pour $A$ et pour $B$.
+
+**2. La loi ne touche pas la catégorie $B$.** Si les 21-24 ans boivent plus, ou achètent pour les plus jeunes, l'hypothèse est fausse.
+
+**3. Pas d'anticipation**, comme avant.
+
+## La méthode {#sec-06-methode}
+
+### Pourquoi une seule hypothèse suffit
+
+::: {#prp-triple}
+## Identification
+
+Sous (6.2), si la loi ne touche pas $B$ et n'est pas anticipée, l'espérance de $\hat\delta_3$ est l'effet moyen de la loi sur la catégorie $A$ des régions touchées.
+:::
+
+::: {.proof}
+Le chapitre 4 donne $E[\hat\delta_A] = \tau_A + b_A$ : l'effet, plus l'erreur de tendance. Pour $B$, l'effet est nul, donc $E[\hat\delta_B] = b_B$. La différence est $\tau_A + b_A - b_B = \tau_A$.
+:::
+
+On croit parfois qu'il faut deux hypothèses de tendances parallèles, une par catégorie. @olden2022 montrent qu'il en faut **une seule**, et plus faible.
+
+### Avec une régression
+
+Avec des régions $r$, des catégories $c$ et des dates $t$, on écrit
+
+$$
+y_{rct} = a_{rc} + b_{rt} + \lambda_{ct} + \delta_3\,D_{rct} + e_{rct} .
+\tag{6.3}
+$$
+
+$D_{rct} = 1$ pour la catégorie visée, dans une région touchée, après la loi. L'effet $b_{rt}$ est nouveau : **il absorbe tout ce qui arrive à une région une année donnée**. Une crise locale disparaît, si elle frappe les deux catégories de la même façon.
+
+### Le raccourci : l'écart interne
+
+::: {#prp-interne}
+## Une triple différence est une double différence d'écarts
+
+Pour chaque région et chaque date, on calcule l'écart interne
+
+$$
+z_{rt} = y_{rAt} - y_{rBt} .
+\tag{6.4}
+$$
+
+La double différence de $z$ est égale à $\hat\delta_3$.
+:::
+
+::: {.proof}
+La double différence est une somme de moyennes, avec des signes plus et moins. Elle est donc linéaire : celle de $y_A - y_B$ est celle de $y_A$, moins celle de $y_B$.
+:::
+
+**C'est très pratique.** On retrouve un tableau à deux dimensions. Tout ce que l'on sait des chapitres 4 et 5 s'applique : une variation par région, l'écart-type (2.2), l'étude d'événement, et même les dates d'adoption différentes.
+
+### L'étude d'événement : quelle référence ?
+
+Au chapitre 4, chaque écart se mesure par rapport à la dernière date d'avant :
+
+$$
+\hat\delta_k = \big(\bar z_{1, k} - \bar z_{1, -1}\big) - \big(\bar z_{0, k} - \bar z_{0, -1}\big) .
+\tag{6.5}
+$$
+
+Une seule date porte tout le poids. **Si cette année est étrange, tous les points sont décalés.** On peut prendre la moyenne des dates d'avant :
+
+$$
+\hat\delta^{\,m}_k = \hat\delta_k - \frac1{T_0}\sum_{j < 0}\hat\delta_j ,
+\tag{6.6}
+$$
+
+où $T_0$ est le nombre de dates avant la loi, référence comprise.
+
+::: {#prp-reference}
+## Changer de référence
+
+Le changement de référence ajoute la même constante à tous les points. La forme de la courbe ne change pas. Si les erreurs sont indépendantes, de variance $\sigma^2$ par point, la variance d'un point d'après passe de $2\sigma^2$ à $\sigma^2\big(1 + \frac1{T_0}\big)$.
+:::
+
+::: {.proof}
+Soit $g_k = \bar z_{1, k} - \bar z_{0, k}$. Alors $\hat\delta_k = g_k - g_{-1}$ et $\hat\delta^{\,m}_k = g_k - \bar g$, où $\bar g$ est la moyenne d'avant. La différence, $g_{-1} - \bar g$, ne dépend pas de $k$. Pour $k \ge 0$, les deux termes sont indépendants : $\operatorname{Var}(g_k - g_{-1}) = 2\sigma^2$ et $\operatorname{Var}(g_k - \bar g) = \sigma^2 + \sigma^2/T_0$.
+:::
+
+### Le test préalable ne protège pas
+
+On regarde les points d'avant. Ils ne sont pas significatifs. On conclut que les tendances sont parallèles, et on continue. **C'est dangereux, pour deux raisons** [@roth2022].
+
+- Avec peu de données, le test ne voit pas une vraie pente.
+- Les cas qui passent le test ne sont pas pris au hasard. Une référence trop basse par chance cache la pente d'avant, **et** gonfle l'effet d'après.
+
+La section suivante le mesure par une simulation.
+
+### De combien peut-on se tromper ?
+
+@rambachan2023 proposent une question plus honnête. On ne demande plus : *les tendances sont-elles parallèles ?* On demande : ***de combien** peuvent-elles s'écarter avant que ma conclusion tombe ?*
+
+On regarde les secousses d'avant : les changements d'une date à la suivante. La plus grande sert d'unité :
+
+$$
+V = \max_{j < 0}\big|\hat\delta_j - \hat\delta_{j - 1}\big| , \qquad \text{hypothèse : après la loi, chaque secousse est au plus } M\,V .
+\tag{6.7}
+$$
+
+::: {#prp-sensibilite}
+## L'intervalle et le point de rupture
+
+Sous (6.7), et en oubliant le hasard de l'échantillon, l'effet $h$ dates après la référence est entre $\hat\delta - hMV$ et $\hat\delta + hMV$. Il peut être nul dès que
+
+$$
+M \ge M^* = \frac{|\hat\delta|}{h\,V} .
+\tag{6.8}
+$$
+:::
+
+::: {.proof}
+L'erreur de tendance à la date $h$ est la somme de $h$ changements, depuis la référence où elle est nulle. Chacun est au plus $MV$ en valeur absolue. La somme est donc au plus $hMV$. L'effet est $\hat\delta$ moins cette erreur. Zéro entre dans l'intervalle quand $hMV \ge |\hat\delta|$.
+:::
+
+**Comment lire $M^*$ ?** Si $M^* = 2$, il faudrait des secousses deux fois plus fortes que la pire d'avant pour effacer l'effet. C'est rassurant. Si $M^* = 0{,}5$, une secousse moitié moins forte suffit. C'est fragile. Plus on s'éloigne de la loi, plus l'intervalle s'élargit.
+
+### Un essai à blanc de plus
+
+Si la loi agit par l'alcool, elle doit agir surtout **la nuit**. Le jour, l'effet doit être presque nul. On peut faire une nouvelle différence :
+
+$$
+\hat\delta_4 = \hat\delta_{3, \text{nuit}} - \hat\delta_{3, \text{jour}} .
+\tag{6.9}
+$$
+
+Chaque différence retire une source d'erreur, et ajoute du bruit. On s'arrête quand l'écart-type devient trop grand.
+
+## Le calcul à la main {#sec-06-main}
+
+### Deux wilayas, des jeunes et des adultes
+
+Une aide à l'emploi des **jeunes** arrive dans la wilaya 1. Au même moment, une usine y ouvre, et embauche tout le monde. Taux d'emploi, en % :
+
+| Wilaya | Catégorie | Avant | Après | Variation |
+|:--|:--|--:|--:|--:|
+| 1, aidée | jeunes | 30 | 42 | 12 |
+| 1, aidée | adultes | 60 | 67 | 7 |
+| 2 | jeunes | 28 | 31 | 3 |
+| 2 | adultes | 58 | 60 | 2 |
+
+: Une aide et une usine {tbl-colwidths="[22,22,18,18,20]"}
+
+**Double différence des jeunes** : $12 - 3 = 9$. Elle contient l'aide **et** l'usine.
+
+**Double différence des adultes** : $7 - 2 = 5$. L'aide ne les concerne pas : c'est l'usine.
+
+**Triple différence** : $9 - 5 = 4$. C'est l'effet de l'aide, si l'usine embauche les jeunes comme les adultes.
+
+**Avec l'écart interne** : dans la wilaya 1, il passe de $30 - 60 = -30$ à $42 - 67 = -25$, soit $+5$. Dans la wilaya 2, il passe de $-30$ à $-29$, soit $+1$. On retrouve $5 - 1 = 4$.
+
+### Jusqu'où peut-on se tromper ?
+
+Une étude d'événement donne $-0{,}5$ et $-0{,}3$ avant, 0 à la référence, puis $1{,}2$ et $2{,}0$. Les secousses d'avant sont $0{,}2$ et $0{,}3$, donc $V = 0{,}3$.
+
+- Première date : $M^* = 1{,}2/0{,}3 = 4$. Avec $M = 1$, l'effet est entre 0,9 et 1,5.
+- Deuxième date : $M^* = 2{,}0/(2 \times 0{,}3) = 3{,}3$. Avec $M = 1$, l'effet est entre 1,4 et 2,6.
+
+## La vérification dans trois langages {#sec-06-codes}
+
+Le programme refait ces calculs. Il étudie ensuite l'âge légal, la nuit puis le jour. Il mesure la solidité des résultats des chapitres 4 et 5. Il finit par une simulation du test préalable.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="triple.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="triple.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="triple.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-06-interpretation}
+
+### L'âge légal et les morts sur la route
+
+On compare 1982-1984 à 1987-1988, en logarithme du taux de décès. 21 États ont relevé l'âge légal, 24 étaient déjà à 21 ans. Trois États au calendrier particulier sont retirés.
+
+| Accidents de nuit | Effet | Écart-type |
+|:------|--:|--:|
+| double différence, 18-20 ans | $-0{,}134$ | 0,068 |
+| double différence, 21-24 ans | $+0{,}071$ | 0,062 |
+| **triple différence** | **$-0{,}204$** | 0,083 |
+
+: Relever l'âge légal de l'alcool à 21 ans, 45 États américains {tbl-colwidths="[52,24,24]"}
+
+**La triple différence annonce une baisse de 18 %** des décès de nuit chez les 18-20 ans. En donnant la loi à 21 États au hasard, on ne trouve un écart aussi grand que deux fois sur cent.
+
+**L'essai à blanc est réussi.** Le jour, la triple différence est de $+0{,}006$, avec un écart-type de 0,056. L'alcool au volant est surtout un problème de nuit : c'est cohérent. La différence entre la nuit et le jour est de $-0{,}211$ (0,100).
+
+**Et pourtant, prudence.** Un tiers de l'effet vient de la **hausse** chez les 21-24 ans. Pourquoi augmente-t-elle ? Si c'est le hasard ou une tendance de ces États, la triple différence a raison de la retirer. Mais si les jeunes de 21 ans boivent maintenant avec leurs amis plus jeunes, la loi touche aussi la catégorie $B$. Alors, l'effet est exagéré.
+
+**La période compte aussi.** Avec toutes les années depuis 1985, et non 1987-1988 seulement, l'effet tombe à $-0{,}16$ (0,08). Mais plusieurs États n'avaient pas encore changé leur loi en 1985.
+
+### L'année 1984 change tout
+
+| Année | Référence : 1984 | Référence : moyenne 1982-1984 |
+|--:|--:|--:|
+| 1982 | $-0{,}24$ (0,14) | $-0{,}08$ (0,09) |
+| 1983 | $-0{,}25$ (0,15) | $-0{,}09$ (0,10) |
+| 1984 | 0 | $+0{,}16$ (0,08) |
+| 1985 | $-0{,}21$ (0,12) | $-0{,}04$ (0,09) |
+| 1986 | $-0{,}29$ (0,23) | $-0{,}13$ (0,20) |
+| 1987 | $-0{,}43$ (0,13) | $-0{,}27$ (0,10) |
+| 1988 | $-0{,}34$ (0,14) | $-0{,}18$ (0,11) |
+
+: Écart interne de nuit, 18-20 ans moins 21-24 ans, année par année {tbl-colwidths="[18,38,44]"}
+
+Avec 1984 comme référence, l'effet de 1987 est de $-0{,}43$. Avec la moyenne, il est de $-0{,}27$. **Les données sont les mêmes.** 1984 est une année haute : tout ce qui la suit paraît plus bas, et tout ce qui la précède aussi.
+
+**Le point de rupture est faible.** La plus grande secousse d'avant est de 0,25, entre 1983 et 1984. Avec (6.8), $M^* = 0{,}43/(3 \times 0{,}25) = 0{,}58$. **Trois secousses à peine plus fortes que la moitié de celle de 1984 suffisent à effacer l'effet.**
+
+**Conclusion honnête.** Les données vont dans le sens d'une baisse, la nuit seulement. Mais elles sont trop bruyantes pour convaincre seules. La recherche reste partagée : @carpenter2011 concluent que l'âge de 21 ans sauve des vies, @miron2009 en doutent.
+
+![À gauche : l'écart interne de nuit, année par année, avec deux références. À droite : quatre effets, avec un intervalle à 95 %.](../../commun/figures/triple){#fig-triple fig-alt="À gauche, deux courbes de même forme, décalées de 0,16 ; avec 1984 comme référence, les points sont tous sous zéro, sauf 1984 ; avec la moyenne d'avant, ceux d'avant 1985 sont autour de zéro et ceux de 1987 et 1988 sont négatifs. À droite, quatre points : 18-20 ans la nuit, moins 0,13 ; 21-24 ans la nuit, plus 0,07 ; triple différence la nuit, moins 0,20, sous zéro ; triple différence le jour, 0,01." width=100%}
+
+### Les résultats des chapitres 4 et 5 résistent-ils ?
+
+| Étude | Effet | Secousse $V$ | Rupture $M^*$ |
+|:-----|--:|--:|--:|
+| salaire minimum, l'année même | $-0{,}020$ | 0,024 | 0,8 |
+| salaire minimum, 1 an après | $-0{,}051$ | 0,024 | 1,0 |
+| salaire minimum, 2 ans après | $-0{,}137$ | 0,024 | **1,9** |
+| salaire minimum, 3 ans après | $-0{,}101$ | 0,024 | 1,0 |
+| Sud algérien, 2014 | $-0{,}202$ | 0,109 | 0,9 |
+
+: Solidité de deux études précédentes, avec (6.7) et (6.8) {tbl-colwidths="[42,18,20,20]"}
+
+**Le salaire minimum résiste assez bien deux ans après** : il faudrait des secousses presque deux fois plus fortes qu'avant. Les autres effets sont à la limite : des secousses aussi fortes qu'avant suffisent, ou presque, à les effacer. Pour le Sud algérien, la chute de 2014 n'est pas plus grande que ce que deux mauvaises secousses auraient pu faire.
+
+### Se rassurer coûte cher
+
+On simule 40 régions, **sans aucun effet**. Mais les régions touchées ont une pente : elles gagnent 0,3 de plus à chaque date.
+
+| Résultat | Tous les échantillons | Ceux qui passent le test préalable |
+|:------|--:|--:|
+| faux effet, trois dates après la référence | 0,87 | **1,00** |
+| effet déclaré significatif | 49 % | **62 %** |
+
+: Mille échantillons ; le test préalable rassure à tort dans 64 % des cas {tbl-colwidths="[46,26,28]"}
+
+**Le test ne voit pas la pente deux fois sur trois.** Et quand il rassure, la situation est **pire** que sans test. Un test préalable réussi n'est pas une garantie.
+
+### Et en Algérie ?
+
+Le décret d'avril 2013 visait les **jeunes** promoteurs du **Sud** (chapitre 4). C'est un cas idéal de triple différence : jeunes et moins jeunes, Sud et Nord, avant et après. Mais les bulletins de la PME ne donnent pas l'âge des créateurs. **Une colonne de plus dans un fichier administratif permettrait de répondre.** C'est une demande utile à faire à une administration.
+
+### Que faire en pratique ?
+
+1. **Chercher une catégorie non visée** dans les mêmes régions, aux mêmes dates.
+2. **Montrer les deux doubles différences**, pas seulement la triple.
+3. **Se méfier** si l'effet vient surtout de la catégorie non visée.
+4. **Travailler sur l'écart interne** (6.4) : tout devient simple.
+5. **Donner l'étude d'événement avec deux références.**
+6. **Calculer $V$ et $M^*$**, et les écrire dans l'article.
+7. **Ajouter un essai à blanc** : une heure, un produit, un âge que la loi ne peut pas toucher.
+
+## Les limites {#sec-06-limites}
+
+1. **La triple différence n'est pas trois fois plus sûre.** Elle remplace une hypothèse par une autre.
+2. **Elle est bruyante** : huit moyennes au lieu de quatre, donc souvent un écart-type plus grand.
+3. **La catégorie non visée peut être touchée.** Une aide aux jeunes peut prendre les emplois des adultes. L'effet est alors compté deux fois.
+4. **L'unité compte encore.** Des jeunes et des adultes ont des niveaux très différents : niveau ou logarithme, la réponse peut changer.
+5. **$M^*$ ici ne compte pas le hasard de l'échantillon.** $V$ est elle-même bruyante. @rambachan2023 donnent des intervalles complets.
+6. **Les données sont anciennes et américaines** : 1982 à 1988.
+
+## Exercices {#sec-06-exercices}
+
+::: {#exr-femmes}
+## Application : une aide aux femmes
+
+Une région aide l'emploi des femmes. Leur taux d'emploi passe de 20 à 29 %, celui des hommes de 55 à 59 %. Dans l'autre région, les femmes passent de 22 à 25 %, les hommes de 54 à 57 %. Calculer les deux doubles différences et la triple.
+:::
+
+::: {#exr-reference}
+## Application : changer de référence
+
+Une étude d'événement donne $0{,}4$, $0{,}2$, 0 (référence), puis $1{,}0$ et $1{,}3$. Donner les cinq points avec la moyenne d'avant comme référence.
+:::
+
+::: {#exr-rupture}
+## Application : le point de rupture
+
+Avant la réforme, les points sont $-0{,}4$, $-0{,}1$ et 0. Après, $0{,}6$ et $0{,}5$. Calculer $V$, puis $M^*$ pour les deux dates. Quel est l'intervalle de la première date si $M = 1$ ?
+:::
+
+::: {#exr-regression}
+## Avancé : ce que retire l'effet région-année
+
+On suppose $y_{rct} = a_{rc} + b_{rt} + \lambda_{ct} + \tau D_{rct}$, sans erreur, avec deux régions, deux catégories et deux dates. Montrer que $\hat\delta_A = \tau + (b_{11} - b_{10}) - (b_{01} - b_{00})$, puis que $\hat\delta_3 = \tau$.
+:::
+
+::: {#exr-prealable}
+## Avancé : pourquoi le test aggrave l'erreur
+
+$g_{-2}$, $g_{-1}$ et $g_1$ sont indépendantes, normales, de variance $\sigma^2$, et de moyennes $-\gamma$, 0 et $2\gamma$. On pose $u = g_{-2} - g_{-1}$, le point d'avant, et $w = g_1 - g_{-1}$, l'effet estimé. Le vrai effet est nul. Montrer que $E[w \mid u = 0] = 2\gamma + \frac\gamma2$.
+:::
+
+## Corrigés {#sec-06-corriges}
+
+**@Exr-femmes.** Femmes : $9 - 3 = 6$. Hommes : $4 - 3 = 1$. Triple différence : $6 - 1 = 5$ points. La région allait un peu mieux que l'autre pour tout le monde : on retire ce point.
+
+**@Exr-reference.** La moyenne d'avant est $(0{,}4 + 0{,}2 + 0)/3 = 0{,}2$. On la retire partout : $0{,}2$ ; 0 ; $-0{,}2$ ; $0{,}8$ ; $1{,}1$. La forme est la même.
+
+**@Exr-rupture.** Les secousses sont $0{,}3$ et $0{,}1$, donc $V = 0{,}3$. Première date : $M^* = 0{,}6/0{,}3 = 2$. Deuxième date : $M^* = 0{,}5/0{,}6 = 0{,}83$. Si $M = 1$, l'effet de la première date est entre $0{,}3$ et $0{,}9$.
+
+**@Exr-regression.** Pour la catégorie $A$, les $a_{rc}$ disparaissent dans chaque variation. Les $\lambda_{ct}$ sont les mêmes dans les deux régions, et disparaissent dans la différence. Il reste $\tau$ et les $b_{rt}$ : c'est l'expression demandée. Pour $B$, on trouve la même chose sans $\tau$. La différence est $\tau$.
+
+**@Exr-prealable.** $E[u] = -\gamma$, $\operatorname{Var}(u) = 2\sigma^2$. $\operatorname{Cov}(w, u) = \operatorname{Var}(g_{-1}) = \sigma^2$ : la référence est dans les deux. Pour des variables normales, $E[w \mid u] = E[w] + \frac{\operatorname{Cov}(w, u)}{\operatorname{Var}(u)}(u - E[u]) = 2\gamma + \frac12(u + \gamma)$. En $u = 0$, on trouve $2\gamma + \frac\gamma2$. Voir un point d'avant bien plat **augmente** l'erreur.
+
+## Synthèse {#sec-06-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Triple différence | $\hat\delta_A - \hat\delta_B$ | un troisième groupe retire un choc local |
+| Hypothèse | $b_A = b_B$ | la même erreur, pas une erreur nulle |
+| Écart interne | $y_A - y_B$ | tout redevient une double différence |
+| Référence | moyenne d'avant | une année étrange décale tout |
+| Test préalable | points d'avant | se rassurer peut aggraver l'erreur |
+| Point de rupture | $M^* = \lvert\hat\delta\rvert/(hV)$ | de combien puis-je me tromper ? |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,34,42]"}
+
+Toutes ces méthodes comparent des groupes et des dates. Mais une loi crée parfois un **seuil** : 21 ans aujourd'hui, 20 ans et 364 jours hier. Juste de part et d'autre du seuil, les gens sont presque les mêmes. C'est le sujet du chapitre 7, **« Régression sur discontinuité »**.

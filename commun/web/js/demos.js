@@ -1016,6 +1016,28 @@
       trace();
     },
 
+    /* troisgroupes : triple différence, une aide aux jeunes et un choc local ; hypothèse (6.2) et catégorie non visée */
+    troisgroupes(fig) {
+      const W = 560, H = 262, svg = cadre(fig, W, H, "Double différence des jeunes, des adultes, triple différence et vrai effet"), x0 = 210, px = v => x0 + v * 17, N = ["jeunes : double différence", "adultes : double différence", "triple différence", "vrai effet de l'aide"], R = N.map((n, i) => { txt(svg, x0 + 8, 24 + i * 62, n); return [el("rect", { y: 32 + i * 62, height: 28, rx: 3, class: i === 2 ? "barres b1" : i === 3 ? "barres b2" : "barres" }, svg), txt(svg, 0, 52 + i * 62, "")]; }); el("line", { x1: x0, x2: x0, y1: 8, y2: 254, class: "axe" }, svg);
+      let a = 4, c = 5, j = 0, s = 0; const d = commandes(fig); curseur(d, "Vrai effet de l'aide aux jeunes", 0, 8, 1, a, 0, v => { a = v; trace(); }); curseur(d, "Choc local, pour tout le monde", -6, 6, 1, c, 0, v => { c = v; trace(); }); curseur(d, "Choc local de plus, pour les jeunes seulement", -3, 3, 1, j, 0, v => { j = v; trace(); }); curseur(d, "Emplois pris aux adultes par l'aide", 0, 3, 1, s, 0, v => { s = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const V = [a + c + j, c - s, a + j + s, a]; R.forEach(([r, t], i) => { const v = V[i]; r.setAttribute("x", Math.min(px(0), px(v))); r.setAttribute("width", Math.max(Math.abs(v) * 17, 1.5)); t.textContent = fr(v, 0); t.setAttribute("x", px(v) + (v < 0 ? -8 : 8)); t.setAttribute("text-anchor", v < 0 ? "end" : "start"); });
+        o.textContent = `Double différence : ${fr(V[0], 0)}. Triple différence : ${fr(V[2], 0)}. Vrai effet : ${fr(a, 0)}. ` + (!j && !s ? (c ? "Le choc local frappe tout le monde : la triple différence le retire." : "Sans choc local, les deux méthodes sont justes.") : V[2] === a ? "Les deux défauts se compensent, par chance." : j && s ? "Deux défauts : le choc diffère entre les catégories, et les adultes sont touchés." : j ? "Le choc n'est pas le même pour les deux catégories : l'hypothèse (6.2) est fausse." : "L'aide touche aussi les adultes : la triple différence compte cet effet en plus.");
+      }
+      trace();
+    },
+
+    /* secousses : intervalle (6.7) et point de rupture (6.8) d'une étude d'événement */
+    secousses(fig) {
+      const W = 560, H = 290, svg = cadre(fig, W, H, "Étude d'événement, avec l'intervalle de chaque effet"), T = [-4, -3, -2, -1, 0, 1, 2, 3], P = [-0.3, 0.2, -0.8, 0], F = [0.6, 1, 1.1, 1.2], px = t => 60 + (t + 4) / 7 * (W - 100), py = v => 140 - v * 11, borne = v => Math.max(14, Math.min(258, v)), Z = T.slice(4).map(() => el("rect", { width: 30, rx: 3, class: "zone-hasard" }, svg)); el("line", { x1: 36, x2: W - 14, y1: py(0), y2: py(0), class: "axe" }, svg); el("line", { x1: px(-0.5), x2: px(-0.5), y1: 14, y2: 258, class: "grille" }, svg); T.forEach(t => txt(svg, px(t), 280, fr(t, 0), { "text-anchor": "middle" })); txt(svg, 28, py(0) + 5, "0", { "text-anchor": "end" }); const C = T.map(t => el("circle", { cx: px(t), r: 5, class: t < 0 ? "barres" : "barres b1" }, svg));
+      let e = 5, v = 1, m = 1; const d = commandes(fig); curseur(d, "Taille des effets estimés", 0, 8, 1, e, 0, x => { e = x; trace(); }); curseur(d, "Plus grande secousse d'avant, V", 0.5, 4, 0.5, v, 1, x => { v = x; trace(); }); curseur(d, "Force des secousses d'après, M", 0, 3, 0.25, m, 2, x => { m = x; trace(); }); const o = sortie(d);
+      function trace() {
+        const Y = [...P.map(p => p * v), ...F.map(p => p * e)]; let n = 0, r = 0; C.forEach((c, i) => c.setAttribute("cy", py(Y[i]))); Z.forEach((z, i) => { const l = (i + 1) * m * v, y = Y[4 + i], h = borne(py(y - l)), b = borne(py(y + l)); z.setAttribute("x", px(i) - 15); z.setAttribute("y", b); z.setAttribute("height", Math.max(h - b, 1)); n += y > l + 1e-9; r = Math.max(r, y / ((i + 1) * v)); });
+        o.textContent = `Plus grand point de rupture : ${fr(r, 2)}. Avec M = ${fr(m, 2)}, zéro est hors de l'intervalle pour ${n} date${n > 1 ? "s" : ""} sur 4. ` + (!e ? "Sans effet estimé, il n'y a rien à défendre." : !m ? "M = 0 veut dire : les tendances sont parfaitement parallèles après la réforme." : n === 4 ? "Tous les effets résistent." : n ? "Les effets lointains tombent plus vite : les secousses s'ajoutent." : "Aucun effet ne résiste à de telles secousses.");
+      }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

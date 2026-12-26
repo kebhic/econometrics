@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.54.0, 26 décembre 2026
+
+- H-CAU, chapitre 6, « Triple différence et études d'événement » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Écart interne, essai à blanc, choix de la référence, point de rupture, dangers du test préalable.
+- Données : décès sur la route et âge légal pour l'alcool, 48 États américains, 1982 à 1988.
+- Figures interactives « Une aide et un choc local » et « Le point de rupture ».
+- Site : outil « De combien pouvez-vous vous tromper ? » dans le volume H-CAU. Il calcule la triple différence, puis la violation des tendances parallèles qui suffit à effacer un effet.
+
 ## 0.53.0, 26 décembre 2026
 
 - H-CAU, chapitre 5, « Adoption échelonnée et effets hétérogènes » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Comparaison interdite, poids négatifs, décomposition, effet par groupe et par date, imputation.
