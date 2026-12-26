@@ -1,0 +1,431 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- reconnaître une cause qui est elle-même choisie ;
+- corriger un probit avec un instrument ;
+- expliquer deux réponses par oui ou non en même temps ;
+- voir quand un résultat vient des données, et quand il vient seulement de la formule ;
+- choisir un modèle parmi tous ceux du volume.
+:::
+
+## Le problème économique {#sec-08-probleme}
+
+**Un troisième enfant fait-il quitter le travail ?** Aux États-Unis, en 1980, 57 % des mères de deux enfants travaillent. Avec trois enfants ou plus, elles sont 46 %. L'écart est de 11,5 points.
+
+Mais avoir un troisième enfant est une **décision**. Une mère qui aime peu son travail peut vouloir plus d'enfants. Alors une partie de l'écart existait avant la naissance.
+
+Le volume D-END traite ce problème avec un instrument et une droite. Ici, la réponse est un oui ou un non, et la cause aussi. Faut-il changer de méthode ? Et que se passe-t-il si l'on n'a pas d'instrument ?
+
+**Une deuxième question.** Avoir une assurance et aller chez le médecin sont deux réponses de la même personne. Sont-elles liées, même quand on tient compte de la santé et des études ?
+
+## Le modèle {#sec-08-modele}
+
+### Une cause choisie
+
+La réponse est 1 si une utilité cachée est positive :
+
+$$
+y_i = 1 \ \text{ si } \ x_i'\beta + \delta d_i + u_i > 0 , \qquad u_i \sim N(0, 1) .
+\tag{8.1}
+$$
+
+La cause $d_i$ a sa propre équation. Si c'est un nombre, comme un revenu :
+
+$$
+d_i = z_i'\pi + v_i .
+\tag{8.2}
+$$
+
+$z_i$ contient $x_i$ et au moins un **instrument** : une variable qui change $d$, mais qui n'agit pas directement sur $y$.
+
+**Le problème tient en une lettre.** Soit $\rho$ la corrélation entre $u$ et $v$. Si $\rho = 0$, un probit simple suffit. Si $\rho \neq 0$, ce qui pousse vers $d$ pousse aussi vers $y$, et le probit simple se trompe.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $d_i$ | cause, peut-être choisie |
+| $z_i$ | variables qui expliquent $d_i$, avec l'instrument |
+| $u_i,\ v_i$ | ce que l'on ne voit pas, dans chaque équation |
+| $\rho$ | corrélation entre $u_i$ et $v_i$ |
+| $\Phi_2(a, b, \rho)$ | probabilité que deux variables normales soient sous $a$ et sous $b$ |
+| $\theta$ | poids du résidu dans la fonction de contrôle |
+
+: Symboles du chapitre {tbl-colwidths="[24,76]"}
+
+## Les hypothèses {#sec-08-hypotheses}
+
+| Hypothèse | Pour quoi faire ? | Si elle est fausse |
+|:-----|:-----|:------|
+| l'instrument change $d$ | séparer les deux équations | effet très imprécis |
+| l'instrument n'agit pas directement sur $y$ | lire $\delta$ comme un effet | l'effet est faux |
+| $u$ et $v$ suivent une loi normale à deux dimensions | les formules du chapitre | l'effet est faux, surtout **sans instrument** |
+| $u$ et $v$ ont la même loi pour tous | un seul $\rho$ | résultat moyen, difficile à lire |
+
+: Ce que l'on suppose {tbl-colwidths="[40,28,32]"}
+
+## La méthode {#sec-08-methode}
+
+### La cause est un nombre : la fonction de contrôle
+
+L'idée est simple. Le problème vient de $v$. Or $v$ est le résidu de (8.2) : on peut le calculer. **On l'ajoute alors comme une variable.**
+
+::: {#prp-controle}
+## Le résidu enlève le problème
+
+Soit $\sigma$ l'écart-type de $v$. Si $(u, v)$ suit une loi normale à deux dimensions, alors
+
+$$
+P(y_i = 1 \mid x_i, d_i, v_i) = \Phi\big(x_i'\beta_c + \delta_c d_i + \theta v_i\big) ,
+\tag{8.3}
+$$
+
+où $\beta_c = \beta/\sqrt{1 - \rho^2}$, $\delta_c = \delta/\sqrt{1 - \rho^2}$ et $\theta = \rho/(\sigma\sqrt{1 - \rho^2})$.
+:::
+
+::: {.proof}
+Pour deux variables normales, on peut écrire $u = (\rho/\sigma)v + e$, où $e$ est normale, indépendante de $v$, de variance $1 - \rho^2$. Quand on connaît $v$, la réponse est 1 si $x'\beta + \delta d + (\rho/\sigma)v + e > 0$. On divise tout par l'écart-type de $e$, qui est $\sqrt{1 - \rho^2}$. On obtient (8.3).
+:::
+
+Le calcul a deux étapes : une régression de $d$ sur $z$, puis un probit avec le résidu $\hat v$ en plus. @riversvuong1988 l'ont proposé.
+
+**Un test gratuit.** $\theta = 0$ si et seulement si $\rho = 0$. Le rapport $z$ du résidu teste donc si la cause est choisie.
+
+**L'effet moyen.** Les coefficients de (8.3) sont plus grands que ceux de (8.1). Pour lire des points de probabilité, on fait la moyenne sur les résidus [@blundellpowell2004]. Pour une petite hausse de $d$ :
+
+$$
+\frac1n\sum_{i=1}^n\varphi\big(x_i'\hat\beta_c + \hat\delta_c d_i + \hat\theta\hat v_i\big)\,\hat\delta_c .
+\tag{8.4}
+$$
+
+**L'erreur à ne pas faire.** On ne remplace pas $d$ par sa prévision $\hat d$ dans un probit. Avec une droite, les deux calculs sont égaux. Avec une courbe, non : la courbe d'une moyenne n'est pas la moyenne d'une courbe.
+
+### Deux réponses ensemble : le probit bivarié
+
+Deux réponses par oui ou non, $y$ et $d$, avec deux indices $a_i = x_i'\beta$ et $b_i = z_i'\pi$. On pose $s_i = 2y_i - 1$ et $q_i = 2d_i - 1$ : ces signes valent 1 pour oui et $-1$ pour non. Alors
+
+$$
+P(y_i, d_i \mid x_i, z_i) = \Phi_2\big(s_ia_i,\ q_ib_i,\ s_iq_i\rho\big) .
+\tag{8.5}
+$$
+
+On cherche $\beta$, $\pi$ et $\rho$ qui rendent la somme des logarithmes la plus grande. Il reste à calculer $\Phi_2$.
+
+::: {#prp-plackett}
+## Une intégrale simple au lieu d'une intégrale double
+
+Soit $\varphi_2(a, b, r)$ la densité normale à deux dimensions, de corrélation $r$. Alors
+
+$$
+\Phi_2(a, b, \rho) = \Phi(a)\Phi(b) + \int_0^\rho\varphi_2(a, b, r)\,dr .
+\tag{8.6}
+$$
+
+La probabilité de deux « oui » augmente donc toujours avec $\rho$. Au centre, $\Phi_2(0, 0, \rho) = \dfrac14 + \dfrac{\arcsin\rho}{2\pi}$.
+:::
+
+::: {.proof}
+La densité normale vérifie $\partial\varphi_2/\partial r = \partial^2\varphi_2/\partial a\,\partial b$ [@plackett1954]. On intègre des deux côtés jusqu'à $a$ et jusqu'à $b$ : $\partial\Phi_2/\partial r = \varphi_2(a, b, r)$. Pour $r = 0$, les variables sont indépendantes et $\Phi_2 = \Phi(a)\Phi(b)$. On intègre entre 0 et $\rho$. Comme $\varphi_2 > 0$, $\Phi_2$ augmente avec $\rho$. Au centre, $\varphi_2(0, 0, r) = 1/(2\pi\sqrt{1 - r^2})$, dont une primitive est $\arcsin r/(2\pi)$.
+:::
+
+**Lire $\rho$.** C'est le lien qui reste entre les deux réponses, une fois les variables prises en compte. Il ne dit pas laquelle agit sur l'autre.
+
+### Une cause par oui ou non : le modèle récursif
+
+Notre question a une réponse $y$ (travailler) et une cause $d$ (un troisième enfant), toutes les deux par oui ou non :
+
+$$
+y_i = 1 \ \text{ si } \ x_i'\beta + \delta d_i + u_i > 0 , \qquad d_i = 1 \ \text{ si } \ z_i'\pi + v_i > 0 .
+\tag{8.7}
+$$
+
+@heckman1978 a étudié ce type de modèle.
+
+::: {#prp-recursif}
+## Le même calcul
+
+Si $(u, v)$ suit une loi normale de corrélation $\rho$, la probabilité de $(y_i, d_i)$ dans (8.7) est encore (8.5), avec $a_i = x_i'\beta + \delta d_i$.
+:::
+
+::: {.proof}
+Prenons $y = 1$ et $d = 1$. Cela arrive si $v > -z'\pi$ et $u > -(x'\beta + \delta)$. La loi normale est symétrique : la probabilité est $\Phi_2(x'\beta + \delta, z'\pi, \rho)$. Prenons $y = 0$ et $d = 1$. Alors $u \le -(x'\beta + \delta)$ et $-v < z'\pi$. La corrélation entre $u$ et $-v$ est $-\rho$ : la probabilité est $\Phi_2(-(x'\beta + \delta), z'\pi, -\rho)$. Les deux cas où $d = 0$ sont identiques, sans $\delta$. C'est (8.5) dans les quatre cas.
+:::
+
+**L'effet moyen**, en points de probabilité, est
+
+$$
+\frac1n\sum_{i=1}^n\big[\Phi(x_i'\hat\beta + \hat\delta) - \Phi(x_i'\hat\beta)\big] .
+\tag{8.8}
+$$
+
+**L'effet pour les conformes.** L'instrument ne change la décision que de certaines personnes. Quand il passe de 0 à 1, l'indice de la décision passe de $b_{0i}$ à $b_{1i}$. Le modèle donne leur effet :
+
+$$
+\frac{\sum_i\big[\Phi_2(a_{1i}, b_{1i}, \rho) - \Phi_2(a_{1i}, b_{0i}, \rho) - \Phi_2(a_{0i}, b_{1i}, \rho) + \Phi_2(a_{0i}, b_{0i}, \rho)\big]}{\sum_i\big[\Phi(b_{1i}) - \Phi(b_{0i})\big]} ,
+\tag{8.9}
+$$
+
+avec $a_{1i} = x_i'\beta + \delta$ et $a_{0i} = x_i'\beta$. C'est cet effet que mesurent les doubles moindres carrés (chapitre 8 de D-END).
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Et sans instrument ?
+
+Le programme donne un résultat même sans instrument. **Il ne faut pas le croire.** Voici pourquoi, dans le cas le plus simple.
+
+::: {#prp-compter}
+## Compter les nombres
+
+Dans (8.7), sans autre variable et sans instrument, les données ne permettent pas de trouver $\delta$. Pour chaque valeur de $\rho$, il existe un $\delta$ qui reproduit exactement les données.
+:::
+
+::: {.proof}
+Les données donnent quatre parts : $(y, d) = (1, 1), (1, 0), (0, 1), (0, 0)$. Leur somme est 1 : il y a donc **trois** nombres libres. Le modèle a **quatre** inconnues : $\beta$, $\delta$, $\pi$ et $\rho$. Fixons $\rho$ entre $-1$ et 1. La part de $d = 1$ donne $\pi$. La part de $(1, 0)$ est $\Phi_2(\beta, -\pi, -\rho)$ : elle augmente avec $\beta$, de 0 à la part de $d = 0$, donc elle donne $\beta$. De même, la part de $(1, 1)$ donne $\beta + \delta$. Tout $\rho$ convient.
+:::
+
+Avec un instrument par oui ou non, il y a six nombres libres pour cinq inconnues. Le compte est bon. @hanvytlacil2017 donnent des conditions précises, et @hanlee2019 montrent le danger de se passer d'instrument.
+
+**Avec d'autres variables, mais sans instrument, le calcul marche en apparence.** Il utilise alors la forme exacte de la courbe normale. Une petite erreur sur cette forme change tout.
+
+### Plus de deux réponses, ou un comptage
+
+**Trois réponses ou plus.** C'est le probit multivarié [@ashfordsowden1970]. La probabilité est une intégrale à trois dimensions ou plus, et l'on utilise les tirages du chapitre 6.
+
+**Un comptage ou un montant.** La fonction de contrôle marche aussi : on ajoute le résidu $\hat v$ dans le PPML du chapitre 7. L'@exr-poissoncontrole le montre.
+
+## Le calcul à la main {#sec-08-main}
+
+### Le lien entre deux réponses
+
+Deux questions, 50 % de oui chacune. Sans lien, 25 % des personnes disent oui deux fois. Avec $\rho = 0{,}5$ :
+
+$$
+\frac14 + \frac{\arcsin 0{,}5}{2\pi} = \frac14 + \frac{\pi/6}{2\pi} = \frac14 + \frac1{12} = \frac13 .
+$$
+
+Parmi ceux qui disent oui à la première, la part de oui à la seconde est $\frac13 / \frac12 = \frac23$. Avec $\rho = -0{,}5$, les deux oui tombent à $\frac14 - \frac1{12} = \frac16$.
+
+### Les mères, avec l'instrument
+
+Beaucoup de parents veulent au moins un garçon et une fille. Si les deux premiers enfants sont du même sexe, ils ont plus souvent un troisième enfant [@angristevans1998]. Le sexe est presque tiré au sort : c'est l'instrument.
+
+| Deux premiers enfants | Troisième enfant | Mère au travail |
+|:-----|--:|--:|
+| de même sexe | 41,39 % | 52,36 % |
+| de sexes différents | 34,64 % | 53,29 % |
+| écart, en points | 6,75 | $-0{,}93$ |
+
+: Parts observées, 254 654 mères {tbl-colwidths="[40,30,30]"}
+
+L'effet pour les conformes est $-0{,}93/6{,}75 = -0{,}138$, soit **13,8 points de moins**. L'écart simple était de 11,5 points.
+
+### La taille des coefficients
+
+Si $\rho = 0{,}6$, le résidu multiplie tous les coefficients par $1/\sqrt{1 - 0{,}36} = 1/0{,}8 = 1{,}25$. Un coefficient plus grand ne veut donc pas dire un effet plus grand : on compare les effets en points.
+
+## La vérification dans trois langages {#sec-08-codes}
+
+Le programme refait ces calculs. Il traite 753 couples, 4 406 personnes âgées, puis 254 654 mères. Il finit par une simulation.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="endogenes.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="endogenes.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="endogenes.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-08-interpretation}
+
+### Le revenu du mari est-il une cause choisie ?
+
+On reprend les 753 femmes mariées des chapitres 1 à 3 [@mroz1987]. Une femme travaille-t-elle moins quand le reste du ménage gagne plus ? Un couple organise le travail des deux ensemble : ce revenu est peut-être choisi. L'instrument est le nombre d'années d'études du mari.
+
+| Méthode | Effet de 1 000 dollars en plus | Écart-type |
+|:-----|--:|--:|
+| droite | $-0{,}34$ point | 0,15 |
+| probit | $-0{,}36$ point | |
+| doubles moindres carrés | **$-1{,}19$ point** | 0,59 |
+| probit avec fonction de contrôle | **$-1{,}11$ point** | |
+
+: Effet moyen du revenu du reste du ménage sur l'activité {tbl-colwidths="[46,34,20]"}
+
+**L'instrument est fort.** Une année d'études du mari ajoute 1 180 dollars au revenu ($F = 48$).
+
+**L'effet est trois fois plus grand avec l'instrument. Mais** le résidu a un rapport $z$ de 1,4 seulement. Les données ne prouvent pas que le revenu est une cause choisie. On donne les deux résultats, et on le dit.
+
+**L'instrument est discutable.** Un mari plus instruit peut avoir d'autres idées sur le travail de sa femme. Les études du mari agiraient alors directement sur la réponse.
+
+### Une assurance et une visite
+
+On revient aux 4 406 personnes de 66 ans et plus du chapitre 7 [@zeileis2008]. Deux réponses : au moins une visite chez le médecin (84 %), et une assurance privée (78 %).
+
+| Variable | Au moins une visite | Écart-type | Assurance privée | Écart-type |
+|:-----|--:|--:|--:|--:|
+| mauvaise santé | $-0{,}03$ | 0,08 | **$-0{,}34$** | 0,07 |
+| excellente santé | $-0{,}18$ | 0,08 | 0,02 | 0,09 |
+| une maladie chronique | **0,28** | 0,02 | 0,01 | 0,02 |
+| homme | $-0{,}20$ | 0,05 | 0,14 | 0,05 |
+| une année d'études | 0,05 | 0,01 | **0,12** | 0,01 |
+
+: Probit bivarié, coefficients {tbl-colwidths="[28,20,16,20,16]"}
+
+**Les deux réponses restent liées** : $\hat\rho = 0{,}25$, avec un écart-type de 0,03. Si on les sépare, la log-vraisemblance perd 30 points. Selon le modèle, 87 % des personnes assurées ont au moins une visite, contre 75 % des autres.
+
+**Est-ce l'effet de l'assurance ?** Le lien peut aller dans les deux sens, ou venir d'une cause cachée, comme la prudence. Essayons quand même de trancher, sans instrument :
+
+| Méthode, sans instrument | Effet de l'assurance | Écart-type | Lien $\hat\rho$ |
+|:-----|--:|--:|--:|
+| probit simple | **$+10{,}4$ points** | 1,5 | |
+| probit bivarié récursif | **$-12{,}0$ points** | 6,8 | 0,59 |
+
+: Deux réponses opposées avec les mêmes données {tbl-colwidths="[36,28,18,18]"}
+
+L'assurance ferait donc *baisser* les visites ? **Non. Ce modèle n'a rien pour séparer l'effet du lien caché.**
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Un troisième enfant et le travail
+
+Les 254 654 mères ont de 21 à 35 ans. Les variables sont l'âge et le sexe des deux premiers enfants.
+
+| Méthode | Effet, en points | Écart-type |
+|:-----|--:|--:|
+| droite | $-12{,}4$ | 0,2 |
+| probit | $-12{,}4$ | 0,2 |
+| doubles moindres carrés | $-13{,}3$ | 2,9 |
+| probit bivarié, avec l'instrument | **$-11{,}2$** | 2,9 |
+| probit bivarié, **sans** l'instrument | **$+34{,}8$** | 3,9 |
+
+: Effet d'un troisième enfant sur la probabilité de travailler {tbl-colwidths="[52,26,22]"}
+
+**Avec l'instrument, tout le monde est d'accord.** Un troisième enfant enlève 11 à 13 points. La corrélation $\hat\rho$ est de $-0{,}02$, avec un écart-type de 0,04 : on ne voit pas de lien caché. Ici, la cause est choisie, mais l'écart simple n'était pas trompeur. **On ne pouvait pas le savoir avant de vérifier.**
+
+**Sans l'instrument, le modèle dit qu'un troisième enfant fait *travailler davantage*, de 35 points.** L'écart-type paraît petit. L'échantillon est immense. Et le résultat est absurde. Plus de données ne remplace pas un instrument.
+
+**La droite ou le probit bivarié ?** Pour un effet moyen, les doubles moindres carrés suffisent souvent, et ils demandent moins. Le probit bivarié sert quand on veut autre chose : la probabilité de chaque cas, l'effet pour toutes les mères et pas seulement pour les conformes. Il paie ce plus par une hypothèse de plus, la loi normale.
+
+![À gauche : deux réponses liées, avec une corrélation de 0,5 ; un tiers des personnes dit oui deux fois. À droite : l'effet d'un troisième enfant selon cinq méthodes, avec les intervalles à 95 %.](../../commun/figures/endogenes){#fig-endogenes fig-alt="À gauche, trois ellipses penchées sur une croix qui sépare quatre zones : oui deux fois, 33 % ; non deux fois, 33 % ; et 17 % pour chacun des deux cas mélangés. À droite, cinq points avec un trait horizontal : quatre points sont entre moins 11 et moins 13 points, et le cinquième, sans instrument, est à plus 35 points." width=100%}
+
+### Une vérification par simulation
+
+On crée 100 échantillons de 1 000 personnes. La vraie corrélation est 0,5, et l'effet moyen est de $-17$ points environ. Les erreurs sont normales, puis de forme tordue.
+
+| Méthode | Erreurs normales | Erreurs tordues |
+|:-----|--:|--:|
+| **vrai effet moyen** | **$-17{,}4$** | **$-17{,}7$** |
+| vrai effet pour les conformes | $-21{,}1$ | $-21{,}0$ |
+| probit simple | $+7{,}9$ | $+1{,}3$ |
+| doubles moindres carrés | $-20{,}9$ | $-23{,}2$ |
+| probit bivarié, avec instrument | $-17{,}0$ | $-18{,}9$ |
+| probit bivarié, sans instrument | $-12{,}0$ | $-10{,}5$ |
+
+: Effet moyen estimé, en points {tbl-colwidths="[44,28,28]"}
+
+**Le probit simple a le mauvais signe.** Avec un instrument, les deux méthodes sont proches de leur cible, et ce n'est pas la même : les conformes pour l'une, tout le monde pour l'autre.
+
+**Sans instrument**, même avec des erreurs normales, les résultats varient presque quatre fois plus d'un échantillon à l'autre (dispersion de 21 points contre 6). Dans 41 échantillons sur 100, le signe est faux.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Quel modèle pour quelle réponse ?
+
+Le volume est fini. Voici le chemin.
+
+| La réponse est | On commence par | Chapitre |
+|:-----|:------|--:|
+| un oui ou un non | une droite, puis un logit | 1 à 3 |
+| un niveau, avec un ordre | un logit ordonné | 4 |
+| un choix, sans ordre | un logit multinomial ou conditionnel | 5 |
+| un choix, avec des goûts différents | un logit mixte | 6 |
+| un nombre d'événements, ou un montant avec des zéros | un Poisson ou un PPML, avec des écarts-types robustes | 7 |
+| deux réponses à la fois | un probit bivarié | 8 |
+| toute réponse, avec une cause choisie | **d'abord un instrument**, ensuite un modèle | 8 |
+
+: Choisir un modèle {tbl-colwidths="[38,48,14]"}
+
+## Les limites {#sec-08-limites}
+
+1. **Aucun modèle ne remplace un instrument.** Le calcul peut donner un nombre et un petit écart-type, sans rien apprendre.
+2. **La loi normale est une hypothèse forte.** On compare toujours avec les doubles moindres carrés.
+3. **Les écarts-types de la fonction de contrôle** oublient que le résidu est estimé. Le test de $\theta = 0$ reste valable, mais pour l'effet, il faut refaire tout le calcul sur des échantillons tirés au hasard (*bootstrap*).
+4. **La fonction de contrôle demande une cause qui est un nombre.** Pour une cause par oui ou non, on utilise (8.7).
+5. **Le sexe des enfants peut agir autrement** : deux enfants du même sexe partagent vêtements et chambre, et cela change le budget.
+6. **Les mères de 1980** ne sont pas celles d'aujourd'hui, ni celles d'un autre pays.
+
+## Exercices {#sec-08-exercices}
+
+::: {#exr-rho}
+## Application : lire un lien
+
+Deux questions ont chacune 50 % de oui. On observe 40 % de personnes qui disent oui deux fois. Trouver $\rho$. Que vaut la part de oui à la seconde question parmi ceux qui disent oui à la première ?
+:::
+
+::: {#exr-wald}
+## Application : un instrument
+
+Un village tire au sort une aide pour l'irrigation. Parmi les fermes qui gagnent, 60 % irriguent et 45 % vendent au marché. Parmi les autres, 20 % irriguent et 35 % vendent. Quel est l'effet de l'irrigation sur la vente ? Pour qui ? Quelle hypothèse faut-il discuter ?
+:::
+
+::: {#exr-critique}
+## Application : lire un article
+
+Un article écrit : « Nous estimons un probit bivarié récursif de l'emploi et de la formation. Les deux équations ont les mêmes variables. L'effet de la formation est de 18 points, avec un écart-type de 3. » Que répondez-vous ?
+:::
+
+::: {#exr-poissoncontrole}
+## Avancé : la fonction de contrôle pour un comptage
+
+Soit $E[y \mid x, d, u] = \exp(x'\beta + \delta d + u)$, avec $d = z'\pi + v$ et $u = \theta v + e$, où $e$ est indépendante de $z$ et de $v$. Montrer qu'un PPML de $y$ sur $x$, $d$ et $v$ donne le bon $\delta$.
+:::
+
+::: {#exr-compte}
+## Avancé : compter avec un instrument
+
+Avec un instrument qui prend trois valeurs et aucune autre variable, combien y a-t-il de nombres libres dans les données ? Combien d'inconnues dans (8.7) ? Que peut-on faire des nombres en trop ?
+:::
+
+## Corrigés {#sec-08-corriges}
+
+**@Exr-rho.** $\frac14 + \frac{\arcsin\rho}{2\pi} = 0{,}40$, donc $\arcsin\rho = 0{,}15 \times 2\pi = 0{,}942$ et $\rho = \sin(0{,}942) = 0{,}81$. La part cherchée est $0{,}40/0{,}50 = 80$ %.
+
+**@Exr-wald.** $(45 - 35)/(60 - 20) = 0{,}25$ : l'irrigation augmente la probabilité de vendre de **25 points**. C'est l'effet pour les fermes qui irriguent *parce qu'elles ont gagné* l'aide, soit 40 % des fermes. Il faut discuter l'effet direct : l'aide apporte-t-elle aussi de l'argent, qui permet de louer un camion ?
+
+**@Exr-critique.** Sans variable propre à l'équation de la formation, le résultat vient de la forme de la loi normale, et non des données. Le petit écart-type ne protège pas : pour les mères, il était de 4 points, et l'erreur de plus de 40 points. Il faut demander un instrument, et à côté, les doubles moindres carrés.
+
+**@Exr-poissoncontrole.** Quand on connaît $x$, $z$ et $v$, on connaît $d$. Alors $E[y \mid x, d, v] = \exp(x'\beta + \delta d + \theta v)\,E[e^e]$, où $E[e^e]$ est un nombre fixe, car $e$ est indépendante. La moyenne est une exponentielle, avec une constante augmentée de $\ln E[e^e]$. La première proposition du chapitre 7 donne le résultat. **La loi de $e$ n'a pas besoin d'être normale.** En pratique, on remplace $v$ par $\hat v$.
+
+**@Exr-compte.** Pour chaque valeur de l'instrument, il y a trois parts libres : 9 nombres en tout. Les inconnues sont $\beta$, $\delta$, $\rho$ et trois seuils pour $d$ : 6. Il reste 3 nombres en trop. Ils servent à **tester** le modèle : si la loi normale ou l'instrument ne vont pas, les parts prévues seront loin des parts observées.
+
+## Synthèse {#sec-08-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Cause choisie | corrélation $\rho$ entre $u$ et $v$ | le probit simple se trompe |
+| Fonction de contrôle | probit avec le résidu $\hat v$ | la cause est un nombre |
+| Test | rapport $z$ de $\hat v$ | la cause est-elle choisie ? |
+| Probit bivarié | $\Phi_2(s_ia_i, q_ib_i, s_iq_i\rho)$ | deux réponses liées |
+| Modèle récursif | la même probabilité, avec $\delta d_i$ | il faut un instrument |
+| Sans instrument | trois nombres, quatre inconnues | ne pas croire le résultat |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,42,32]"}
+
+**Le volume se termine ici.** Une idée revient dans les huit chapitres : on commence par la réponse, on choisit le modèle ensuite, et on compare toujours ce qu'il prévoit avec ce que l'on observe. Il reste les réponses que l'on ne voit qu'en partie : un salaire inconnu, une durée non terminée. C'est le sujet du volume G-LIM, **« Censure, sélection et durées »**.

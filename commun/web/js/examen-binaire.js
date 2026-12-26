@@ -140,7 +140,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (lo) f.dataset.logit = JSON.stringify({ b0: lo.b0, b1: lo.b1, se: lo.se, eff: lo.eff }); else delete f.dataset.logit;
     apres.hidden = false; f.dataset.brut = JSON.stringify({ n, my, a, b, rob, cl, min, max, bas, haut, T });
   }
-  function exemple(nom) { const [y, x, t] = window.BINAIRE[nom]; f.querySelector("[data-nombre]").checked = nom === "visites" || nom === "ventes"; zone.value = t + "\n" + y.map((v, i) => `${String(v).replace(".", ",")};${String(x[i]).replace(".", ",")}`).join("\n"); examiner(); }
+  function exemple(nom) { const [y, x, t] = window.BINAIRE[nom]; f.querySelector("[data-nombre]").checked = nom === "visites" || nom === "ventes" || nom === "pme"; zone.value = t + "\n" + y.map((v, i) => `${String(v).replace(".", ",")};${String(x[i]).replace(".", ",")}`).join("\n"); examiner(); }
   f.querySelector("[data-copier]").addEventListener("click", async () => {
     const t = [...sortie.children].map(b => b.querySelector("h3").textContent + "\n" + b.querySelector("p").childNodes[0].textContent.trim() + (b.querySelector("table") ? "\n" + [...b.querySelectorAll("tr")].map(r => [...r.children].map(c => c.textContent).join("\t")).join("\n") : "")).join("\n\n") + "\n\nCalculs : ECONOMETRICS, volume G-BIN, " + location.origin + location.pathname;
     try { await navigator.clipboard.writeText(t); dit_copie.textContent = "Résultats copiés."; } catch (e) { const s = getSelection(), r = document.createRange(); r.selectNodeContents(sortie); s.removeAllRanges(); s.addRange(r); dit_copie.textContent = "Copie refusée par le navigateur : le texte est sélectionné, copiez-le avec le clavier."; }

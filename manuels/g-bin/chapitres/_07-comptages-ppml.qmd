@@ -10,13 +10,15 @@
 
 ## Le problème économique {#sec-07-probleme}
 
-Deux questions ouvrent ce chapitre.
+Trois questions ouvrent ce chapitre.
 
 **La santé.** Une assurance privée fait-elle aller plus souvent chez le médecin ? La réponse est un nombre : 0, 1, 2… visites. Il n'est jamais négatif. Beaucoup de personnes ont zéro visite, et quelques-unes en ont plus de cinquante.
 
 **Le commerce.** En 2006, combien l'Algérie vend-elle à chaque pays ? Vers 147 destinations possibles, **37 % des flux sont nuls**. La méthode habituelle prend le logarithme du commerce. Mais le logarithme de zéro n'existe pas. On jette alors les zéros. Est-ce grave ?
 
-La même méthode répond aux deux questions. Elle vient des comptages, et elle est très utilisée aujourd'hui pour le commerce international.
+**Les entreprises.** Combien d'entreprises naissent dans une wilaya d'Algérie ? En 2021, 63 à Tindouf et 2 927 à Alger. La population explique-t-elle tout ?
+
+La même méthode répond aux trois questions. Elle vient des comptages, et elle est très utilisée aujourd'hui pour le commerce international.
 
 ## Le modèle {#sec-07-modele}
 
@@ -227,7 +229,7 @@ Le modèle ne se trompe donc pas sur le total des exportations de l'Algérie. Il
 
 ## La vérification dans trois langages {#sec-07-codes}
 
-Le programme refait ces calculs. Il estime cinq modèles pour les visites, puis le modèle de gravité avec 331 effets de pays. Il finit par une simulation.
+Le programme refait ces calculs. Il estime cinq modèles pour les visites, le modèle de gravité avec 331 effets de pays, puis un modèle des créations d'entreprises dans les 48 wilayas. Il finit par une simulation.
 
 ::: {.panel-tabset}
 ### R
@@ -346,6 +348,45 @@ Un écart n'est pas une preuve. Il dit où chercher : quel produit, quelle route
 
 ![À gauche : part des personnes selon le nombre de visites, observée et prévue. À droite : exportations de l'Algérie, observées et prévues par le PPML.](../../commun/figures/comptages){#fig-comptages fig-alt="À gauche, des barres pour 0 à 5 visites. La courbe de Poisson est presque nulle à zéro, alors que 15 % des personnes ont zéro visite. La courbe binomiale négative suit bien les barres. À droite, un nuage de points en échelle logarithmique, autour d'une diagonale. Les États-Unis et l'Italie sont au-dessus, l'Allemagne, la Chine et les trois voisins sont en dessous." width=100%}
 
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Où crée-t-on des entreprises en Algérie ?
+
+En 2021, 27 443 petites et moyennes entreprises privées sont nées en Algérie. Ce sont des personnes morales, comptées par le ministère de l'Industrie dans ses bulletins. Le nombre va de 63 à Tindouf à 2 927 à Alger. La moyenne est de 572, et la variance de 304 389.
+
+On explique ce nombre par trois variables du recensement de 2008 : la population (en logarithme), la part de la population urbaine et le taux d'analphabétisme.
+
+| Variable | Poisson | Écart-type simple | Écart-type robuste | Binomial négatif | Écart-type |
+|:-----|--:|--:|--:|--:|--:|
+| population (logarithme) | **1,03** | 0,01 | 0,08 | 0,91 | 0,07 |
+| 10 points d'urbanisation | $-0{,}17$ | 0,01 | 0,05 | $-0{,}11$ | 0,04 |
+| 10 points d'analphabétisme | **$-0{,}77$** | 0,02 | 0,13 | $-0{,}66$ | 0,12 |
+
+: Créations d'entreprises en 2021, 48 wilayas {tbl-colwidths="[27,13,15,16,15,14]"}
+
+**Deux fois plus d'habitants, deux fois plus d'entreprises.** Le coefficient de la population est proche de 1 : une grande wilaya ne crée ni plus, ni moins par habitant qu'une petite.
+
+**À population égale, dix points d'analphabétisme en plus vont avec deux fois moins de créations** ($e^{-0{,}77} = 0{,}46$). Ce n'est pas un effet prouvé. Les wilayas où l'on lit moins sont aussi plus rurales, plus pauvres et plus loin des ports. Le modèle ne peut pas les séparer avec 48 observations.
+
+**Ici, l'écart-type simple est sept à neuf fois trop petit.** Avec lui, tout paraît certain. C'est le même piège que pour les visites, en plus grave.
+
+| Wilaya | Créations observées | Prévues | Rapport |
+|:-----|--:|--:|--:|
+| Tipaza | 1 716 | 584 | **2,9** |
+| Béjaïa | 1 291 | 786 | **1,6** |
+| Oran | 1 713 | 1 203 | 1,4 |
+| Tizi Ouzou | 1 392 | 1 275 | 1,1 |
+| Djelfa | 303 | 285 | 1,1 |
+| Alger | 2 927 | 3 275 | 0,9 |
+
+: Ce que le modèle n'explique pas {tbl-colwidths="[31,27,21,21]"}
+
+**Tipaza crée trois fois plus d'entreprises que prévu, et Béjaïa une fois et demie.** Tipaza touche Alger : une entreprise peut y avoir son adresse et travailler dans la capitale. Pour Béjaïa, le port et l'industrie agroalimentaire sont des pistes. Le modèle ne le dit pas ; il montre où chercher.
+
+**Un piège dans la source.** Les bulletins échangent la population de Relizane et celle d'Aïn Témouchent. Leurs « densités » d'entreprises sont donc fausses pour ces deux wilayas. On utilise ici les chiffres du recensement.
+
 ### Une vérification par simulation
 
 On crée 300 échantillons de 500 observations, avec une vraie pente de 1 et une erreur $\eta$ de moyenne 1.
@@ -378,6 +419,7 @@ Pour un comptage très dispersé ($\alpha = 1$), l'intervalle simple de Poisson 
 4. **Un zéro peut cacher un petit flux** non déclaré. De plus, les flux manquants ont été retirés de ce fichier : on ne sait pas s'ils étaient nuls.
 5. **Le binomial négatif demande que (7.7) soit vraie.** Le PPML demande seulement la moyenne.
 6. **Une année, 2006.** Le commerce de l'Algérie a changé depuis.
+7. **Une entreprise enregistrée n'est pas toujours active.** Et la population des wilayas est celle de 2008.
 
 ## Exercices {#sec-07-exercices}
 

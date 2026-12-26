@@ -72,6 +72,10 @@ pib = np.log(P["pib"]); Z = np.column_stack([np.ones(len(y)), X, pib[o], pib[a]]
 dz = o == rang["DZA"]; vois = dz & np.isin(d["destination"], ("TUN", "MAR", "LBY")); R["commerce"] = dict(zeros=(y == 0).mean(), zeros_algerie=(y[dz] == 0).mean(), destinations=dz.sum(), total_algerie=y[dz].sum(), prevu_algerie=m[dz].sum(), voisins=y[vois].sum(), voisins_prevu=m[vois].sum(), distance_log=2**R["log"]["distance"] - 1, distance_ppml=2**R["ppml"]["distance"] - 1, accord_log=math.exp(R["log"]["accord"]) - 1, accord_ppml=math.exp(R["ppml"]["accord"]) - 1)
 for c in ("ITA", "FRA", "ESP", "DEU", "USA", "CHN"): i = dz & (d["destination"] == c); R["algerie_" + c] = dict(observe=y[i][0], prevu=m[i][0])
 
+d = np.genfromtxt("../donnees/pme_2021.csv", delimiter=",", names=True, dtype=None, encoding="utf-8"); y = d["creations"] * 1.0; lp = np.log(d["population"]); X = np.column_stack([np.ones(48), lp - lp.mean(), d["urbanisation"] / 10, d["analphabetisme"] / 10]); b, e, r, m = poisson(y, X); t, h, _ = sommet(binomial_negatif(y, X), np.append(b, -2.0)); noms = ("constante", "population", "urbanisation", "analphabetisme")     # entreprises créées en 2021 dans les 48 wilayas
+R["pme"] = dict(moyenne=y.mean(), variance=y.var(), dispersion=((y - m)**2 / m).sum() / 44) | {f"{w.lower().replace(' ', '_')}_{c}": v[list(d["wilaya"]).index(w)] for w in ("Alger", "Bejaia", "Tipaza", "Tizi Ouzou", "Djelfa", "Oran") for c, v in (("observe", y), ("prevu", m))}; R["pme_poisson"] = dict(zip(noms, b)); R["pme_simple"] = dict(zip(noms, e)); R["pme_robuste"] = dict(zip(noms, r)); R["pme_nb"] = dict(zip(noms, t)) | dict(alpha=math.exp(t[-1])); R["pme_ecart_nb"] = dict(zip(noms, h)); R["pme_log"] = dict(zip(noms, np.linalg.lstsq(X, np.log(y), rcond=None)[0]))
+d = np.genfromtxt("../donnees/pme.csv", delimiter=",", names=True, dtype=None, encoding="utf-8"); R["pme_total"] = {str(a): d["creations"][d["annee"] == a].sum() for a in (2003, 2014, 2019, 2020, 2021, 2022)}
+
 g0 = 20270307
 def u01():
     global g0

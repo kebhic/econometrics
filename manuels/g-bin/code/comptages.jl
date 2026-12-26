@@ -64,6 +64,11 @@ dz = d[:, 1] .== "DZA"; vois = dz .& in.(d[:, 2], Ref(("TUN", "MAR", "LBY")))
 sortir("commerce", ["zeros" => mean(y .== 0), "zeros_algerie" => mean(y[dz] .== 0), "destinations" => sum(dz), "total_algerie" => sum(y[dz]), "prevu_algerie" => sum(m[dz]), "voisins" => sum(y[vois]), "voisins_prevu" => sum(m[vois]), "distance_log" => 2^l[1] - 1, "distance_ppml" => 2^q[1] - 1, "accord_log" => exp(l[4]) - 1, "accord_ppml" => exp(q[4]) - 1])
 for c in ("ITA", "FRA", "ESP", "DEU", "USA", "CHN"); local i = findfirst(dz .& (d[:, 2] .== c)); sortir("algerie_$c", ["observe" => y[i], "prevu" => m[i]]); end
 
+d = readdlm("../donnees/pme_2021.csv", ',', header = true)[1]; wil = String.(d[:, 1]); d = Float64.(d[:, 2:end]); y = d[:, 4]; hab = log.(d[:, 1]); X = hcat(ones(48), hab .- mean(hab), d[:, 2] / 10, d[:, 3] / 10); b, e, r, m = poisson(y, X); t, h, _ = sommet(binomial_negatif(y, X), [b; -2.0]); noms = ["constante", "population", "urbanisation", "analphabetisme"]     # entreprises créées en 2021 dans les 48 wilayas
+sortir("pme", ["moyenne" => mean(y), "variance" => var(y, corrected = false), "dispersion" => sum((y - m) .^ 2 ./ m) / 44]); for w in ("Alger", "Bejaia", "Tipaza", "Tizi Ouzou", "Djelfa", "Oran"); local i = findfirst(==(w), wil); sortir("pme_" * replace(lowercase(w), " " => "_"), ["observe" => y[i], "prevu" => m[i]]); end
+sortir("pme_poisson", noms .=> b); sortir("pme_simple", noms .=> e); sortir("pme_robuste", noms .=> r); sortir("pme_nb", [noms .=> t[1:4]; "alpha" => exp(t[5])]); sortir("pme_ecart_nb", noms .=> h[1:4]); sortir("pme_log", noms .=> (X \ log.(y)))
+d = readdlm("../donnees/pme.csv", ',', header = true)[1]; sortir("pme_total", [string(a) => sum(d[d[:, 2] .== a, 4]) for a in (2003, 2014, 2019, 2020, 2021, 2022)])
+
 etat = Ref(20270307); u01() = (etat[] = mod(etat[] * 1664525 + 1013904223, 4294967296); (etat[] + 0.5) / 4294967296); normale() = (a = u01(); sqrt(-2 * log(a)) * cos(2 * pi * u01()))
 function comptage(q)                                                 # comptage très dispersé : Poisson dont la moyenne est tirée au hasard, alpha = 1
     h = -log(u01()) * q; w = u01(); k = 0; p = c = exp(-h); while w > c && k < 1000; k += 1; p *= h / k; c += p; end; Float64(k)

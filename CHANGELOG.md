@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 0.48.0, 26 décembre 2026
+
+- G-BIN, chapitre 8, « Endogénéité et réponses multivariées » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Fonction de contrôle, probit bivarié, modèle récursif, effet moyen et effet pour les conformes, danger d'un modèle sans instrument, tableau de choix d'un modèle. **Le volume G-BIN est complet en première version.**
+- Données : 753 couples, États-Unis, 1975 ; 254 654 mères, États-Unis, 1980, regroupées en 240 cas.
+- G-BIN, chapitre 7 : nouvelle application algérienne, « Où crée-t-on des entreprises en Algérie ? », avec les bulletins de la PME. Panel de 48 wilayas sur 17 années, 2003 à 2022, contrôlé ligne par ligne.
+- Page « L'Algérie en données » : deux nouveaux résultats sur les créations d'entreprises.
+- Figures interactives « Deux réponses liées », « Une cause choisie » et « Créer une entreprise dans votre wilaya ».
+- Site : nouveau guide « Quel modèle pour votre réponse ? » dans le volume G-BIN. Trois questions donnent un modèle, un chapitre, une commande R et une erreur à éviter.
+
 ## 0.47.0, 26 décembre 2026
 
 - G-BIN, chapitre 7, « Poisson, binomial négatif, PPML et excès de zéros » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Moyenne en exponentielle, écarts-types robustes, dispersion, haie, excès de zéros, modèle de gravité avec un effet par vendeur et par acheteur.

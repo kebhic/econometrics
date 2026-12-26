@@ -59,6 +59,11 @@ dz <- d$origine == "DZA"; vois <- dz & d$destination %in% c("TUN", "MAR", "LBY")
 sortir("commerce", c(zeros = mean(y == 0), zeros_algerie = mean(y[dz] == 0), destinations = sum(dz), total_algerie = sum(y[dz]), prevu_algerie = sum(m[dz]), voisins = sum(y[vois]), voisins_prevu = sum(m[vois]), distance_log = 2^l[[1]] - 1, distance_ppml = 2^q[[1]] - 1, accord_log = exp(l[[4]]) - 1, accord_ppml = exp(q[[4]]) - 1))
 for (c in c("ITA", "FRA", "ESP", "DEU", "USA", "CHN")) { i <- dz & d$destination == c; sortir(paste0("algerie_", c), c(observe = y[i], prevu = m[i])) }
 
+d <- read.csv("../donnees/pme_2021.csv"); y <- as.numeric(d$creations); lp <- log(d$population); X <- unname(cbind(1, lp - mean(lp), d$urbanisation / 10, d$analphabetisme / 10)); p <- poisson_ml(y, X); m <- p$m; e <- sommet(binomial_negatif(y, X), c(p$b, -2)); noms <- c("constante", "population", "urbanisation", "analphabetisme")     # entreprises créées en 2021 dans les 48 wilayas
+sortir("pme", c(moyenne = mean(y), variance = mean((y - mean(y))^2), dispersion = sum((y - m)^2 / m) / 44)); for (w in c("Alger", "Bejaia", "Tipaza", "Tizi Ouzou", "Djelfa", "Oran")) sortir(paste0("pme_", gsub(" ", "_", tolower(w))), c(observe = y[d$wilaya == w], prevu = m[d$wilaya == w]))
+sortir("pme_poisson", setNames(p$b, noms)); sortir("pme_simple", setNames(p$e, noms)); sortir("pme_robuste", setNames(p$r, noms)); sortir("pme_nb", c(setNames(e$t[1:4], noms), alpha = exp(e$t[5]))); sortir("pme_ecart_nb", setNames(e$e[1:4], noms)); sortir("pme_log", setNames(drop(solve(crossprod(X), crossprod(X, log(y)))), noms))
+d <- read.csv("../donnees/pme.csv"); for (a in c(2003, 2014, 2019, 2020, 2021, 2022)) sortir("pme_total", setNames(sum(d$creations[d$annee == a]), a))
+
 g0 <- 20270307; u01 <- function() { g0 <<- (g0 * 1664525 + 1013904223) %% 4294967296; (g0 + 0.5) / 4294967296 }; normale <- function() { a <- u01(); sqrt(-2 * log(a)) * cos(2 * pi * u01()) }
 F <- sapply(1:300, function(i) {                                     # 300 fois 500 observations ; pente vraie 1 ; erreur de moyenne 1
   e <- matrix(sapply(1:1000, function(k) normale()), 2); x <- e[1, ]; z <- e[2, ]; q <- exp(x); X <- cbind(1, x)
