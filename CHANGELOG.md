@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.55.0, 26 décembre 2026
+
+- H-CAU, chapitre 7, « Régression sur discontinuité » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Droites locales, choix de la fenêtre, correction du biais, seuil flou, test de densité.
+- Données : une aide aux ménages pauvres en Uruguay, et des élections serrées aux États-Unis.
+- Figures interactives « La fenêtre autour du seuil » et « Des tricheurs au seuil ».
+- Site : outil « Y a-t-il un saut au seuil ? » dans le volume H-CAU. Il compte les gens autour du seuil, mesure le saut, puis essaie d'autres fenêtres, de faux seuils et des variables fixées avant l'aide.
+
 ## 0.54.0, 26 décembre 2026
 
 - H-CAU, chapitre 6, « Triple différence et études d'événement » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Écart interne, essai à blanc, choix de la référence, point de rupture, dangers du test préalable.

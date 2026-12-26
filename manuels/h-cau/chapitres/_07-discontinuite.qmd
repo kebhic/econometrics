@@ -1,0 +1,390 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- mesurer l'effet d'une aide quand un seuil décide qui la reçoit ;
+- dire pourquoi les gens proches du seuil se ressemblent, et quand c'est faux ;
+- choisir une fenêtre autour du seuil, et montrer ce que donnent les autres ;
+- repérer des gens qui trichent pour passer du bon côté ;
+- traiter un seuil qui n'est pas parfaitement respecté.
+:::
+
+## Le problème économique {#sec-07-probleme}
+
+Beaucoup d'aides ont un **seuil**. En dessous d'un revenu, on y a droit. Au-dessus, non. En Algérie, une famille peut demander un logement public locatif si son revenu ne dépasse pas 24 000 dinars par mois [@lpl2026].
+
+Comparer les aidés aux autres n'a pas de sens : les aidés sont plus pauvres. Mais regardons de plus près. Une famille gagne 23 900 dinars. Une autre gagne 24 100 dinars. **Elles vivent presque de la même façon. Une seule a droit à l'aide.**
+
+**L'idée.** Près du seuil, l'aide est presque donnée au hasard. S'il y a un **saut** dans les résultats juste au seuil, il vient de l'aide.
+
+**Un cas réel.** En 2005, l'Uruguay crée un programme d'urgence contre la pauvreté, le PANES. Une formule prédit le revenu de chaque ménage à partir de ses caractéristiques. Sous un seuil, le ménage reçoit une somme chaque mois. **Cette aide rend-elle les gens plus favorables au gouvernement ?** @manacorda2011 posent la question.
+
+L'idée d'utiliser un seuil est ancienne : elle vient de deux psychologues, @thistlethwaite1960, qui étudiaient des bourses.
+
+## Le modèle {#sec-07-modele}
+
+La **variable de score** $x$ décide de l'aide : un revenu, une note, un âge. Le seuil est $c$. Ici, l'aide va à ceux qui sont en dessous :
+
+$$
+D_i = 1 \ \text{ si } x_i < c, \qquad D_i = 0 \ \text{ sinon.}
+\tag{7.1}
+$$
+
+On mesure le **saut** de la moyenne du résultat $y$, juste au seuil :
+
+$$
+\tau = \lim_{x \to c,\ x < c} E[y \mid x] \;-\; \lim_{x \to c,\ x > c} E[y \mid x] .
+\tag{7.2}
+$$
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $x,\ c$ | variable de score, seuil |
+| $\tau$ | saut du résultat au seuil |
+| $h$ | fenêtre : on garde les gens à moins de $h$ du seuil |
+| $n,\ f$ | nombre d'observations, densité du score au seuil |
+| $\Delta$ | différence de courbure entre les deux côtés |
+| $S$ | somme des variances du résultat, des deux côtés |
+| $\theta$ | saut du logarithme de la densité |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+Si l'aide va à ceux qui sont **au-dessus** du seuil, comme une bourse au mérite, on échange les deux côtés.
+
+## Les hypothèses {#sec-07-hypotheses}
+
+**1. Continuité.** Sans l'aide, il n'y aurait pas de saut. Avec l'aide pour tous, non plus :
+
+$$
+E[y(0) \mid x] \ \text{ et } \ E[y(1) \mid x] \ \text{ sont continues en } c .
+\tag{7.3}
+$$
+
+Les pauvres et les riches peuvent être très différents. On demande seulement que rien d'autre ne change **d'un coup** au seuil.
+
+**2. Personne ne choisit précisément son côté.** Si les familles connaissent le seuil et peuvent déclarer un revenu plus bas, celles qui le font ne ressemblent pas aux autres.
+
+**3. Une seule règle au seuil.** Si la même limite de 24 000 dinars ouvre deux droits, on mesure les deux à la fois.
+
+## La méthode {#sec-07-methode}
+
+### Le saut est un effet
+
+::: {#prp-saut}
+## Identification
+
+Sous (7.1) et (7.3), le saut $\tau$ est l'effet moyen de l'aide pour les personnes qui sont juste au seuil : $\tau = E[y(1) - y(0) \mid x = c]$.
+:::
+
+::: {.proof}
+Sous le seuil, on observe $y(1)$. Quand $x$ monte vers $c$, $E[y \mid x] = E[y(1) \mid x]$ tend vers $E[y(1) \mid x = c]$, par continuité. Au-dessus, on observe $y(0)$, et la moyenne tend vers $E[y(0) \mid x = c]$. La différence est $\tau$ [@hahn2001].
+:::
+
+**Le résultat est solide, mais local.** On apprend l'effet pour les familles proches de 24 000 dinars. On n'apprend rien sur les plus pauvres.
+
+### Deux droites, une fenêtre
+
+Personne n'est exactement au seuil. Il faut donc prolonger. On garde les points à moins de $h$ du seuil, et on ajuste une droite de chaque côté. Les points proches comptent plus :
+
+$$
+\min_{a,\,\tau,\,b,\,d}\ \sum_{|x_i - c| < h}\Big(1 - \frac{|x_i - c|}{h}\Big)\Big(y_i - a - \tau D_i - b\,(x_i - c) - d\,D_i\,(x_i - c)\Big)^2 .
+\tag{7.4}
+$$
+
+Le coefficient $\hat\tau$ est l'écart entre les deux droites, au seuil. C'est une **régression linéaire locale** [@imbenslemieux2008].
+
+### Quelle fenêtre ?
+
+C'est le choix le plus important. Une petite fenêtre donne peu de points. Une grande fenêtre prend des gens trop différents.
+
+::: {#prp-fenetre}
+## Biais, variance et bonne fenêtre
+
+Pour (7.4), quand $n$ est grand et $h$ petit,
+
+$$
+\text{biais} \approx -\frac{h^2}{20}\,\Delta , \qquad \text{variance} \approx \frac{4{,}8\,S}{n\,f\,h} .
+\tag{7.5}
+$$
+
+La fenêtre qui rend la plus petite possible la somme du carré du biais et de la variance est
+
+$$
+h^* = \Big(\frac{480\,S}{n\,f\,\Delta^2}\Big)^{1/5} .
+\tag{7.6}
+$$
+:::
+
+::: {.proof}
+Mesurons la distance au seuil en parts de la fenêtre : $u = |x - c|/h$, entre 0 et 1. Avec les poids $1 - u$, la droite ajustée d'un côté donne au seuil la moyenne pondérée de $y$, avec les poids $K(u) = 6(1 - 2u)(1 - u)$. On vérifie que $\int K = 1$ et $\int uK = 0$ : une droite est retrouvée sans erreur. Pour une courbe, il reste $\frac12 m''h^2\int u^2K = -\frac{h^2}{20}m''$, où $m''$ est la courbure de ce côté. La différence des deux côtés donne le biais. La variance d'un côté est $\frac{\sigma^2}{nfh}\int K^2$, avec $\int K^2 = 4{,}8$. Enfin, on dérive $\frac{h^4\Delta^2}{400} + \frac{4{,}8\,S}{nfh}$ par rapport à $h$ : on trouve $h^5 = 480\,S/(nf\Delta^2)$.
+:::
+
+La formule (7.6) est celle de @imbens2012, sans leurs corrections pour petits échantillons. En pratique, $\Delta$ est **très mal connue**. La fenêtre calculée n'est donc qu'un point de départ. **Il faut montrer plusieurs fenêtres.**
+
+### Corriger le biais
+
+On peut remplacer les droites par des courbes de degré 2, dans la même fenêtre.
+
+::: {#prp-correction}
+## Le degré 2 est une droite corrigée
+
+Dans la même fenêtre, avec les mêmes poids, soit $\hat q_1$ et $\hat q_0$ les coefficients de $(x - c)^2$ de chaque côté, dans l'ajustement de degré 2. Alors le saut du degré 2 est exactement le saut obtenu avec des **droites**, sur le résultat corrigé
+
+$$
+\tilde y_i = y_i - \hat q_{D_i}\,(x_i - c)^2 .
+\tag{7.7}
+$$
+:::
+
+::: {.proof}
+L'ajustement de degré 2 minimise une somme de carrés. Ses conditions disent que les résidus pondérés ont une somme nulle, et une somme nulle quand on les multiplie par $x - c$, de chaque côté. Or ces résidus sont ceux de $\tilde y$ avec une droite. Ces conditions sont donc celles des droites ajustées sur $\tilde y$ : la solution est la même.
+:::
+
+C'est l'idée de @calonico2014 : retirer le biais estimé, **et** compter le bruit que cette correction ajoute. Leur méthode est plus générale : elle permet deux fenêtres différentes.
+
+**Attention aux grands degrés.** Un polynôme de degré 5 sur toutes les données paraît savant. Il est surtout instable. @gelman2019 conseillent de ne pas dépasser le degré 2.
+
+### Un seuil mal respecté
+
+Souvent, des ayants droit ne demandent rien, et d'autres sont aidés malgré la règle. La part d'aidés saute, mais pas de 0 à 1. On divise alors le saut du résultat par le saut de la part d'aidés :
+
+$$
+\tau_F = \frac{\text{saut de } y}{\text{saut de } D} .
+\tag{7.8}
+$$
+
+C'est une discontinuité **floue**. Vous connaissez cette formule : c'est l'estimateur de Wald du volume D-END. Passer le seuil est l'instrument. L'effet est celui des personnes qui reçoivent l'aide **parce qu'**elles passent le seuil.
+
+### Chercher les tricheurs
+
+Si des familles baissent leur revenu déclaré, il en manque juste au-dessus du seuil, et il y en a trop juste en dessous. On compare donc la densité du score des deux côtés [@mccrary2008] :
+
+$$
+\hat\theta = \ln\frac{\hat f_-}{\hat f_+} , \qquad \operatorname{Var}(\hat\theta) \approx \frac{4{,}8}{n\,h}\Big(\frac1{\hat f_-} + \frac1{\hat f_+}\Big) .
+\tag{7.9}
+$$
+
+$\hat f_-$ et $\hat f_+$ sont les densités au seuil, avec une droite locale de chaque côté de l'histogramme. Sans triche, $\theta$ est proche de 0.
+
+**Une deuxième vérification.** On remplace $y$ par une variable fixée **avant** l'aide : l'âge, les études. Elle ne doit pas sauter.
+
+## Le calcul à la main {#sec-07-main}
+
+### Quatre familles
+
+Une aide va aux familles qui gagnent moins de 20 000 dinars. On note leur dépense de santé, en milliers de dinars.
+
+| Revenu | Aide | Dépense |
+|--:|:--|--:|
+| 16 | oui | 14 |
+| 18 | oui | 13 |
+| 22 | non | 8 |
+| 24 | non | 7 |
+
+: Quatre familles autour du seuil de 20, en milliers de dinars {tbl-colwidths="[34,32,34]"}
+
+**La comparaison simple** : $13{,}5 - 7{,}5 = 6$. Elle mélange l'aide et le revenu.
+
+**À gauche** : la dépense baisse de 1 quand le revenu monte de 2. Au seuil, la droite donne $13 - 1 = 12$.
+
+**À droite** : la pente est la même. Au seuil, en reculant de 2, on trouve $8 + 1 = 9$.
+
+**Le saut** : $12 - 9 = 3$. L'autre moitié de l'écart venait de la pente.
+
+### Une aide mal suivie
+
+Juste sous le seuil, 80 % des familles reçoivent l'aide. Juste au-dessus, 20 % l'ont aussi. Le saut de la part d'aidés est 0,6. L'effet est $3/0{,}6 = 5$.
+
+### Trop de monde d'un côté
+
+Sur 100 familles très proches du seuil, 60 sont en dessous. Sans triche, on en attend 50, avec un écart-type de $\sqrt{100}/2 = 5$. L'écart est de $10/5 = 2$ écarts-types. **C'est suspect.**
+
+## La vérification dans trois langages {#sec-07-codes}
+
+Le programme refait ces calculs. Il étudie le PANES, puis des élections serrées. Il finit par deux simulations : le choix de la fenêtre, et des tricheurs.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="seuil.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="seuil.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="seuil.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-07-interpretation}
+
+### Un saut net : le gagnant d'une élection
+
+Commençons par un cas clair. Aux États-Unis, un candidat gagne s'il a plus de la moitié des voix. Le score est la **marge** du candidat démocrate, le seuil est zéro. Le résultat est une note, qui résume les votes de l'élu : plus elle est haute, plus il vote à gauche.
+
+Si les élus suivaient seulement leurs électeurs, un gagnant de justesse voterait comme l'aurait fait son adversaire. Il n'y aurait pas de saut. @leemorettibutler2004 étudient cette question.
+
+| Fenêtre, en points | Droites | Degré 2 |
+|--:|--:|--:|
+| 2 | 44,2 (4,7) | 42,0 (6,8) |
+| 5 | 46,1 (2,8) | 43,7 (4,3) |
+| 10 | 46,6 (1,9) | 45,8 (2,9) |
+
+: Saut de la note au seuil, de 1948 à 1990 ; écart-type entre parenthèses {tbl-colwidths="[36,32,32]"}
+
+**Le saut est énorme, et il ne dépend pas de la fenêtre.** Il est toujours entre 42 et 47 points. À électeurs presque égaux, le parti de l'élu change tout.
+
+**Un doute quand même.** On regarde une variable du passé : la marge à l'élection **précédente**. Elle saute de 4,5 points (1,6), alors qu'elle ne devrait pas. Les gagnants de justesse étaient déjà un peu plus forts avant. @caughey2011 ont montré le même problème sur ces élections. Ici, le saut de la note est si grand que la conclusion tient. Avec un petit effet, elle tomberait.
+
+### Un saut fragile : l'aide et l'opinion
+
+Revenons à l'Uruguay. On a 1 948 réponses de ménages proches du seuil. La note vaut 1 si le gouvernement est jugé meilleur que le précédent, 0,5 s'il est jugé pareil, 0 s'il est jugé moins bon. Tous les ménages sous le seuil sont aidés, et aucun au-dessus.
+
+| Fenêtre | Ménages | Droites | Degré 2 |
+|--:|--:|--:|--:|
+| 0,005 | 462 | $-0{,}03$ (0,07) | $-0{,}19$ (0,14) |
+| 0,010 | 937 | $+0{,}03$ (0,04) | $-0{,}04$ (0,07) |
+| 0,015 | 1 425 | $+0{,}08$ (0,04) | $+0{,}00$ (0,05) |
+| 0,020 | 1 948 | **$+0{,}10$** (0,03) | $+0{,}05$ (0,04) |
+
+: Saut du soutien au gouvernement, selon la fenêtre et le degré {tbl-colwidths="[20,20,30,30]"}
+
+Avec toutes les données et des droites, l'aide augmente le soutien de 0,10. Les auteurs trouvent de 0,11 à 0,13, avec leurs propres modèles. **Mais regardez la première colonne de résultats de bas en haut.** Plus on s'approche du seuil, plus l'effet fond. Avec la correction du biais, il n'est plus significatif.
+
+![Moyennes par tranche de score, et droites locales de chaque côté du seuil. À gauche : la note de l'élu selon la marge. À droite : le soutien au gouvernement selon le score de pauvreté.](../../commun/figures/seuil){#fig-seuil fig-alt="À gauche, la note de vote passe d'environ 17 à environ 64 au seuil ; les points suivent bien les droites. À droite, le soutien au gouvernement est autour de 0,85 sous le seuil et de 0,73 au-dessus ; les points sont très dispersés, et les deux droites laissent un écart de 0,10 au seuil." width=100%}
+
+**Les autres vérifications sont partagées.**
+
+- L'âge ne saute pas : $-1{,}2$ an (2,2). Les études non plus : $+0{,}03$ an (0,21).
+- À deux faux seuils, à $-0{,}01$ et $+0{,}01$, il n'y a pas de saut.
+- Sans les ménages collés au seuil, l'effet monte à 0,13 (0,03). Quelques dizaines de réponses changent donc le résultat.
+- **La densité** : sur 52 549 ménages, $\hat\theta = 0{,}06$ (0,03) avec la fenêtre 0,02. Avec la fenêtre 0,01, $\hat\theta = 0{,}16$ (0,04) : il y a un peu trop de ménages juste sous le seuil.
+
+Faut-il y voir une triche ? C'est peu probable. La formule était secrète pendant le programme, selon les auteurs. Les ménages ne pouvaient pas viser le seuil. Mais ce chiffre mérite d'être dit.
+
+**Conclusion honnête.** L'aide a probablement augmenté le soutien au gouvernement. Mais, juste au seuil, ces données ne suffisent pas à le prouver. L'étude des auteurs utilise plus d'informations, dont une seconde enquête.
+
+### Pourquoi ne pas prendre une fenêtre large ?
+
+On simule 500 personnes, **sans aucun saut**. Mais la courbe se plie à droite du seuil.
+
+| Méthode | Erreur moyenne | Dispersion | Intervalle juste |
+|:------|--:|--:|--:|
+| droites, fenêtre 0,2 | $-0{,}02$ | 0,44 | 93 % |
+| droites, fenêtre 0,5 | $-0{,}08$ | 0,27 | 94 % |
+| droites, toutes les données | $-0{,}31$ | 0,20 | **64 %** |
+| degré 2, toutes les données | $-0{,}01$ | 0,28 | 95 % |
+| degré 5, toutes les données | $-0{,}01$ | **0,56** | 93 % |
+
+: Mille échantillons ; un intervalle à 95 % devrait être juste 95 fois sur cent {tbl-colwidths="[40,20,18,22]"}
+
+**La fenêtre large donne le résultat le plus précis, et le plus faux.** L'intervalle rate la vérité une fois sur trois. Le degré 5 ne se trompe pas en moyenne, mais il est deux fois plus dispersé que le degré 2. Il faudrait un échantillon quatre fois plus grand pour revenir à la même précision.
+
+La formule (7.6) donne ici $h^* = 0{,}64$. L'erreur moyenne vue dans la simulation suit bien (7.5) : $-0{,}3\,h^2$.
+
+### Ce que font les tricheurs
+
+On simule 4 000 familles. L'aide n'a **aucun effet**. Mais 30 % des familles sont rusées. Quand elles dépassent le seuil de peu, elles déclarent moins. Et les familles rusées réussissent mieux dans la vie.
+
+- Avec les vrais revenus, le saut est de $-0{,}05$ (0,11) : rien, comme prévu.
+- Avec les revenus déclarés, il est de $+0{,}56$ (0,10). **On croit voir un grand effet.**
+- Seules 123 familles sur 4 000 ont triché.
+- Le test de densité donne l'alerte : $\hat\theta = 0{,}99$ (0,11).
+
+### Et en Algérie ?
+
+Le seuil de 24 000 dinars du logement public locatif semble idéal. Il pose trois questions.
+
+1. **Le revenu est déclaré**, et le seuil est public. Le test de densité est la première chose à faire.
+2. **Passer le seuil ne donne pas un logement**, seulement le droit de demander. C'est une discontinuité floue, avec peut-être un très petit saut.
+3. **Les salaires sont souvent des nombres ronds.** Il faut assez de valeurs différentes de chaque côté.
+
+**Un seuil d'âge est plus sûr** : on ne triche pas facilement sur sa date de naissance. L'allocation chômage, par exemple, est réservée aux 19-40 ans [@chomage2026]. Mais il faut vérifier qu'aucune autre règle ne change au même âge. Il faut surtout des **données** : l'âge exact, en mois, de tous les demandeurs, y compris les refusés. À notre connaissance, elles ne sont pas publiques.
+
+### Que faire en pratique ?
+
+1. **Faire le graphique d'abord** : des moyennes par tranche, sans droite.
+2. **Tester la densité** du score au seuil.
+3. **Tester des variables d'avant** : elles ne doivent pas sauter.
+4. **Ajuster des droites locales**, avec des poids.
+5. **Montrer au moins trois fenêtres**, et le degré 2.
+6. **Ne jamais utiliser** un grand polynôme.
+7. **Dire pour qui** : l'effet concerne les gens du seuil.
+
+## Les limites {#sec-07-limites}
+
+1. **L'effet est local.** Il ne dit rien des plus pauvres, qui sont souvent la cible de la politique.
+2. **Il faut beaucoup de données** près du seuil. Avec 1 948 réponses, l'Uruguay reste incertain.
+3. **Un test de densité calme ne prouve rien.** Des tricheurs peuvent entrer et sortir en nombre égal.
+4. **Un score avec peu de valeurs** ne permet pas de s'approcher du seuil. Une note entière sur 20, par exemple.
+5. **Nos écarts-types sont simples.** Pour un article, il faut utiliser les intervalles de @calonico2014, avec leur programme.
+6. **Les effets peuvent déborder.** Si les refusés achètent les biens des aidés, le côté non aidé est touché aussi.
+
+@leelemieux2010 donnent une vue complète de la méthode, avec de nombreux exemples.
+
+## Exercices {#sec-07-exercices}
+
+::: {#exr-bourse}
+## Application : une bourse au mérite
+
+Une bourse va aux étudiants qui ont **au moins** 12. Le taux de réussite est de 50 % à 10, 54 % à 11, 70 % à 13, 74 % à 14. Trouver le saut au seuil, avec une droite de chaque côté. Quelle erreur fait la comparaison simple des moyennes ?
+:::
+
+::: {#exr-flou}
+## Application : un seuil mal respecté
+
+Au seuil, la part d'aidés passe de 65 % à 15 %. La dépense de santé passe de 11 à 9. Quel est l'effet de l'aide ? Pour qui ?
+:::
+
+::: {#exr-densite}
+## Application : des revenus suspects
+
+Près du seuil de 24 000 dinars, 400 familles ont fait une demande : 230 juste en dessous, 170 juste au-dessus. L'écart est-il compatible avec le hasard ?
+:::
+
+::: {#exr-poids}
+## Avancé : les poids de la droite locale
+
+Vérifier que $K(u) = 6(1 - 2u)(1 - u)$ sur $[0, 1]$ donne $\int K = 1$, $\int uK = 0$ et $\int u^2K = -\frac1{10}$. Pourquoi certains poids sont-ils négatifs ?
+:::
+
+::: {#exr-moyennes}
+## Avancé : pourquoi pas de simples moyennes ?
+
+On compare les moyennes simples des deux côtés, dans la fenêtre $h$, avec des points répartis de façon égale. La courbe est $m(x) = a + b(x - c)$ des deux côtés, sans saut, et l'aide va aux $x < c$. Montrer que le saut trouvé est $-bh$. Comparer à (7.5).
+:::
+
+## Corrigés {#sec-07-corriges}
+
+**@Exr-bourse.** À gauche, la pente est de 4 points par note : au seuil, $54 + 4 = 58$. À droite, la pente est aussi de 4 : au seuil, $70 - 4 = 66$. Le saut est de $66 - 58 = 8$ points. Les moyennes donnent $72 - 52 = 20$. Les 12 points de trop viennent des notes.
+
+**@Exr-flou.** Le saut de l'aide est $0{,}65 - 0{,}15 = 0{,}5$. Celui de la dépense est 2. L'effet est $2/0{,}5 = 4$. Il vaut pour les familles qui sont au seuil, et qui prennent l'aide parce qu'elles y ont droit.
+
+**@Exr-densite.** On attend 200 familles, avec un écart-type de $\sqrt{400}/2 = 10$. L'écart est de $30/10 = 3$ écarts-types. Le hasard donne cela environ 3 fois sur mille. Il faut soupçonner les déclarations.
+
+**@Exr-poids.** On développe : $K = 6(1 - 3u + 2u^2)$. Donc $\int K = 6(1 - \frac32 + \frac23) = 1$, $\int uK = 6(\frac12 - 1 + \frac12) = 0$ et $\int u^2K = 6(\frac13 - \frac34 + \frac25) = -\frac1{10}$. Les poids sont négatifs pour $u > \frac12$ : pour prolonger une droite jusqu'au seuil, il faut mesurer la pente, donc retirer les points éloignés.
+
+**@Exr-moyennes.** À gauche, la distance moyenne au seuil est $\frac h2$ : la moyenne est $a - \frac{bh}2$. À droite, elle est $a + \frac{bh}2$. La différence est $-bh$. Cette erreur est de l'ordre de $h$. Celle des droites est de l'ordre de $h^2$, donc bien plus petite quand $h$ est petit.
+
+## Synthèse {#sec-07-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Saut | $\tau$ (7.2) | juste au seuil, l'aide est presque au hasard |
+| Hypothèse | continuité (7.3) | rien d'autre ne change d'un coup |
+| Droites locales | (7.4) | deux droites, une fenêtre, des poids |
+| Fenêtre | $h^*$ (7.6) | large : précis mais faux |
+| Seuil flou | saut de $y$ / saut de $D$ | passer le seuil est un instrument |
+| Densité | $\hat\theta$ (7.9) | chercher les tricheurs |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,34,42]"}
+
+Un seuil demande beaucoup de personnes autour de lui. Mais parfois, **un seul** pays ou une seule région change de politique. Il n'y a ni seuil, ni groupe de régions touchées. Il faut alors fabriquer un point de comparaison. C'est le sujet du chapitre 8, **« Contrôle synthétique »**.

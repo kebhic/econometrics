@@ -1,0 +1,36 @@
+<!-- titre : Y a-t-il un saut au seuil ? -->
+<p>Un revenu, une note ou un âge décide qui reçoit une aide. Collez vos données : la page compte les gens autour du seuil, mesure le saut, puis essaie d'autres fenêtres et de faux seuils (chapitre 7). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-seuil>
+<label for="se-donnees">Vos données, une ligne par personne</label>
+<textarea id="se-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="se-aide"></textarea>
+<p class="note" id="se-aide">La première ligne donne les titres : score, resultat. Vous pouvez ajouter d'autres colonnes de nombres, fixées avant l'aide, comme l'âge : la page vérifie qu'elles ne sautent pas. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="se-valeur">Valeur du seuil<input id="se-valeur" type="text" autocomplete="off"></label><label for="se-aides">Qui est aidé ?<select id="se-aides"><option value="dessous">ceux qui sont sous le seuil</option><option value="dessus">ceux qui atteignent le seuil</option></select></label><label for="se-fenetre">Fenêtre, vide pour un calcul automatique<input id="se-fenetre" type="text" inputmode="decimal" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Calculer</button><button type="button" class="bouton second" data-exemple="panes">Exemple : une aide en Uruguay</button><button type="button" class="bouton second" data-exemple="ruse">Exemple inventé : des tricheurs</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. L'écart-type groupe les personnes qui ont exactement le même score.</p>
+<pre tabindex="0" aria-label="Programme R de la discontinuité"><code>d &lt;- read.csv("donnees.csv"); seuil &lt;- 0; h &lt;- 0.02
+x &lt;- d$score - seuil; aide &lt;- x &lt; 0                    # ou x &gt;= 0 si l'aide va au-dessus
+
+saut &lt;- function(y, x, aide, h, degre = 1) {
+  m &lt;- abs(x) &lt; h; z &lt;- outer(x[m], 1:degre, "^"); t &lt;- 1 * aide[m]
+  w &lt;- 1 - abs(x[m]) / h; X &lt;- cbind(t, 1, z, t * z)
+  A &lt;- solve(crossprod(X, w * X)); b &lt;- A %*% crossprod(X, w * y[m])
+  S &lt;- rowsum(X * as.vector(w * (y[m] - X %*% b)), x[m]); G &lt;- nrow(S); n &lt;- nrow(X)
+  V &lt;- A %*% crossprod(S) %*% A * G / (G - 1) * (n - 1) / (n - ncol(X))
+  c(fenetre = h, personnes = n, saut = b[1], ecart_type = sqrt(V[1, 1]))
+}
+t(sapply(h * c(0.25, 0.5, 0.75, 1), function(k) saut(d$resultat, x, aide, k)))
+t(sapply(h * c(0.25, 0.5, 0.75, 1), function(k) saut(d$resultat, x, aide, k, 2)))
+
+# Moyennes par tranche : le graphique à regarder en premier
+tr &lt;- cut(x, seq(-h, h, length.out = 21))
+plot(tapply(x, tr, mean), tapply(d$resultat, tr, mean)); abline(v = 0, lty = 2)
+
+# Combien de personnes juste avant et juste après ?
+c(avant = sum(x &lt; 0 &amp; x &gt; -h / 10), apres = sum(x &gt;= 0 &amp; x &lt; h / 10))</code></pre>
+</details>
+<p class="note">Dans l'exemple de l'Uruguay, les données viennent d'une enquête, qui n'a pas forcément interrogé autant de ménages des deux côtés. Le bon comptage se fait sur tous les candidats : il est dans le chapitre 7. Pour un article, utilisez aussi les intervalles robustes de Calonico, Cattaneo et Titiunik, cités dans le chapitre.</p>
+<script src="../../commun/web/js/seuil.js"></script>
