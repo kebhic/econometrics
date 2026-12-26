@@ -1,0 +1,46 @@
+<!-- titre : Préparer un tirage au sort -->
+<p>Deux étapes. D'abord, la taille : combien de personnes faut-il pour voir l'effet que vous espérez ? Ensuite, le tirage : collez votre liste, et la page forme les deux groupes (chapitre 2). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-taille>
+<div class="champs">
+<label for="pt-type">Votre résultat est<select id="pt-type"><option value="part">un oui ou un non</option><option value="moyenne">un nombre</option></select></label>
+<label for="pt-base"><span>Part de oui sans le traitement, en %</span><input id="pt-base" type="text" inputmode="decimal" value="40" autocomplete="off"></label>
+<label for="pt-effet"><span>Effet espéré, en points</span><input id="pt-effet" type="text" inputmode="decimal" value="10" autocomplete="off"></label>
+<label for="pt-traites">Part de traités, en %<input id="pt-traites" type="text" inputmode="decimal" value="50" autocomplete="off"></label>
+<label for="pt-groupe">Personnes par groupe tiré ensemble<input id="pt-groupe" type="text" inputmode="decimal" value="1" autocomplete="off"></label>
+<label for="pt-rho">Ressemblance dans un groupe, de 0 à 1<input id="pt-rho" type="text" inputmode="decimal" value="0,05" autocomplete="off"></label>
+<label for="pt-refus">Refus de l'offre, en %<input id="pt-refus" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
+<label for="pt-departs">Départs prévus, en %<input id="pt-departs" type="text" inputmode="decimal" value="10" autocomplete="off"></label>
+</div>
+<div class="actions"><button type="submit" class="bouton">Calculer la taille</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<form class="examen" data-tirage>
+<label for="pt-liste">Votre liste : un nom par ligne, et un bloc si vous en avez</label>
+<textarea id="pt-liste" rows="8" spellcheck="false" autocomplete="off" aria-describedby="pt-aide"></textarea>
+<p class="note" id="pt-aide">Exemple : ferme 12 ; petite. Les noms du second champ forment des blocs : le tirage se fait dans chaque bloc. De 2 à 5 000 lignes.</p>
+<div class="champs"><label for="pt-part">Part de traités, en %<input id="pt-part" type="text" inputmode="decimal" value="50" autocomplete="off"></label><label for="pt-graine">Numéro du tirage<input id="pt-graine" type="text" inputmode="numeric" value="2026" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Tirer au sort</button><button type="button" class="bouton second" data-exemple="fermes">Exemple : douze fermes, deux tailles</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+<div class="actions apres" hidden><button type="button" class="bouton second" data-copier>Copier les deux groupes</button><span class="note-copie" role="status"></span></div>
+</form>
+<noscript><p class="note">Ces deux calculs demandent JavaScript. Sans lui, utilisez les programmes R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire les deux étapes en R</summary>
+<p>Avec R de base. Le tirage utilise le générateur de R : pour un même numéro, les groupes ne sont pas les mêmes que sur cette page.</p>
+<pre tabindex="0" aria-label="Programme R de la taille et du tirage"><code># Taille (2.7) : un oui ou non
+base &lt;- 0.40; effet &lt;- 0.10; traites &lt;- 0.50
+groupe &lt;- 1; rho &lt;- 0.05; refus &lt;- 0; departs &lt;- 0.10
+variance &lt;- base * (1 - base) / (1 - traites) + (base + effet) * (1 - base - effet) / traites
+n &lt;- (qnorm(0.975) + qnorm(0.80))^2 * variance / (effet * (1 - refus))^2
+n &lt;- n * (1 + (groupe - 1) * rho) / (1 - departs)
+ceiling(n); ceiling(n / groupe)          # personnes, puis groupes
+
+# Tirage par blocs
+liste &lt;- data.frame(nom = paste("ferme", 1:12), bloc = rep(c("petite", "grande"), each = 6))
+set.seed(2026)
+liste$traite &lt;- ave(seq_len(nrow(liste)), liste$bloc,
+  FUN = function(i) sample(rep(1:0, c(round(length(i) * traites), length(i) - round(length(i) * traites)))))
+table(liste$bloc, liste$traite); liste</code></pre>
+</details>
+<p class="note">Pour un oui ou un non, la page compte la variance de chaque groupe. Le chapitre prend la même pour les deux, ce qui donne 753 personnes au lieu de 770 pour l'exemple de départ, sans départs.</p>
+<p class="note">Gardez le numéro du tirage : il permet à un relecteur de refaire exactement les mêmes groupes. Changer de numéro jusqu'à obtenir un tirage qui plaît n'est plus un tirage au sort.</p>
+<script src="../../commun/web/js/tirage.js"></script>

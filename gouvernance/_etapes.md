@@ -10,7 +10,7 @@
 | 5. Volume F-UNI | huit chapitres sur huit en première version ; relecture à faire |
 | 6. Volume E-STA | sept chapitres sur sept en première version ; relecture à faire |
 | 7. Volume G-BIN | huit chapitres sur huit en première version ; relecture à faire |
-| 8. Volume H-CAU | un chapitre sur dix en première version |
+| 8. Volume H-CAU | deux chapitres sur dix en première version |
 
 : Avancement des étapes {tbl-colwidths="[30,70]"}
 
@@ -19,4 +19,4 @@
 1. Sauvegarder les sources des manuels existants dans un dépôt privé.
 2. Faire compiler le dépôt par une personne extérieure, sous Windows.
 3. Relire les volumes D-REG, D-DIA, D-END, F-UNI, E-STA et G-BIN (quarante-sept chapitres).
-4. Poursuivre H-CAU, chapitre 2 : expériences randomisées.
+4. Poursuivre H-CAU, chapitre 3 : sélection sur observables, appariement et pondération.

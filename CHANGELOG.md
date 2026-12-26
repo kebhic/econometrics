@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.50.0, 26 décembre 2026
+
+- H-CAU, chapitre 2, « Expériences randomisées » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Formule de Neyman, test de Fisher, contrôles et blocs, taille de l'échantillon, tirage de villages, refus, départs et bornes de Lee.
+- Données : 1 410 riziculteurs chinois et une assurance, 2010 ; 5 786 élèves du projet STAR suivis un an.
+- Figures interactives « Refaire le tirage » et « Une petite expérience exagère ».
+- Site : outil « Préparer un tirage au sort » dans le volume H-CAU. Il calcule le nombre de personnes, avec les refus, les départs et les groupes, puis il tire au sort une liste, bloc par bloc.
+
 ## 0.49.0, 26 décembre 2026
 
 - **Ouverture du volume H-CAU, « Inférence causale et évaluation des politiques ».**

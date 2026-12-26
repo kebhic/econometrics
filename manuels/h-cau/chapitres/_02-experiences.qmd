@@ -1,0 +1,405 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- mesurer un effet et sa précision après un tirage au sort ;
+- tester un effet sans aucune loi, en recommençant le tirage ;
+- choisir le nombre de personnes **avant** de commencer ;
+- tirer au sort des villages ou des classes, et non des personnes ;
+- réagir quand des gens refusent, partent ou s'influencent.
+:::
+
+## Le problème économique {#sec-02-probleme}
+
+Le chapitre 1 se termine sur une promesse : un tirage au sort ferme toutes les portes, même celles que l'on ne connaît pas. Comment l'organiser ? Trois expériences réelles servent de guide.
+
+**Une formation.** Parmi 445 chômeurs volontaires, on en tire 185 au sort. Ils gagnent ensuite 1 794 dollars de plus que les autres. Est-ce l'effet de la formation, ou la chance du tirage ?
+
+**Une assurance contre la pluie.** En Chine, en 2010, on propose une assurance à des riziculteurs. Dans certains hameaux, elle est cochée d'avance pour les premiers invités : il faut dire non pour ne pas l'acheter. Dans les autres, il faut dire oui. Trois jours plus tard, on la propose à leurs **voisins** [@cai2015]. Les voisins sont-ils influencés ?
+
+**De petites classes.** Dans le Tennessee, des enfants sont placés au hasard dans de petites classes. Un an après, on n'a plus les notes de près d'un tiers d'entre eux. Peut-on encore conclure ?
+
+## Le modèle {#sec-02-modele}
+
+On garde les deux résultats possibles du chapitre 1. Il y a $n$ personnes. On tire au sort $n_1$ personnes à traiter ; les $n_0 = n - n_1$ autres servent de comparaison. **La seule chose au hasard est le tirage.** Les résultats possibles, eux, sont fixes.
+
+C'est un changement de point de vue. Dans D-REG, le hasard vient de l'erreur. Ici, il vient de l'urne. Aucune loi normale, aucune droite.
+
+On cherche l'effet moyen $\tau = \frac1n\sum_i(y_{1i} - y_{0i})$ avec l'écart des moyennes :
+
+$$
+\hat\tau = \bar y_1 - \bar y_0 .
+\tag{2.1}
+$$
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $n_1,\ n_0$ | nombre de traités, de non-traités |
+| $p$ | part des traités, $n_1/n$ |
+| $S_1^2,\ S_0^2$ | variances des résultats avec et sans traitement |
+| $S_\tau^2$ | variance des effets individuels |
+| $m,\ \rho$ | taille d'un groupe ; ressemblance dans un groupe |
+| $\delta$ | plus petit effet que l'on veut pouvoir détecter |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-02-hypotheses}
+
+| Hypothèse | Ce qui la menace | Que faire ? |
+|:-----|:-----|:------|
+| le tirage est vraiment au hasard | un responsable qui choisit | tirer avec un programme, et garder le code |
+| chacun reçoit ce que l'urne dit | des refus, des resquilleurs | comparer les groupes **tirés**, pas les groupes traités |
+| on revoit tout le monde | des départs | mesurer les départs, donner un intervalle |
+| pas de contagion | des voisins qui se parlent | tirer des villages entiers |
+
+: Quatre conditions, et leurs dangers {tbl-colwidths="[32,30,38]"}
+
+## La méthode {#sec-02-methode}
+
+### L'écart et sa précision
+
+::: {#prp-neyman}
+## La formule de Neyman
+
+Si l'on tire $n_1$ personnes au sort parmi $n$, alors $E[\hat\tau] = \tau$ et
+
+$$
+\operatorname{Var}(\hat\tau) = \frac{S_1^2}{n_1} + \frac{S_0^2}{n_0} - \frac{S_\tau^2}{n} .
+\tag{2.2}
+$$
+:::
+
+::: {.proof}
+Soit $d_i = 1$ si la personne $i$ est tirée. Posons $w_i = \frac{y_{1i}}{n_1} + \frac{y_{0i}}{n_0}$. Comme $y_{0i}/n_0$ est retranché pour ceux qui ne sont pas tirés, $\hat\tau = \sum_id_iw_i - \frac1{n_0}\sum_iy_{0i}$. Chaque personne est tirée avec la probabilité $n_1/n$, donc $E[\hat\tau] = \frac{n_1}n\sum_iw_i - \frac1{n_0}\sum_iy_{0i} = \tau$, car $\frac{n_1}{n\,n_0} - \frac1{n_0} = -\frac1n$.
+
+La somme de $n_1$ valeurs tirées sans remise a pour variance $\frac{n_1n_0}nS_w^2$. Or $S_w^2 = \frac{S_1^2}{n_1^2} + \frac{S_0^2}{n_0^2} + \frac{2S_{10}}{n_1n_0}$, où $S_{10}$ est la covariance de $y_1$ et $y_0$, et $2S_{10} = S_1^2 + S_0^2 - S_\tau^2$. On remplace : le coefficient de $S_1^2$ est $\frac{n_0}{n\,n_1} + \frac1n = \frac1{n_1}$, celui de $S_0^2$ est $\frac1{n_0}$, celui de $S_\tau^2$ est $-\frac1n$.
+:::
+
+On ne connaît pas $S_\tau^2$ : il faudrait voir les deux résultats de chacun. On l'oublie. L'écart-type obtenu est donc **un peu trop grand, jamais trop petit** [@neyman1990]. C'est l'écart-type robuste de D-DIA, retrouvé sans aucune régression.
+
+### Recommencer le tirage
+
+@fisher1935 propose une autre question : *et si le traitement ne faisait rien, pour personne ?* Alors chacun aurait le même résultat dans les deux groupes. On peut donc **refaire le tirage** sur l'ordinateur, et recalculer l'écart à chaque fois.
+
+::: {#prp-fisher}
+## Un test exact
+
+Soit $T$ le nombre de tirages possibles, et $\hat\tau_t$ l'écart obtenu avec le tirage $t$. Si le traitement n'a d'effet sur personne, la probabilité
+
+$$
+P = \frac1T\sum_{t=1}^T\mathbf 1\big(|\hat\tau_t| \ge |\hat\tau|\big)
+\tag{2.3}
+$$
+
+vérifie $\Pr(P \le \alpha) \le \alpha$ pour tout $\alpha$, quelle que soit la taille de l'échantillon et quelle que soit la loi des résultats.
+:::
+
+::: {.proof}
+Sans effet, les résultats ne dépendent pas du tirage. L'écart observé est l'une des $T$ valeurs $\hat\tau_t$, choisie au hasard avec la même probabilité $1/T$. Rangeons les $|\hat\tau_t|$ de la plus grande à la plus petite. $P \le \alpha$ veut dire que la valeur observée est parmi les $\alpha T$ plus grandes. Il y a au plus $\alpha T$ tirages dans ce cas, donc la probabilité est au plus $\alpha$.
+:::
+
+Quand $T$ est immense, on en prend quelques milliers au hasard.
+
+### Utiliser ce que l'on sait déjà
+
+Le tirage donne une réponse juste sans aucun contrôle. Mais une variable $x$ connue **avant** le traitement peut rendre la réponse plus précise. On centre $x$, et on estime
+
+$$
+y_i = \alpha + \tau d_i + \tilde x_i'\beta + d_i\,\tilde x_i'\gamma + e_i , \qquad \tilde x_i = x_i - \bar x .
+\tag{2.4}
+$$
+
+@lin2013 montre que, dans un grand échantillon, ce calcul n'est jamais moins précis que l'écart simple. Avec deux groupes égaux, si $x$ explique une part $R^2$ des résultats, la variance est multipliée par $1 - R^2$.
+
+**Encore mieux : utiliser $x$ avant le tirage.** On forme des groupes de personnes semblables, les **blocs**, et on tire au sort dans chaque bloc. Avec des blocs de deux, on parle de paires. L'effet est la moyenne des effets de bloc :
+
+$$
+\hat\tau_B = \sum_b\frac{n_b}n\,\hat\tau_b .
+\tag{2.5}
+$$
+
+Les deux groupes se ressemblent alors par construction [@bruhn2009].
+
+### Combien de personnes ?
+
+C'est la question à poser **avant**. Trop peu de personnes, et l'expérience ne dira rien.
+
+::: {#prp-taille}
+## Le plus petit effet détectable
+
+Soit $\sigma$ l'écart-type des résultats, le même dans les deux groupes. Avec un test à 5 % et 80 % de chances de voir l'effet, le plus petit effet détectable est environ
+
+$$
+\delta = 2{,}8\,\frac{\sigma}{\sqrt{n\,p(1 - p)}} .
+\tag{2.6}
+$$
+
+Si l'on tire au sort des groupes de $m$ personnes, il faut multiplier $n$ par $1 + (m - 1)\rho$ :
+
+$$
+n = \frac{2{,}8^2\,\sigma^2}{p(1 - p)\,\delta^2}\,\big[1 + (m - 1)\rho\big] .
+\tag{2.7}
+$$
+:::
+
+::: {.proof}
+Avec $n_1 = pn$ et $n_0 = (1 - p)n$, la variance de $\hat\tau$ est $\frac{\sigma^2}n\big(\frac1p + \frac1{1 - p}\big) = \frac{\sigma^2}{n\,p(1 - p)}$. Soit $s$ sa racine. On rejette « pas d'effet » si $\hat\tau > 1{,}96s$. Si l'effet vrai est $\delta$, $\hat\tau$ suit à peu près une loi normale de moyenne $\delta$ et d'écart-type $s$. La probabilité de rejeter est de 80 % si $\delta - 1{,}96s = 0{,}84s$, donc $\delta = 2{,}8s$. Avec des groupes tirés entiers, la variance d'une moyenne est multipliée par l'effet de plan $1 + (m - 1)\rho$ (chapitre 5 de D-DIA). On isole $n$.
+:::
+
+**Deux leçons.** Pour voir un effet deux fois plus petit, il faut **quatre** fois plus de personnes. Et la moitié de traités est le meilleur partage, car $p(1 - p)$ y est le plus grand.
+
+### Quand les gens refusent
+
+On tire au sort une **offre** $z$. Certains la refusent. On compare toujours les groupes **tirés** : c'est l'effet de l'offre (*intention to treat*). Si l'offre ne change rien pour ceux qui la refusent, l'effet pour ceux qui l'acceptent est
+
+$$
+\tau_C = \frac{E[y \mid z = 1] - E[y \mid z = 0]}{P(d = 1 \mid z = 1) - P(d = 1 \mid z = 0)} .
+\tag{2.8}
+$$
+
+C'est l'effet pour les **conformes**, étudié au chapitre 8 de D-END. **On ne compare jamais ceux qui acceptent à ceux qui refusent** : ils ont choisi.
+
+### Quand les gens partent
+
+Soit $r_1$ la part des traités que l'on revoit, et $r_0$ celle des autres, avec $r_1 > r_0$. Le traitement a retenu des personnes qui seraient parties. Ces personnes en plus peuvent être les meilleures, ou les pires.
+
+::: {#prp-lee}
+## Un intervalle pour les départs
+
+Supposons que le traitement ne fait partir personne. Soit $q = (r_1 - r_0)/r_1$. L'effet pour ceux que l'on revoit dans tous les cas est entre deux nombres : on retire la part $q$ des traités revus, d'abord les **plus élevés**, puis les **plus bas**, et l'on calcule
+
+$$
+\bar y_1^{\,\text{sans les plus hauts}} - \bar y_0 \ \le\ \tau_R\ \le\ \bar y_1^{\,\text{sans les plus bas}} - \bar y_0 .
+\tag{2.9}
+$$
+:::
+
+::: {.proof}
+Parmi les traités revus, il y a deux sortes de personnes : celles que l'on reverrait dans tous les cas, en proportion $r_0/r_1 = 1 - q$, et celles que l'on revoit grâce au traitement, en proportion $q$. On ne sait pas qui est qui. La moyenne des premières est la plus basse possible si les secondes sont toutes en haut, et la plus haute possible si elles sont toutes en bas. Les non-traités revus sont tous de la première sorte.
+:::
+
+@lee2009 a proposé ces bornes. Elles ne demandent pas de savoir pourquoi les gens partent.
+
+## Le calcul à la main {#sec-02-main}
+
+### Six personnes, vingt tirages
+
+| Groupe | Résultats | Moyenne | Variance |
+|:-----|:--:|--:|--:|
+| traités | 9, 7, 8 | 8 | 1 |
+| non-traités | 5, 6, 4 | 5 | 1 |
+
+: Une très petite expérience {tbl-colwidths="[30,30,20,20]"}
+
+**L'écart** est de 3. **Son écart-type** est $\sqrt{1/3 + 1/3} = 0{,}82$.
+
+**Le test de Fisher.** Il y a $\binom63 = 20$ façons de choisir trois personnes. Un seul choix donne $+3$, et un seul donne $-3$. Donc $P = 2/20 = 0{,}10$. **Avec six personnes, on ne peut jamais passer sous 0,10**, même si l'effet est énorme.
+
+### Combien d'agriculteurs ?
+
+40 % des agriculteurs achètent une assurance. On veut pouvoir détecter une hausse de 10 points. La variance d'un oui ou non est $0{,}4 \times 0{,}6 = 0{,}24$. Avec une moitié de traités :
+
+$$
+n = \frac{2{,}8^2 \times 0{,}24}{0{,}25 \times 0{,}1^2} \approx 753 .
+$$
+
+Si l'on tire des hameaux de 9 personnes, avec $\rho = 0{,}07$ : $753 \times (1 + 8 \times 0{,}07) = 753 \times 1{,}56 \approx 1\,174$ personnes, donc 131 hameaux.
+
+### Des départs
+
+On revoit 90 % des traités et 75 % des autres. $q = (0{,}90 - 0{,}75)/0{,}90 = 1/6$. On retire un traité revu sur six, en haut puis en bas.
+
+## La vérification dans trois langages {#sec-02-codes}
+
+Le programme refait ces calculs. Il recommence ensuite 4 000 fois le tirage des chômeurs, puis celui des hameaux. Il finit par une simulation de trois plans d'expérience.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="experience.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="experience.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="experience.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-02-interpretation}
+
+### La formation : un effet réel, mais mal mesuré
+
+| Méthode | Effet, en dollars | Écart-type |
+|:-----|--:|--:|
+| écart simple | **1 794** | 671 |
+| avec cinq variables d'avant, (2.4) | 1 525 | 673 |
+
+: Revenu de 1978 après une formation, 445 candidats [@lalonde1986] {tbl-colwidths="[50,26,24]"}
+
+**Est-ce la chance ?** On refait le tirage 4 000 fois. Un écart aussi grand n'apparaît que dans **0,45 %** des cas. Ce n'est presque sûrement pas le hasard.
+
+**Les groupes se ressemblent-ils ?**
+
+| Avant la formation | Formés | Autres | Statistique $t$ |
+|:-----|--:|--:|--:|
+| âge | 25,8 | 25,1 | 1,1 |
+| sans diplôme | 71 % | 83 % | **$-3{,}1$** |
+| mariés | 19 % | 15 % | 1,0 |
+| revenu de 1974, dollars | 2 096 | 2 107 | 0,0 |
+| revenu de 1975, dollars | 1 532 | 1 267 | 0,9 |
+
+: Équilibre des deux groupes {tbl-colwidths="[36,20,20,24]"}
+
+Il y a moins d'hommes sans diplôme chez les formés. **Un tirage au sort n'assure pas des groupes identiques ; il assure que les différences viennent du hasard.** Avec des blocs, on aurait évité celle-ci. Le contrôle ramène l'effet à 1 525 dollars.
+
+**L'expérience était trop petite.** Avec (2.6), le plus petit effet détectable est de $2{,}8 \times 671 = 1\,879$ dollars. C'est plus que l'effet trouvé. On a eu un peu de chance, et le vrai effet est peut-être plus faible.
+
+### L'assurance : l'influence des voisins
+
+1 410 riziculteurs vivent dans 166 hameaux. Dans 81 hameaux, l'achat était coché d'avance pour les **premiers** invités.
+
+| Mesure | Achat coché | Achat non coché | Écart |
+|:-----|--:|--:|--:|
+| part des voisins qui achètent | **51,8 %** | 41,3 % | **10,6 points** |
+| achats des premiers invités du hameau | | | 14,5 points |
+
+: Achat d'une assurance par les seconds invités [@cai2015] {tbl-colwidths="[42,20,22,16]"}
+
+**Changer une case pour les uns change la décision des autres**, de 10,6 points. C'est de la contagion, et ici on la mesure exprès.
+
+**Quel écart-type ?** On a tiré au sort des hameaux. Si on l'oublie, l'écart-type est de 2,6 points. Le bon est de **3,4 points**. La variance est multipliée par 1,6. Le tirage recommencé 4 000 fois, hameau par hameau, donne $P = 0{,}002$.
+
+**Un piège du chapitre 1.** Les achats des premiers invités sont connus avant ceux des voisins. Faut-il les contrôler ? L'effet tombe alors de 10,6 à 3,8 points. **C'est une erreur** : ces achats sont une conséquence du tirage, et ils sont sur le chemin. Un tableau d'équilibre ne contient que des variables mesurées **avant** le tirage.
+
+### Les petites classes : près d'un tiers des notes manque
+
+On suit 5 786 enfants, de la maternelle à l'année suivante [@krueger1999]. On retrouve la note de 71,7 % des élèves des petites classes, et de 68,0 % des autres.
+
+| Calcul | Effet, en points de note |
+|:------|--:|
+| écart simple, chez les élèves revus | **20,9** (3,2) |
+| borne basse, avec (2.9) | 10,7 |
+| borne haute, avec (2.9) | 30,5 |
+
+: Note un an après, lecture et mathématiques ; écart-type entre parenthèses {tbl-colwidths="[62,38]"}
+
+**Les partants étaient plus faibles** : 899 points en maternelle, contre 933 pour les autres. Les départs ne sont donc pas dus au hasard.
+
+**Et pourtant, on peut conclure.** Même dans le pire des cas, l'effet reste positif : 10,7 points. Un écart de départs de 4 points seulement suffit à élargir l'intervalle à 20 points. **Suivre les gens coûte cher, mais les perdre coûte plus.**
+
+![À gauche : l'écart obtenu dans 4 000 tirages refaits, si la formation ne servait à rien, et l'écart observé. À droite : la chance de voir un effet de 0,2 écart-type selon la taille de l'expérience.](../../commun/figures/experience){#fig-experience fig-alt="À gauche, un histogramme en forme de cloche centré sur zéro, entre moins 2 000 et plus 2 000 dollars ; un trait rouge marque 1 794, tout à droite. À droite, une courbe monte de 17 % pour 100 personnes à 81 % pour 800 et 98 % pour 1 600 ; une ligne pointillée marque 80 %." width=100%}
+
+### Une petite expérience ne fait pas que manquer des effets
+
+Le vrai effet est de 0,2 écart-type. On ne publie que les résultats significatifs.
+
+| Personnes | Chance de voir l'effet | Effet publié, en moyenne |
+|--:|--:|--:|
+| 100 | **17 %** | **2,5 fois le vrai** |
+| 400 | 52 % | 1,4 fois |
+| 800 | 81 % | 1,1 fois |
+| 1 600 | 98 % | 1,0 fois |
+
+: Puissance et exagération {tbl-colwidths="[26,36,38]"}
+
+Avec 100 personnes, il faut un coup de chance pour passer le seuil. Les résultats qui le passent sont donc **trop grands**. Une petite expérience « réussie » exagère [@gelmancarlin2014]. C'est une raison de se méfier des miracles.
+
+### Trois plans d'expérience
+
+On simule 400 expériences de 60 personnes. L'effet est 1. Une variable connue avant explique la moitié du reste.
+
+| Plan | Effet moyen | Dispersion |
+|:-----|--:|--:|
+| tirage simple, écart simple | 0,99 | **0,36** |
+| tirage simple, avec contrôle | 0,99 | 0,27 |
+| tirage par paires | 1,00 | 0,27 |
+
+: Trois façons d'organiser la même expérience {tbl-colwidths="[50,25,25]"}
+
+Les trois sont justes en moyenne. Utiliser ce que l'on sait, avant ou après le tirage, vaut autant que **presque doubler** l'échantillon : $(0{,}36/0{,}27)^2 = 1{,}8$.
+
+### Que faire en pratique ?
+
+1. **Écrire le plan avant** : la question, le résultat étudié, le nombre de personnes, le calcul prévu. Le déposer dans un registre public.
+2. **Calculer la taille** avec (2.7). Si elle est trop grande pour le budget, changer de question.
+3. **Former des blocs** avec ce que l'on sait, puis tirer au sort avec un programme.
+4. **Tirer des villages** si les voisins se parlent.
+5. **Comparer les groupes tirés**, même si certains refusent.
+6. **Compter les départs** dans chaque groupe, et donner les bornes.
+
+## Les limites {#sec-02-limites}
+
+1. **On ne peut pas tout tirer au sort** : ni une guerre, ni une dévaluation, ni une loi nationale. Les chapitres suivants s'occupent de ces cas.
+2. **Le lieu compte.** Un effet mesuré dans une province de Chine n'est pas un effet mesuré en Kabylie.
+3. **L'échelle compte.** Former 185 personnes ne change pas le marché du travail. En former un million, oui.
+4. **Se savoir observé change parfois les gens.**
+5. **L'éthique d'abord.** On ne refuse pas une aide vitale pour faire une comparaison. Souvent, le budget ne suffit pas pour tous, et le tirage au sort est alors aussi la règle la plus juste. L'accord des personnes et l'avis d'un comité sont nécessaires.
+6. **Tester vingt résultats** en donne un « significatif » par hasard. Il faut annoncer le principal avant. @duflo2007 détaillent ces questions pour les pays en développement.
+
+## Exercices {#sec-02-exercices}
+
+::: {#exr-taille}
+## Application : une expérience à Béjaïa
+
+On veut tester un conseil gratuit pour des créateurs d'entreprise. 30 % des entreprises ferment avant deux ans. On espère faire baisser ce taux de 6 points. Combien d'entreprises faut-il, avec une moitié de conseillées ? Et si l'on ne peut en conseiller qu'une sur cinq ?
+:::
+
+::: {#exr-offre}
+## Application : une offre refusée
+
+On offre un cours du soir à 200 personnes tirées au sort parmi 400. 120 l'acceptent. Personne d'autre n'y a accès. Six mois après, 50 % des personnes à qui on l'a offert ont un emploi, contre 41 % des autres. Quel est l'effet de l'offre ? L'effet du cours pour ceux qui l'acceptent ? Pourquoi ne pas comparer les 120 aux 80 ?
+:::
+
+::: {#exr-departs}
+## Application : des départs
+
+On traite 100 personnes, on en revoit 80. On en revoit 72 sur 100 dans l'autre groupe. Quelle part des traités revus faut-il retirer ? Combien de personnes ?
+:::
+
+::: {#exr-partage}
+## Avancé : le meilleur partage
+
+Le traitement coûte $c_1$ par personne, la comparaison $c_0$. Le budget est $B$. Montrer que la variance (2.2), sans son dernier terme et avec $S_1 = S_0 = \sigma$, est la plus petite quand $n_1/n_0 = \sqrt{c_0/c_1}$.
+:::
+
+::: {#exr-neyman}
+## Avancé : le terme oublié
+
+Montrer que si l'effet est le même pour tous, l'oubli du dernier terme de (2.2) ne change rien. On suppose maintenant $n_1 = n_0$, et que $y_1$ et $y_0$ ne sont pas liés négativement. Montrer que cet oubli multiplie la variance par 2 au plus.
+:::
+
+## Corrigés {#sec-02-corriges}
+
+**@Exr-taille.** $\sigma^2 = 0{,}3 \times 0{,}7 = 0{,}21$. Avec la moitié : $n = \frac{7{,}84 \times 0{,}21}{0{,}25 \times 0{,}0036} \approx 1\,830$ entreprises. Avec une sur cinq, $p(1 - p) = 0{,}16$ : $n \approx 2\,860$. C'est beaucoup : à l'échelle d'une wilaya, il faut viser un effet plus grand, ou un résultat moins variable.
+
+**@Exr-offre.** L'offre : $50 - 41 = 9$ points. Avec (2.8) : $9/0{,}60 = 15$ points pour ceux qui acceptent. Les 120 ont choisi de venir : ils sont peut-être plus motivés que les 80. Les comparer ramènerait le biais que le tirage avait enlevé.
+
+**@Exr-departs.** $q = (0{,}80 - 0{,}72)/0{,}80 = 10$ %. On retire 8 des 80 traités revus : les 8 plus élevés, puis les 8 plus bas.
+
+**@Exr-partage.** On minimise $\frac1{n_1} + \frac1{n_0}$ avec $c_1n_1 + c_0n_0 = B$. Les conditions du premier ordre sont $\frac1{n_1^2} = \lambda c_1$ et $\frac1{n_0^2} = \lambda c_0$. On divise : $\frac{n_1^2}{n_0^2} = \frac{c_0}{c_1}$. Si le traitement coûte 4 fois plus cher, on traite deux fois moins de personnes que l'on n'en compare.
+
+**@Exr-neyman.** Si l'effet est le même pour tous, $S_\tau^2 = 0$ et le terme oublié est nul. Si $n_1 = n_0 = n/2$, la variance estimée est $\frac2n(S_1^2 + S_0^2)$ et la vraie est $\frac2n(S_1^2 + S_0^2) - \frac1nS_\tau^2$. Or $S_\tau^2 = S_1^2 + S_0^2 - 2S_{10}$, et $S_{10} \ge 0$ par hypothèse, donc $S_\tau^2 \le S_1^2 + S_0^2$. La vraie variance vaut au moins $\frac1n(S_1^2 + S_0^2)$, la moitié de l'estimée.
+
+## Synthèse {#sec-02-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Précision | $\frac{S_1^2}{n_1} + \frac{S_0^2}{n_0}$ | un peu trop grande, jamais trop petite |
+| Test de Fisher | part des tirages aussi extrêmes | aucune loi supposée |
+| Taille | $\delta = 2{,}8\,\sigma/\sqrt{np(1 - p)}$ | effet deux fois plus petit : quatre fois plus de monde |
+| Groupes | multiplier par $1 + (m - 1)\rho$ | l'écart-type suit le tirage |
+| Refus | effet de l'offre | comparer les groupes tirés |
+| Départs | bornes de Lee | retirer le haut, puis le bas |
+
+: Ce qu'il faut retenir {tbl-colwidths="[20,40,40]"}
+
+Souvent, le tirage au sort est impossible : le programme est fini, et les gens ont choisi. On dispose seulement de bonnes données sur eux. Comment comparer des semblables quand il y a beaucoup de variables ? C'est le sujet du chapitre 3, **« Sélection sur observables : appariement et pondération »**.
