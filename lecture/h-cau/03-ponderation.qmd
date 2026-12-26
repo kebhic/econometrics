@@ -1,0 +1,70 @@
+---
+title: "Sélection sur observables : appariement et pondération"
+subtitle: "[Inférence causale et évaluation des politiques](index.qmd), chapitre 3 sur 10. Première version, en attente de relecture."
+description: "Sans tirage au sort, comment comparer des gens semblables ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/H-CAU-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/H-CAU-BEA-03-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/H-CAU-BEA-03-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/h-cau/carnets/03-ponderation-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/h-cau/carnets/03-ponderation-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/h-cau/carnets/03-ponderation-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-03">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../h-cau/01-resultats-graphes.html">Résultats potentiels et graphes causaux</a> <span>(H-CAU, chapitre 1)</span></li><li><a href="../h-cau/02-experiences.html">Expériences randomisées</a> <span>(H-CAU, chapitre 2)</span></li><li><a href="../g-bin/02-logit-probit.html">Logit et probit</a> <span>(G-BIN, chapitre 2)</span></li></ul></div>
+```
+
+{{< include ../../manuels/h-cau/chapitres/_03-ponderation.qmd >}}
+
+## Vérifiez vos acquis {#sec-03-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Qu'est-ce que le score d'une personne ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Son résultat attendu</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Sa probabilité d'être traitée, selon ses variables</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Son écart à la moyenne</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. On veut l'effet sur les traités. Quel non-traité doit peser le plus ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Celui qui ressemble le plus aux traités</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Celui qui a le meilleur résultat</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Tous pèsent la même chose</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Le modèle du résultat est faux, le score est juste. Que donne la formule doublement robuste ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Un effet faux</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Un effet deux fois trop grand</span></label><label><input type="radio" name="quiz-3" value="3"> <span>Un effet juste, dans un grand échantillon</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Cinq méthodes de pondération donnent le même effet. Que peut-on dire ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>L'effet est prouvé</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Elles peuvent partager la même cause cachée</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Il n'y a pas de cause cachée</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Sa probabilité d'être traitée, selon ses variables.</strong> <span class="pourquoi">Le score résume les variables connues avant le traitement par un seul nombre, entre 0 et 1.</span></li><li><strong>Celui qui ressemble le plus aux traités.</strong> <span class="pourquoi">Son poids est e/(1 - e) : il grandit avec le score.</span></li><li><strong>Un effet juste, dans un grand échantillon.</strong> <span class="pourquoi">Son erreur est un produit de deux erreurs. Si l'une est nulle, le produit est nul.</span></li><li><strong>Elles peuvent partager la même cause cachée.</strong> <span class="pourquoi">Elles utilisent les mêmes variables. Seul un essai à blanc peut révéler un problème.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-03-figure}
+
+### Donner des poids
+
+```{=html}
+<figure class="demo" id="demo-poidsscore" data-demo="poidsscore"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Taille d'un point : son poids. Trait orange : la moyenne de chaque groupe. Augmentez la force du choix : que deviennent les personnes utiles ?</figcaption></figure>
+```
+
+### Deux chances d'avoir raison
+
+```{=html}
+<figure class="demo" id="demo-doublerobuste" data-demo="doublerobuste"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Trait orange : le vrai effet. Barres : l'effet mesuré par la formule double. Combien de modèles justes faut-il ?</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Sélection sur observables : appariement et pondération. Dans <cite>Inférence causale et évaluation des politiques</cite> (H-CAU, chapitre 3, version 0.3.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/h-cau/03-ponderation.html">https://kebhic.github.io/econometrics/lecture/h-cau/03-ponderation.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_hcau_03,
+  author    = {Kebieche, Hicham},
+  title     = {Sélection sur observables : appariement et pondération},
+  booktitle = {Inférence causale et évaluation des politiques},
+  chapter   = {3},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.3.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/h-cau/03-ponderation.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="02-experiences.html"><span>Chapitre précédent</span>Expériences randomisées</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+```

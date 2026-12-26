@@ -1,0 +1,448 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- résumer beaucoup de variables par un seul nombre, le score ;
+- comparer des semblables par appariement ou par des poids ;
+- vérifier que deux groupes se ressemblent vraiment ;
+- combiner deux méthodes, pour avoir deux chances d'avoir raison ;
+- chercher la preuve que votre comparaison est mauvaise.
+:::
+
+## Le problème économique {#sec-03-probleme}
+
+Le chapitre 2 tire au sort. Le plus souvent, c'est impossible : les gens ont déjà choisi, ou quelqu'un a choisi pour eux. Il reste les données. Deux questions réelles servent de guide.
+
+**Une formation, sans tirage au sort.** 185 chômeurs ont suivi une formation. On les compare à 15 992 hommes d'une enquête ordinaire. Le chapitre 2 donne la bonne réponse, grâce au tirage : 1 794 dollars. Peut-on la retrouver sans lui ?
+
+**Un plan d'épargne.** Aux États-Unis, certains employeurs proposent un plan d'épargne retraite avec un avantage fiscal, le « 401(k) ». Les ménages qui y ont droit possèdent 18 900 dollars de plus que les autres. Mais ils gagnent aussi plus. Le plan fait-il épargner davantage [@poterba1995] ?
+
+Au chapitre 1, on ferme les portes arrière en comparant des cases : petites fermes entre elles, grandes fermes entre elles. **Avec dix variables, les cases sont vides.** Il faut une autre idée.
+
+## Le modèle {#sec-03-modele}
+
+On garde $d_i$, les deux résultats possibles $y_{1i}$ et $y_{0i}$, et des variables $x_i$ connues avant le traitement.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $e(x)$ | score : probabilité d'être traité quand on connaît $x$ |
+| $m_1(x),\ m_0(x)$ | résultat moyen avec et sans traitement, à $x$ donné |
+| $w_i$ | poids de la personne $i$ |
+| $\tau,\ \tau_T$ | effet pour tous, effet pour les traités |
+| $n_u$ | nombre de personnes utiles |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-03-hypotheses}
+
+**1. Pas de cause cachée.** Parmi les gens qui ont le même $x$, le traitement ne dépend plus des résultats possibles :
+
+$$
+(y_1, y_0) \perp d \mid x .
+\tag{3.1}
+$$
+
+**2. Recouvrement.** Pour chaque $x$, il y a des traités et des non-traités :
+
+$$
+0 < e(x) < 1 .
+\tag{3.2}
+$$
+
+La seconde se voit dans les données. **La première ne se voit pas.** Aucun calcul de ce chapitre ne la remplace. On peut seulement la mettre à l'épreuve, et nous le ferons.
+
+## La méthode {#sec-03-methode}
+
+### Un seul nombre au lieu de dix variables
+
+@rosenbaum1983 proposent de résumer $x$ par la probabilité d'être traité :
+
+$$
+e(x) = P(d = 1 \mid x) .
+\tag{3.3}
+$$
+
+::: {#prp-score}
+## Le score suffit
+
+Si (3.1) est vraie, alors $(y_1, y_0) \perp d \mid e(x)$ : il suffit de comparer des gens qui ont le même score.
+:::
+
+::: {.proof}
+Il faut montrer que $P(d = 1 \mid y_1, y_0, e(x))$ ne dépend pas de $y_1$ et $y_0$. On passe par $x$, qui en dit plus que $e(x)$ :
+$$
+P(d = 1 \mid y_1, y_0, e(x)) = E\big[P(d = 1 \mid y_1, y_0, x) \,\big|\, y_1, y_0, e(x)\big] = E\big[e(x) \,\big|\, y_1, y_0, e(x)\big] = e(x) .
+$$
+La deuxième égalité utilise (3.1).
+:::
+
+En pratique, on ne connaît pas le score. On l'estime, souvent avec un logit (G-BIN, chapitre 2).
+
+### Donner des poids
+
+Un traité dont le score est de 0,2 représente cinq personnes semblables : lui, et quatre autres qui n'ont pas été traitées. On lui donne donc le poids $1/0{,}2 = 5$.
+
+::: {#prp-poids}
+## Les poids refont l'expérience
+
+Sous (3.1) et (3.2), l'effet pour tous est
+
+$$
+\tau = E\left[\frac{d\,y}{e(x)}\right] - E\left[\frac{(1 - d)\,y}{1 - e(x)}\right] ,
+\tag{3.4}
+$$
+
+et le résultat qu'auraient eu les traités sans traitement est
+
+$$
+E[y_0 \mid d = 1] = \frac{1}{P(d = 1)}\,E\left[(1 - d)\,\frac{e(x)}{1 - e(x)}\,y\right] .
+\tag{3.5}
+$$
+:::
+
+::: {.proof}
+On fixe $x$. Comme $dy = dy_1$, et que $d$ et $y_1$ sont indépendants à $x$ donné,
+$$
+E\left[\frac{dy}{e(x)} \,\Big|\, x\right] = \frac{E[d \mid x]\,E[y_1 \mid x]}{e(x)} = E[y_1 \mid x] .
+$$
+On prend la moyenne sur $x$ : on trouve $E[y_1]$. Le second terme de (3.4) se traite de même. Pour (3.5), l'espérance à $x$ donné est $(1 - e)\frac{e}{1 - e}\,E[y_0 \mid x] = e(x)\,E[y_0 \mid x]$. Sa moyenne est $E[d\,y_0]$, soit $P(d = 1)\,E[y_0 \mid d = 1]$.
+:::
+
+Dans les calculs, on divise les poids par leur somme, pour qu'elle vaille 1. C'est plus stable.
+
+**Retenir (3.5).** Pour l'effet sur les traités, les traités gardent le poids 1. Un non-traité reçoit le poids $\frac{e}{1 - e}$ : plus il ressemble aux traités, plus il compte.
+
+### Trouver un voisin
+
+L'**appariement** est plus simple à raconter. À chaque traité $i$, on associe le non-traité le plus proche, $j(i)$ :
+
+$$
+\hat\tau_T = \frac1{n_1}\sum_{d_i = 1}\big(y_i - y_{j(i)}\big) .
+\tag{3.6}
+$$
+
+« Proche » veut dire : même score, ou mêmes variables $x$. S'il y a des ex æquo, on prend leur moyenne.
+
+**Deux défauts.** Le voisin n'est jamais tout à fait pareil : il reste un biais, plus grand avec beaucoup de variables [@abadie2006]. On peut le réduire en corrigeant l'écart de $x$ par une régression [@abadie2011]. Et chaque traité n'utilise qu'un voisin : on perd de l'information. @king2019 déconseillent d'apparier sur le score seul, car deux personnes au même score peuvent être très différentes.
+
+### Les groupes se ressemblent-ils ?
+
+Un poids n'est bon que s'il rend les groupes semblables. Pour chaque variable, on calcule l'**écart réduit** :
+
+$$
+\Delta = \frac{\bar x_1 - \sum_{d_i = 0}w_i\,x_i}{\sqrt{(s_1^2 + s_0^2)/2}} .
+\tag{3.7}
+$$
+
+$s_1$ et $s_0$ sont les écarts-types avant les poids. On demande souvent $|\Delta| < 0{,}1$. **On ne regarde pas les résultats $y$ à ce moment** : on règle la comparaison d'abord, comme on prépare une expérience.
+
+### Deux chances d'avoir raison
+
+La régression demande un bon modèle de $y$. Les poids demandent un bon modèle de $d$. On peut combiner les deux. On prédit avec la régression, puis on corrige ses erreurs avec les poids :
+
+$$
+\hat\tau = \frac1n\sum_i\left[\hat m_1(x_i) - \hat m_0(x_i) + \frac{d_i\big(y_i - \hat m_1(x_i)\big)}{\hat e(x_i)} - \frac{(1 - d_i)\big(y_i - \hat m_0(x_i)\big)}{1 - \hat e(x_i)}\right] .
+\tag{3.8}
+$$
+
+::: {#prp-double}
+## L'estimateur doublement robuste
+
+Sous (3.1) et (3.2), dans un grand échantillon, (3.8) donne le vrai effet si les régressions $m_1$ et $m_0$ sont justes, **ou** si le score $e$ est juste. Il suffit que l'un des deux modèles soit bon.
+:::
+
+::: {.proof}
+On regarde la partie « avec traitement ». Notons $m$ et $e$ les fonctions utilisées, peut-être fausses, et $m_1^*$, $e^*$ les vraies. À $x$ donné,
+$$
+E\left[m + \frac{d(y - m)}{e} \,\Big|\, x\right] = m + \frac{e^*}{e}\,(m_1^* - m) = m_1^* + \Big(\frac{e^*}{e} - 1\Big)(m_1^* - m) .
+$$
+L'erreur est un **produit**. Elle est nulle si $e = e^*$, et aussi si $m = m_1^*$. La partie « sans traitement » est semblable.
+:::
+
+L'erreur est le produit de deux erreurs. Si les deux sont petites, leur produit est minuscule. C'est la raison du succès de cette formule avec l'apprentissage automatique [@chernozhukov2018].
+
+**Pour les traités seulement**, la formule est plus courte : la moyenne de $y - \hat m_0$ chez les traités, moins sa moyenne pondérée par (3.5) chez les autres.
+
+**L'écart-type** est celui des $n$ nombres entre crochets, divisé par $\sqrt n$.
+
+### Des poids sans modèle de score
+
+@hainmueller2012 cherche directement des poids qui rendent les moyennes **exactement** égales. Il choisit les plus réguliers possible.
+
+::: {#prp-entropie}
+## Les poids d'entropie
+
+Parmi les poids positifs de somme 1 qui vérifient $\sum_{d_i = 0}w_i\,x_i = \bar x_1$, ceux qui minimisent $\sum_iw_i\ln w_i$ ont la forme
+
+$$
+w_i = \frac{\exp(\lambda'x_i)}{\sum_{d_j = 0}\exp(\lambda'x_j)} .
+\tag{3.9}
+$$
+:::
+
+::: {.proof}
+Le lagrangien est $\sum_iw_i\ln w_i - \mu\big(\sum_iw_i - 1\big) - \lambda'\big(\sum_iw_ix_i - \bar x_1\big)$. On dérive : $\ln w_i + 1 - \mu - \lambda'x_i = 0$, donc $w_i$ est proportionnel à $\exp(\lambda'x_i)$. La somme des poids vaut 1, ce qui donne le dénominateur. La fonction $w\ln w$ est strictement convexe : la solution est unique.
+:::
+
+C'est la même forme que (3.5) avec un logit, car $\frac{e}{1 - e} = \exp(x'b)$. Seul le réglage de $\lambda$ change.
+
+### Combien de personnes comptent vraiment ?
+
+Avec des poids très inégaux, quelques personnes décident de tout. Le nombre de personnes utiles est
+
+$$
+n_u = \frac{\big(\sum_iw_i\big)^2}{\sum_iw_i^2} .
+\tag{3.10}
+$$
+
+Si tous les poids sont égaux, $n_u$ est le nombre de personnes. Si une seule a tout le poids, $n_u = 1$.
+
+## Le calcul à la main {#sec-03-main}
+
+### Cent fermes, encore
+
+On reprend les fermes du chapitre 1. 50 sont aidées, 50 ne le sont pas.
+
+| Ferme | Aidées | Récolte | Non aidées | Récolte | Score |
+|:--|--:|--:|--:|--:|--:|
+| petite | 40 | 5 | 10 | 3 | $40/50 = 0{,}8$ |
+| grande | 10 | 9 | 40 | 8 | $10/50 = 0{,}2$ |
+
+: Récolte moyenne, en tonnes par hectare {tbl-colwidths="[14,14,14,18,14,26]"}
+
+**L'écart simple** : $\frac{40 \times 5 + 10 \times 9}{50} - \frac{10 \times 3 + 40 \times 8}{50} = 5{,}8 - 7 = -1{,}2$.
+
+**L'effet pour tous, avec (3.4).** Chez les aidées, une petite ferme pèse $1/0{,}8 = 1{,}25$ et une grande $1/0{,}2 = 5$ : cela fait 50 petites et 50 grandes. Chez les autres, c'est l'inverse, et l'on trouve aussi 50 et 50. **Les poids ont refait un tirage au sort équilibré** :
+
+$$
+\hat\tau = \frac{50 \times 5 + 50 \times 9}{100} - \frac{50 \times 3 + 50 \times 8}{100} = 7 - 5{,}5 = 1{,}5 .
+$$
+
+**L'effet pour les aidées, avec (3.5).** Une petite ferme non aidée pèse $0{,}8/0{,}2 = 4$, une grande $0{,}2/0{,}8 = 0{,}25$. Cela fait 40 petites et 10 grandes, comme chez les aidées. La moyenne est $\frac{40 \times 3 + 10 \times 8}{50} = 4$, donc $\hat\tau_T = 5{,}8 - 4 = 1{,}8$.
+
+**Les fermes utiles.** $n_u = \frac{50^2}{10 \times 4^2 + 40 \times 0{,}25^2} = \frac{2\,500}{162{,}5} \approx 15$. Les 50 fermes non aidées n'en valent que 15.
+
+### Trois voisins
+
+| Formé | Âge | Revenu | Voisin le plus proche | Revenu | Écart |
+|:--|--:|--:|:----|--:|--:|
+| A | 22 | 9 | non formé de 21 ans | 6 | 3 |
+| B | 30 | 12 | non formé de 29 ans | 11 | 1 |
+| C | 41 | 10 | non formé de 45 ans | 9 | 1 |
+
+: Appariement sur l'âge {tbl-colwidths="[13,11,13,35,14,14]"}
+
+L'effet pour les formés est $(3 + 1 + 1)/3 = 1{,}67$. Pour C, le voisin a quatre ans de plus : si le revenu change avec l'âge, il reste un biais.
+
+## La vérification dans trois langages {#sec-03-codes}
+
+Le programme refait ces calculs. Il estime ensuite l'effet de la formation de sept façons, puis celui du plan d'épargne. Il finit par une simulation où l'un des deux modèles est faux.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="ponderation.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="ponderation.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="ponderation.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-03-interpretation}
+
+### La formation : les groupes se ressemblent enfin
+
+| Variable | $\Delta$ avant | $\Delta$ avec les poids |
+|:-----|--:|--:|
+| âge | $-0{,}80$ | $-0{,}03$ |
+| sans diplôme | 0,90 | 0,03 |
+| marié | $-1{,}23$ | $-0{,}01$ |
+| revenu de 1974 | $-1{,}57$ | $-0{,}01$ |
+| aucun revenu en 1974 | 1,49 | 0,04 |
+| revenu de 1975 | $-1{,}75$ | 0,00 |
+| aucun revenu en 1975 | 1,19 | 0,03 |
+
+: Écart réduit (3.7) entre 185 hommes formés et 15 992 hommes de l'enquête {tbl-colwidths="[44,26,30]"}
+
+Au départ, les deux groupes n'ont rien en commun. Avec les poids, tous les écarts passent sous 0,1. Avec les poids d'entropie, ils sont nuls.
+
+**Le prix.** 84 % des hommes de l'enquête ont un score sous 1 %. Ils ne servent presque à rien. **Les 15 992 hommes n'en valent que 525.**
+
+### Sept méthodes, une même réponse, et un doute
+
+| Méthode | Effet pour les formés, en dollars |
+|:------|--:|
+| écart simple | $-8\,498$ |
+| régression chez les non-formés | 616 |
+| voisin de score le plus proche | 883 |
+| voisin le plus proche sur les variables | 352 |
+| le même, corrigé par une régression | 292 |
+| poids (3.5) | 714 |
+| poids d'entropie (3.9) | 738 |
+| **doublement robuste** (3.8) | **738** (637) |
+| tirage au sort, chapitre 2 | 1 794 (671) |
+
+: Effet de la formation sur le revenu de 1978 ; écart-type entre parenthèses [@lalonde1986; @dehejia1999] {tbl-colwidths="[62,38]"}
+
+Toutes les méthodes corrigent l'énorme erreur de départ. Elles donnent un effet positif, entre 300 et 900 dollars environ. Le tirage au sort donnait 1 794. L'écart est grand, mais l'imprécision aussi. **Que croire ?**
+
+### Chercher la preuve que l'on a tort
+
+L'hypothèse (3.1) ne se vérifie pas. Mais on peut mesurer un effet dont **on sait qu'il est nul**. Si l'on ne trouve pas zéro, la comparaison est mauvaise.
+
+**Premier essai : le passé.** La formation ne peut pas changer le revenu de 1975, qui la précède. On refait tout le calcul avec ce revenu comme résultat, sans l'utiliser comme contrôle. On trouve $-1\,673$ dollars, avec un écart-type de 280. **C'est très loin de zéro.** À revenu de 1974 égal, les futurs formés gagnaient déjà moins en 1975.
+
+**Second essai : ceux qui n'ont rien reçu.** Les 260 candidats que le tirage a écartés n'ont pas suivi la formation. On les compare à l'enquête. L'effet devrait être nul. On trouve $-800$ dollars, avec un écart-type de 459. C'est moins net, mais du même côté.
+
+**La conclusion.** Les candidats à une formation ont quelque chose de moins favorable que nos variables ne montrent pas. La méthode sous-estime donc l'effet. Si l'on retient le second essai, l'erreur est d'environ 800 dollars. On la corrige : $738 + 800 = 1\,538$, bien plus près du tirage au sort.
+
+**La leçon du chapitre.** Sept méthodes d'accord entre elles ne prouvent rien. Elles utilisent les mêmes variables, donc elles partagent la même cause cachée.
+
+@dehejia1999 trouvent mieux, avec plus de variables et un choix des hommes comparés. @smith2005 montrent que leurs résultats dépendent beaucoup de ces choix. Dans leur étude, la meilleure méthode compare aussi l'avant et l'après : c'est l'idée du chapitre 4.
+
+![À gauche : l'écart réduit entre formés et enquête, avant et après les poids. À droite : trois « effets » estimés, dont deux devraient être nuls.](../../commun/figures/ponderation){#fig-ponderation fig-alt="À gauche, sept variables ; les points rouges, avant les poids, sont dispersés entre moins 1,75 et plus 1,49 ; les points verts, après les poids, sont tous sur zéro. À droite, trois points avec leur intervalle à 95 % : revenu de 1978, 738 dollars, entre moins 511 et 1 987 ; revenu de 1975, moins 1 673, entre moins 2 221 et moins 1 125 ; candidats non formés, moins 800, entre moins 1 698 et 99." width=100%}
+
+### Le plan d'épargne : un cas plus favorable
+
+9 275 ménages américains sont interrogés en 1991 ; 39 % ont droit au plan [@abadie2003]. C'est l'**employeur** qui décide de proposer un plan, pas le ménage. À revenu, âge et famille égaux, le droit au plan est donc plus proche du hasard qu'une formation que l'on choisit.
+
+| Méthode | Tous les ménages | Ménages qui ont droit au plan |
+|:-----|--:|--:|
+| écart simple | 18,9 | 18,9 |
+| régression | 8,8 | 10,7 |
+| poids | 9,0 | 10,0 |
+| **doublement robuste** | **8,7** (1,4) | **11,0** (1,8) |
+
+: Effet du droit au plan sur le patrimoine financier net, en milliers de dollars ; écart-type entre parenthèses {tbl-colwidths="[38,28,34]"}
+
+**La moitié de l'écart venait du revenu.** Les ménages qui ont droit au plan gagnent 47 300 dollars par an, contre 34 100. Une fois ce fait pris en compte, il reste environ 9 000 dollars.
+
+**Le recouvrement est bon** : les scores vont de 0,07 à 0,75. Les 5 638 ménages sans plan en valent 3 617. Rien à voir avec les 525 hommes de l'enquête.
+
+**Qui en profite ?** La formule (3.8) donne un nombre par ménage. On peut en faire la moyenne par tranche de revenu.
+
+| Revenu annuel, en milliers de dollars | Ménages | Effet | Écart-type |
+|:-----|--:|--:|--:|
+| moins de 20 | 1 948 | 3,7 | 1,1 |
+| de 20 à 30 | 2 074 | 3,1 | 1,5 |
+| de 30 à 40 | 1 712 | 5,9 | 2,0 |
+| de 40 à 60 | 2 072 | 11,5 | 2,2 |
+| 60 et plus | 1 469 | **22,3** | 7,3 |
+
+: Effet par tranche de revenu, en milliers de dollars {tbl-colwidths="[44,18,18,20]"}
+
+L'effet est bien plus grand chez les ménages aisés. **C'est un résultat pour l'État** : l'avantage fiscal aide surtout ceux qui épargnent déjà.
+
+**Il reste un doute.** Une personne économe peut choisir un employeur qui propose un plan. Cette porte n'est pas fermée. Le chapitre 10 mesurera la force qu'elle devrait avoir pour tout expliquer.
+
+### Quand un modèle est faux
+
+On simule 400 échantillons de 500 personnes. L'effet vrai est 1. Le modèle faux oublie un terme en $x^2$.
+
+| Méthode | Modèle de $y$ | Modèle du score | Effet moyen |
+|:-----|:--|:--|--:|
+| écart simple | | | 1,99 |
+| régression | juste | | 1,00 |
+| régression | faux | | **1,40** |
+| poids | | juste | 1,00 |
+| poids | | faux | **1,39** |
+| doublement robuste | juste | faux | 1,00 |
+| doublement robuste | faux | juste | 1,00 |
+| doublement robuste | faux | faux | **1,43** |
+
+: Deux chances, pas trois {tbl-colwidths="[34,22,24,20]"}
+
+La formule double pardonne une erreur, pas deux.
+
+### Que faire en pratique ?
+
+1. **Dessiner le graphe** (chapitre 1). Choisir des variables mesurées avant le traitement.
+2. **Dire pour qui** : tous, ou les traités ?
+3. **Regarder les scores** des deux groupes. S'ils ne se recouvrent pas, réduire la question aux personnes comparables, et le dire.
+4. **Calculer les poids, puis vérifier l'équilibre**, sans regarder le résultat.
+5. **Utiliser la formule double** (3.8), et donner $n_u$.
+6. **Faire un essai à blanc** sur un résultat passé, ou sur un groupe non traité.
+7. **Si l'essai échoue, changer de méthode.** Les chapitres 4 à 9 en proposent.
+
+## Les limites {#sec-03-limites}
+
+1. **Tout repose sur (3.1).** Avec une cause cachée, un poids parfait donne un résultat faux, mais très précis.
+2. **Un mauvais contrôle reste mauvais.** Ces méthodes n'autorisent pas à contrôler une conséquence du traitement.
+3. **Un score proche de 0 ou de 1 est dangereux.** Une seule personne peut peser autant que cent. @crump2009 proposent de garder les scores entre 0,1 et 0,9 ; on répond alors à une question plus étroite.
+4. **Un essai à blanc réussi rassure, sans prouver.** Un essai raté, lui, condamne.
+5. **Les écarts-types de l'appariement** demandent des formules particulières. Nous donnons seulement ceux de la formule double.
+6. **Les données sont américaines et anciennes** : 1978 et 1991. La méthode voyage, pas les chiffres.
+
+## Exercices {#sec-03-exercices}
+
+::: {#exr-cours}
+## Application : un cours du soir
+
+100 élèves vivent en ville : 60 suivent un cours du soir (note moyenne 13), 40 ne le suivent pas (11). 100 vivent à la campagne : 20 le suivent (10), 80 non (9). Calculer l'écart simple, les deux scores, l'effet pour tous et l'effet pour ceux qui suivent le cours.
+:::
+
+::: {#exr-equilibre}
+## Application : juger un équilibre
+
+Les traités ont 48 ans en moyenne, avec un écart-type de 12. Les autres ont 42 ans, avec un écart-type de 16. Calculer $\Delta$. Après les poids, la moyenne des autres est de 47 ans. Est-ce suffisant ?
+:::
+
+::: {#exr-poids}
+## Application : une personne qui pèse trop
+
+50 personnes non traitées servent de comparaison. 49 ont un score de 0,5. La dernière a un score de 0,98. Calculer les poids (3.5) et le nombre de personnes utiles.
+:::
+
+::: {#exr-cases}
+## Avancé : les poids et les cases
+
+$x$ prend un petit nombre de valeurs. On estime $e(x)$ par la part de traités dans chaque case. Montrer que (3.4), avec des moyennes à la place des espérances, donne exactement la moyenne des écarts de chaque case, pondérée par la taille des cases.
+:::
+
+```{=latex}
+\needspace{8\baselineskip}
+```
+
+::: {#exr-traites}
+## Avancé : deux chances pour les traités
+
+Soit $\tau_T^* = E[y - m \mid d = 1] - \frac{1}{P(d = 1)}\,E\big[(1 - d)\frac{e}{1 - e}(y - m)\big]$, avec des fonctions $m$ et $e$ choisies par vous. Montrer que $\tau_T^* = \tau_T$ si $m = m_0$, ou si $e$ est le vrai score.
+:::
+
+## Corrigés {#sec-03-corriges}
+
+**@Exr-cours.** Avec cours : $(60 \times 13 + 20 \times 10)/80 = 12{,}25$. Sans : $(40 \times 11 + 80 \times 9)/120 = 9{,}67$. L'écart simple est de 2,58. Les scores sont 0,6 et 0,2. Les effets par lieu sont 2 et 1. Pour tous : $0{,}5 \times 2 + 0{,}5 \times 1 = 1{,}5$. Pour ceux qui suivent le cours : $(60 \times 2 + 20 \times 1)/80 = 1{,}75$. Avec (3.5), les poids sont $0{,}6/0{,}4 = 1{,}5$ et $0{,}2/0{,}8 = 0{,}25$ : on retrouve 60 élèves de la ville et 20 de la campagne.
+
+**@Exr-equilibre.** $\sqrt{(144 + 256)/2} = 14{,}1$, donc $\Delta = 6/14{,}1 = 0{,}42$ : c'est beaucoup. Après les poids, $\Delta = 1/14{,}1 = 0{,}07$ : c'est sous 0,1. On vérifie aussi les autres variables.
+
+**@Exr-poids.** Le poids est $0{,}5/0{,}5 = 1$ pour les 49 premières, et $0{,}98/0{,}02 = 49$ pour la dernière. $n_u = \frac{(49 + 49)^2}{49 + 49^2} = \frac{9\,604}{2\,450} = 3{,}9$. Cinquante personnes n'en valent que quatre.
+
+**@Exr-cases.** Dans la case $x$, il y a $n_x$ personnes, dont $n_{1x}$ traitées, et $\hat e(x) = n_{1x}/n_x$. La somme des $d_iy_i/\hat e(x_i)$ dans la case est $\frac{n_x}{n_{1x}} \times n_{1x}\,\bar y_{1x} = n_x\,\bar y_{1x}$. De même pour les autres : $n_x\,\bar y_{0x}$. On additionne les cases et on divise par $n$ : $\hat\tau = \sum_x\frac{n_x}n(\bar y_{1x} - \bar y_{0x})$.
+
+**@Exr-traites.** Si $m = m_0$, la seconde partie est nulle, car $E[y_0 - m_0 \mid x] = 0$ et $d$ est indépendant de $y_0$ à $x$ donné. La première partie est $E[y_1 - m_0(x) \mid d = 1] = \tau_T$, car $E[y_0 \mid x, d = 1] = m_0(x)$. Si $e$ est le vrai score, on applique (3.5) à $y - m$ : la seconde partie est $E[y_0 - m \mid d = 1]$. La différence est $E[y_1 - y_0 \mid d = 1] = \tau_T$ : $m$ disparaît.
+
+## Synthèse {#sec-03-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Score | $e(x) = P(d = 1 \mid x)$ | un nombre remplace dix variables |
+| Poids, pour tous | $1/e$ et $1/(1 - e)$ | refont une expérience équilibrée |
+| Poids, pour les traités | $e/(1 - e)$ | qui ressemble aux traités compte plus |
+| Équilibre | $\lvert\Delta\rvert < 0{,}1$ | à vérifier avant de regarder $y$ |
+| Formule double | régression, puis poids | un seul modèle juste suffit |
+| Essai à blanc | un effet qui doit être nul | s'il ne l'est pas, on change de méthode |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,32,44]"}
+
+L'essai à blanc a échoué : les deux groupes étaient déjà différents avant. Et si cette différence était **la même chaque année** ? On pourrait alors la retrancher. C'est le sujet du chapitre 4, **« Différences de différences »**.

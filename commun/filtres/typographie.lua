@@ -1,4 +1,4 @@
--- Espaces insécables du français devant : ; ! ? et à l'intérieur des guillemets.
+-- Espaces insécables du français devant : ; ! ? et à l'intérieur des guillemets, et dans les nombres.
 local NB, FINE = "\u{00A0}", "\u{202F}"
 if FORMAT:match("latex") or FORMAT:match("beamer") then FINE = NB end
 local avant = { [":"]=NB, [";"]=FINE, ["!"]=FINE, ["?"]=FINE, ["»"]=NB, ["%"]=NB }
@@ -11,6 +11,9 @@ function Inlines(l)
         if avant[c] and not b.text:match("^::") then l[i] = pandoc.Str(avant[c]) end
       end
       if a.t == "Str" and a.text:match("«$") then l[i] = pandoc.Str(NB) end
+      -- séparateur des milliers : « 15 992 » ne se coupe jamais en fin de ligne ; une année suivie d'un nombre n'est pas touchée
+      if a.t == "Str" and b.t == "Str" and l[i].t ~= "Str" and (a.text:match("^%d%d?%d?$") or a.text:match("[^%d,]%d%d?%d?$"))
+        and (b.text:match("^%d%d%d$") or b.text:match("^%d%d%d%D")) then l[i] = pandoc.Str(NB) end
     end
   end
   if FORMAT:match("html") then   -- une formule et la ponctuation qui la suit restent sur la même ligne

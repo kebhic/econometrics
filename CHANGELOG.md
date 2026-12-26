@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.51.0, 26 décembre 2026
+
+- H-CAU, chapitre 3, « Sélection sur observables : appariement et pondération » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Score, poids, appariement, équilibre, formule doublement robuste, poids d'entropie, personnes utiles, essais à blanc.
+- Données : 9 275 ménages américains et un plan d'épargne, 1991.
+- Figures interactives « Donner des poids » et « Deux chances d'avoir raison ».
+- Site : outil « Vos deux groupes se ressemblent-ils ? » dans le volume H-CAU. On colle ses données ; la page calcule les poids, vérifie l'équilibre, compte les personnes utiles et donne l'effet.
+- Tous les documents : un nombre comme 15 992 n'est plus jamais coupé en fin de ligne.
+
 ## 0.50.0, 26 décembre 2026
 
 - H-CAU, chapitre 2, « Expériences randomisées » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Formule de Neyman, test de Fisher, contrôles et blocs, taille de l'échantillon, tirage de villages, refus, départs et bornes de Lee.

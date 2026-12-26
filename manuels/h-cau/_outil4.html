@@ -1,0 +1,38 @@
+<!-- titre : Vos deux groupes se ressemblent-ils ? -->
+<p>Vous comparez des gens traités et non traités, sans tirage au sort. Collez vos données : la page calcule les poids, vérifie l'équilibre et donne l'effet (chapitre 3). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-equilibre>
+<label for="eq-donnees">Vos données, avec une ligne de titres</label>
+<textarea id="eq-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="eq-aide"></textarea>
+<p class="note" id="eq-aide">Une ligne par personne. Une colonne pour le traitement (0 ou 1), une pour le résultat, et les variables connues avant le traitement. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation. Retirez les colonnes qui sont des conséquences du traitement.</p>
+<div class="champs"><label for="eq-d">Colonne du traitement<input id="eq-d" type="text" value="traitement" autocomplete="off" spellcheck="false"></label><label for="eq-y">Colonne du résultat<input id="eq-y" type="text" value="resultat" autocomplete="off" spellcheck="false"></label><label for="eq-qui">Effet pour<select id="eq-qui"><option value="traites">les traités</option><option value="tous">tous</option></select></label></div>
+<div class="actions"><button type="submit" class="bouton">Comparer</button><button type="button" class="bouton second" data-exemple="credit">Exemple : 400 fermes inventées et un crédit</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base, pour l'effet sur les traités. Changez les noms du fichier et des colonnes.</p>
+<pre tabindex="0" aria-label="Programme R de la pondération"><code>donnees &lt;- na.omit(read.csv("donnees.csv"))
+d &lt;- donnees$traitement; y &lt;- donnees$resultat
+V &lt;- donnees[setdiff(names(donnees), c("traitement", "resultat"))]
+
+# Le score : un logit, avec les carrés des variables qui ne sont pas 0 ou 1
+Z &lt;- as.data.frame(scale(V))
+carres &lt;- Z[sapply(V, function(v) length(unique(v)) &gt; 2)]^2
+if (ncol(carres)) Z &lt;- cbind(Z, setNames(carres, paste0(names(carres), "_2")))
+score &lt;- fitted(glm(d ~ ., data = Z, family = binomial, control = list(epsilon = 1e-12)))
+
+# Les poids des non-traités, et l'équilibre
+w &lt;- ifelse(d == 1, 1, score / (1 - score))
+ecart &lt;- function(v, w) (mean(v[d == 1]) - weighted.mean(v[d == 0], w[d == 0])) /
+  sqrt((var(v[d == 1]) + var(v[d == 0])) / 2)
+round(cbind(avant = sapply(V, ecart, w = rep(1, length(d))), apres = sapply(V, ecart, w = w)), 2)
+sum(w[d == 0])^2 / sum(w[d == 0]^2)      # personnes utiles
+
+# La formule doublement robuste
+m0 &lt;- predict(lm(y ~ ., data = Z, subset = d == 0), newdata = Z); r &lt;- y - m0
+effet &lt;- mean(r[d == 1]) - weighted.mean(r[d == 0], w[d == 0])
+influence &lt;- ifelse(d == 1, r - effet, -w * r) / mean(d)
+c(effet = effet, ecart_type = sd(influence) / sqrt(length(d)))</code></pre>
+</details>
+<p class="note">Un bon équilibre ne protège pas d'une cause cachée. La liste des variables se choisit avec un graphe, pas avec les données.</p>
+<script src="../../commun/web/js/equilibre.js"></script>
