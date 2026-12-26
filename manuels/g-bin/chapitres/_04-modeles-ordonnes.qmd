@@ -1,0 +1,423 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- expliquer une réponse qui a plusieurs niveaux, avec un ordre ;
+- passer d'un seul coefficient à la probabilité de chaque niveau ;
+- éviter l'erreur la plus fréquente : lire le niveau du milieu avec le signe du coefficient ;
+- vérifier qu'un seul coefficient suffit pour tous les niveaux ;
+- dire ce qu'une échelle de satisfaction ne peut pas mesurer.
+:::
+
+## Le problème économique {#sec-04-probleme}
+
+Une ville loue des logements. Elle demande aux locataires : « êtes-vous peu satisfait, moyennement satisfait ou très satisfait ? » Elle veut savoir ce qui compte : le type de bâtiment, les contacts entre voisins, ou le pouvoir de décider dans l'immeuble ?
+
+Les réponses ont un **ordre** : peu, moyen, très. Mais elles n'ont pas de **distance**. Personne ne sait si le pas de « peu » à « moyen » est aussi grand que le pas de « moyen » à « très ».
+
+Deux solutions simples viennent à l'esprit. Elles perdent toutes les deux quelque chose.
+
+- **Donner les notes 1, 2 et 3, puis tracer une droite.** On décide alors que les deux pas sont égaux.
+- **Garder seulement « très satisfait : oui ou non ».** On jette une partie des réponses.
+
+Beaucoup de données économiques ont cette forme : la santé déclarée, une note de crédit, la confiance d'une entreprise, le niveau d'emploi (aucun, précaire, stable).
+
+## Le modèle {#sec-04-modele}
+
+On imagine une satisfaction cachée $y_i^*$, qui varie de façon continue. On ne la voit pas. On voit seulement dans quelle case elle tombe :
+
+$$
+y_i^* = x_i'\beta + \varepsilon_i , \qquad y_i = j \ \text{ si } \ \kappa_{j-1} < y_i^* \le \kappa_j .
+\tag{4.1}
+$$
+
+Les $\kappa_j$ sont des **seuils** (*cut points*). Avec $J$ niveaux, il y a $J - 1$ seuils. Aux deux bouts, $\kappa_0 = -\infty$ et $\kappa_J = +\infty$. Si $F$ est la fonction de répartition de $\varepsilon_i$ :
+
+$$
+P(y_i = j) = F(\kappa_j - x_i'\beta) - F(\kappa_{j-1} - x_i'\beta) .
+\tag{4.2}
+$$
+
+Avec $F = \Lambda$, c'est le **logit ordonné**. Avec $F = \Phi$, c'est le **probit ordonné**. Deux textes de base sont @mckelvey1975 pour le second et @mccullagh1980 pour le premier.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $J$ | nombre de niveaux |
+| $y_i^*$ | variable cachée |
+| $\kappa_1 < \dots < \kappa_{J-1}$ | seuils, à estimer |
+| $\beta$ | pentes, les mêmes pour tous les niveaux |
+| $f = F'$ | densité de l'erreur |
+
+: Symboles du chapitre {tbl-colwidths="[28,72]"}
+
+### Un seul coefficient pour toutes les coupures
+
+Coupons l'échelle au niveau $j$ : d'un côté « au plus $j$ », de l'autre « plus que $j$ ». Pour le logit, (4.2) donne
+
+$$
+\ln\frac{P(y_i > j)}{P(y_i \le j)} = x_i'\beta - \kappa_j .
+\tag{4.3}
+$$
+
+**Le même $\beta$ sert à toutes les coupures.** Si $x$ augmente de 1, la cote de dépasser n'importe quel niveau est multipliée par $e^{\beta}$. C'est l'hypothèse des **pentes parallèles**, ou des cotes proportionnelles (*proportional odds*). Elle rend le modèle simple. Elle peut aussi être fausse.
+
+## Les hypothèses {#sec-04-hypotheses}
+
+| Hypothèse | Pour quoi faire ? | Si elle est fausse |
+|:-----|:-----|:------|
+| les niveaux ont un ordre clair | tout le modèle | prendre le modèle du chapitre 5 |
+| les pentes sont les mêmes à chaque coupure | un seul coefficient | les effets sont faux pour certains niveaux ; on le teste |
+| tout le monde comprend les mots de la même façon | comparer des groupes | un écart entre groupes peut venir des mots |
+| la dispersion de $\varepsilon_i$ est la même pour tous | comparer des groupes | même le signe peut être faux |
+| les personnes sont tirées indépendamment | écarts-types | grouper par ménage ou par immeuble |
+
+: Ce que l'on suppose {tbl-colwidths="[36,24,40]"}
+
+## La méthode {#sec-04-methode}
+
+### Ce que les données ne disent pas
+
+::: {#prp-identification}
+## Ni constante, ni unité
+
+Les probabilités (4.2) ne changent pas si l'on ajoute le même nombre à $x_i'\beta$ et à tous les seuils. Elles ne changent pas non plus si l'on multiplie $\beta$, les seuils et l'erreur par un même nombre positif.
+:::
+
+::: {.proof}
+Seules comptent les différences $\kappa_j - x_i'\beta$. Ajouter $c$ des deux côtés ne les change pas. Et $\kappa_{j-1} < y_i^* \le \kappa_j$ équivaut à $a\kappa_{j-1} < ay_i^* \le a\kappa_j$ pour tout $a > 0$.
+:::
+
+On fixe donc deux choses : **pas de constante** dans $x$, et la variance de l'erreur ($\pi^2/3$ pour le logit, 1 pour le probit). Certains logiciels gardent la constante et suppriment un seuil. Le résultat est le même.
+
+### L'estimation
+
+On additionne le logarithme de la probabilité de chaque réponse observée :
+
+$$
+\ell(\beta, \kappa) = \sum_i\ln\Big[F(\kappa_{y_i} - x_i'\beta) - F(\kappa_{y_i - 1} - x_i'\beta)\Big] .
+\tag{4.4}
+$$
+
+On cherche le maximum avec la méthode de Newton, comme au chapitre 2. On obtient les pentes, les seuils et leur matrice de variances.
+
+### L'effet sur chaque niveau
+
+On dérive (4.2). Pour une petite hausse de $x_k$ :
+
+$$
+\frac{\partial P(y_i = j)}{\partial x_{ik}} = \big[f(\kappa_{j-1} - x_i'\beta) - f(\kappa_j - x_i'\beta)\big]\,\beta_k .
+\tag{4.5}
+$$
+
+La somme sur tous les niveaux est nulle : ce qu'un niveau gagne, les autres le perdent. **Le signe de $\beta_k$ ne suffit pas pour les niveaux du milieu.**
+
+::: {#prp-signes}
+## Les effets changent de signe une seule fois
+
+Soit $f$ une densité symétrique autour de zéro, qui diminue strictement quand on s'éloigne de zéro. C'est le cas du logit et du probit. Soit $\beta_k > 0$. Alors l'effet est négatif sur le niveau le plus bas, positif sur le niveau le plus haut, et il passe du négatif au positif une seule fois quand on monte dans l'échelle.
+:::
+
+::: {.proof}
+Posons $a_j = \kappa_j - x_i'\beta$. Les $a_j$ augmentent avec $j$. Au premier niveau, $f(a_0) = 0$ : l'effet est $-f(a_1)\beta_k < 0$. Au dernier, $f(a_J) = 0$ : l'effet est $f(a_{J-1})\beta_k > 0$. Entre les deux, l'effet est négatif si $f(a_{j-1}) < f(a_j)$, c'est-à-dire si $|a_j| < |a_{j-1}|$. Comme $a_{j-1} < a_j$, cela équivaut à $a_{j-1} + a_j < 0$. Cette somme augmente avec $j$. Elle passe donc une seule fois du négatif au positif.
+:::
+
+En pratique, on calcule un vrai changement, comme au chapitre 3. Pour chaque personne et chaque niveau, on compare deux situations, puis on fait la moyenne :
+
+$$
+\frac1n\sum_i\Big[P(y_i = j \mid x_k = b) - P(y_i = j \mid x_k = a)\Big] .
+\tag{4.6}
+$$
+
+L'écart-type vient de la méthode delta (3.4).
+
+### Regrouper des niveaux
+
+::: {#prp-regrouper}
+## On peut réunir deux niveaux voisins
+
+Si le modèle (4.1) est vrai avec $J$ niveaux, il reste vrai, **avec le même $\beta$**, quand on réunit deux niveaux voisins.
+:::
+
+::: {.proof}
+Réunir les niveaux $j$ et $j + 1$ revient à effacer le seuil $\kappa_j$. La variable cachée et les autres seuils ne changent pas.
+:::
+
+Le logit simple du chapitre 2 est donc un cas particulier : on réunit tout en deux niveaux. Il estime la même pente, mais avec moins d'information. Cette propriété donne aussi une idée de test : **si l'on coupe l'échelle à des endroits différents, on doit trouver à peu près le même $\beta$.**
+
+### Un seul coefficient suffit-il ?
+
+On estime un logit simple par coupure, sans imposer l'égalité :
+
+$$
+P(y_i > j) = \Lambda(x_i'\beta_j - \kappa_j) , \qquad j = 1, \dots, J - 1 .
+\tag{4.7}
+$$
+
+On met toutes les pentes dans un vecteur $\hat b$. Soit $D\hat b$ les différences entre la première coupure et les autres, et $\hat V$ la variance de $\hat b$. Les mêmes personnes servent à tous les logits ; les estimations sont donc liées, et $\hat V$ en tient compte. @brant1990 propose
+
+$$
+T = (D\hat b)'(D\hat VD')^{-1}(D\hat b) .
+\tag{4.8}
+$$
+
+Si les pentes sont parallèles, $T$ suit à peu près une loi du khi-deux à $(J - 2)K$ degrés de liberté, avec $K$ variables. On peut aussi tester chaque variable seule, avec $J - 2$ degrés.
+
+## Le calcul à la main {#sec-04-main}
+
+### Trois probabilités
+
+Prenons deux seuils, $-1$ et $1$. Pour une personne avec $x'\beta = 0$ :
+
+- $P(y = 1) = \Lambda(-1) = 0{,}269$ ;
+- $P(y = 2) = \Lambda(1) - \Lambda(-1) = 0{,}731 - 0{,}269 = 0{,}462$ ;
+- $P(y = 3) = 1 - \Lambda(1) = 0{,}269$.
+
+Pour une autre personne, $x'\beta = 1$. Les seuils sont maintenant à $-2$ et à $0$ : les probabilités sont 0,119, 0,381 et 0,500. **Le niveau du milieu a baissé**, de 0,462 à 0,381, alors que $x'\beta$ a augmenté.
+
+### Une pente à partir d'un tableau
+
+| Réponse, en % | peu | moyen | très |
+|:-----|--:|--:|--:|
+| groupe A | 40 | 30 | 30 |
+| groupe B | 20 | 30 | 50 |
+
+: Deux groupes de 100 personnes {tbl-colwidths="[31,23,23,23]"}
+
+**Première coupure**, « plus que peu ». La cote est $60/40 = 1{,}5$ dans A, et $80/20 = 4$ dans B. Le logarithme du rapport est $\ln(4/1{,}5) = 0{,}98$.
+
+**Deuxième coupure**, « très ». La cote est $30/70 = 0{,}429$ dans A, et $50/50 = 1$ dans B. Le logarithme du rapport est $\ln(1/0{,}429) = 0{,}85$.
+
+Les deux nombres sont proches. Un seul coefficient semble suffire. Le maximum de vraisemblance donne $\hat\beta = 0{,}90$, entre les deux, avec un écart-type de 0,27. Le modèle prévoit 20,8 %, 28,7 % et 50,5 % dans le groupe B : c'est très près de 20, 30 et 50.
+
+## La vérification dans trois langages {#sec-04-codes}
+
+Le programme refait le calcul du tableau. Il estime ensuite les deux modèles réels, avec les effets par niveau et le test de Brant. Il finit par deux simulations.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="ordonnes.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="ordonnes.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="ordonnes.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## L'interprétation économique {#sec-04-interpretation}
+
+### Répondre à la ville
+
+Les données viennent d'une enquête auprès de 1 681 locataires de Copenhague ; on les trouve dans @venables2002. 33,7 % sont peu satisfaits, 26,5 % moyennement, 39,7 % très.
+
+| Variable | Coefficient | Écart-type | Cote multipliée par |
+|:-----|--:|--:|--:|
+| influence moyenne sur la gestion | 0,57 | 0,10 | 1,8 |
+| influence forte | **1,29** | 0,13 | **3,6** |
+| appartement, au lieu d'une tour | $-0{,}57$ | 0,12 | 0,6 |
+| maison à atrium | $-0{,}37$ | 0,16 | 0,7 |
+| maison en terrasse | **$-1{,}09$** | 0,15 | **0,3** |
+| contacts fréquents entre voisins | 0,36 | 0,10 | 1,4 |
+
+: Logit ordonné de la satisfaction. Référence : tour, influence faible, peu de contacts {tbl-colwidths="[43,19,16,22]"}
+
+Pour la ville, on traduit en points :
+
+| Changement | Peu satisfait | Moyen | Très satisfait |
+|:-----|--:|--:|--:|
+| influence forte, au lieu de faible | **$-26{,}0$** | $-3{,}5$ | **$+29{,}6$** |
+| maison en terrasse, au lieu d'une tour | $+23{,}0$ | $+0{,}8$ | $-23{,}9$ |
+| contacts fréquents | $-7{,}5$ | $-0{,}4$ | $+7{,}9$ |
+
+: Effets moyens, en points {tbl-colwidths="[40,20,20,20]"}
+
+**Pouvoir décider compte plus que le bâtiment.** À situation égale, 30 locataires de plus sur 100 sont très satisfaits quand ils pensent avoir une forte influence. C'est une piste utile : on peut changer les règles d'un immeuble sans le reconstruire.
+
+Prudence pourtant. L'influence est **déclarée**, comme la satisfaction. Une personne contente de tout peut répondre « oui » aux deux questions. Ce n'est pas encore une cause.
+
+**Les extrêmes parlent, le milieu se tait.** Regardez la colonne du milieu : presque rien ne bouge. Des personnes y entrent par le bas, et d'autres en sortent par le haut. Un tableau qui ne montre que ce niveau ferait croire que rien ne compte.
+
+Les profils montrent l'écart total. Une tour, une forte influence et des contacts : 72 % de très satisfaits. Une terrasse, une faible influence et peu de contacts : 14 %.
+
+### Et la droite sur les notes 1, 2, 3 ?
+
+La droite donne 0,55 pour l'influence forte et $-0{,}47$ pour la terrasse. Le rapport est $-1{,}17$. Le logit ordonné donne $1{,}29/(-1{,}09) = -1{,}18$. **C'est presque la même chose.** @ferrer2004 trouvent le même résultat pour le bonheur : supposer des pas égaux change peu les conclusions. Suivre les mêmes personnes dans le temps les change beaucoup plus. Mais la droite ne donne pas la probabilité de chaque niveau, et c'est ce que la ville demande.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### Le revenu et la santé
+
+Dans les années 1970, une grande étude américaine a demandé à des adultes de noter leur santé. Nous gardons 3 307 personnes, la première année [@deb2002]. 2,5 % répondent « mauvaise », 9,8 % « passable », 41,8 % « bonne » et 45,9 % « excellente ». Les variables sont le revenu du ménage, les études, l'âge, le sexe et un indice de maladies chroniques.
+
+| Changement | Mauvaise | Passable | Bonne | Excellente |
+|:-----|--:|--:|--:|--:|
+| 4 000 dollars de plus | $-0{,}5$ | $-1{,}6$ | **$-2{,}9$** | **$+5{,}1$** |
+| quatre ans d'études de plus | $-1{,}2$ | $-4{,}2$ | **$-9{,}3$** | **$+14{,}7$** |
+
+: Effets moyens, en points, avec une pente commune {tbl-colwidths="[32,17,17,17,17]"}
+
+4 000 dollars, c'est la moitié du revenu moyen dans ce fichier. Lisez la colonne « bonne » : elle **baisse** quand le revenu monte. Ce n'est pas une mauvaise nouvelle. Des personnes passent de « bonne » à « excellente ». **C'est l'erreur la plus fréquente avec ces modèles : dire « le coefficient est positif, donc la bonne santé augmente ».**
+
+### Le test dit non
+
+Pour le logement, le test de Brant donne 8,5, pour une limite de 12,6 : un seul coefficient suffit. Pour la santé, il donne **39,7**, pour une limite de 18,3. Il faut regarder variable par variable.
+
+| Variable | mieux que « mauvaise » | bonne ou excellente | excellente | Test (limite 6,0) |
+|:-----|--:|--:|--:|--:|
+| revenu, millier de dollars | **0,153** | 0,108 | **0,044** | **17,8** |
+| année d'études | 0,242 | 0,221 | 0,153 | **10,7** |
+| année d'âge | $-0{,}027$ | $-0{,}023$ | $-0{,}019$ | 1,0 |
+| femme | $-0{,}18$ | $-0{,}11$ | $-0{,}23$ | 0,9 |
+| maladies | $-0{,}059$ | $-0{,}064$ | $-0{,}059$ | 0,5 |
+
+: Une pente par coupure {tbl-colwidths="[27,21,19,16,17]"}
+
+**Le revenu protège surtout du bas de l'échelle.** Il est lié plus de trois fois plus fortement au fait d'éviter une mauvaise santé qu'au fait d'être en excellente santé. Un seul coefficient cache ce résultat. Il donne une moyenne qui n'est juste nulle part.
+
+| Avec 4 000 dollars de plus | Pente commune | Une pente par coupure |
+|:-----|--:|--:|
+| échapper à « mauvaise » | $+0{,}5$ | **$+1{,}1$** |
+| être en bonne ou excellente santé | $+2{,}1$ | **$+3{,}4$** |
+| être en excellente santé | $+5{,}1$ | **$+3{,}8$** |
+
+: Points de probabilité, selon le modèle {tbl-colwidths="[46,24,30]"}
+
+Pour une politique d'aide aux plus pauvres, la différence compte : en bas de l'échelle, le modèle simple ne voit que la moitié du gain, ou un peu plus. @williams2006 présente un modèle intermédiaire : une pente commune pour l'âge, le sexe et les maladies, des pentes libres pour le revenu et les études.
+
+Ce lien n'est pas un effet causal. Une personne malade travaille moins, et gagne donc moins.
+
+![À gauche : la satisfaction cachée et ses deux seuils, pour deux profils de locataires. À droite : la pente du revenu et celle des études, selon la coupure.](../../commun/figures/ordonnes){#fig-ordonnes fig-alt="À gauche, deux courbes en cloche au-dessus du même axe, coupé par deux seuils. La courbe du premier profil est surtout à gauche des seuils. Celle du second est surtout à droite. À droite, deux panneaux avec trois points et leurs intervalles. La pente du revenu baisse nettement, de 0,15 à 0,04. Celle des études baisse aussi, de 0,24 à 0,15. Un trait horizontal montre la pente commune." width=100%}
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### Garder tous les niveaux rend plus précis
+
+On simule 300 fois 400 personnes, avec quatre niveaux et une vraie pente de 0,80.
+
+| Ce que l'on garde | Pente moyenne | Dispersion |
+|:-----|--:|--:|
+| les quatre niveaux | 0,81 | **0,10** |
+| trois niveaux, les deux premiers réunis | 0,82 | 0,12 |
+| oui ou non, coupure au milieu | 0,82 | 0,13 |
+| oui ou non, coupure en haut | 0,82 | 0,17 |
+
+: Même pente, précision différente {tbl-colwidths="[50,25,25]"}
+
+Tous estiment la même pente (@prp-regrouper). Mais couper au milieu demande **environ 60 % de personnes en plus** pour la même précision. L'intervalle à 95 % du logit ordonné contient la vraie pente dans 95 % des échantillons.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Ce qu'une échelle ne peut pas dire
+
+Deux villes ont **la même satisfaction moyenne**. Dans la ville B, les habitants sont plus différents les uns des autres : l'écart-type est deux fois plus grand. On écrit
+
+$$
+P(y_i > j) = F\!\left(\frac{x_i'\beta - \kappa_j}{\sigma_i}\right) .
+\tag{4.9}
+$$
+
+On pose la question de deux façons.
+
+| Questionnaire | Très satisfaits, ville A | Ville B | Coefficient de B |
+|:-----|--:|--:|--:|
+| exigeant (seuils 0,5 et 1,5) | 6,7 % | 22,7 % | **$+0{,}39$** |
+| facile (seuils $-1{,}5$ et $-0{,}5$) | 69,1 % | 59,9 % | **$-0{,}39$** |
+
+: Probit ordonné, sans aucun hasard d'échantillon {tbl-colwidths="[37,24,16,23]"}
+
+**Avec le premier questionnaire, B est la ville la plus heureuse. Avec le second, c'est A.** Les deux villes ont pourtant la même moyenne. Plus de données n'y changeront rien. @bond2019 montrent que beaucoup de classements du bonheur peuvent ainsi être renversés.
+
+Que peut-on dire quand même ? « Dans la ville B, il y a plus de très satisfaits **et** plus de peu satisfaits. » C'est un fait. « La ville B est en moyenne plus heureuse » est une hypothèse.
+
+### Que faire en pratique ?
+
+1. **Montrer d'abord le tableau** : la part de chaque niveau, par groupe.
+2. **Estimer le logit ordonné**, et noter comment votre logiciel écrit les seuils et les signes.
+3. **Donner un effet en points pour chaque niveau**, jamais pour un seul.
+4. **Couper l'échelle à chaque endroit** et comparer les pentes. Le test de Brant aide, le tableau des pentes explique.
+5. **Si une pente change**, le dire et donner les résultats par coupure.
+6. **Se méfier des comparaisons entre groupes** qui n'ont pas la même langue, la même culture ou la même dispersion.
+
+## Les limites {#sec-04-limites}
+
+1. **L'ordre doit être vrai.** « Bus, voiture, vélo » n'a pas d'ordre. C'est le chapitre 5.
+2. **Le test de Brant rejette facilement dans un grand échantillon**, même pour une petite différence. Dans un petit échantillon, il voit mal.
+3. **Un logit par coupure peut donner des résultats impossibles** : une probabilité de dépasser le niveau 3 plus grande que celle de dépasser le niveau 2, pour des valeurs extrêmes de $x$.
+4. **Les niveaux rares sont fragiles.** Ici, 84 personnes seulement ont une mauvaise santé.
+5. **Dans l'étude sur la santé, plusieurs personnes vivent dans le même ménage.** Leurs réponses se ressemblent. Notre fichier n'indique pas le ménage ; les vrais écarts-types sont sans doute un peu plus grands.
+6. **Les deux enquêtes datent des années 1970**, dans deux pays riches. La méthode voyage, pas les chiffres.
+
+## Exercices {#sec-04-exercices}
+
+::: {#exr-trois-niveaux}
+## Application : le milieu qui ne bouge pas
+
+Un logit ordonné a deux seuils, $-1$ et $2$, et une pente de 0,5. Calculer les trois probabilités pour $x = 0$, puis pour $x = 2$. Que devient le niveau du milieu ? Peut-on dire que $x$ n'a pas d'effet ?
+:::
+
+::: {#exr-formation}
+## Application : une formation et l'emploi
+
+Sans formation, 50 % des jeunes sont sans emploi, 30 % ont un emploi précaire et 20 % un emploi stable. Avec formation : 30 %, 30 % et 40 %. Calculer le rapport des cotes à chaque coupure. Un seul coefficient est-il raisonnable ? Quelle phrase écrire pour un ministre ?
+:::
+
+::: {#exr-bonne}
+## Application : quand la « bonne santé » baisse-t-elle ?
+
+Dans le modèle de la santé, les seuils estimés sont $-3{,}15$, $-1{,}26$ et $1{,}24$. Pour quelles valeurs de $x'\beta$ une hausse du revenu augmente-t-elle la probabilité de répondre « bonne » ?
+:::
+
+::: {#exr-dispersion}
+## Avancé : deux villes et un seuil
+
+Les villes A et B ont la même moyenne, zéro. L'écart-type est 1 dans A et $\sigma > 1$ dans B. Montrer que B a plus d'habitants au-dessus du seuil $\kappa$ si, et seulement si, $\kappa > 0$. En déduire le tableau du chapitre.
+:::
+
+::: {#exr-seuils}
+## Avancé : les seuils sans variable
+
+On estime (4.4) sans aucune variable $x$. Montrer que $\hat\kappa_j$ est tel que $F(\hat\kappa_j)$ est la part observée des réponses inférieures ou égales à $j$. À quoi cela sert-il dans un programme ?
+:::
+
+## Corrigés {#sec-04-corriges}
+
+**@Exr-trois-niveaux.** Pour $x = 0$ : $\Lambda(-1) = 0{,}269$ ; $\Lambda(2) - \Lambda(-1) = 0{,}881 - 0{,}269 = 0{,}612$ ; $1 - 0{,}881 = 0{,}119$. Pour $x = 2$, $x\beta = 1$ : $\Lambda(-2) = 0{,}119$ ; $\Lambda(1) - \Lambda(-2) = 0{,}612$ ; 0,269. Le milieu ne bouge pas. $x$ a pourtant un effet net : le premier niveau perd 15 points, le dernier en gagne 15.
+
+**@Exr-formation.** Première coupure, avoir un emploi : la cote passe de $50/50 = 1$ à $70/30 = 2{,}33$. Deuxième coupure, avoir un emploi stable : de $20/80 = 0{,}25$ à $40/60 = 0{,}667$, soit un rapport de 2,67. Les deux rapports sont proches ; un seul coefficient, autour de 0,9, est raisonnable. Pour le ministre : « sur 100 jeunes formés, 20 de moins sont sans emploi, et 20 de plus ont un emploi stable ». Le niveau « précaire » ne bouge pas, mais ce ne sont pas les mêmes jeunes.
+
+**@Exr-bonne.** Le niveau « bonne » est entre $\kappa_2 = -1{,}26$ et $\kappa_3 = 1{,}24$. D'après la démonstration de @prp-signes, l'effet est positif si $a_2 + a_3 > 0$, c'est-à-dire si $\kappa_2 + \kappa_3 > 2x'\beta$. Donc si $x'\beta < -0{,}01$. **Le revenu augmente la « bonne » santé des personnes en bas de l'échelle, et la diminue pour les autres.** Comme presque la moitié des adultes répondent « excellente », le second groupe est le plus nombreux, et l'effet moyen est négatif.
+
+**@Exr-dispersion.** Dans A, la part au-dessus de $\kappa$ est $F(-\kappa)$ ; dans B, $F(-\kappa/\sigma)$. Comme $F$ est croissante, B dépasse A si $-\kappa/\sigma > -\kappa$, c'est-à-dire $\kappa(1 - 1/\sigma) > 0$, donc $\kappa > 0$. Avec les seuils 0,5 et 1,5, B dépasse A aux deux coupures : le coefficient est positif. Avec $-1{,}5$ et $-0{,}5$, c'est le contraire à chaque coupure. Avec un seuil de chaque côté de zéro, les deux coupures se contredisent, et le test de Brant peut le voir.
+
+**@Exr-seuils.** Sans $x$, la probabilité du niveau $j$ est $\pi_j = F(\kappa_j) - F(\kappa_{j-1})$. Il y a autant de seuils que de probabilités libres. Le maximum de $\sum_jn_j\ln\pi_j$, avec $\sum_j\pi_j = 1$, est $\hat\pi_j = n_j/n$. En additionnant, $F(\hat\kappa_j) = (n_1 + \dots + n_j)/n$. Ces valeurs sont un bon point de départ pour la méthode de Newton : les seuils sont déjà dans l'ordre. Nos trois programmes les utilisent.
+
+## Synthèse {#sec-04-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Variable cachée | $y_i^* = x_i'\beta + \varepsilon_i$ | des seuils la coupent en niveaux |
+| Un niveau | $F(\kappa_j - x'\beta) - F(\kappa_{j-1} - x'\beta)$ | une différence de deux probabilités |
+| Pentes parallèles | un seul $\beta$ | à vérifier en coupant l'échelle |
+| Effets | un par niveau, somme nulle | le milieu peut aller contre le signe |
+| Test de Brant | khi-deux, $(J - 2)K$ degrés | toutes les pentes, puis chaque variable |
+| Échelle | ni unité, ni dispersion | comparer des groupes est risqué |
+
+: Ce qu'il faut retenir {tbl-colwidths="[23,39,38]"}
+
+Ici, les réponses avaient un ordre. Mais comment expliquer le choix entre le bus, la voiture et le vélo, ou entre trois banques ? Il n'y a pas d'ordre, et chaque choix a son prix et sa durée. C'est le sujet du chapitre suivant, **« Logit multinomial, conditionnel et emboîté »**.

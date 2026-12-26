@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.44.0, 26 décembre 2026
+
+- G-BIN, chapitre 4, « Modèles ordonnés » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Logit et probit ordonnés, effet sur chaque niveau, pentes parallèles et test de Brant, limites des échelles de satisfaction.
+- Données : satisfaction de 1 681 locataires de Copenhague, santé déclarée de 3 307 adultes américains.
+- Figures interactives « Trois niveaux, une seule courbe » et « Quelle ville est la plus heureuse ? ».
+- Site : « Examiner une réponse par oui ou non » accepte aussi une réponse à plusieurs niveaux, avec le logit ordonné, l'effet par niveau et le test de Brant, et propose un quatrième programme R.
+
 ## 0.43.0, 26 décembre 2026
 
 - G-BIN, chapitre 3, « Effets marginaux et qualité de l'ajustement » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Effets en points avec leurs écarts-types, aire sous la courbe, erreur de Brier, seuil selon les coûts, fuite de données, modèle trop chargé.
