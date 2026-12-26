@@ -1,4 +1,4 @@
-/* Examiner une réponse par oui ou non : droite de probabilité, écart-type robuste, prévisions impossibles, parts par tranche (G-BIN, chapitre 1), courbe logit (chapitre 2), qualité de la prévision (chapitre 3).
+/* Examiner une réponse par oui ou non : droite de probabilité, écart-type robuste, prévisions impossibles, parts par tranche (G-BIN, chapitre 1), courbe logit (chapitre 2), qualité de la prévision (chapitre 3), réponse à plusieurs niveaux (chapitre 4).
    Tout est calculé dans la page ; rien n'est envoyé ni enregistré. */
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
@@ -11,17 +11,55 @@ document.addEventListener("DOMContentLoaded", function () {
   const OUI = new Set(["1", "oui", "yes", "vrai", "true"]), NON = new Set(["0", "non", "no", "faux", "false"]);
   function lire() {
     const L = zone.value.split(/\r?\n/).filter(l => l.trim()); if (!L.length) throw "Collez d'abord un tableau, ou choisissez un exemple."; if (L.length > 50000) throw "Le tableau dépasse 50 000 lignes : c'est trop pour cette page.";
-    const sep = L[0].includes("\t") ? "\t" : L[0].includes(";") ? ";" : /\s+/, D = [];
+    const sep = L[0].includes("\t") ? "\t" : L[0].includes(";") ? ";" : /\s+/, D = []; let faute = null; const niv = new Set();
     for (let i = 0; i < L.length; i++) {
       const c = L[i].trim().split(sep); if (c.length !== 2) throw `Ligne ${i + 1} : ${c.length} colonne${c.length > 1 ? "s" : ""} au lieu de 2.`;
       const m = c[0].trim().toLowerCase(), v = nombre(c[0]), y = OUI.has(m) || v === 1 ? 1 : NON.has(m) || v === 0 ? 0 : NaN, x = nombre(c[1]); if (i === 0 && Number.isNaN(y) && Number.isNaN(x)) continue;
-      if (Number.isNaN(y)) throw `Ligne ${i + 1} : « ${c[0].slice(0, 30)} » n'est ni oui (1), ni non (0).`; if (!Number.isFinite(x)) throw `Ligne ${i + 1} : « ${c[1].slice(0, 30)} » n'est pas un nombre. Retirez les lignes incomplètes.`; D.push([y, x]);
+      const z = OUI.has(m) ? 1 : NON.has(m) ? 0 : v; if (Number.isNaN(y) && !faute) faute = `Ligne ${i + 1} : « ${c[0].slice(0, 30)} » n'est ni oui (1), ni non (0). Pour une réponse à plusieurs niveaux, codez-les 1, 2, 3, dans l'ordre.`; niv.add(z); if (!Number.isFinite(x)) throw `Ligne ${i + 1} : « ${c[1].slice(0, 30)} » n'est pas un nombre. Retirez les lignes incomplètes.`; D.push([y, x, z]);
     }
-    return D;
+    /* de trois à dix nombres entiers : une réponse ordonnée, sinon l'erreur de la première ligne mal codée */
+    if (niv.size > 2 && niv.size <= 10 && [...niv].every(Number.isInteger)) { D.codes = [...niv].sort((a, b) => a - b); D.forEach(r => { r[0] = D.codes.indexOf(r[2]) + 1; }); return D; }
+    if (faute) throw faute; return D;
+  }
+  function tableau(titre, tete, lignes) { const t = document.createElement("table"), c = document.createElement("caption"), h = document.createElement("thead"), b = document.createElement("tbody"), w = document.createElement("div"); c.textContent = titre; const l = (p, L, k) => { const r = document.createElement("tr"); L.forEach(s => { const e = document.createElement(k); if (k === "th") e.scope = "col"; e.textContent = s; r.append(e); }); p.append(r); }; l(h, tete, "th"); lignes.forEach(L => l(b, L, "td")); t.append(c, h, b); w.className = "tableau"; w.append(t); return w; }
+  const Lo = z => 1 / (1 + Math.exp(-z));
+  /* système linéaire par élimination ; rend l'inverse */
+  function inverse(M) { const n = M.length, A = M.map((l, i) => [...l, ...l.map((_, j) => +(i === j))]); for (let i = 0; i < n; i++) { let p = i; for (let k = i; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[p][i])) p = k; if (Math.abs(A[p][i]) < 1e-14) return null; [A[i], A[p]] = [A[p], A[i]]; const d = A[i][i]; A[i] = A[i].map(v => v / d); for (let k = 0; k < n; k++) if (k !== i) { const q = A[k][i]; A[k] = A[k].map((v, j) => v - q * A[i][j]); } } return A.map(l => l.slice(n)); }
+  /* logit ordonné (4.4) avec une variable, par la méthode de Newton ; t : la pente puis les seuils ; rend null si le calcul part vers l'infini */
+  function ordonne(Y, Z, J) {
+    const n = Y.length, P = Array.from({ length: J - 1 }, (_, j) => Y.filter(y => y <= j + 1).length / n); let t = [0, ...P.map(p => Math.log(p / (1 - p)))], V;
+    const vrais = t => { let s = 0; for (let i = 0; i < n; i++) { const p = (Y[i] < J ? Lo(t[Y[i]] - t[0] * Z[i]) : 1) - (Y[i] > 1 ? Lo(t[Y[i] - 1] - t[0] * Z[i]) : 0); if (!(p > 0)) return -Infinity; s += Math.log(p); } return s; }; let v = vrais(t);
+    for (let k = 0; k < 60; k++) {
+      const g = new Array(J).fill(0), H = g.map(() => new Array(J).fill(0));
+      for (let i = 0; i < n; i++) {
+        const y = Y[i], z = Z[i], b = y < J ? Lo(t[y] - t[0] * z) : 1, a = y > 1 ? Lo(t[y - 1] - t[0] * z) : 0, p = b - a, fb = b * (1 - b), fa = a * (1 - a), db = fb * (1 - 2 * b), da = fa * (1 - 2 * a), hb = db / p - (fb / p) ** 2, ha = -da / p - (fa / p) ** 2, m = fa * fb / (p * p);
+        g[0] -= z * (fb - fa) / p; H[0][0] += z * z * (hb + ha + 2 * m); if (y < J) { g[y] += fb / p; H[y][y] += hb; H[0][y] -= z * (hb + m); } if (y > 1) { g[y - 1] -= fa / p; H[y - 1][y - 1] += ha; H[0][y - 1] -= z * (ha + m); } if (y < J && y > 1) H[y - 1][y] += m;
+      }
+      for (let i = 0; i < J; i++) for (let j = 0; j < i; j++) H[i][j] = H[j][i]; V = inverse(H.map(l => l.map(x => -x))); if (!V) return null; const pas = V.map(l => som(l.map((x, j) => x * g[j]))); let s = 1, u, w; do { u = t.map((x, j) => x + s * pas[j]); w = vrais(u); s /= 2; } while (w < v - 1e-9 && s > 1e-6); t = u; v = w; if (Math.abs(t[0]) > 40) return null; if (Math.max(...pas.map(Math.abs)) < 1e-10) return { t, V, v };
+    }
+    return null;
+  }
+  /* réponse à plusieurs niveaux : effectifs, logit ordonné, effet sur chaque niveau (4.6), un logit par coupure (4.7) et test de Brant (4.8) */
+  function ordre(D) {
+    ["brut", "logit", "qualite"].forEach(k => delete f.dataset[k]); const n = D.length, J = D.codes.length, Y = D.map(r => r[0]), mx = som(D.map(r => r[1])) / n, ec = Math.sqrt(som(D.map(r => (r[1] - mx) ** 2)) / n); if (ec < 1e-6 * (1 + Math.abs(mx))) return refus("La variable x ne change pas : aucune pente n'est calculable."); const Z = D.map(r => (r[1] - mx) / ec), N = D.codes.map((_, j) => Y.filter(y => y === j + 1).length), rare = Math.min(...N) / n < 0.05;
+    bloc("1. Vos réponses", `${fr(n, 0)} lignes et ${J} niveaux, dans l'ordre : ${D.codes.map((c, j) => `${fr(c, 0)} (${pc(N[j] / n)})`).join(", ")}. ` + (rare ? "Un niveau est rare : ses résultats sont fragiles." : "Aucun niveau n'est rare.") + " Vérifiez que cet ordre a un sens.", "04-modeles-ordonnes.html", "Chapitre 4");
+    const m = ordonne(Y, Z, J); if (!m) { bloc("2. Une seule courbe", "Le calcul n'a pas de solution : x sépare trop bien les niveaux. Il faut plus de données, ou réunir des niveaux."); apres.hidden = false; return; }
+    const b = m.t[0] / ec, s = Math.sqrt(m.V[0][0]) / ec, z = b / s, haut = b > 0 ? "vers les niveaux élevés" : "vers les niveaux bas";
+    bloc("2. Une seule courbe pour tous les niveaux", `Logit ordonné. Coefficient : ${signif(b)}, écart-type ${signif(s)}, z = ${fr(z, 1)}. Quand x augmente de 1, la cote de dépasser un niveau, quel qu'il soit, est multipliée par ${signif(Math.exp(b))}. ` + (Math.abs(z) > 1.96 ? `Le lien est net : les réponses glissent ${haut}.` : "Le lien ne se distingue pas du hasard."), "04-modeles-ordonnes.html", "Chapitre 4");
+    const prob = u => { const F = [0, ...m.t.slice(1).map(k => Lo(k - u)), 1]; return D.codes.map((_, j) => F[j + 1] - F[j]); }, E = new Array(J).fill(0); Z.forEach(v => { const p = prob(m.t[0] * v), q = prob(m.t[0] * (v + 1 / ec)); q.forEach((x, j) => { E[j] += (x - p[j]) / n; }); }); const contre = E.slice(1, -1).some(e => e * b < 0);
+    bloc("3. L'effet sur chaque niveau", "Quand x augmente de 1, chaque niveau gagne ou perd des points ; la somme est nulle. " + (contre ? "Au moins un niveau du milieu va contre le signe du coefficient : ne le lisez pas seul." : "Les niveaux du milieu vont dans le sens du coefficient, mais cela dépend des données."), "04-modeles-ordonnes.html", "Chapitre 4").append(tableau("Effet moyen d'une unité de x en plus, en points", ["Niveau", "Observé", "Effet"], D.codes.map((c, j) => [fr(c, 0), pc(N[j] / n), (E[j] > 0 ? "+" : "") + signif(100 * E[j])])));
+    const S = []; for (let j = 1; j < J; j++) { const o = ordonne(Y.map(y => y > j ? 2 : 1), Z, 2); if (!o) break; S.push({ b: o.t[0], k: o.t[1], V: o.V, p: Z.map(v => Lo(o.t[0] * v - o.t[1])) }); } let T = null, dl = J - 2;
+    if (S.length < J - 1) bloc("4. Un seul coefficient suffit-il ?", "On ne peut pas le vérifier : à une coupure au moins, x sépare complètement les réponses.");
+    else {
+      /* lignes (pente, seuil) ; la dérivée de l'indice par rapport au seuil est moins un */
+      const cov = (a, c) => { const M = [[0, 0], [0, 0]]; Z.forEach((v, i) => { const w = S[c].p[i] * (1 - S[a].p[i]); M[0][0] += w * v * v; M[0][1] -= w * v; M[1][0] -= w * v; M[1][1] += w; }); let r = 0; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) r += S[a].V[0][i] * M[i][j] * S[c].V[j][0]; return r; }, C = S.map((_, a) => S.map((_, c) => cov(Math.min(a, c), Math.max(a, c)))), d = S.slice(1).map(s => S[0].b - s.b), W = d.map((_, i) => d.map((_, j) => C[0][0] - C[0][j + 1] - C[i + 1][0] + C[i + 1][j + 1])), I = inverse(W); T = I ? som(d.map((x, i) => x * som(d.map((y, j) => I[i][j] * y)))) : null; const lim = [3.84, 5.99, 7.81, 9.49, 11.07, 12.59, 14.07, 15.51][dl - 1];
+      bloc("4. Un seul coefficient suffit-il ?", `On coupe l'échelle à chaque endroit, avec un logit simple à chaque fois. ` + (T === null ? "" : `Test de Brant : ${fr(T, 1)}, pour une limite de ${fr(lim, 2)} (${dl} degré${dl > 1 ? "s" : ""} de liberté, 5\u00a0%). ` + (T > lim ? "Les pentes changent selon la coupure : donnez les résultats coupure par coupure." : "Rien ne montre que les pentes diffèrent : un seul coefficient résume bien.")), "04-modeles-ordonnes.html", "Chapitre 4").append(tableau("Pente du logit simple à chaque coupure", ["Coupure", "Pente", "Écart-type"], S.map((o, j) => [`plus que ${fr(D.codes[j], 0)}`, signif(o.b / ec), signif(Math.sqrt(o.V[0][0]) / ec)])));
+    }
+    apres.hidden = false; f.dataset.ordre = JSON.stringify({ n, N, b, s, k: m.t.slice(1).map(k => k + b * mx), v: m.v, E, pentes: S.map(o => o.b / ec), T });
   }
   function examiner() {
     sortie.replaceChildren(); dit_copie.textContent = ""; let D; try { D = lire(); } catch (e) { if (typeof e !== "string") throw e; return refus(e); }
-    const n = D.length; if (n < 20) return refus(`Il y a ${n} ligne${n > 1 ? "s" : ""}. Il en faut au moins 20.`);
+    const n = D.length; if (n < 20) return refus(`Il y a ${n} ligne${n > 1 ? "s" : ""}. Il en faut au moins 20.`); delete f.dataset.ordre; if (D.codes) return ordre(D);
     const oui = som(D.map(r => r[0])), my = oui / n, mx = som(D.map(r => r[1])) / n, S = som(D.map(r => (r[1] - mx) ** 2)); if (oui === 0 || oui === n) return refus("Toutes les réponses sont les mêmes : il n'y a rien à expliquer."); if (S < 1e-12 * (1 + n * mx * mx)) return refus("La variable x ne change jamais : il n'y a rien à comparer.");
     /* droite (1.3), écart-type robuste (1.5) */
     const b = som(D.map(r => (r[1] - mx) * r[0])) / S, a = my - b * mx, P = D.map(r => a + b * r[1]), E = D.map((r, i) => r[0] - P[i]), rob = Math.sqrt(n / (n - 2) * som(D.map((r, i) => ((r[1] - mx) * E[i]) ** 2))) / S, cl = Math.sqrt(som(E.map(e => e * e)) / (n - 2) / S), t = b / rob, min = P.reduce((p, q) => Math.min(p, q)), max = P.reduce((p, q) => Math.max(p, q)), bas = P.filter(p => p < -1e-12).length, haut = P.filter(p => p > 1 + 1e-12).length, vals = [...new Set(D.map(r => r[1]))].sort((p, q) => p - q);

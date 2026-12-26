@@ -761,6 +761,31 @@
       binaire(trace);
     },
 
+    /* troisniveaux : satisfaction cachée et deux seuils (4.1) et (4.2), logit ordonné du logement, coefficients produits par ordonnes.py */
+    troisniveaux(fig) {
+      const W = 560, H = 330, svg = cadre(fig, W, H, "Une satisfaction cachée, coupée par deux seuils en trois niveaux"), B = [0.566393738, 1.28881911, -0.572350002, -0.366186371, -1.091014659, 0.360284005, -0.496135138, 0.690708259], px = v => 14 + (v + 7) / 14 * (W - 28), F = z => 1 / (1 + Math.exp(-z)), dens = z => F(z) * F(-z), py = v => 276 - v * 860, Z = ["barres b2", "aire", "barres"].map(c => el("path", { class: c }, svg)), C = el("path", { class: "courbe" }, svg);
+      el("line", { x1: 14, x2: W - 14, y1: 276, y2: 276, class: "axe" }, svg); for (const k of [6, 7]) el("line", { x1: px(B[k]), x2: px(B[k]), y1: 48, y2: 276, class: "reference" }, svg); const T = [["peu", px(-3.8)], ["moyen", px((B[6] + B[7]) / 2)], ["très", px(4)]].map(([n, x]) => { txt(svg, x, 20, n, { "text-anchor": "middle" }); return txt(svg, x, 40, "", { "text-anchor": "middle" }); }); txt(svg, W - 14, 306, "satisfaction cachée", { "text-anchor": "end" });
+      const d = commandes(fig), L = ["Tour", "Appartement", "Atrium", "Terrasse"].map((n, k) => bouton(d, n, () => { ty = k; trace(); })); let ty = 3, inf = 1, con = 0, av = null; curseur(d, "Influence sur la gestion (1 faible, 2 moyenne, 3 forte)", 1, 3, 1, 1, 0, v => { inf = v; trace(); }); const K = bouton(d, "Contacts fréquents entre voisins", () => { con = 1 - con; trace(); }), o = sortie(d);
+      function trace() {
+        L.forEach((b, k) => b.setAttribute("aria-pressed", k === ty)); K.setAttribute("aria-pressed", !!con); const m = (inf > 1 ? B[inf - 2] : 0) + (ty ? B[1 + ty] : 0) + con * B[5], s = [-7, B[6], B[7], 7], P = [F(B[6] - m), F(B[7] - m) - F(B[6] - m), 1 - F(B[7] - m)], ligne = (a, b) => Array.from({ length: 81 }, (_, i) => { const v = a + (b - a) * i / 80; return [px(v), py(dens(v - m))]; });
+        Z.forEach((z, j) => z.setAttribute("d", chemin([[px(s[j]), 276], ...ligne(s[j], s[j + 1]), [px(s[j + 1]), 276]]) + "Z")); C.setAttribute("d", chemin(ligne(-7, 7))); T.forEach((t, j) => { t.textContent = fr(100 * P[j], 0) + "\u00a0%"; });
+        const e = av && P.map((p, j) => 100 * (p - av[j])), sg = v => (v < 0 ? "\u2212" : "+") + fr(Math.abs(v), 0); o.textContent = `Peu satisfait : ${fr(100 * P[0], 0)}\u00a0% ; moyen : ${fr(100 * P[1], 0)}\u00a0% ; très satisfait : ${fr(100 * P[2], 0)}\u00a0%. ` + (e && Math.abs(e[2]) > 0.05 ? `Votre dernier changement : ${sg(e[0])}, ${sg(e[1])} et ${sg(e[2])} points. ` : "") + "Les seuils ne bougent pas ; la courbe glisse."; av = P;
+      }
+      trace();
+    },
+
+    /* echelle : deux groupes de même moyenne, dispersion différente (4.9) */
+    echelle(fig) {
+      const W = 560, H = 320, svg = cadre(fig, W, H, "Deux villes de même satisfaction moyenne et de dispersion différente"), px = v => 14 + (v + 5) / 10 * (W - 28), py = v => 270 - v * 560, N = (v, s) => Math.exp(-v * v / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI)), S = [0, 1].map(() => el("line", { y1: 46, y2: 270, class: "reference" }, svg)), A = el("path", { class: "courbe" }, svg), B = el("path", { class: "droite" }, svg); el("line", { x1: 14, x2: W - 14, y1: 270, y2: 270, class: "axe" }, svg); const T = ["peu", "moyen", "très"].map(n => txt(svg, 0, 32, n, { "text-anchor": "middle" })), LA = txt(svg, px(-1.1), 80, "ville A", { "text-anchor": "end" }), LB = txt(svg, 0, 0, "ville B", { "text-anchor": "start" }); txt(svg, W - 14, 300, "satisfaction cachée", { "text-anchor": "end" });
+      /* aire de la loi normale par la méthode de Simpson */
+      const Phi = z => { if (z < -8) return 0; if (z > 8) return 1; const n = 200, h = z / n; let s = N(0, 1) + N(z, 1); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * N(i * h, 1); return 0.5 + s * h / 3; }; let c = 1, e = 2; const d = commandes(fig), R = curseur(d, "Milieu des deux seuils (vers la droite : question exigeante)", -2, 2, 0.1, 1, 1, v => { c = v; trace(); }); curseur(d, "Dispersion de la ville B (ville A : 1)", 1, 3, 0.1, 2, 1, v => { e = v; trace(); }); [["Questionnaire exigeant", 1], ["Questionnaire facile", -1]].forEach(([n, v]) => bouton(d, n, () => { c = v; R(v); trace(); })); const o = sortie(d);
+      function trace() {
+        const k = [c - 0.5, c + 0.5], lig = s => Array.from({ length: 121 }, (_, i) => { const v = -5 + i / 12; return [px(v), py(N(v, s))]; }), P = s => [Phi(k[0] / s), 1 - Phi(k[1] / s)], a = P(1), b = P(e), note = p => 2 - p[0] + p[1], D = note(b) - note(a); A.setAttribute("d", chemin(lig(1))); B.setAttribute("d", chemin(lig(e))); S.forEach((l, j) => { l.setAttribute("x1", px(k[j])); l.setAttribute("x2", px(k[j])); }); [(px(k[0]) - 50), px(c), px(k[1]) + 50].forEach((x, j) => T[j].setAttribute("x", x)); LB.setAttribute("x", px(1.45 * e) + 8); LB.setAttribute("y", py(N(1.45 * e, e)) - 4);
+        o.textContent = `Très satisfaits : ${fr(100 * a[1], 1)}\u00a0% dans A, ${fr(100 * b[1], 1)}\u00a0% dans B. Peu satisfaits : ${fr(100 * a[0], 1)}\u00a0% et ${fr(100 * b[0], 1)}\u00a0%. Note moyenne de 1 à 3 : ${fr(note(a), 2)} et ${fr(note(b), 2)}. ` + (Math.abs(D) < 0.005 ? "Les deux villes sont à égalité." : D > 0 ? "B paraît plus heureuse." : "A paraît plus heureuse.") + " La moyenne cachée est pourtant la même.";
+      }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
