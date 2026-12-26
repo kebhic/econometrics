@@ -1038,6 +1038,28 @@
       trace();
     },
 
+    /* fenetreseuil : droites locales (7.4) sur 160 points, avec un vrai saut et une courbure à droite */
+    fenetreseuil(fig) {
+      const W = 560, H = 300, svg = cadre(fig, W, H, "Points autour d'un seuil, et une droite de chaque côté"), N = 160; let g = 20270407; const u = () => { g = (Math.imul(g, 1664525) + 1013904223) >>> 0; return (g + 0.5) / 4294967296; }, X = Array.from({ length: N }, (_, i) => (i + 0.5) / (N / 2) - 1), E = X.map(() => 0.7 * Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u())), px = x => 30 + (x + 1) * 250, py = v => 250 - (v + 2) / 8.5 * 236, zone = el("rect", { y: 14, height: 246, class: "zone-hasard" }, svg), P = el("g", { class: "points" }, svg), C = X.map(x => el("circle", { cx: px(x), r: 3 }, P)); el("line", { x1: px(0), x2: px(0), y1: 14, y2: 260, class: "axe" }, svg); txt(svg, px(0), 282, "seuil", { "text-anchor": "middle" }); txt(svg, px(-0.98), 282, "aidés"); txt(svg, px(0.98), 282, "non aidés", { "text-anchor": "end" }); const G = el("line", { class: "droite" }, svg), D = el("line", { class: "droite" }, svg);
+      let h = 0.4, s = 1.5, k = 0; const d = commandes(fig); curseur(d, "Fenêtre h", 0.1, 1, 0.05, h, 2, v => { h = v; trace(); }); curseur(d, "Vrai saut", 0, 3, 0.5, s, 1, v => { s = v; trace(); }); curseur(d, "Courbure à droite", 0, 4, 0.5, k, 1, v => { k = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const Y = X.map((x, i) => E[i] + (x < 0 ? s : k * x * x)); zone.setAttribute("x", px(-h)); zone.setAttribute("width", px(h) - px(-h)); C.forEach((c, i) => c.setAttribute("cy", py(Y[i]))); const L = [G, D].map((l, j) => { let a = 0, b = 0, c = 0, p = 0, q = 0; X.forEach((x, i) => { if (Math.abs(x) < h && (x < 0) === !j) { const w = 1 - Math.abs(x) / h; a += w; b += w * x; c += w * x * x; p += w * Y[i]; q += w * x * Y[i]; } }); const e = a * c - b * b, m = (c * p - b * q) / e, t = (a * q - b * p) / e, z = j ? h : -h; [["x1", px(0)], ["y1", py(m)], ["x2", px(z)], ["y2", py(m + t * z)]].forEach(([n, v]) => l.setAttribute(n, v)); return m; }), r = L[0] - L[1], n = X.filter(x => Math.abs(x) < h).length, bi = k * h * h / 10;
+        o.textContent = `Saut mesuré : ${fr(r, 2)}, pour un vrai saut de ${fr(s, 1)}. Points utilisés : ${n}. Biais attendu, d'après (7.5) : ${fr(bi, 2)}. ` + (n <= 40 ? "Peu de points : le hasard décide." : bi > 0.15 ? "La fenêtre est trop large pour cette courbe : la droite se trompe au seuil." : "La fenêtre est raisonnable.");
+      }
+      trace();
+    },
+
+    /* tricheurs : histogramme du revenu déclaré, saut de densité et faux effet */
+    tricheurs(fig) {
+      const W = 560, H = 270, svg = cadre(fig, W, H, "Nombre de familles par tranche de revenu déclaré"), N = 3000; let g = 20270407; const u = () => { g = (Math.imul(g, 1664525) + 1013904223) >>> 0; return (g + 0.5) / 4294967296; }, V = Array.from({ length: N }, () => { const x = 2 * u() - 1, r = u(), e = Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u()); return [x, r, e]; }), B = Array.from({ length: 20 }, (_, i) => el("rect", { x: 31 + i * 25, width: 23, class: i < 10 ? "barres" : "barres b1" }, svg)); el("line", { x1: 28, x2: 534, y1: 230, y2: 230, class: "axe" }, svg); el("line", { x1: 280, x2: 280, y1: 14, y2: 236, class: "axe" }, svg); txt(svg, 280, 256, "seuil", { "text-anchor": "middle" }); txt(svg, 32, 256, "aidées"); txt(svg, 530, 256, "non aidées", { "text-anchor": "end" });
+      let p = 30, z = 20; const d = commandes(fig); curseur(d, "Familles rusées, en %", 0, 60, 5, p, 0, v => { p = v; trace(); }); curseur(d, "Distance où l'on triche, en % de l'axe", 5, 50, 5, z, 0, v => { z = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const c = Array(20).fill(0), S = [0, 1].map(() => [0, 0, 0, 0, 0]); let m = 0; V.forEach(([x0, r, e]) => { const q = r < p / 100; let x = x0; if (q && x > 0 && x < z / 100) { x = -x / 2; m++; } const y = 1 + 0.5 * x0 + q + e; c[Math.min(19, Math.floor((x + 1) * 10))]++; if (Math.abs(x) < 0.5) { const w = 1 - Math.abs(x) / 0.5, s = S[+(x > 0)]; s[0] += w; s[1] += w * x; s[2] += w * x * x; s[3] += w * y; s[4] += w * x * y; } }); const M = S.map(s => (s[2] * s[3] - s[1] * s[4]) / (s[0] * s[2] - s[1] * s[1])), n = c[9] + c[10], t = (c[9] - c[10]) / Math.sqrt(n); B.forEach((b, i) => { const l = Math.min(c[i], 420) / 420 * 212; b.setAttribute("y", 230 - l); b.setAttribute("height", l); });
+        o.textContent = `Vrai effet de l'aide : 0. Saut mesuré : ${fr(M[0] - M[1], 2)}. Familles qui trichent : ${m} sur ${fr(N, 0)}. Tranche juste sous le seuil : ${c[9]}\u00a0; juste au-dessus : ${c[10]}. ` + (t > 1.96 ? "Il y a trop de monde sous le seuil : le comptage donne l'alerte." : m ? "Le comptage ne voit rien d'anormal, et pourtant des familles trichent." : "Personne ne triche : le saut vient du hasard.");
+      }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
