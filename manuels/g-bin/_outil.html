@@ -1,14 +1,14 @@
 <!-- titre : Examiner une réponse par oui ou non -->
-<p>Collez un tableau : une ligne par personne, avec la réponse puis une variable. L'examen calcule la droite du chapitre 1 et la courbe du chapitre 2, puis vous dit si elles ressemblent à vos données et si elles prévoient bien (chapitre 3). Si la réponse a plusieurs niveaux avec un ordre, il calcule un logit ordonné (chapitre 4). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<p>Collez un tableau : une ligne par personne, avec la réponse puis une variable. L'examen calcule la droite du chapitre 1 et la courbe du chapitre 2, puis vous dit si elles ressemblent à vos données et si elles prévoient bien (chapitre 3). Si la réponse a plusieurs niveaux avec un ordre, il calcule un logit ordonné (chapitre 4). Si la réponse est un choix sans ordre, comme bus, voiture ou train, il calcule un logit multinomial (chapitre 5). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
 <form class="examen" data-binaire-examen>
 <label for="ex-binaire">Votre tableau, deux colonnes : réponse, x</label>
 <textarea id="ex-binaire" rows="7" spellcheck="false" autocomplete="off" aria-describedby="ex-binaire-aide"></textarea>
-<p class="note" id="ex-binaire-aide">La réponse est 1 ou 0, ou bien oui ou non. Pour une réponse à plusieurs niveaux, codez-les 1, 2, 3, et ainsi de suite, jusqu'à dix, du plus bas au plus haut. Copiez les colonnes d'un tableur, ou séparez-les par des points-virgules. Virgule ou point pour les décimales. La première ligne peut porter les noms. Au moins 20 lignes.</p>
-<div class="actions"><button type="submit" class="bouton">Examiner</button><button type="button" class="bouton second" data-exemple="credit">Exemple : refus de crédit et charges</button><button type="button" class="bouton second" data-exemple="etudes">Exemple : activité et études</button><button type="button" class="bouton second" data-exemple="enfants">Exemple : activité et jeunes enfants</button><button type="button" class="bouton second" data-exemple="logement">Exemple à trois niveaux : satisfaction et influence</button><button type="button" class="bouton second" data-exemple="sante">Exemple à quatre niveaux : santé et études</button></div>
+<p class="note" id="ex-binaire-aide">La réponse est 1 ou 0, ou bien oui ou non. Pour une réponse à plusieurs niveaux, codez-les 1, 2, 3, et ainsi de suite, jusqu'à dix, du plus bas au plus haut. Pour un choix sans ordre, écrivez les mots : de deux à huit choix, avec au moins cinq lignes chacun. Copiez les colonnes d'un tableur, ou séparez-les par des points-virgules. Virgule ou point pour les décimales. La première ligne peut porter les noms. Au moins 20 lignes.</p>
+<div class="actions"><button type="submit" class="bouton">Examiner</button><button type="button" class="bouton second" data-exemple="credit">Exemple : refus de crédit et charges</button><button type="button" class="bouton second" data-exemple="etudes">Exemple : activité et études</button><button type="button" class="bouton second" data-exemple="enfants">Exemple : activité et jeunes enfants</button><button type="button" class="bouton second" data-exemple="logement">Exemple à trois niveaux : satisfaction et influence</button><button type="button" class="bouton second" data-exemple="sante">Exemple à quatre niveaux : santé et études</button><button type="button" class="bouton second" data-exemple="transport">Exemple sans ordre : transport et revenu</button></div>
 <div class="resultat" role="status" aria-live="polite"></div>
 <div class="actions apres" hidden><button type="button" class="bouton second" data-copier>Copier ces résultats</button><span class="note-copie" role="status"></span></div>
 </form>
-<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 à 4.</p></noscript>
+<noscript><p class="note">Cet examen demande JavaScript. Sans lui, utilisez les carnets des chapitres 1 à 5.</p></noscript>
 <details class="code-r"><summary>Refaire ce calcul en R</summary>
 <p>Avec R de base, sans autre package. Le fichier a deux colonnes, séparées par des points-virgules, avec une première ligne pour les noms et la virgule pour les décimales. La réponse est codée 1 ou 0.</p>
 <pre tabindex="0" aria-label="Programme R"><code>d &lt;- read.csv2("reponses.csv")
@@ -62,6 +62,24 @@ c(pente = m$par[1], ecart_type = sqrt(solve(m$hessian)[1, 1])) / sd(d$x)
 
 # Un logit simple par coupure : les pentes se ressemblent-elles ?
 sapply(1:(J - 1), function(j) coef(glm(y &gt; j ~ x, family = binomial, data = d))[["x"]])</code></pre>
+</details>
+<details class="code-r"><summary>Le logit multinomial en R</summary>
+<p>Ce programme est indépendant des autres. La première colonne contient des mots (chapitre 5). Si le package nnet est installé, sa fonction <code>multinom</code> fait le même calcul.</p>
+<pre tabindex="0" aria-label="Programme R du logit multinomial"><code>d &lt;- read.csv2("choix.csv")
+names(d) &lt;- c("y", "x")
+noms &lt;- names(sort(table(d$y), decreasing = TRUE))   # le plus fréquent sert de référence
+y &lt;- match(d$y, noms); J &lt;- length(noms); z &lt;- as.numeric(scale(d$x))
+
+# Probabilités (5.3), puis moins la log-vraisemblance (5.4)
+proba &lt;- function(t, z) { v &lt;- cbind(0, sapply(1:(J - 1), function(k) t[k] + t[J - 1 + k] * z)); exp(v) / rowSums(exp(v)) }
+perte &lt;- function(t) -sum(log(proba(t, z)[cbind(seq_along(y), y)]))
+m &lt;- optim(rep(0, 2 * (J - 1)), perte, method = "BFGS", hessian = TRUE, control = list(reltol = 1e-15, maxit = 500))
+k &lt;- J:(2 * (J - 1))
+cbind(coefficient = m$par[k], ecart_type = sqrt(diag(solve(m$hessian)))[k]) / sd(d$x)
+noms[-1]
+
+# Effet moyen d'une unité de x en plus, en points
+setNames(100 * colMeans(proba(m$par, z + 1 / sd(d$x)) - proba(m$par, z)), noms)</code></pre>
 </details>
 <p class="note">C'est un premier examen, avec une seule variable x. Cette pente n'est pas un effet causal par elle-même.</p>
 <script src="../../commun/web/js/examen-binaire.js"></script>

@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.45.0, 26 décembre 2026
+
+- G-BIN, chapitre 5, « Logit multinomial, conditionnel et emboîté » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Utilité, valeur du temps, indépendance des autres solutions et son test, nids, scénarios, échantillon tiré selon le choix.
+- Données : 210 voyages entre Sydney, Canberra et Melbourne.
+- Figures interactives « Le bus rouge et le bus bleu » et « Un train plus rapide ».
+- Site : « Examiner une réponse par oui ou non » accepte aussi un choix sans ordre, avec le logit multinomial, et propose un cinquième programme R.
+
 ## 0.44.0, 26 décembre 2026
 
 - G-BIN, chapitre 4, « Modèles ordonnés » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Logit et probit ordonnés, effet sur chaque niveau, pentes parallèles et test de Brant, limites des échelles de satisfaction.

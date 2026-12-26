@@ -1,0 +1,399 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- expliquer un choix entre plusieurs solutions sans ordre ;
+- distinguer ce qui change avec la personne et ce qui change avec le choix ;
+- calculer la valeur d'une heure de voyage ;
+- reconnaître le défaut principal du logit, et le tester ;
+- regrouper les choix qui se ressemblent dans un nid.
+:::
+
+## Le problème économique {#sec-05-probleme}
+
+Un voyageur va de Sydney à Melbourne. Il peut prendre l'avion, le train, le bus ou la voiture. Chaque solution a un prix, une durée et un temps d'attente. La compagnie de train veut savoir deux choses.
+
+- Si le train gagne deux heures, **combien de voyageurs gagne-t-il ?**
+- **D'où viennent-ils :** de l'avion, du bus ou de la voiture ?
+
+Les réponses n'ont pas d'ordre. On ne peut pas utiliser le modèle du chapitre 4. Il faut un modèle où les solutions sont **en concurrence**.
+
+La même question se pose pour le choix d'une banque, d'un opérateur de téléphone, d'une filière d'études ou d'un pays où investir.
+
+## Le modèle {#sec-05-modele}
+
+### Chacun prend ce qu'il préfère
+
+La personne $i$ compare $J$ solutions. La solution $j$ lui donne une **utilité** :
+
+$$
+U_{ij} = V_{ij} + \varepsilon_{ij} .
+\tag{5.1}
+$$
+
+$V_{ij}$ est la partie que l'on peut expliquer. $\varepsilon_{ij}$ est ce que l'on ne voit pas : les goûts, les habitudes, un ami dans la ville. La personne choisit la plus grande utilité.
+
+### Deux sortes de variables
+
+$$
+V_{ij} = \alpha_j + z_{ij}'\gamma + w_i'\delta_j .
+\tag{5.2}
+$$
+
+| Variable | Exemple | Coefficient |
+|:-----|:-----|:------|
+| $z_{ij}$ change avec le choix | prix, durée, attente | $\gamma$, **le même** pour tous les choix |
+| $w_i$ change avec la personne | revenu, âge | $\delta_j$, **un par choix** |
+| $\alpha_j$ | confort, image | une constante par choix |
+
+: Ce qui dépend du choix, ce qui dépend de la personne {tbl-colwidths="[34,28,38]"}
+
+Avec seulement des $w_i$, on parle de logit **multinomial**. Avec des $z_{ij}$, de logit **conditionnel**. C'est le même modèle.
+
+Seules les différences d'utilité comptent. On fixe donc un choix de référence, ici la voiture : $\alpha_J = 0$ et $\delta_J = 0$. **Un coefficient $\delta_j$ se lit toujours par rapport à la référence.**
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $J$ | nombre de choix possibles |
+| $U_{ij},\ V_{ij}$ | utilité ; sa partie expliquée |
+| $P_{ij}$ | probabilité que $i$ choisisse $j$ |
+| $\gamma,\ \delta_j,\ \alpha_j$ | coefficients et constantes |
+| $\lambda$ | paramètre d'un nid, entre 0 et 1 |
+| $I_i$ | valeur d'un nid pour la personne $i$ |
+
+: Symboles du chapitre {tbl-colwidths="[22,78]"}
+
+## Les hypothèses {#sec-05-hypotheses}
+
+| Hypothèse | Pour quoi faire ? | Si elle est fausse |
+|:-----|:-----|:------|
+| la personne choisit ce qu'elle préfère | relier choix et utilité | les coefficients ne sont plus des goûts |
+| on connaît tous les choix possibles | calculer les probabilités | tout est décalé |
+| les $\varepsilon_{ij}$ sont indépendants entre les choix | formule simple | mauvaise réponse à « d'où viennent-ils ? » |
+| les goûts $\gamma$ sont les mêmes pour tous | un seul coefficient par variable | chapitre 6 |
+| les prix ne dépendent pas des $\varepsilon_{ij}$ | effet causal | chapitre 8 |
+
+: Ce que l'on suppose {tbl-colwidths="[37,27,36]"}
+
+## La méthode {#sec-05-methode}
+
+### La formule du logit
+
+On suppose que les $\varepsilon_{ij}$ sont indépendants et suivent la loi de Gumbel, de fonction de répartition $\exp(-e^{-t})$. Elle ressemble à une loi normale un peu penchée.
+
+::: {#prp-gumbel}
+## Du choix à la formule
+
+Sous cette hypothèse, la probabilité de choisir $j$ est
+
+$$
+P_{ij} = \frac{e^{V_{ij}}}{\sum_ke^{V_{ik}}} .
+\tag{5.3}
+$$
+:::
+
+::: {.proof}
+On oublie l'indice $i$. Si $\varepsilon_j = t$, le choix $j$ gagne quand $\varepsilon_k < t + V_j - V_k$ pour tout $k \ne j$. La probabilité est le produit des $\exp(-e^{-t}e^{V_k - V_j})$. La densité de $\varepsilon_j$ est $e^{-t}\exp(-e^{-t})$. On pose $S = \sum_ke^{V_k - V_j}$, où $k = j$ apporte 1. Alors
+
+$$
+P_j = \int e^{-t}\exp(-S\,e^{-t})\,dt = \frac1S\Big[\exp(-S\,e^{-t})\Big]_{-\infty}^{+\infty} = \frac1S .
+$$
+
+On multiplie en haut et en bas par $e^{V_j}$.
+:::
+
+Avec deux choix, on retrouve le logit du chapitre 2. Ce modèle doit beaucoup à @mcfadden1974, qui l'a utilisé pour les transports.
+
+### L'estimation
+
+$$
+\ell = \sum_i\ln P_{i,y_i} .
+\tag{5.4}
+$$
+
+La log-vraisemblance est concave. La méthode de Newton trouve son sommet en quelques pas.
+
+### La valeur d'une heure
+
+Le coefficient de la durée est $\gamma_t$, celui du prix est $\gamma_c$. Une heure de plus fait perdre $|\gamma_t|$ d'utilité. Un dollar de plus fait perdre $|\gamma_c|$. Pour garder la même utilité, une heure vaut donc
+
+$$
+\frac{\gamma_t}{\gamma_c} \ \text{ dollars.}
+\tag{5.5}
+$$
+
+C'est la **valeur du temps**. Elle sert à décider si une route ou une ligne rapide vaut son coût. Son écart-type vient de la méthode delta (3.4).
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Le défaut du logit
+
+::: {#prp-iia}
+## Le rapport de deux choix ne dépend pas des autres
+
+Dans (5.3), $P_{ij}/P_{ik} = e^{V_{ij} - V_{ik}}$. Si un troisième choix s'améliore, $j$ et $k$ perdent **le même pourcentage** de leurs clients.
+:::
+
+::: {.proof}
+Le dénominateur de (5.3) est le même pour $j$ et pour $k$ : il disparaît dans le rapport. Le rapport reste fixe quand un autre choix change, donc les deux probabilités sont multipliées par le même nombre.
+:::
+
+On appelle cela l'indépendance des autres solutions (*independence of irrelevant alternatives*, IIA). L'exemple classique est celui du **bus rouge et du bus bleu**. La moitié des gens prend la voiture, l'autre moitié un bus rouge. La compagnie ajoute un bus bleu, identique. Le bon sens dit : voiture 50 %, bus 25 % et 25 %. Le logit dit : un tiers chacun. **Il croit qu'un bus bleu prend des clients à la voiture.**
+
+### Le tester
+
+Si l'IIA est vraie, on peut retirer un choix, et garder seulement les personnes qui ont pris les autres. Les coefficients ne doivent pas changer beaucoup. Soit $\hat\beta_r$ et $\hat V_r$ les résultats sans ce choix, et $\hat\beta$ et $\hat V$ les résultats complets, pour les mêmes coefficients. @hausman1984 proposent
+
+$$
+H = (\hat\beta_r - \hat\beta)'(\hat V_r - \hat V)^{-1}(\hat\beta_r - \hat\beta) .
+\tag{5.6}
+$$
+
+Sous l'IIA, $H$ suit à peu près un khi-deux, avec autant de degrés que de coefficients comparés.
+
+### Le logit emboîté
+
+On met dans un même **nid** les choix qui se ressemblent. Ici, un seul nid $G$ : train, bus et voiture restent sur le sol. L'avion est à part, avec l'indice 1. On calcule d'abord la valeur du nid :
+
+$$
+I_i = \ln\sum_{k \in G}e^{V_{ik}/\lambda} , \qquad P_i(G) = \frac{e^{\lambda I_i}}{e^{V_{i1}} + e^{\lambda I_i}} , \qquad P_{ij} = P_i(G)\,\frac{e^{V_{ij}/\lambda}}{e^{I_i}} \ \text{ pour } j \in G .
+\tag{5.7}
+$$
+
+La personne choisit « avion ou sol », puis un moyen sur le sol. On estime tout en une fois, avec
+
+$$
+\ell(\alpha, \gamma, \delta, \lambda) = \sum_i\ln P_{i,y_i} .
+\tag{5.8}
+$$
+
+::: {#prp-nid}
+## Les deux cas extrêmes
+
+Si $\lambda = 1$, (5.7) est le logit simple (5.3). Si $\lambda$ tend vers 0, le nid vaut son meilleur choix, et ajouter une copie d'un choix du nid ne lui apporte rien.
+:::
+
+::: {.proof}
+Si $\lambda = 1$, $e^{I_i} = \sum_{k \in G}e^{V_{ik}}$, et les deux facteurs de $P_{ij}$ se simplifient. Soit $m$ le plus grand $V_{ik}$ du nid, atteint par $c$ choix. Alors $\lambda I_i = m + \lambda\ln\big(c + \sum e^{(V_{ik} - m)/\lambda}\big)$, où la somme porte sur les autres choix. Elle tend vers 0 quand $\lambda$ tend vers 0. Donc $\lambda I_i$ tend vers $m$, quel que soit $c$.
+:::
+
+Plus $\lambda$ est petit, plus les choix du nid se ressemblent. Pour $0 < \lambda \le 1$, le modèle décrit bien des personnes qui choisissent la plus grande utilité ; le livre de @train2009 donne la démonstration. **Une valeur au-dessus de 1 est un signal d'alarme** : le nid est sans doute mal formé.
+
+## Le calcul à la main {#sec-05-main}
+
+### Trois solutions
+
+L'utilité est $V = -0{,}05 \times \text{prix} - 0{,}02 \times \text{minutes}$.
+
+| Solution | Bus | Voiture | Train |
+|:-----|--:|--:|--:|
+| prix | 20 | 50 | 30 |
+| minutes | 60 | 30 | 40 |
+| $V$ | $-2{,}2$ | $-3{,}1$ | $-2{,}3$ |
+| $e^V$ | 0,111 | 0,045 | 0,100 |
+| probabilité | **0,433** | **0,176** | **0,391** |
+
+: La somme des $e^V$ vaut 0,256 {tbl-colwidths="[28,24,24,24]"}
+
+**La valeur du temps.** $0{,}02/0{,}05 = 0{,}40$ par minute, soit **24 par heure**.
+
+**Le train est en grève.** Il reste $0{,}111 + 0{,}045 = 0{,}156$. Le bus monte à $0{,}711$, la voiture à $0{,}289$. Le rapport entre les deux n'a pas bougé : $0{,}433/0{,}176 = 0{,}711/0{,}289 = 2{,}46$. C'est l'IIA.
+
+### Deux bus dans un nid
+
+La voiture et les deux bus ont $V = 0$. Le nid des bus a $\lambda = 0{,}3$. Alors $I = \ln2 = 0{,}693$ et $e^{\lambda I} = e^{0{,}208} = 1{,}231$. La part des bus est $1{,}231/2{,}231 = 0{,}552$, soit 0,276 chacun. La voiture garde **0,448**. Avec le logit simple, elle tomberait à 0,333.
+
+## La vérification dans trois langages {#sec-05-codes}
+
+Le programme refait ces calculs. Il estime ensuite trois modèles sur 210 voyages, teste l'IIA et compare deux scénarios. Il finit par une simulation.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="choix.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="choix.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="choix.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## L'interprétation économique {#sec-05-interpretation}
+
+Les données décrivent 210 voyages non professionnels en Australie, en 1987 [@greene2003]. Pour chaque voyage, on connaît le prix, la durée et l'attente des quatre moyens, **même de ceux que la personne n'a pas pris**. C'est indispensable. Les parts observées sont : avion 28 %, train 30 %, bus 14 %, voiture 28 %.
+
+### Le revenu : lire un coefficient relatif
+
+| Par rapport à la voiture | Coefficient du revenu | Écart-type | Effet de 10 000 dollars de plus |
+|:-----|--:|--:|--:|
+| avion | $-0{,}01$ | 0,10 | **$+4{,}8$ points** |
+| train | **$-0{,}60$** | 0,12 | **$-8{,}3$ points** |
+| bus | $-0{,}37$ | 0,13 | $-1{,}7$ point |
+| voiture | 0 (référence) | | $+5{,}2$ points |
+
+: Logit multinomial avec le revenu {tbl-colwidths="[26,24,18,32]"}
+
+**Le coefficient de l'avion est presque nul, et pourtant l'avion gagne près de 5 points.** Il n'y a pas d'erreur. Le coefficient dit : le revenu ne change pas le partage *entre l'avion et la voiture*. Mais les deux prennent des voyageurs au train. Il faut toujours calculer les effets en points.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Le prix, la durée et l'attente
+
+| Variable | Logit | Écart-type | Emboîté | Écart-type |
+|:-----|--:|--:|--:|--:|
+| attente, une heure | $-5{,}75$ | 0,62 | $-3{,}02$ | 0,86 |
+| prix, dix dollars | $-0{,}13$ | 0,07 | $-0{,}10$ | 0,04 |
+| durée, une heure | $-0{,}25$ | 0,05 | $-0{,}22$ | 0,04 |
+| revenu, avion seulement | 0,16 | 0,11 | 0,18 | 0,09 |
+| $\lambda$ du nid « sol » | 1 | | **0,43** | 0,12 |
+| log-vraisemblance | $-191{,}7$ | | $-185{,}1$ | |
+
+: Deux modèles, avec une constante par choix {tbl-colwidths="[32,17,17,17,17]"}
+
+Tous les signes sont attendus : on n'aime ni payer, ni attendre, ni rester longtemps en route.
+
+**La valeur du temps.** Une heure de voyage vaut 19 dollars avec le logit (écart-type 10), et 23 avec le modèle emboîté (écart-type 10). Elle est donc mal connue : l'intervalle à 95 % va d'environ 0 à 40. **Il faut toujours donner cet intervalle**, car la valeur du temps décide de grands projets.
+
+**Un résultat à ne pas croire.** La même formule donne 448 dollars pour une heure d'attente, avec un écart-type de 238. Personne ne paierait cela. L'effet du prix est mal connu avec ces données, et l'attente peut porter autre chose avec elle, comme la distance à la gare. Un rapport de deux coefficients est fragile quand celui du bas est proche de zéro.
+
+### L'IIA est fausse ici
+
+On retire l'avion et on recommence. Le test de Hausman et McFadden donne **37,2**, pour une limite de 11,1 (cinq degrés). Le modèle emboîté confirme : $\lambda = 0{,}43$, loin de 1. Le test du rapport de vraisemblance donne 13,2, pour une limite de 3,8. **Le train, le bus et la voiture se ressemblent plus entre eux qu'ils ne ressemblent à l'avion.**
+
+### Répondre à la compagnie
+
+Le train gagne deux heures. Voici les changements, en points.
+
+| Moyen | Logit simple | Logit emboîté |
+|:-----|--:|--:|
+| **train** | **$+6{,}9$** | **$+12{,}1$** |
+| avion | $-1{,}9$ | $-2{,}5$ |
+| bus | $-1{,}5$ | $-2{,}8$ |
+| voiture | $-3{,}5$ | $-6{,}9$ |
+
+: Deux heures de moins en train {tbl-colwidths="[34,33,33]"}
+
+**Combien ?** Presque deux fois plus avec le bon modèle. Les voyageurs changent facilement de moyen à l'intérieur du nid.
+
+**D'où viennent-ils ?** Avec le logit simple, 27 % des nouveaux voyageurs viennent de l'avion. Avec le nid, 20 %. **Le train rapide prend surtout des clients à la voiture et au bus.** Une compagnie aérienne et une compagnie de bus ne liront pas ce tableau de la même façon.
+
+Et si l'avion coûte vingt dollars de plus ? Les deux modèles donnent presque la même réponse : l'avion perd 2,9 ou 2,8 points. L'avion est seul de son côté. **Le nid compte surtout quand on touche un choix qui est dedans.**
+
+![À gauche : d'où viennent les nouveaux voyageurs du train, selon le modèle. À droite : part de la voiture quand on ajoute des bus identiques.](../../commun/figures/choix){#fig-choix fig-alt="À gauche, des barres pour l'avion, le bus et la voiture, avec deux modèles. Les barres du modèle emboîté sont plus longues, surtout pour la voiture, avec 6,9 points au lieu de 3,5. À droite, la part de la voiture commence à 50 %. Avec le logit simple, elle tombe à 17 % avec cinq bus. Avec un nid et lambda égal à 0,3, elle reste à 38 %." width=100%}
+
+### Un échantillon particulier
+
+Les auteurs de l'enquête ont interrogé **plus** de voyageurs du train, du bus et de l'avion qu'il n'y en a dans la réalité, et moins d'automobilistes. C'est pratique : on apprend plus sur les moyens rares. Mais les parts de 28 % ou 30 % ne sont pas celles du pays.
+
+@manski1977 étudient ce cas. Dans un logit simple avec une constante par choix, **seules les constantes sont fausses**. Si la part de $j$ est $h_j$ dans l'échantillon et $\pi_j$ dans la population, on corrige
+
+$$
+\alpha_j^{\text{corrigée}} = \hat\alpha_j - \ln\frac{h_j}{\pi_j} ,
+\tag{5.9}
+$$
+
+puis on retire à toutes les constantes celle de la référence. Pour un modèle emboîté, cela ne suffit pas : il faut pondérer les observations. **Nos résultats en points valent donc pour cet échantillon**, et non pour l'Australie.
+
+### Une vérification par simulation
+
+On crée 200 échantillons de 500 personnes, avec un nid et $\lambda = 0{,}4$. On améliore un choix du nid. La vraie part de ses nouveaux clients qui vient de l'extérieur du nid est de 46 %.
+
+| Modèle estimé | Part venue de l'extérieur |
+|:-----|--:|
+| vérité | 46 % |
+| logit simple | **61 %** |
+| logit emboîté | 46 % |
+
+: Moyenne de 200 échantillons {tbl-colwidths="[60,40]"}
+
+Le modèle emboîté retrouve $\lambda$ : 0,41 en moyenne, avec une dispersion de 0,07. Son intervalle à 95 % contient la vraie valeur dans 96,5 % des cas. Le logit simple est rejeté à chaque fois.
+
+### Que faire en pratique ?
+
+1. **Écrire la liste des choix possibles**, avec leurs caractéristiques, y compris pour les choix non pris.
+2. **Commencer par le logit conditionnel** avec une constante par choix.
+3. **Vérifier les signes**, puis calculer la valeur du temps avec son intervalle.
+4. **Se demander quels choix se ressemblent.** Essayer un nid et regarder $\lambda$.
+5. **Donner des scénarios en points**, et dire d'où viennent les clients.
+6. **Demander comment l'échantillon a été tiré.**
+
+## Les limites {#sec-05-limites}
+
+1. **Le nid est choisi par le chercheur.** Un autre nid donne un autre résultat. Ici, un nid « transports publics » contre la voiture donne un $\lambda$ plus grand que 1 : ce n'est pas un bon nid.
+2. **Le test de Hausman et McFadden est capricieux** : la matrice $\hat V_r - \hat V$ n'est pas toujours positive, et la réponse dépend du choix retiré.
+3. **Tout le monde a les mêmes goûts.** Une étudiante et un ministre n'ont pas la même valeur du temps. C'est le chapitre 6.
+4. **Le prix peut être lié à la qualité.** Un train cher est souvent un bon train. Le coefficient du prix est alors trop faible (chapitre 8).
+5. **210 voyages, c'est peu**, et 1987, c'est loin. La source ne précise pas toutes les unités ; nous lisons le prix en dollars et le revenu en milliers de dollars.
+
+## Exercices {#sec-05-exercices}
+
+::: {#exr-prix-bus}
+## Application : le bus augmente son prix
+
+Dans le calcul à la main, le prix du bus passe de 20 à 30. Calculer les trois nouvelles probabilités. Vérifier que le rapport entre la voiture et le train ne change pas.
+:::
+
+::: {#exr-reference}
+## Application : changer de référence
+
+Les coefficients du revenu sont $-0{,}01$ pour l'avion, $-0{,}60$ pour le train et $-0{,}37$ pour le bus, avec la voiture en référence. Que deviennent-ils si le train est la référence ? Les probabilités changent-elles ?
+:::
+
+::: {#exr-banques}
+## Application : une banque ferme
+
+Trois banques ont 50 %, 30 % et 20 % des clients. La troisième ferme. Que prévoit le logit simple pour les deux autres ? La deuxième et la troisième sont des banques publiques semblables. Dans quel sens faut-il corriger ?
+:::
+
+::: {#exr-croises}
+## Avancé : les effets croisés
+
+Dans (5.3), $x_{ij}$ a le coefficient $\gamma$. Montrer que $\partial P_{ij}/\partial x_{ij} = \gamma P_{ij}(1 - P_{ij})$ et que $\partial P_{ik}/\partial x_{ij} = -\gamma P_{ij}P_{ik}$. Vérifier que la somme est nulle. Où voit-on l'IIA ?
+:::
+
+::: {#exr-tirage}
+## Avancé : corriger une constante
+
+Deux choix : le bus et la voiture, qui est la référence. L'échantillon contient 50 % de voyageurs du bus ; la population, 10 %. La constante estimée du bus est 0,30. Corriger avec (5.9). Que devient la probabilité du bus quand les autres variables valent zéro ?
+:::
+
+## Corrigés {#sec-05-corriges}
+
+**@Exr-prix-bus.** Le bus a $V = -1{,}5 - 1{,}2 = -2{,}7$ et $e^V = 0{,}067$. La somme devient $0{,}067 + 0{,}045 + 0{,}100 = 0{,}2125$. Les probabilités sont 0,316, 0,212 et 0,472. Le rapport de la voiture au train reste $0{,}212/0{,}472 = 0{,}45$, comme avant : $0{,}176/0{,}391 = 0{,}45$.
+
+**@Exr-reference.** On retire $-0{,}60$ à tous. Avion : $-0{,}01 + 0{,}60 = 0{,}59$. Bus : $-0{,}37 + 0{,}60 = 0{,}23$. Voiture : $0 + 0{,}60 = 0{,}60$. Les probabilités sont les mêmes, car seules les différences comptent. **Mais la lecture change** : le coefficient de l'avion n'est plus nul.
+
+**@Exr-banques.** Avec l'IIA, le rapport $50/30$ reste fixe : la première a $50/80 = 62{,}5$ %, la deuxième 37,5 %. Si les deux banques publiques se ressemblent, elles sont dans un nid. Les clients de la troisième iront surtout à la deuxième. La deuxième aura donc **plus** de 37,5 %. À la limite, si les deux sont identiques pour les clients, elle en aura 50 %.
+
+**@Exr-croises.** Soit $S = \sum_ke^{V_k}$. On dérive $P_j = e^{V_j}/S$ : $\gamma e^{V_j}/S - \gamma e^{2V_j}/S^2 = \gamma P_j(1 - P_j)$. Et $P_k = e^{V_k}/S$ donne $-\gamma e^{V_k}e^{V_j}/S^2 = -\gamma P_jP_k$. La somme est $\gamma P_j\big(1 - P_j - \sum_{k \ne j}P_k\big) = 0$. L'IIA est dans l'effet croisé : en pourcentage, $-\gamma P_j$ est **le même pour tous les $k$**.
+
+**@Exr-tirage.** Bus : $0{,}30 - \ln(0{,}5/0{,}1) = 0{,}30 - 1{,}609 = -1{,}309$. Voiture : $0 - \ln(0{,}5/0{,}9) = 0{,}588$. On retire la constante de la voiture : $-1{,}309 - 0{,}588 = -1{,}897$. La probabilité du bus passe de $\Lambda(0{,}30) = 0{,}574$ à $\Lambda(-1{,}897) = 0{,}130$. Sans correction, la prévision serait plus de quatre fois trop grande.
+
+## Synthèse {#sec-05-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Utilité | $U_{ij} = V_{ij} + \varepsilon_{ij}$ | on choisit la plus grande |
+| Logit | $e^{V_{ij}}/\sum_ke^{V_{ik}}$ | coefficients relatifs à une référence |
+| Valeur du temps | $\gamma_t/\gamma_c$ | avec son intervalle |
+| IIA | $P_{ij}/P_{ik}$ fixe | le bus bleu trompe le logit |
+| Nid | $\lambda$ entre 0 et 1 | petit : les choix se ressemblent |
+| Échantillon par choix | constantes à corriger | les parts ne sont pas celles du pays |
+
+: Ce qu'il faut retenir {tbl-colwidths="[25,35,40]"}
+
+Le nid règle une partie du problème. Mais il faut le choisir soi-même, et tous les voyageurs ont encore les mêmes goûts. Peut-on faire mieux ? C'est le sujet du chapitre suivant, **« Probit multinomial et logit mixte »**.

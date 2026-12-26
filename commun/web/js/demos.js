@@ -786,6 +786,29 @@
       trace();
     },
 
+    /* busbleu : le bus rouge et le bus bleu, logit simple et logit emboîté (5.3) et (5.7) */
+    busbleu(fig) {
+      const W = 560, H = 330, svg = cadre(fig, W, H, "Part de la voiture et de chaque bus"), G = el("g", {}, svg), d = commandes(fig); let n = 2, l = 0.3, v = 0; curseur(d, "Nombre de bus identiques", 1, 6, 1, n, 0, x => { n = x; trace(); }); curseur(d, "λ du nid des bus (1 : logit simple)", 0.05, 1, 0.05, l, 2, x => { l = x; trace(); }); curseur(d, "Attrait de la voiture", -2, 2, 0.1, v, 1, x => { v = x; trace(); }); const o = sortie(d);
+      function trace() {
+        const b = Math.pow(n, l), c = Math.exp(v) / (Math.exp(v) + b), s = Math.exp(v) / (Math.exp(v) + n), B = [["voiture", c], ...Array.from({ length: n }, (_, i) => [`bus ${i + 1}`, (1 - c) / n])], h = 270 / B.length; G.replaceChildren(); B.forEach(([m, p], i) => { const y = 14 + i * h, w = p * (W - 160); el("rect", { x: 76, y, width: Math.max(1, w), height: h - 8, class: i ? "barres" : "barres b1" }, G); txt(G, 70, y + h / 2, m, { "text-anchor": "end" }); txt(G, 82 + w, y + h / 2, fr(100 * p, 0) + "\u00a0%"); }); el("line", { x1: 76, x2: 76, y1: 10, y2: 284, class: "axe" }, G); txt(G, W - 10, 312, "part de chaque choix", { "text-anchor": "end" });
+        o.textContent = `Voiture : ${fr(100 * c, 1)}\u00a0%. Tous les bus : ${fr(100 * (1 - c), 1)}\u00a0%. Avec le logit simple, la voiture aurait ${fr(100 * s, 1)}\u00a0%. ` + (n === 1 ? "Avec un seul bus, les deux modèles sont d'accord." : l === 1 ? "Avec λ = 1, c'est le logit simple : chaque nouveau bus prend des clients à la voiture." : l <= 0.1 ? "Les bus sont presque la même chose : la voiture ne perd presque rien." : "Le nid limite la perte de la voiture.");
+      }
+      trace();
+    },
+
+    /* trainrapide : 210 voyages, logit conditionnel et logit emboîté, coefficients produits par choix.py */
+    trainrapide(fig) {
+      const W = 560, H = 310, M = ["avion", "train", "bus", "voiture"], C = [3.925904804, 3.871301304, 3.244442433, -5.747882418, -0.128289007, -0.24525666, 0.16475211], N = [0.784021607, 2.202936262, 1.867750734, -3.017186918, -0.095648397, -0.217534284, 0.18275057, 0.428565832], svg = cadre(fig, W, H, "Part de chaque moyen de transport, avant et après"), G = el("g", {}, svg), d = commandes(fig), sim = bouton(d, "Logit simple", () => { nid = false; trace(); }), emb = bouton(d, "Logit emboîté", () => { nid = true; trace(); }); let nid = true, h = -2, c = 0; curseur(d, "Durée du train, changement en heures", -4, 2, 0.5, h, 1, v => { h = v; trace(); }); curseur(d, "Prix du train, changement en dollars", -30, 30, 5, c, 0, v => { c = v; trace(); }); const o = sortie(d);
+      function parts(dh, dc) {
+        const b = nid ? N : C, s = [0, 0, 0, 0], [y, r, a, p, t] = BINAIRE.voyages; for (let i = 0; i < y.length; i++) { const v = M.map((_, j) => (j < 3 ? b[j] : 0) + b[3] * a[j][i] / 60 + b[4] * (p[j][i] + (j === 1 ? dc : 0)) / 10 + b[5] * (t[j][i] / 60 + (j === 1 ? dh : 0)) + (j ? 0 : b[6] * r[i] / 10)), l = nid ? b[7] : 1, m = Math.max(v[1], v[2], v[3]), e = v.slice(1).map(u => Math.exp((u - m) / l)), S = e[0] + e[1] + e[2], g = 1 / (1 + Math.exp(v[0] - m - l * Math.log(S))); s[0] += 1 - g; e.forEach((u, k) => { s[k + 1] += g * u / S; }); } return s.map(v => 100 * v / y.length);
+      }
+      function trace() {
+        sim.setAttribute("aria-pressed", !nid); emb.setAttribute("aria-pressed", nid); if (!window.BINAIRE) return; const A = parts(0, 0), B = parts(h, c), k = (W - 150) / 80, E = B.map((v, j) => v - A[j]), sg = v => (v < -0.05 ? "\u2212" : v > 0.05 ? "+" : "") + fr(Math.abs(v), 1); G.replaceChildren(); M.forEach((m, j) => { const y = 16 + 62 * j; el("rect", { x: 76, y, width: B[j] * k, height: 40, class: j === 1 ? "barres b1" : "barres" }, G); el("line", { x1: 76 + A[j] * k, x2: 76 + A[j] * k, y1: y - 6, y2: y + 46, class: "reference" }, G); txt(G, 70, y + 26, m, { "text-anchor": "end" }); txt(G, 84 + Math.max(A[j], B[j]) * k, y + 26, `${fr(B[j], 0)}\u00a0% (${sg(E[j])})`); }); el("line", { x1: 76, x2: 76, y1: 8, y2: 254, class: "axe" }, G); txt(G, W - 10, 290, "trait : part avant le changement", { "text-anchor": "end" });
+        const g = E[1], q = k => fr(-100 * E[k] / g, 0); o.textContent = (Math.abs(g) < 0.05 ? "Rien ne change pour le train. " : g > 0 ? `Le train gagne ${fr(g, 1)} points. Sur 100 nouveaux voyageurs, ${q(0)} viennent de l'avion, ${q(2)} du bus et ${q(3)} de la voiture. ` : `Le train perd ${fr(-g, 1)} points. Sur 100 voyageurs perdus, ${q(0)} vont vers l'avion, ${q(2)} vers le bus et ${q(3)} vers la voiture. `) + "Parts dans cet échantillon, pas dans le pays.";
+      }
+      binaire(trace);
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
