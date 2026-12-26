@@ -809,6 +809,30 @@
       binaire(trace);
     },
 
+    /* prixtemps : qui paie pour gagner du temps (6.8) ; moyenne, dispersion et valeur du logit simple produites par gouts.py */
+    prixtemps(fig) {
+      const W = 560, H = 320, M = 14.242699, S = 16.263814, LS = 11.591076, svg = cadre(fig, W, H, "Loi de la valeur d'une heure et prix demandé"), px = v => 20 + (v + 40) / 110 * (W - 40), Z = el("path", { class: "aire" }, svg), C = el("path", { class: "courbe" }, svg), P = el("line", { y1: 34, y2: 262, class: "reference" }, svg), T = txt(svg, 0, 24, ""); el("line", { x1: 20, x2: W - 20, y1: 262, y2: 262, class: "axe" }, svg); [-30, 0, 30, 60].forEach(v => txt(svg, px(v), 282, fr(v, 0), { "text-anchor": "middle" })); txt(svg, W - 20, 306, "valeur d'une heure, florins", { "text-anchor": "end" });
+      const Phi = z => { if (z < -8) return 0; if (z > 8) return 1; const n = 200, h = z / n, g = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI); let s = g(0) + g(z); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * g(i * h); return 0.5 + s * h / 3; }; let mn = 30, p = 15, s = S; const d = commandes(fig); curseur(d, "Minutes gagnées", 10, 90, 5, mn, 0, v => { mn = v; trace(); }); curseur(d, "Supplément de prix, en florins", 0, 40, 1, p, 0, v => { p = v; trace(); }); const R = curseur(d, "Dispersion des goûts", 2, 25, 0.1, Math.round(10 * S) / 10, 1, v => { s = v; trace(); }); bouton(d, "Dispersion estimée", () => { s = S; R(Math.round(10 * S) / 10); trace(); }); const o = sortie(d);
+      function trace() {
+        const w = 60 * p / mn, py = v => 262 - 215 * Math.min(1, 12 / s) * Math.exp(-((v - M) ** 2) / (2 * s * s)), lig = (a, b) => Array.from({ length: 121 }, (_, i) => { const v = a + (b - a) * i / 120; return [px(v), py(v)]; }), c = Math.min(70, Math.max(-40, w)), part = 1 - Phi((w - M) / s); C.setAttribute("d", chemin(lig(-40, 70))); Z.setAttribute("d", chemin([[px(c), 262], ...lig(c, 70), [px(70), 262]]) + "Z"); P.setAttribute("x1", px(c)); P.setAttribute("x2", px(c)); T.textContent = `prix demandé : ${fr(w, 0)}`; T.setAttribute("x", px(c)); T.setAttribute("text-anchor", c > 45 ? "end" : c < -15 ? "start" : "middle");
+        o.textContent = `${fr(p, 0)} florins pour ${fr(mn, 0)} minutes, soit ${fr(w, 0)} florins l'heure. Part des voyageurs qui y gagnent : ${fr(100 * part, 0)}\u00a0%. Avec une seule valeur pour tous (${fr(LS, 1)}), le logit simple dit : ${w < LS ? "le voyageur moyen accepte" : "le voyageur moyen refuse"}.`;
+      }
+      trace();
+    },
+
+    /* nbtirages : probabilité (6.6) par la méthode GHK, tirages de Halton ou tirages au hasard ; valeur exacte de la proposition 1 */
+    nbtirages(fig) {
+      const W = 560, H = 330, N = 512, svg = cadre(fig, W, H, "Part de la voiture selon le nombre de tirages"), px = r => 62 + Math.log2(r) / 9 * (W - 82), y0 = 0.25, y1 = 0.6, py = v => 280 - (Math.min(y1, Math.max(y0, v)) - y0) / (y1 - y0) * 250; [0.3, 0.4, 0.5, 0.6].forEach(v => { el("line", { x1: 62, x2: W - 20, y1: py(v), y2: py(v), class: "grille" }, svg); txt(svg, 54, py(v) + 5, fr(100 * v, 0) + "\u00a0%", { "text-anchor": "end" }); }); el("line", { x1: 62, x2: W - 20, y1: 280, y2: 280, class: "axe" }, svg); [1, 8, 64, 512].forEach(r => txt(svg, px(r), 300, fr(r, 0), { "text-anchor": "middle" })); txt(svg, W - 20, 322, "nombre de tirages", { "text-anchor": "end" });
+      const E = el("line", { x1: 62, x2: W - 20, class: "reference" }, svg), A = el("path", { class: "droite" }, svg), C = el("path", { class: "courbe" }, svg), G = el("circle", { r: 5, class: "point" }, svg); let rho = 0.8, R = 64, g = 20270306;
+      const Phi = z => { if (z < -8) return 0; if (z > 8) return 1; const n = 60, h = z / n, q = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI); let s = q(0) + q(z); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * q(i * h); return 0.5 + s * h / 3; };
+      /* inverse de la loi normale par la méthode de Newton, pour u inférieur à un demi */
+      const Inv = u => { let z = 0; for (let i = 0; i < 60; i++) { const s = (Phi(z) - u) / (Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI)), k = Math.max(-1, Math.min(1, s)); z -= k; if (Math.abs(k) < 1e-10) break; } return z; }, halton = i => { let f = 1, x = 0; while (i > 0) { f /= 2; x += f * (i % 2); i = Math.floor(i / 2); } return x; }, hasard = () => { const v = []; for (let i = 0; i < N; i++) { g = Number((BigInt(g) * 1664525n + 1013904223n) % 4294967296n); v.push(Inv((g + 0.5) / 4294967296 / 2)); } return v; }, HA = Array.from({ length: N }, (_, i) => Inv(halton(i + 1) / 2)); let AL = hasard();
+      const suite = e => { const a = (1 + rho) / Math.SQRT2, b = Math.sqrt(2 - a * a); let s = 0; return e.map((v, i) => { s += 0.5 * Phi(-a * v / b); return s / (i + 1); }); };
+      const d = commandes(fig); curseur(d, "Nombre de tirages, puissance de 2", 0, 9, 1, 6, 0, v => { R = 2 ** v; trace(); }); curseur(d, "Corrélation entre les deux bus", 0, 0.95, 0.05, rho, 2, v => { rho = v; trace(); }); bouton(d, "Autres tirages au hasard", () => { AL = hasard(); trace(); }); const o = sortie(d);
+      function trace() { const x = 0.25 + Math.asin((1 + rho) / 2) / (2 * Math.PI), h = suite(HA), a = suite(AL), t = v => chemin(v.map((p, i) => [px(i + 1), py(p)])); E.setAttribute("y1", py(x)); E.setAttribute("y2", py(x)); C.setAttribute("d", t(h)); A.setAttribute("d", t(a)); G.setAttribute("cx", px(R)); G.setAttribute("cy", py(h[R - 1])); o.textContent = `Vraie part de la voiture : ${fr(100 * x, 2)}\u00a0%. Avec ${fr(R, 0)} tirage${R > 1 ? "s" : ""}, Halton donne ${fr(100 * h[R - 1], 2)}\u00a0% et le hasard ${fr(100 * a[R - 1], 2)}\u00a0%.`; }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
