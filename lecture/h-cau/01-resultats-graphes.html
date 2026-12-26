@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Que serait-il arrivé sans la formation, la loi ou l’aide ?">
+
+<title>Résultats potentiels et graphes causaux – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../lecture/index.html"> 
+<span class="menu-text">Lire</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../methodes.html">
+ <span class="dropdown-text">Trouver une méthode</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../exercices.html">
+ <span class="dropdown-text">Exercices</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../donnees.html">
+ <span class="dropdown-text">Données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../algerie.html">
+ <span class="dropdown-text">L’Algérie en données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../comparer.html">
+ <span class="dropdown-text">Comparer des pays</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-01-probleme" id="toc-sec-01-probleme" class="nav-link active" data-scroll-target="#sec-01-probleme">Le problème économique</a></li>
+  <li><a href="#sec-01-modele" id="toc-sec-01-modele" class="nav-link" data-scroll-target="#sec-01-modele">Le modèle</a>
+  <ul class="collapse">
+  <li><a href="#deux-résultats-pour-chacun" id="toc-deux-résultats-pour-chacun" class="nav-link" data-scroll-target="#deux-résultats-pour-chacun">Deux résultats pour chacun</a></li>
+  <li><a href="#un-dessin-pour-dire-ce-que-lon-suppose" id="toc-un-dessin-pour-dire-ce-que-lon-suppose" class="nav-link" data-scroll-target="#un-dessin-pour-dire-ce-que-lon-suppose">Un dessin pour dire ce que l’on suppose</a></li>
+  </ul></li>
+  <li><a href="#sec-01-hypotheses" id="toc-sec-01-hypotheses" class="nav-link" data-scroll-target="#sec-01-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-01-methode" id="toc-sec-01-methode" class="nav-link" data-scroll-target="#sec-01-methode">La méthode</a>
+  <ul class="collapse">
+  <li><a href="#ce-que-contient-un-écart" id="toc-ce-que-contient-un-écart" class="nav-link" data-scroll-target="#ce-que-contient-un-écart">Ce que contient un écart</a></li>
+  <li><a href="#trois-formes-à-connaître" id="toc-trois-formes-à-connaître" class="nav-link" data-scroll-target="#trois-formes-à-connaître">Trois formes à connaître</a></li>
+  <li><a href="#la-porte-arrière" id="toc-la-porte-arrière" class="nav-link" data-scroll-target="#la-porte-arrière">La porte arrière</a></li>
+  <li><a href="#les-mauvais-contrôles" id="toc-les-mauvais-contrôles" class="nav-link" data-scroll-target="#les-mauvais-contrôles">Les mauvais contrôles</a></li>
+  </ul></li>
+  <li><a href="#sec-01-main" id="toc-sec-01-main" class="nav-link" data-scroll-target="#sec-01-main">Le calcul à la main</a>
+  <ul class="collapse">
+  <li><a href="#six-personnes-dont-on-verrait-tout" id="toc-six-personnes-dont-on-verrait-tout" class="nav-link" data-scroll-target="#six-personnes-dont-on-verrait-tout">Six personnes dont on verrait tout</a></li>
+  <li><a href="#cent-fermes" id="toc-cent-fermes" class="nav-link" data-scroll-target="#cent-fermes">Cent fermes</a></li>
+  </ul></li>
+  <li><a href="#sec-01-codes" id="toc-sec-01-codes" class="nav-link" data-scroll-target="#sec-01-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-01-interpretation" id="toc-sec-01-interpretation" class="nav-link" data-scroll-target="#sec-01-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#quatre-graphes-une-seule-vérité" id="toc-quatre-graphes-une-seule-vérité" class="nav-link" data-scroll-target="#quatre-graphes-une-seule-vérité">Quatre graphes, une seule vérité</a></li>
+  <li><a href="#berkeley-quelle-est-la-question" id="toc-berkeley-quelle-est-la-question" class="nav-link" data-scroll-target="#berkeley-quelle-est-la-question">Berkeley&nbsp;: quelle est la question ?</a></li>
+  <li><a href="#retrouver-leffet-dune-formation" id="toc-retrouver-leffet-dune-formation" class="nav-link" data-scroll-target="#retrouver-leffet-dune-formation">Retrouver l’effet d’une formation</a></li>
+  <li><a href="#que-faire-en-pratique" id="toc-que-faire-en-pratique" class="nav-link" data-scroll-target="#que-faire-en-pratique">Que faire en pratique ?</a></li>
+  </ul></li>
+  <li><a href="#sec-01-limites" id="toc-sec-01-limites" class="nav-link" data-scroll-target="#sec-01-limites">Les limites</a></li>
+  <li><a href="#sec-01-exercices" id="toc-sec-01-exercices" class="nav-link" data-scroll-target="#sec-01-exercices">Exercices</a></li>
+  <li><a href="#sec-01-corriges" id="toc-sec-01-corriges" class="nav-link" data-scroll-target="#sec-01-corriges">Corrigés</a></li>
+  <li><a href="#sec-01-synthese" id="toc-sec-01-synthese" class="nav-link" data-scroll-target="#sec-01-synthese">Synthèse</a></li>
+  <li><a href="#sec-01-quiz" id="toc-sec-01-quiz" class="nav-link" data-scroll-target="#sec-01-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-01-figure" id="toc-sec-01-figure" class="nav-link" data-scroll-target="#sec-01-figure">À manipuler</a>
+  <ul class="collapse">
+  <li><a href="#fourche-chaîne-collision" id="toc-fourche-chaîne-collision" class="nav-link" data-scroll-target="#fourche-chaîne-collision">Fourche, chaîne, collision</a></li>
+  <li><a href="#comparer-des-semblables" id="toc-comparer-des-semblables" class="nav-link" data-scroll-target="#comparer-des-semblables">Comparer des semblables</a></li>
+  </ul></li>
+  <li><a href="#citer-ce-chapitre" id="toc-citer-ce-chapitre" class="nav-link" data-scroll-target="#citer-ce-chapitre">Citer ce chapitre</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Résultats potentiels et graphes causaux</h1>
+<p class="subtitle lead"><a href="../../lecture/h-cau/index.html">Inférence causale et évaluation des politiques</a>, chapitre 1 sur 10. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    Que serait-il arrivé sans la formation, la loi ou l’aide ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/H-CAU-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/H-CAU-BEA-01-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/H-CAU-BEA-01-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/h-cau/carnets/01-resultats-graphes-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/h-cau/carnets/01-resultats-graphes-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/h-cau/carnets/01-resultats-graphes-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-01">fiche de révision</a></li></ul></div>
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../d-reg/07-indicatrices.html">Variables indicatrices et interactions</a> <span>(D-REG, chapitre 7)</span></li><li><a href="../d-end/01-sources-endogeneite.html">Sources d'endogénéité</a> <span>(D-END, chapitre 1)</span></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>écrire une question causale avec deux résultats possibles ;</li>
+<li>dire ce que contient un simple écart entre deux groupes ;</li>
+<li>dessiner un graphe causal et y lire ce qu’il faut contrôler ;</li>
+<li>reconnaître une variable qu’il ne faut <strong>pas</strong> contrôler ;</li>
+<li>calculer un effet en comparant des personnes semblables.</li>
+</ul>
+</div>
+<section id="sec-01-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-probleme">Le problème économique</h2>
+<p>Une formation aide-t-elle à gagner plus ? Une université traite-t-elle les candidates et les candidats de la même façon ? Une subvention aide-t-elle les petites fermes ?</p>
+<p>Ces questions se ressemblent. On cherche ce qui <strong>serait arrivé</strong> autrement. Or on voit une seule histoire.</p>
+<p><strong>Un premier cas.</strong> En 1973, l’université de Berkeley, aux États-Unis, accepte 44,5&nbsp;% des hommes et 30,4&nbsp;% des femmes dans ses six plus grands départements. L’écart est de 14 points. Mais si l’on compare département par département, les femmes sont acceptées un peu <strong>plus</strong> souvent. Quel chiffre répond à la question ?</p>
+<p><strong>Un second cas.</strong> Des chômeurs formés gagnent 8 498 dollars de moins que les autres hommes de leur pays. Un tirage au sort a montré que la formation <em>ajoute</em> 1 794 dollars <span class="citation" data-cites="lalonde1986">(<a href="#ref-lalonde1986" role="doc-biblioref">LaLonde, 1986</a>)</span>. Peut-on retrouver le bon signe sans tirage au sort ?</p>
+<p>Les données ne répondent pas seules. Il faut dire d’où elles viennent. Ce chapitre donne deux outils pour cela&nbsp;: les <strong>résultats potentiels</strong> et les <strong>graphes causaux</strong>. Tout le volume les utilise.</p>
+</section>
+<section id="sec-01-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-modele">Le modèle</h2>
+<section id="deux-résultats-pour-chacun" class="level3">
+<h3 class="anchored" data-anchor-id="deux-résultats-pour-chacun">Deux résultats pour chacun</h3>
+<p>Soit <span class="math inline">\(d_i = 1\)</span> si la personne <span class="math inline">\(i\)</span> est traitée, et 0 sinon. «&nbsp;Traitée&nbsp;» veut dire formée, aidée, ou touchée par une loi. Chaque personne a <strong>deux</strong> résultats possibles&nbsp;: <span class="math inline">\(y_{1i}\)</span> avec le traitement, <span class="math inline">\(y_{0i}\)</span> sans <span class="citation" data-cites="neyman1990 rubin1974">(<a href="#ref-rubin1974" role="doc-biblioref">Rubin, 1974</a>; <a href="#ref-neyman1990" role="doc-biblioref">Splawa-Neyman et al., 1990</a>)</span>. On observe</p>
+<p><span class="math display">\[
+y_i = d_iy_{1i} + (1 - d_i)y_{0i} .
+\tag{1.1}
+\]</span></p>
+<p>L’effet pour la personne <span class="math inline">\(i\)</span> est <span class="insecable"><span class="math inline">\(\tau_i = y_{1i} - y_{0i}\)</span>.</span> <strong>On ne le voit jamais</strong>&nbsp;: l’un des deux résultats manque toujours. <span class="citation" data-cites="holland1986">Holland (<a href="#ref-holland1986" role="doc-biblioref">1986</a>)</span> appelle cela le problème fondamental de l’inférence causale. Il faut donc se contenter de moyennes&nbsp;:</p>
+<p><span class="math display">\[
+\tau = E[y_1 - y_0] , \qquad \tau_T = E[y_1 - y_0 \mid d = 1] .
+\tag{1.2}
+\]</span></p>
+<p><span class="math inline">\(\tau\)</span> est l’<strong>effet moyen</strong> (<em>average treatment effect</em>). <span class="math inline">\(\tau_T\)</span> est l’<strong>effet pour les traités</strong>. Pour juger une formation déjà faite, on veut <span class="insecable"><span class="math inline">\(\tau_T\)</span>.</span> Pour décider de l’offrir à tous, on veut <span class="insecable"><span class="math inline">\(\tau\)</span>.</span></p>
+</section>
+<section id="un-dessin-pour-dire-ce-que-lon-suppose" class="level3">
+<h3 class="anchored" data-anchor-id="un-dessin-pour-dire-ce-que-lon-suppose">Un dessin pour dire ce que l’on suppose</h3>
+<p>Un <strong>graphe causal</strong> est un dessin <span class="citation" data-cites="pearl1995">(<a href="#ref-pearl1995" role="doc-biblioref">Pearl, 1995</a>)</span>. Chaque variable est un point. Une flèche <span class="math inline">\(x \to y\)</span> veut dire&nbsp;: si l’on change <span class="insecable"><span class="math inline">\(x\)</span>,</span> <span class="math inline">\(y\)</span> peut changer. Il n’y a pas de boucle&nbsp;: une cause vient avant son effet.</p>
+<p><strong>L’absence d’une flèche est une hypothèse forte.</strong> Elle dit&nbsp;: aucun effet direct. Une flèche présente ne dit presque rien&nbsp;: l’effet peut être grand, petit, ou même nul.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Symboles du chapitre</caption>
+<colgroup>
+<col style="width: 24%">
+<col style="width: 76%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(y_{1i},\ y_{0i}\)</span></td>
+<td style="text-align: left;">résultats de la personne <span class="math inline">\(i\)</span> avec et sans traitement</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\tau,\ \tau_T,\ \tau_N\)</span></td>
+<td style="text-align: left;">effet moyen de tous, des traités, des non-traités</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\pi\)</span></td>
+<td style="text-align: left;">part des traités</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(x\)</span></td>
+<td style="text-align: left;">variables qui existent avant le traitement</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(x \to y\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(x\)</span> est une cause directe de <span class="math inline">\(y\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(y \perp d \mid x\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(y\)</span> et <span class="math inline">\(d\)</span> sont indépendants quand on connaît <span class="math inline">\(x\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="sec-01-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-hypotheses">Les hypothèses</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce que l’on suppose</caption>
+<colgroup>
+<col style="width: 24%">
+<col style="width: 44%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hypothèse</th>
+<th style="text-align: left;">En mots</th>
+<th style="text-align: left;">Si elle est fausse</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">un seul traitement</td>
+<td style="text-align: left;">la formation est la même pour tous</td>
+<td style="text-align: left;">«&nbsp;l’effet&nbsp;» n’a pas de sens précis</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">pas de contagion</td>
+<td style="text-align: left;">mon traitement ne change pas votre résultat</td>
+<td style="text-align: left;">l’équation (1.1) est fausse</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">comparaison juste</td>
+<td style="text-align: left;">à <span class="math inline">\(x\)</span> égal, le traitement est comme tiré au sort</td>
+<td style="text-align: left;">l’effet est faux</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">recouvrement</td>
+<td style="text-align: left;">à <span class="math inline">\(x\)</span> égal, il y a des traités <strong>et</strong> des non-traités</td>
+<td style="text-align: left;">personne à comparer</td>
+</tr>
+</tbody>
+</table></div>
+<p>La contagion est fréquente en économie. Si l’on forme beaucoup de chômeurs dans une petite ville, ils prennent les emplois des autres.</p>
+</section>
+<section id="sec-01-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-methode">La méthode</h2>
+<section id="ce-que-contient-un-écart" class="level3">
+<h3 class="anchored" data-anchor-id="ce-que-contient-un-écart">Ce que contient un écart</h3>
+<div id="prp-ecart" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Trois parties dans un écart)</strong></span> Soit <span class="math inline">\(\tau_N = E[y_1 - y_0 \mid d = 0]\)</span> l’effet pour les non-traités. Alors</p>
+<p><span class="math display">\[
+E[y \mid d = 1] - E[y \mid d = 0] = \underbrace{\tau}_{\text{effet moyen}} + \underbrace{E[y_0 \mid d = 1] - E[y_0 \mid d = 0]}_{\text{différence de départ}} + \underbrace{(1 - \pi)(\tau_T - \tau_N)}_{\text{effets différents}} .
+\tag{1.3}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>On ajoute et on retire <span class="insecable"><span class="math inline">\(E[y_0 \mid d = 1]\)</span>&nbsp;:</span> l’écart vaut <span class="insecable"><span class="math inline">\(\tau_T + E[y_0 \mid d = 1] - E[y_0 \mid d = 0]\)</span>.</span> L’effet moyen est une moyenne pesée&nbsp;: <span class="insecable"><span class="math inline">\(\tau = \pi\tau_T + (1 - \pi)\tau_N\)</span>.</span> Donc <span class="insecable"><span class="math inline">\(\tau_T - \tau = (1 - \pi)(\tau_T - \tau_N)\)</span>.</span> On remplace <span class="math inline">\(\tau_T\)</span> par <span class="insecable"><span class="math inline">\(\tau + (1 - \pi)(\tau_T - \tau_N)\)</span>.</span></p>
+</div>
+<p>La deuxième partie est le <strong>biais de sélection</strong>. La troisième existe même si les deux groupes partent du même niveau&nbsp;: ceux qui profitent le plus se font traiter les premiers.</p>
+<p><strong>Un tirage au sort fait disparaître les deux.</strong> Il rend <span class="math inline">\(d\)</span> indépendant des résultats possibles&nbsp;:</p>
+<p><span class="math display">\[
+(y_1, y_0) \perp d .
+\tag{1.4}
+\]</span></p>
+</section>
+<section id="trois-formes-à-connaître" class="level3">
+<h3 class="anchored" data-anchor-id="trois-formes-à-connaître">Trois formes à connaître</h3>
+<p>Tout chemin dans un graphe est fait de trois formes.</p>
+<div id="prp-formes" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Ouvert ou fermé)</strong></span> Dans un modèle linéaire avec des erreurs normales et indépendantes, sans effet de <span class="math inline">\(d\)</span> sur <span class="math inline">\(y\)</span> en dehors du chemin&nbsp;:</p>
+<ul>
+<li><strong>fourche</strong> <span class="insecable"><span class="math inline">\(d \leftarrow x \to y\)</span>&nbsp;:</span> <span class="math inline">\(d\)</span> et <span class="math inline">\(y\)</span> sont liés ; ils ne le sont plus si l’on contrôle <span class="insecable"><span class="math inline">\(x\)</span> ;</span></li>
+<li><strong>chaîne</strong> <span class="insecable"><span class="math inline">\(d \to m \to y\)</span>&nbsp;:</span> <span class="math inline">\(d\)</span> et <span class="math inline">\(y\)</span> sont liés ; ils ne le sont plus si l’on contrôle <span class="insecable"><span class="math inline">\(m\)</span> ;</span></li>
+<li><strong>collision</strong> <span class="insecable"><span class="math inline">\(d \to c \leftarrow y\)</span>&nbsp;:</span> <span class="math inline">\(d\)</span> et <span class="math inline">\(y\)</span> ne sont <strong>pas</strong> liés ; ils le <strong>deviennent</strong> si l’on contrôle <span class="insecable"><span class="math inline">\(c\)</span>.</span></li>
+</ul>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span><strong>Fourche.</strong> <span class="math inline">\(d = ax + e_d\)</span> et <span class="insecable"><span class="math inline">\(y = bx + e_y\)</span>.</span> La covariance de <span class="math inline">\(d\)</span> et <span class="math inline">\(y\)</span> est <span class="insecable"><span class="math inline">\(ab\operatorname{Var}(x)\)</span>.</span> Si l’on fixe <span class="insecable"><span class="math inline">\(x\)</span>,</span> il reste <span class="math inline">\(e_d\)</span> et <span class="insecable"><span class="math inline">\(e_y\)</span>,</span> qui sont indépendants.</p>
+<p><strong>Chaîne.</strong> <span class="math inline">\(m = ad + e_m\)</span> et <span class="insecable"><span class="math inline">\(y = bm + e_y\)</span>.</span> La covariance est <span class="insecable"><span class="math inline">\(ab\operatorname{Var}(d)\)</span>.</span> Si l’on fixe <span class="insecable"><span class="math inline">\(m\)</span>,</span> <span class="math inline">\(y\)</span> ne varie plus que par <span class="insecable"><span class="math inline">\(e_y\)</span>,</span> indépendant de <span class="insecable"><span class="math inline">\(d\)</span>.</span></p>
+<p><strong>Collision.</strong> <span class="math inline">\(d\)</span> et <span class="math inline">\(y\)</span> sont indépendants, et <span class="insecable"><span class="math inline">\(c = d + y + e_c\)</span>.</span> Prenons des variances égales à 1. Quand on connaît <span class="math inline">\(d\)</span> et <span class="insecable"><span class="math inline">\(c\)</span>,</span> on connaît <span class="insecable"><span class="math inline">\(c - d = y + e_c\)</span>,</span> et la meilleure prévision de <span class="math inline">\(y\)</span> est <span class="insecable"><span class="math inline">\((c - d)/2\)</span>.</span> À <span class="math inline">\(c\)</span> fixé, si <span class="math inline">\(d\)</span> augmente de 1, <span class="math inline">\(y\)</span> prévu baisse de <span class="insecable"><span class="math inline">\(1/2\)</span>&nbsp;:</span> un lien est apparu.</p>
+</div>
+<p><strong>Un exemple de collision.</strong> Dans une école, on entre avec de bonnes notes <strong>ou</strong> en étant bon en sport. Dans la population, notes et sport ne sont pas liés. Parmi les élèves de l’école, ceux qui sont mauvais en sport ont forcément de bonnes notes. Un lien négatif apparaît, par le seul fait de regarder l’école.</p>
+<p>Un chemin est <strong>fermé</strong> s’il contient une fourche ou une chaîne dont on contrôle le milieu, ou une collision que l’on ne contrôle pas, ni elle ni ses conséquences.</p>
+</section>
+<section id="la-porte-arrière" class="level3">
+<h3 class="anchored" data-anchor-id="la-porte-arrière">La porte arrière</h3>
+<p>Un chemin entre <span class="math inline">\(d\)</span> et <span class="math inline">\(y\)</span> qui commence par une flèche <strong>vers</strong> <span class="math inline">\(d\)</span> est une <strong>porte arrière</strong> (<em>back-door path</em>). Il crée un lien qui n’est pas un effet. La règle de <span class="citation" data-cites="pearl1995">Pearl (<a href="#ref-pearl1995" role="doc-biblioref">1995</a>)</span> dit quelles variables <span class="math inline">\(x\)</span> choisir&nbsp;:</p>
+<ol type="1">
+<li>aucune n’est une conséquence de <span class="insecable"><span class="math inline">\(d\)</span> ;</span></li>
+<li>ensemble, elles ferment toutes les portes arrière.</li>
+</ol>
+<div id="prp-porte" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (La formule de la porte arrière)</strong></span> Supposons <span class="math inline">\(y = g(d, x, u)\)</span> et <span class="insecable"><span class="math inline">\(d = h(x, v)\)</span>,</span> où <span class="math inline">\(v\)</span> est indépendant de <span class="insecable"><span class="math inline">\((x, u)\)</span>.</span> Alors, à <span class="math inline">\(x\)</span> égal, le traitement est comme tiré au sort&nbsp;:</p>
+<p><span class="math display">\[
+(y_1, y_0) \perp d \mid x .
+\tag{1.5}
+\]</span></p>
+<p>S’il y a des traités et des non-traités pour chaque <span class="insecable"><span class="math inline">\(x\)</span>,</span> les effets sont</p>
+<p><span class="math display">\[
+\tau_T = \sum_x\big(E[y \mid d = 1, x] - E[y \mid d = 0, x]\big)\,P(x \mid d = 1) ,
+\tag{1.6}
+\]</span></p>
+<p><span class="math display">\[
+\tau = \sum_x\big(E[y \mid d = 1, x] - E[y \mid d = 0, x]\big)\,P(x) .
+\tag{1.7}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Les résultats possibles sont <span class="math inline">\(y_1 = g(1, x, u)\)</span> et <span class="insecable"><span class="math inline">\(y_0 = g(0, x, u)\)</span>.</span> Quand <span class="math inline">\(x\)</span> est fixé, ils ne dépendent que de <span class="insecable"><span class="math inline">\(u\)</span>,</span> et <span class="math inline">\(d\)</span> ne dépend que de <span class="insecable"><span class="math inline">\(v\)</span>.</span> Or <span class="math inline">\(u\)</span> et <span class="math inline">\(v\)</span> sont indépendants à <span class="math inline">\(x\)</span> fixé, car <span class="math inline">\(v\)</span> est indépendant de <span class="insecable"><span class="math inline">\((x, u)\)</span>&nbsp;:</span> c’est (1.5). Alors <span class="insecable"><span class="math inline">\(E[y \mid d = 1, x] = E[y_1 \mid d = 1, x] = E[y_1 \mid x]\)</span>,</span> et de même pour <span class="insecable"><span class="math inline">\(y_0\)</span>.</span> L’écart à <span class="math inline">\(x\)</span> fixé est donc <span class="insecable"><span class="math inline">\(E[y_1 - y_0 \mid x]\)</span>,</span> qui est aussi l’effet pour les traités de cette case. On fait la moyenne sur les cases, avec le poids des traités pour <span class="insecable"><span class="math inline">\(\tau_T\)</span>,</span> et celui de tout le monde pour <span class="insecable"><span class="math inline">\(\tau\)</span>.</span></p>
+</div>
+<p><strong>En mots&nbsp;: on compare des semblables, case par case, puis on fait une moyenne.</strong> Les deux formules ont les mêmes écarts, avec des poids différents.</p>
+</section>
+<section id="les-mauvais-contrôles" class="level3">
+<h3 class="anchored" data-anchor-id="les-mauvais-contrôles">Les mauvais contrôles</h3>
+<p>On entend souvent&nbsp;: «&nbsp;il faut contrôler le plus de variables possible&nbsp;». <strong>C’est faux.</strong></p>
+<div id="prp-mauvais" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (Contrôler une conséquence)</strong></span> Soit <span class="math inline">\(m = ad + w\)</span> et <span class="insecable"><span class="math inline">\(y = \delta d + bm + e\)</span>,</span> où <span class="insecable"><span class="math inline">\(d\)</span>,</span> <span class="math inline">\(w\)</span> et <span class="math inline">\(e\)</span> sont indépendants. L’effet total de <span class="math inline">\(d\)</span> est <span class="insecable"><span class="math inline">\(\delta + ab\)</span>.</span> Une régression de <span class="math inline">\(y\)</span> sur <span class="math inline">\(d\)</span> donne cet effet ; une régression sur <span class="math inline">\(d\)</span> et <span class="math inline">\(m\)</span> donne seulement <span class="insecable"><span class="math inline">\(\delta\)</span>.</span> De plus, si une cause cachée <span class="math inline">\(u\)</span> agit sur <span class="math inline">\(m\)</span> et sur <span class="insecable"><span class="math inline">\(y\)</span>,</span> avec <span class="math inline">\(m = d + u\)</span> et <span class="insecable"><span class="math inline">\(y = \delta d + u + e\)</span>,</span> alors la régression sur <span class="math inline">\(d\)</span> et <span class="math inline">\(m\)</span> donne</p>
+<p><span class="math display">\[
+\delta - 1 .
+\tag{1.8}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>On remplace <span class="insecable"><span class="math inline">\(m\)</span>&nbsp;:</span> <span class="insecable"><span class="math inline">\(y = (\delta + ab)d + bw + e\)</span>,</span> et <span class="math inline">\(d\)</span> est indépendant de <span class="math inline">\(w\)</span> et <span class="insecable"><span class="math inline">\(e\)</span>.</span> Avec <span class="math inline">\(m\)</span> dans la régression, l’équation de <span class="math inline">\(y\)</span> est déjà écrite&nbsp;: le coefficient de <span class="math inline">\(d\)</span> est <span class="insecable"><span class="math inline">\(\delta\)</span>.</span> Pour le second cas, <span class="insecable"><span class="math inline">\(u = m - d\)</span>,</span> donc <span class="insecable"><span class="math inline">\(y = (\delta - 1)d + m + e\)</span>.</span></p>
+</div>
+<p>Dans le second cas, <span class="math inline">\(m\)</span> n’a <strong>aucun</strong> effet sur <span class="insecable"><span class="math inline">\(y\)</span>.</span> Il suffit de le contrôler pour tout fausser&nbsp;: <span class="math inline">\(m\)</span> est une collision entre <span class="math inline">\(d\)</span> et la cause cachée.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Bons et mauvais contrôles, d’après <span class="citation" data-cites="cinelli2022">Cinelli et al. (<a href="#ref-cinelli2022" role="doc-biblioref">2022</a>)</span></caption>
+<colgroup>
+<col style="width: 56%">
+<col style="width: 44%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Faut-il la contrôler ?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">cause commune de <span class="math inline">\(d\)</span> et de <span class="math inline">\(y\)</span></td>
+<td style="text-align: left;"><strong>oui</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">variable sur le chemin entre <span class="math inline">\(d\)</span> et <span class="math inline">\(y\)</span></td>
+<td style="text-align: left;">non, si l’on veut l’effet total</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">conséquence de <span class="math inline">\(d\)</span> et de <span class="math inline">\(y\)</span></td>
+<td style="text-align: left;"><strong>jamais</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">variable d’avant <span class="insecable"><span class="math inline">\(d\)</span>,</span> mais collision entre deux causes cachées</td>
+<td style="text-align: left;">non</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">cause de <span class="math inline">\(y\)</span> seulement</td>
+<td style="text-align: left;">utile&nbsp;: l’écart-type baisse</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">cause de <span class="math inline">\(d\)</span> seulement</td>
+<td style="text-align: left;">inutile, et parfois nuisible ; c’est peut-être un instrument</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
+<section id="sec-01-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-main">Le calcul à la main</h2>
+<section id="six-personnes-dont-on-verrait-tout" class="level3">
+<h3 class="anchored" data-anchor-id="six-personnes-dont-on-verrait-tout">Six personnes dont on verrait tout</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Un monde inventé, où l’on voit les deux résultats</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 16%">
+<col style="width: 18%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Personne</th>
+<th style="text-align: right;">Sans (<span class="insecable"><span class="math inline">\(y_0\)</span>)</span></th>
+<th style="text-align: right;">Avec (<span class="insecable"><span class="math inline">\(y_1\)</span>)</span></th>
+<th style="text-align: right;">Effet</th>
+<th style="text-align: center;">Traitée</th>
+<th style="text-align: right;">Observé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: center;">oui</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: center;">oui</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: center;">oui</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">non</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">non</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">F</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">non</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>L’effet moyen est <span class="insecable"><span class="math inline">\(\tau = (3 + 3 + 3 + 1 + 1 + 1)/6 = 2\)</span>.</span> L’écart observé est <span class="insecable"><span class="math inline">\(5 - 6 = -1\)</span>.</span> <strong>Le traitement aide tout le monde, et l’écart est négatif.</strong></p>
+<p>La formule (1.3) explique tout&nbsp;: différence de départ, <span class="insecable"><span class="math inline">\(2 - 6 = -4\)</span> ;</span> effets différents, <span class="insecable"><span class="math inline">\(\frac12(3 - 1) = 1\)</span>.</span> Et <span class="insecable"><span class="math inline">\(2 - 4 + 1 = -1\)</span>.</span></p>
+</section>
+<section id="cent-fermes" class="level3">
+<h3 class="anchored" data-anchor-id="cent-fermes">Cent fermes</h3>
+<p>Une subvention va surtout aux petites fermes. On regarde la récolte, en tonnes par hectare.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Récolte moyenne, chiffres inventés</caption>
+<colgroup>
+<col style="width: 22%">
+<col style="width: 30%">
+<col style="width: 30%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ferme</th>
+<th style="text-align: center;">Avec subvention</th>
+<th style="text-align: center;">Sans subvention</th>
+<th style="text-align: right;">Écart</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">petite</td>
+<td style="text-align: center;">5 (40 fermes)</td>
+<td style="text-align: center;">3 (10 fermes)</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">grande</td>
+<td style="text-align: center;">9 (10 fermes)</td>
+<td style="text-align: center;">8 (40 fermes)</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>L’écart simple.</strong> Avec&nbsp;: <span class="insecable"><span class="math inline">\((40 \times 5 + 10 \times 9)/50 = 5{,}8\)</span>.</span> Sans&nbsp;: <span class="insecable"><span class="math inline">\((10 \times 3 + 40 \times 8)/50 = 7\)</span>.</span> La subvention semble faire <strong>perdre</strong> 1,2 tonne.</p>
+<p><strong>À taille égale</strong>, elle aide dans les deux cas. Avec (1.7)&nbsp;: <span class="math inline">\(\frac12 \times 2 + \frac12 \times 1 = 1{,}5\)</span> tonne. Pour les fermes aidées, avec (1.6)&nbsp;: <span class="math inline">\(0{,}8 \times 2 + 0{,}2 \times 1 = 1{,}8\)</span> tonne.</p>
+<p>La taille est la fourche&nbsp;: elle décide de la subvention <strong>et</strong> de la récolte. Quand un écart change de signe dès que l’on sépare en groupes, on parle du <strong>paradoxe de Simpson</strong> <span class="citation" data-cites="simpson1951">(<a href="#ref-simpson1951" role="doc-biblioref">Simpson, 1951</a>)</span>.</p>
+</section>
+</section>
+<section id="sec-01-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-codes">La vérification dans trois langages</h2>
+<p>Le programme refait ces calculs. Il traite ensuite 4 526 candidatures, puis 16 437 hommes. Il finit par quatre graphes simulés.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">R : graphes.R</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Résultats potentiels et graphes causaux, équations (1.1) à (1.8) : décomposition d'un écart, formule de la porte arrière, quatre graphes simulés, R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>sortir <span class="ot">&lt;-</span> <span class="cf">function</span>(nom, t) <span class="cf">for</span> (c <span class="cf">in</span> <span class="fu">names</span>(t)) <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-34s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste0</span>(nom, <span class="st">"_"</span>, c), t[[c]]))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>y1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">6</span>); y0 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">5</span>); T <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">FALSE</span>); t <span class="ot">&lt;-</span> y1 <span class="sc">-</span> y0                      <span class="co"># six personnes dont on verrait tout</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"main"</span>, <span class="fu">c</span>(<span class="at">moyen =</span> <span class="fu">mean</span>(t), <span class="at">traites =</span> <span class="fu">mean</span>(t[T]), <span class="at">autres =</span> <span class="fu">mean</span>(t[<span class="sc">!</span>T]), <span class="at">ecart =</span> <span class="fu">mean</span>(y1[T]) <span class="sc">-</span> <span class="fu">mean</span>(y0[<span class="sc">!</span>T]), <span class="at">depart =</span> <span class="fu">mean</span>(y0[T]) <span class="sc">-</span> <span class="fu">mean</span>(y0[<span class="sc">!</span>T]), <span class="at">effets =</span> <span class="fu">mean</span>(<span class="sc">!</span>T) <span class="sc">*</span> (<span class="fu">mean</span>(t[T]) <span class="sc">-</span> <span class="fu">mean</span>(t[<span class="sc">!</span>T]))))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">9</span>); m0 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">8</span>); n1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">10</span>); n0 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">40</span>); n <span class="ot">&lt;-</span> n1 <span class="sc">+</span> n0                                                           <span class="co"># cent fermes, petites puis grandes</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"ferme"</span>, <span class="fu">c</span>(<span class="at">ecart =</span> <span class="fu">sum</span>(m1 <span class="sc">*</span> n1) <span class="sc">/</span> <span class="fu">sum</span>(n1) <span class="sc">-</span> <span class="fu">sum</span>(m0 <span class="sc">*</span> n0) <span class="sc">/</span> <span class="fu">sum</span>(n0), <span class="at">moyen =</span> <span class="fu">sum</span>((m1 <span class="sc">-</span> m0) <span class="sc">*</span> n) <span class="sc">/</span> <span class="fu">sum</span>(n), <span class="at">traites =</span> <span class="fu">sum</span>((m1 <span class="sc">-</span> m0) <span class="sc">*</span> n1) <span class="sc">/</span> <span class="fu">sum</span>(n1)))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/admissions.csv"</span>); F <span class="ot">&lt;-</span> g<span class="sc">$</span>femme <span class="sc">==</span> <span class="dv">1</span>; n <span class="ot">&lt;-</span> g<span class="sc">$</span>candidats; a <span class="ot">&lt;-</span> g<span class="sc">$</span>admis; p <span class="ot">&lt;-</span> a <span class="sc">/</span> n                             <span class="co"># 4 526 candidatures, six départements</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>pf <span class="ot">&lt;-</span> <span class="fu">sum</span>(a[F]) <span class="sc">/</span> <span class="fu">sum</span>(n[F]); ph <span class="ot">&lt;-</span> <span class="fu">sum</span>(a[<span class="sc">!</span>F]) <span class="sc">/</span> <span class="fu">sum</span>(n[<span class="sc">!</span>F]); w <span class="ot">&lt;-</span> (n[F] <span class="sc">+</span> n[<span class="sc">!</span>F]) <span class="sc">/</span> <span class="fu">sum</span>(n); v <span class="ot">&lt;-</span> p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p) <span class="sc">/</span> n</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"admission"</span>, <span class="fu">c</span>(<span class="at">femmes =</span> <span class="dv">100</span> <span class="sc">*</span> pf, <span class="at">hommes =</span> <span class="dv">100</span> <span class="sc">*</span> ph, <span class="at">ecart =</span> <span class="dv">100</span> <span class="sc">*</span> (pf <span class="sc">-</span> ph), <span class="at">erreur =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sqrt</span>(pf <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> pf) <span class="sc">/</span> <span class="fu">sum</span>(n[F]) <span class="sc">+</span> ph <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> ph) <span class="sc">/</span> <span class="fu">sum</span>(n[<span class="sc">!</span>F])), <span class="at">a_departement_egal =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(w <span class="sc">*</span> (p[F] <span class="sc">-</span> p[<span class="sc">!</span>F])), <span class="at">erreur_egal =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(w<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> (v[F] <span class="sc">+</span> v[<span class="sc">!</span>F])))))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>) <span class="fu">sortir</span>(<span class="fu">paste0</span>(<span class="st">"dep_"</span>, LETTERS[k]), <span class="fu">c</span>(<span class="at">femmes =</span> <span class="dv">100</span> <span class="sc">*</span> p[F][k], <span class="at">hommes =</span> <span class="dv">100</span> <span class="sc">*</span> p[<span class="sc">!</span>F][k], <span class="at">part_femmes =</span> <span class="dv">100</span> <span class="sc">*</span> n[F][k] <span class="sc">/</span> <span class="fu">sum</span>(n[F]), <span class="at">part_hommes =</span> <span class="dv">100</span> <span class="sc">*</span> n[<span class="sc">!</span>F][k] <span class="sc">/</span> <span class="fu">sum</span>(n[<span class="sc">!</span>F])))</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/formation.csv"</span>); y <span class="ot">&lt;-</span> g<span class="sc">$</span>revenu78; T <span class="ot">&lt;-</span> g<span class="sc">$</span>formation <span class="sc">==</span> <span class="dv">1</span>; groupes <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">tirage =</span> g<span class="sc">$</span>formation <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> g<span class="sc">$</span>tirage <span class="sc">==</span> <span class="dv">1</span>, <span class="at">enquete =</span> g<span class="sc">$</span>tirage <span class="sc">==</span> <span class="dv">0</span>)                        <span class="co"># 185 hommes formés, 260 candidats non tirés, 15 992 hommes d'une enquête</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>age <span class="ot">&lt;-</span> <span class="fu">findInterval</span>(g<span class="sc">$</span>age, <span class="fu">c</span>(<span class="dv">22</span>, <span class="dv">27</span>, <span class="dv">35</span>)); r74 <span class="ot">&lt;-</span> <span class="fu">findInterval</span>(g<span class="sc">$</span>revenu74, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5000</span>, <span class="dv">10000</span>)); r75 <span class="ot">&lt;-</span> <span class="fu">findInterval</span>(g<span class="sc">$</span>revenu75, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3000</span>, <span class="dv">8000</span>)); profil <span class="ot">&lt;-</span> age <span class="sc">+</span> <span class="dv">10</span> <span class="sc">*</span> g<span class="sc">$</span>sans_diplome <span class="sc">+</span> <span class="dv">100</span> <span class="sc">*</span> g<span class="sc">$</span>marie</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>portes <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">aucune =</span> <span class="dv">0</span> <span class="sc">*</span> age, <span class="at">profil =</span> profil, <span class="at">revenus =</span> r74 <span class="sc">+</span> <span class="dv">10</span> <span class="sc">*</span> r75, <span class="at">toutes =</span> profil <span class="sc">+</span> <span class="dv">1000</span> <span class="sc">*</span> r74 <span class="sc">+</span> <span class="dv">10000</span> <span class="sc">*</span> r75); v <span class="ot">&lt;-</span> <span class="cf">function</span>(G) <span class="fu">var</span>(y[G]) <span class="sc">/</span> <span class="fu">sum</span>(G)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom <span class="cf">in</span> <span class="fu">names</span>(groupes)) {</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  C <span class="ot">&lt;-</span> groupes[[nom]]</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (porte <span class="cf">in</span> <span class="fu">names</span>(portes)) {                                     <span class="co"># effet pour les formés (1.6) : écart dans chaque case, pesé par le nombre de formés</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    s <span class="ot">&lt;-</span> portes[[porte]]; cases <span class="ot">&lt;-</span> <span class="fu">intersect</span>(<span class="fu">unique</span>(s[T]), <span class="fu">unique</span>(s[C])); q <span class="ot">&lt;-</span> <span class="fu">sapply</span>(cases, <span class="cf">function</span>(k) <span class="fu">sum</span>(s[T] <span class="sc">==</span> k)); e <span class="ot">&lt;-</span> <span class="fu">sapply</span>(cases, <span class="cf">function</span>(k) <span class="fu">mean</span>(y[T <span class="sc">&amp;</span> s <span class="sc">==</span> k]) <span class="sc">-</span> <span class="fu">mean</span>(y[C <span class="sc">&amp;</span> s <span class="sc">==</span> k])); <span class="fu">sortir</span>(nom, <span class="fu">setNames</span>(<span class="fu">c</span>(<span class="fu">sum</span>(q <span class="sc">*</span> e) <span class="sc">/</span> <span class="fu">sum</span>(q), <span class="fu">sum</span>(q), <span class="fu">length</span>(cases)), <span class="fu">paste0</span>(porte, <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"_compares"</span>, <span class="st">"_cases"</span>))))</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> portes<span class="sc">$</span>revenus; k <span class="ot">&lt;-</span> <span class="fu">Filter</span>(<span class="cf">function</span>(j) <span class="fu">sum</span>(T <span class="sc">&amp;</span> s <span class="sc">==</span> j) <span class="sc">&gt;</span> <span class="dv">1</span> <span class="sc">&amp;&amp;</span> <span class="fu">sum</span>(C <span class="sc">&amp;</span> s <span class="sc">==</span> j) <span class="sc">&gt;</span> <span class="dv">1</span>, <span class="fu">unique</span>(s[T])); <span class="fu">sortir</span>(nom, <span class="fu">c</span>(<span class="at">erreur_aucune =</span> <span class="fu">sqrt</span>(<span class="fu">v</span>(T) <span class="sc">+</span> <span class="fu">v</span>(C)), <span class="at">erreur_revenus =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(<span class="fu">sapply</span>(k, <span class="cf">function</span>(j) (<span class="fu">sum</span>(T <span class="sc">&amp;</span> s <span class="sc">==</span> j) <span class="sc">/</span> <span class="fu">sum</span>(T))<span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> (<span class="fu">v</span>(T <span class="sc">&amp;</span> s <span class="sc">==</span> j) <span class="sc">+</span> <span class="fu">v</span>(C <span class="sc">&amp;</span> s <span class="sc">==</span> j)))))))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">formes =</span> T, <span class="at">tires =</span> groupes<span class="sc">$</span>tirage, <span class="at">enquete =</span> groupes<span class="sc">$</span>enquete); <span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">names</span>(x)) <span class="fu">sortir</span>(<span class="fu">paste0</span>(<span class="st">"avant_"</span>, j), <span class="fu">c</span>(<span class="at">revenu74 =</span> <span class="fu">mean</span>(g<span class="sc">$</span>revenu74[x[[j]]]), <span class="at">revenu75 =</span> <span class="fu">mean</span>(g<span class="sc">$</span>revenu75[x[[j]]]), <span class="at">sans_revenu =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(g<span class="sc">$</span>revenu74[x[[j]]] <span class="sc">==</span> <span class="dv">0</span>)))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>g0 <span class="ot">&lt;-</span> <span class="dv">20270401</span>; suite <span class="ot">&lt;-</span> <span class="cf">function</span>(k) { u <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="dv">2</span> <span class="sc">*</span> k); <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>(<span class="dv">2</span> <span class="sc">*</span> k)) { g0 <span class="ot">&lt;&lt;-</span> (g0 <span class="sc">*</span> <span class="dv">1664525</span> <span class="sc">+</span> <span class="dv">1013904223</span>) <span class="sc">%%</span> <span class="dv">4294967296</span>; u[i] <span class="ot">&lt;-</span> (g0 <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">4294967296</span> }; i <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span><span class="sc">:</span>k); <span class="fu">sqrt</span>(<span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">log</span>(u[i <span class="sc">-</span> <span class="dv">1</span>])) <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> u[i]) }     <span class="co"># k nombres de loi normale</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>pente <span class="ot">&lt;-</span> <span class="cf">function</span>(y, ...) <span class="fu">unname</span>(<span class="fu">qr.solve</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, ...), y)[<span class="dv">2</span>])</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(<span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>, <span class="cf">function</span>(i) {                            <span class="co"># 200 fois 500 observations ; vrai effet total : 1 ; sans contrôle, puis avec</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  e <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">suite</span>(<span class="dv">2500</span>), <span class="dv">500</span>, <span class="dv">5</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>); x <span class="ot">&lt;-</span> e[, <span class="dv">1</span>]; d <span class="ot">&lt;-</span> x <span class="sc">+</span> e[, <span class="dv">2</span>]; y <span class="ot">&lt;-</span> d <span class="sc">+</span> x <span class="sc">+</span> e[, <span class="dv">3</span>]; r <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">pente</span>(y, d), <span class="fu">pente</span>(y, d, x))                                   <span class="co"># fourche : x agit sur d et sur y</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> e[, <span class="dv">1</span>]; m <span class="ot">&lt;-</span> d <span class="sc">+</span> e[, <span class="dv">2</span>]; y <span class="ot">&lt;-</span> m <span class="sc">+</span> e[, <span class="dv">3</span>]; r <span class="ot">&lt;-</span> <span class="fu">c</span>(r, <span class="fu">pente</span>(y, d), <span class="fu">pente</span>(y, d, m))                                                  <span class="co"># chaîne : d agit par m</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> e[, <span class="dv">1</span>]; y <span class="ot">&lt;-</span> d <span class="sc">+</span> e[, <span class="dv">2</span>]; c1 <span class="ot">&lt;-</span> d <span class="sc">+</span> y <span class="sc">+</span> e[, <span class="dv">3</span>]; r <span class="ot">&lt;-</span> <span class="fu">c</span>(r, <span class="fu">pente</span>(y, d), <span class="fu">pente</span>(y, d, c1))                                            <span class="co"># collision : d et y agissent sur c</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> e[, <span class="dv">1</span>] <span class="sc">+</span> e[, <span class="dv">2</span>]; y <span class="ot">&lt;-</span> d <span class="sc">+</span> e[, <span class="dv">3</span>] <span class="sc">+</span> e[, <span class="dv">4</span>]; x <span class="ot">&lt;-</span> e[, <span class="dv">1</span>] <span class="sc">+</span> e[, <span class="dv">3</span>] <span class="sc">+</span> e[, <span class="dv">5</span>]; <span class="fu">c</span>(r, <span class="fu">pente</span>(y, d), <span class="fu">pente</span>(y, d, x))                       <span class="co"># forme en M : x vient avant d, mais c'est une collision</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"sim"</span>, <span class="fu">setNames</span>(B, <span class="fu">paste0</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"fourche"</span>, <span class="st">"chaine"</span>, <span class="st">"collision"</span>, <span class="st">"forme_m"</span>), <span class="at">each =</span> <span class="dv">2</span>), <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"_controle"</span>))))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie R (84 lignes)</summary>
+<pre class="sortie"><code>main_moyen                         2
+main_traites                       3
+main_autres                        1
+main_ecart                         -1
+main_depart                        -4
+main_effets                        1
+ferme_ecart                        -1.2
+ferme_moyen                        1.5
+ferme_traites                      1.8
+admission_femmes                   30.35422343
+admission_hommes                   44.51876626
+admission_ecart                    -14.16454282
+admission_erreur                   1.438723516
+admission_a_departement_egal       4.263679777
+admission_erreur_egal              1.830522976
+dep_A_femmes                       82.40740741
+dep_A_hommes                       62.06060606
+dep_A_part_femmes                  5.885558583
+dep_A_part_hommes                  30.65774805
+dep_B_femmes                       68
+dep_B_hommes                       63.03571429
+dep_B_part_femmes                  1.36239782
+dep_B_part_hommes                  20.81010777
+dep_C_femmes                       34.06408094
+dep_C_hommes                       36.92307692
+dep_C_part_femmes                  32.31607629
+dep_C_part_hommes                  12.07729469
+dep_D_femmes                       34.93333333
+dep_D_hommes                       33.09352518
+dep_D_part_femmes                  20.4359673
+dep_D_part_hommes                  15.4960981
+dep_E_femmes                       23.91857506
+dep_E_hommes                       27.7486911
+dep_E_part_femmes                  21.41689373
+dep_E_part_hommes                  7.097733185
+dep_F_femmes                       7.038123167
+dep_F_hommes                       5.898123324
+dep_F_part_femmes                  18.58310627
+dep_F_part_hommes                  13.86101821
+tirage_aucune                      1794.349896
+tirage_aucune_compares             185
+tirage_aucune_cases                1
+tirage_profil                      1666.542705
+tirage_profil_compares             185
+tirage_profil_cases                15
+tirage_revenus                     1850.922624
+tirage_revenus_compares            185
+tirage_revenus_cases               14
+tirage_toutes                      1604.775272
+tirage_toutes_compares             138
+tirage_toutes_cases                35
+tirage_erreur_aucune               670.9965354
+tirage_erreur_revenus              664.8716652
+enquete_aucune                     -8497.570024
+enquete_aucune_compares            185
+enquete_aucune_cases               1
+enquete_profil                     -4619.287792
+enquete_profil_compares            185
+enquete_profil_cases               15
+enquete_revenus                    905.258202
+enquete_revenus_compares           185
+enquete_revenus_cases              14
+enquete_toutes                     1012.776919
+enquete_toutes_compares            184
+enquete_toutes_cases               64
+enquete_erreur_aucune              583.4321237
+enquete_erreur_revenus             568.0150533
+avant_formes_revenu74              2095.562162
+avant_formes_revenu75              1532.059459
+avant_formes_sans_revenu           70.81081081
+avant_tires_revenu74               2107.007692
+avant_tires_revenu75               1266.907692
+avant_tires_sans_revenu            75
+avant_enquete_revenu74             14016.73599
+avant_enquete_revenu75             13650.88857
+avant_enquete_sans_revenu          11.96223112
+sim_fourche                        1.503866339
+sim_fourche_controle               1.002294044
+sim_chaine                         0.998486799
+sim_chaine_controle                -0.0008591719143
+sim_collision                      0.9969703941
+sim_collision_controle             0.00390607955
+sim_forme_m                        1.002525641
+sim_forme_m_controle               0.8001186067</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Python : graphes.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Résultats potentiels et graphes causaux, équations (1.1) à (1.8) : décomposition d'un écart, formule de la porte arrière, quatre graphes simulés, NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> {}<span class="op">;</span> y1, y0, d <span class="op">=</span> np.array([<span class="fl">5.0</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">6</span>]), np.array([<span class="fl">2.0</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">5</span>]), np.array([<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>])                          <span class="co"># six personnes dont on verrait tout</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> y1 <span class="op">-</span> y0<span class="op">;</span> T, C <span class="op">=</span> d <span class="op">==</span> <span class="dv">1</span>, d <span class="op">==</span> <span class="dv">0</span><span class="op">;</span> R[<span class="st">"main"</span>] <span class="op">=</span> <span class="bu">dict</span>(moyen<span class="op">=</span>t.mean(), traites<span class="op">=</span>t[T].mean(), autres<span class="op">=</span>t[C].mean(), ecart<span class="op">=</span>y1[T].mean() <span class="op">-</span> y0[C].mean(), depart<span class="op">=</span>y0[T].mean() <span class="op">-</span> y0[C].mean(), effets<span class="op">=</span>C.mean() <span class="op">*</span> (t[T].mean() <span class="op">-</span> t[C].mean()))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>m1, m0, n1, n0 <span class="op">=</span> np.array([<span class="fl">5.0</span>, <span class="dv">9</span>]), np.array([<span class="fl">3.0</span>, <span class="dv">8</span>]), np.array([<span class="dv">40</span>, <span class="dv">10</span>]), np.array([<span class="dv">10</span>, <span class="dv">40</span>])<span class="op">;</span> n <span class="op">=</span> n1 <span class="op">+</span> n0                          <span class="co"># cent fermes, petites puis grandes</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"ferme"</span>] <span class="op">=</span> <span class="bu">dict</span>(ecart<span class="op">=</span>(m1 <span class="op">*</span> n1).<span class="bu">sum</span>() <span class="op">/</span> n1.<span class="bu">sum</span>() <span class="op">-</span> (m0 <span class="op">*</span> n0).<span class="bu">sum</span>() <span class="op">/</span> n0.<span class="bu">sum</span>(), moyen<span class="op">=</span>((m1 <span class="op">-</span> m0) <span class="op">*</span> n).<span class="bu">sum</span>() <span class="op">/</span> n.<span class="bu">sum</span>(), traites<span class="op">=</span>((m1 <span class="op">-</span> m0) <span class="op">*</span> n1).<span class="bu">sum</span>() <span class="op">/</span> n1.<span class="bu">sum</span>())</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/admissions.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="va">None</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>)<span class="op">;</span> F, H <span class="op">=</span> g[<span class="st">"femme"</span>] <span class="op">==</span> <span class="dv">1</span>, g[<span class="st">"femme"</span>] <span class="op">==</span> <span class="dv">0</span><span class="op">;</span> n, a <span class="op">=</span> g[<span class="st">"candidats"</span>] <span class="op">*</span> <span class="fl">1.0</span>, g[<span class="st">"admis"</span>] <span class="op">*</span> <span class="fl">1.0</span><span class="op">;</span> p <span class="op">=</span> a <span class="op">/</span> n    <span class="co"># 4 526 candidatures, six départements</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>pf, ph <span class="op">=</span> a[F].<span class="bu">sum</span>() <span class="op">/</span> n[F].<span class="bu">sum</span>(), a[H].<span class="bu">sum</span>() <span class="op">/</span> n[H].<span class="bu">sum</span>()<span class="op">;</span> w <span class="op">=</span> (n[F] <span class="op">+</span> n[H]) <span class="op">/</span> n.<span class="bu">sum</span>()<span class="op">;</span> v <span class="op">=</span> p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p) <span class="op">/</span> n</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"admission"</span>] <span class="op">=</span> <span class="bu">dict</span>(femmes<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> pf, hommes<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> ph, ecart<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> (pf <span class="op">-</span> ph), erreur<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> math.sqrt(pf <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> pf) <span class="op">/</span> n[F].<span class="bu">sum</span>() <span class="op">+</span> ph <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> ph) <span class="op">/</span> n[H].<span class="bu">sum</span>()), a_departement_egal<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> (w <span class="op">*</span> (p[F] <span class="op">-</span> p[H])).<span class="bu">sum</span>(), erreur_egal<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> math.sqrt((w<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> (v[F] <span class="op">+</span> v[H])).<span class="bu">sum</span>()))</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, x <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="st">"ABCDEF"</span>): R[<span class="st">"dep_"</span> <span class="op">+</span> x] <span class="op">=</span> <span class="bu">dict</span>(femmes<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> p[F][k], hommes<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> p[H][k], part_femmes<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> n[F][k] <span class="op">/</span> n[F].<span class="bu">sum</span>(), part_hommes<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> n[H][k] <span class="op">/</span> n[H].<span class="bu">sum</span>())</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/formation.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> y <span class="op">=</span> g[<span class="st">"revenu78"</span>]<span class="op">;</span> T <span class="op">=</span> g[<span class="st">"formation"</span>] <span class="op">==</span> <span class="dv">1</span><span class="op">;</span> groupes <span class="op">=</span> {<span class="st">"tirage"</span>: (g[<span class="st">"formation"</span>] <span class="op">==</span> <span class="dv">0</span>) <span class="op">&amp;</span> (g[<span class="st">"tirage"</span>] <span class="op">==</span> <span class="dv">1</span>), <span class="st">"enquete"</span>: g[<span class="st">"tirage"</span>] <span class="op">==</span> <span class="dv">0</span>}    <span class="co"># 185 hommes formés, 260 candidats non tirés, 15 992 hommes d'une enquête</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>classe <span class="op">=</span> <span class="kw">lambda</span> v, bornes: np.digitize(v, bornes)<span class="op">;</span> age, r74, r75 <span class="op">=</span> classe(g[<span class="st">"age"</span>], [<span class="dv">22</span>, <span class="dv">27</span>, <span class="dv">35</span>]), classe(g[<span class="st">"revenu74"</span>], [<span class="dv">1</span>, <span class="dv">5000</span>, <span class="dv">10000</span>]), classe(g[<span class="st">"revenu75"</span>], [<span class="dv">1</span>, <span class="dv">3000</span>, <span class="dv">8000</span>])</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>portes <span class="op">=</span> {<span class="st">"aucune"</span>: <span class="dv">0</span> <span class="op">*</span> age, <span class="st">"profil"</span>: age <span class="op">+</span> <span class="dv">10</span> <span class="op">*</span> g[<span class="st">"sans_diplome"</span>] <span class="op">+</span> <span class="dv">100</span> <span class="op">*</span> g[<span class="st">"marie"</span>], <span class="st">"revenus"</span>: r74 <span class="op">+</span> <span class="dv">10</span> <span class="op">*</span> r75, <span class="st">"toutes"</span>: age <span class="op">+</span> <span class="dv">10</span> <span class="op">*</span> g[<span class="st">"sans_diplome"</span>] <span class="op">+</span> <span class="dv">100</span> <span class="op">*</span> g[<span class="st">"marie"</span>] <span class="op">+</span> <span class="dv">1000</span> <span class="op">*</span> r74 <span class="op">+</span> <span class="dv">10000</span> <span class="op">*</span> r75}</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, C <span class="kw">in</span> groupes.items():</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    R[nom] <span class="op">=</span> {}</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> porte, s <span class="kw">in</span> portes.items():                                  <span class="co"># effet pour les formés (1.6) : écart dans chaque case, pesé par le nombre de formés</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        cases <span class="op">=</span> [k <span class="cf">for</span> k <span class="kw">in</span> np.unique(s[T]) <span class="cf">if</span> (s[C] <span class="op">==</span> k).<span class="bu">any</span>()]<span class="op">;</span> q <span class="op">=</span> np.array([(s[T] <span class="op">==</span> k).<span class="bu">sum</span>() <span class="cf">for</span> k <span class="kw">in</span> cases])<span class="op">;</span> e <span class="op">=</span> np.array([y[T <span class="op">&amp;</span> (s <span class="op">==</span> k)].mean() <span class="op">-</span> y[C <span class="op">&amp;</span> (s <span class="op">==</span> k)].mean() <span class="cf">for</span> k <span class="kw">in</span> cases])<span class="op">;</span> R[nom] <span class="op">|=</span> {porte: (q <span class="op">*</span> e).<span class="bu">sum</span>() <span class="op">/</span> q.<span class="bu">sum</span>(), porte <span class="op">+</span> <span class="st">"_compares"</span>: q.<span class="bu">sum</span>(), porte <span class="op">+</span> <span class="st">"_cases"</span>: <span class="bu">len</span>(cases)}</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> <span class="kw">lambda</span> G: y[G].var(ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> G.<span class="bu">sum</span>()<span class="op">;</span> R[nom][<span class="st">"erreur_aucune"</span>] <span class="op">=</span> math.sqrt(v(T) <span class="op">+</span> v(C))</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> np.unique(portes[<span class="st">"revenus"</span>][T])<span class="op">;</span> s <span class="op">=</span> portes[<span class="st">"revenus"</span>]<span class="op">;</span> R[nom][<span class="st">"erreur_revenus"</span>] <span class="op">=</span> math.sqrt(<span class="bu">sum</span>(((T <span class="op">&amp;</span> (s <span class="op">==</span> j)).<span class="bu">sum</span>() <span class="op">/</span> T.<span class="bu">sum</span>())<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> (v(T <span class="op">&amp;</span> (s <span class="op">==</span> j)) <span class="op">+</span> v(C <span class="op">&amp;</span> (s <span class="op">==</span> j))) <span class="cf">for</span> j <span class="kw">in</span> k <span class="cf">if</span> (T <span class="op">&amp;</span> (s <span class="op">==</span> j)).<span class="bu">sum</span>() <span class="op">&gt;</span> <span class="dv">1</span> <span class="kw">and</span> (C <span class="op">&amp;</span> (s <span class="op">==</span> j)).<span class="bu">sum</span>() <span class="op">&gt;</span> <span class="dv">1</span>))</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j, x <span class="kw">in</span> ((<span class="st">"formes"</span>, T), (<span class="st">"tires"</span>, groupes[<span class="st">"tirage"</span>]), (<span class="st">"enquete"</span>, groupes[<span class="st">"enquete"</span>])): R[<span class="st">"avant_"</span> <span class="op">+</span> j] <span class="op">=</span> <span class="bu">dict</span>(revenu74<span class="op">=</span>g[<span class="st">"revenu74"</span>][x].mean(), revenu75<span class="op">=</span>g[<span class="st">"revenu75"</span>][x].mean(), sans_revenu<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> (g[<span class="st">"revenu74"</span>][x] <span class="op">==</span> <span class="dv">0</span>).mean())</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>g0 <span class="op">=</span> <span class="dv">20270401</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> suite(k):                                                        <span class="co"># k nombres de loi normale</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="kw">global</span> g0</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    u <span class="op">=</span> np.empty(<span class="dv">2</span> <span class="op">*</span> k)</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span> <span class="op">*</span> k): g0 <span class="op">=</span> (g0 <span class="op">*</span> <span class="dv">1664525</span> <span class="op">+</span> <span class="dv">1013904223</span>) <span class="op">%</span> <span class="dv">4294967296</span><span class="op">;</span> u[i] <span class="op">=</span> (g0 <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="dv">4294967296</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(<span class="op">-</span><span class="dv">2</span> <span class="op">*</span> np.log(u[::<span class="dv">2</span>])) <span class="op">*</span> np.cos(<span class="dv">2</span> <span class="op">*</span> math.pi <span class="op">*</span> u[<span class="dv">1</span>::<span class="dv">2</span>])</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>pente <span class="op">=</span> <span class="kw">lambda</span> y, <span class="op">*</span>X: np.linalg.lstsq(np.column_stack([np.ones(<span class="bu">len</span>(y)), <span class="op">*</span>X]), y, rcond<span class="op">=</span><span class="va">None</span>)[<span class="dv">0</span>][<span class="dv">1</span>]</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> np.zeros((<span class="dv">200</span>, <span class="dv">8</span>))</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">200</span>):                                                 <span class="co"># 200 fois 500 observations ; vrai effet total : 1 ; sans contrôle, puis avec</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    e <span class="op">=</span> suite(<span class="dv">2500</span>).reshape(<span class="dv">500</span>, <span class="dv">5</span>)<span class="op">;</span> x <span class="op">=</span> e[:, <span class="dv">0</span>]<span class="op">;</span> d <span class="op">=</span> x <span class="op">+</span> e[:, <span class="dv">1</span>]<span class="op">;</span> y <span class="op">=</span> d <span class="op">+</span> x <span class="op">+</span> e[:, <span class="dv">2</span>]<span class="op">;</span> r <span class="op">=</span> [pente(y, d), pente(y, d, x)]                                                  <span class="co"># fourche : x agit sur d et sur y</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> e[:, <span class="dv">0</span>]<span class="op">;</span> m <span class="op">=</span> d <span class="op">+</span> e[:, <span class="dv">1</span>]<span class="op">;</span> y <span class="op">=</span> m <span class="op">+</span> e[:, <span class="dv">2</span>]<span class="op">;</span> r <span class="op">+=</span> [pente(y, d), pente(y, d, m)]                                                          <span class="co"># chaîne : d agit par m</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> e[:, <span class="dv">0</span>]<span class="op">;</span> y <span class="op">=</span> d <span class="op">+</span> e[:, <span class="dv">1</span>]<span class="op">;</span> c <span class="op">=</span> d <span class="op">+</span> y <span class="op">+</span> e[:, <span class="dv">2</span>]<span class="op">;</span> r <span class="op">+=</span> [pente(y, d), pente(y, d, c)]                                                      <span class="co"># collision : d et y agissent sur c</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> e[:, <span class="dv">0</span>] <span class="op">+</span> e[:, <span class="dv">1</span>]<span class="op">;</span> y <span class="op">=</span> d <span class="op">+</span> e[:, <span class="dv">2</span>] <span class="op">+</span> e[:, <span class="dv">3</span>]<span class="op">;</span> x <span class="op">=</span> e[:, <span class="dv">0</span>] <span class="op">+</span> e[:, <span class="dv">2</span>] <span class="op">+</span> e[:, <span class="dv">4</span>]<span class="op">;</span> B[i] <span class="op">=</span> r <span class="op">+</span> [pente(y, d), pente(y, d, x)]                  <span class="co"># forme en M : x vient avant d, mais c'est une collision</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>R[<span class="st">"sim"</span>] <span class="op">=</span> <span class="bu">dict</span>(<span class="bu">zip</span>([a <span class="op">+</span> b <span class="cf">for</span> a <span class="kw">in</span> (<span class="st">"fourche"</span>, <span class="st">"chaine"</span>, <span class="st">"collision"</span>, <span class="st">"forme_m"</span>) <span class="cf">for</span> b <span class="kw">in</span> (<span class="st">""</span>, <span class="st">"_controle"</span>)], B.mean(axis<span class="op">=</span><span class="dv">0</span>)))</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, t <span class="kw">in</span> R.items():</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c, val <span class="kw">in</span> t.items(): <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom <span class="op">+</span> <span class="st">'_'</span> <span class="op">+</span> c<span class="sc">:&lt;34}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Python (84 lignes)</summary>
+<pre class="sortie"><code>main_moyen                         2
+main_traites                       3
+main_autres                        1
+main_ecart                         -1
+main_depart                        -4
+main_effets                        1
+ferme_ecart                        -1.2
+ferme_moyen                        1.5
+ferme_traites                      1.8
+admission_femmes                   30.35422343
+admission_hommes                   44.51876626
+admission_ecart                    -14.16454282
+admission_erreur                   1.438723516
+admission_a_departement_egal       4.263679777
+admission_erreur_egal              1.830522976
+dep_A_femmes                       82.40740741
+dep_A_hommes                       62.06060606
+dep_A_part_femmes                  5.885558583
+dep_A_part_hommes                  30.65774805
+dep_B_femmes                       68
+dep_B_hommes                       63.03571429
+dep_B_part_femmes                  1.36239782
+dep_B_part_hommes                  20.81010777
+dep_C_femmes                       34.06408094
+dep_C_hommes                       36.92307692
+dep_C_part_femmes                  32.31607629
+dep_C_part_hommes                  12.07729469
+dep_D_femmes                       34.93333333
+dep_D_hommes                       33.09352518
+dep_D_part_femmes                  20.4359673
+dep_D_part_hommes                  15.4960981
+dep_E_femmes                       23.91857506
+dep_E_hommes                       27.7486911
+dep_E_part_femmes                  21.41689373
+dep_E_part_hommes                  7.097733185
+dep_F_femmes                       7.038123167
+dep_F_hommes                       5.898123324
+dep_F_part_femmes                  18.58310627
+dep_F_part_hommes                  13.86101821
+tirage_aucune                      1794.349896
+tirage_aucune_compares             185
+tirage_aucune_cases                1
+tirage_profil                      1666.542705
+tirage_profil_compares             185
+tirage_profil_cases                15
+tirage_revenus                     1850.922624
+tirage_revenus_compares            185
+tirage_revenus_cases               14
+tirage_toutes                      1604.775272
+tirage_toutes_compares             138
+tirage_toutes_cases                35
+tirage_erreur_aucune               670.9965354
+tirage_erreur_revenus              664.8716652
+enquete_aucune                     -8497.570024
+enquete_aucune_compares            185
+enquete_aucune_cases               1
+enquete_profil                     -4619.287792
+enquete_profil_compares            185
+enquete_profil_cases               15
+enquete_revenus                    905.258202
+enquete_revenus_compares           185
+enquete_revenus_cases              14
+enquete_toutes                     1012.776919
+enquete_toutes_compares            184
+enquete_toutes_cases               64
+enquete_erreur_aucune              583.4321237
+enquete_erreur_revenus             568.0150533
+avant_formes_revenu74              2095.562162
+avant_formes_revenu75              1532.059459
+avant_formes_sans_revenu           70.81081081
+avant_tires_revenu74               2107.007692
+avant_tires_revenu75               1266.907692
+avant_tires_sans_revenu            75
+avant_enquete_revenu74             14016.73599
+avant_enquete_revenu75             13650.88857
+avant_enquete_sans_revenu          11.96223112
+sim_fourche                        1.503866339
+sim_fourche_controle               1.002294044
+sim_chaine                         0.998486799
+sim_chaine_controle                -0.0008591719143
+sim_collision                      0.9969703941
+sim_collision_controle             0.00390607955
+sim_forme_m                        1.002525641
+sim_forme_m_controle               0.8001186067</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Julia : graphes.jl</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Résultats potentiels et graphes causaux, équations (1.1) à (1.8) : décomposition d'un écart, formule de la porte arrière, quatre graphes simulés, bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">DelimitedFiles</span>, <span class="bu">LinearAlgebra</span>, <span class="bu">Printf</span>, <span class="bu">Statistics</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(nom, t) <span class="op">=</span> <span class="cf">for</span> (c, val) <span class="kw">in</span> t; <span class="pp">@printf</span>(<span class="st">"%-34s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="st">"</span><span class="sc">$</span>(nom)<span class="st">_</span><span class="sc">$</span>c<span class="st">"</span>, val); <span class="cf">end</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>y1, y0, T <span class="op">=</span> [<span class="fl">5.0</span>, <span class="fl">6</span>, <span class="fl">4</span>, <span class="fl">7</span>, <span class="fl">8</span>, <span class="fl">6</span>], [<span class="fl">2.0</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">6</span>, <span class="fl">7</span>, <span class="fl">5</span>], <span class="dt">Bool</span>[<span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>]; t <span class="op">=</span> y1 <span class="op">-</span> y0                                            <span class="co"># six personnes dont on verrait tout</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"main"</span>, [<span class="st">"moyen"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(t), <span class="st">"traites"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(t[T]), <span class="st">"autres"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(t[.!T]), <span class="st">"ecart"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(y1[T]) <span class="op">-</span> <span class="fu">mean</span>(y0[.!T]), <span class="st">"depart"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(y0[T]) <span class="op">-</span> <span class="fu">mean</span>(y0[.!T]), <span class="st">"effets"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(.!T) <span class="op">*</span> (<span class="fu">mean</span>(t[T]) <span class="op">-</span> <span class="fu">mean</span>(t[.!T]))])</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>m1, m0, n1, n0 <span class="op">=</span> [<span class="fl">5.0</span>, <span class="fl">9</span>], [<span class="fl">3.0</span>, <span class="fl">8</span>], [<span class="fl">40</span>, <span class="fl">10</span>], [<span class="fl">10</span>, <span class="fl">40</span>]; nf <span class="op">=</span> n1 <span class="op">+</span> n0                                                                  <span class="co"># cent fermes, petites puis grandes</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"ferme"</span>, [<span class="st">"ecart"</span> <span class="op">=&gt;</span> <span class="fu">dot</span>(m1, n1) <span class="op">/</span> <span class="fu">sum</span>(n1) <span class="op">-</span> <span class="fu">dot</span>(m0, n0) <span class="op">/</span> <span class="fu">sum</span>(n0), <span class="st">"moyen"</span> <span class="op">=&gt;</span> <span class="fu">dot</span>(m1 <span class="op">-</span> m0, nf) <span class="op">/</span> <span class="fu">sum</span>(nf), <span class="st">"traites"</span> <span class="op">=&gt;</span> <span class="fu">dot</span>(m1 <span class="op">-</span> m0, n1) <span class="op">/</span> <span class="fu">sum</span>(n1)])</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/admissions.csv"</span>, <span class="ch">','</span>, header <span class="op">=</span> <span class="cn">true</span>)[<span class="fl">1</span>]; F <span class="op">=</span> g[<span class="op">:</span>, <span class="fl">2</span>] <span class="op">.==</span> <span class="fl">1</span>; n <span class="op">=</span> <span class="fu">Float64</span>.(g[<span class="op">:</span>, <span class="fl">3</span>]); a <span class="op">=</span> <span class="fu">Float64</span>.(g[<span class="op">:</span>, <span class="fl">4</span>]); p <span class="op">=</span> a <span class="op">./</span> n                                             <span class="co"># 4 526 candidatures, six départements</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>pf <span class="op">=</span> <span class="fu">sum</span>(a[F]) <span class="op">/</span> <span class="fu">sum</span>(n[F]); ph <span class="op">=</span> <span class="fu">sum</span>(a[.!F]) <span class="op">/</span> <span class="fu">sum</span>(n[.!F]); w <span class="op">=</span> (n[F] <span class="op">+</span> n[.!F]) <span class="op">/</span> <span class="fu">sum</span>(n); vp <span class="op">=</span> p <span class="op">.*</span> (<span class="fl">1</span> <span class="op">.-</span> p) <span class="op">./</span> n</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"admission"</span>, [<span class="st">"femmes"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> pf, <span class="st">"hommes"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> ph, <span class="st">"ecart"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> (pf <span class="op">-</span> ph), <span class="st">"erreur"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu">sqrt</span>(pf <span class="op">*</span> (<span class="fl">1</span> <span class="op">-</span> pf) <span class="op">/</span> <span class="fu">sum</span>(n[F]) <span class="op">+</span> ph <span class="op">*</span> (<span class="fl">1</span> <span class="op">-</span> ph) <span class="op">/</span> <span class="fu">sum</span>(n[.!F])), <span class="st">"a_departement_egal"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu">dot</span>(w, p[F] <span class="op">-</span> p[.!F]), <span class="st">"erreur_egal"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(w <span class="op">.^</span> <span class="fl">2</span> <span class="op">.*</span> (vp[F] <span class="op">+</span> vp[.!F])))])</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k, x) <span class="kw">in</span> <span class="fu">enumerate</span>(<span class="ch">'A'</span><span class="op">:</span><span class="ch">'F'</span>); <span class="fu">sortir</span>(<span class="st">"dep_</span><span class="sc">$</span>x<span class="st">"</span>, [<span class="st">"femmes"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> p[F][k], <span class="st">"hommes"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> p[.!F][k], <span class="st">"part_femmes"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> n[F][k] <span class="op">/</span> <span class="fu">sum</span>(n[F]), <span class="st">"part_hommes"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> n[.!F][k] <span class="op">/</span> <span class="fu">sum</span>(n[.!F])]); <span class="cf">end</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>g, tete <span class="op">=</span> <span class="fu">readdlm</span>(<span class="st">"../donnees/formation.csv"</span>, <span class="ch">','</span>, <span class="dt">Float64</span>, header <span class="op">=</span> <span class="cn">true</span>); <span class="fu">col</span>(c) <span class="op">=</span> g[<span class="op">:</span>, <span class="fu">findfirst</span>(<span class="op">==</span>(c), <span class="fu">vec</span>(tete))]; y <span class="op">=</span> <span class="fu">col</span>(<span class="st">"revenu78"</span>); T <span class="op">=</span> <span class="fu">col</span>(<span class="st">"formation"</span>) <span class="op">.==</span> <span class="fl">1</span>                      <span class="co"># 185 hommes formés, 260 candidats non tirés, 15 992 hommes d'une enquête</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>groupes <span class="op">=</span> [<span class="st">"tirage"</span> <span class="op">=&gt;</span> (.!T) <span class="op">.&amp;</span> (<span class="fu">col</span>(<span class="st">"tirage"</span>) <span class="op">.==</span> <span class="fl">1</span>), <span class="st">"enquete"</span> <span class="op">=&gt;</span> <span class="fu">col</span>(<span class="st">"tirage"</span>) <span class="op">.==</span> <span class="fl">0</span>]; <span class="fu">classe</span>(x, bornes) <span class="op">=</span> [<span class="fu">count</span>(<span class="op">&lt;=</span>(v), bornes) for v <span class="kw">in</span> x]</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>age, r74, r75 <span class="op">=</span> <span class="fu">classe</span>(<span class="fu">col</span>(<span class="st">"age"</span>), (<span class="fl">22</span>, <span class="fl">27</span>, <span class="fl">35</span>)), <span class="fu">classe</span>(<span class="fu">col</span>(<span class="st">"revenu74"</span>), (<span class="fl">1</span>, <span class="fl">5000</span>, <span class="fl">10000</span>)), <span class="fu">classe</span>(<span class="fu">col</span>(<span class="st">"revenu75"</span>), (<span class="fl">1</span>, <span class="fl">3000</span>, <span class="fl">8000</span>)); profil <span class="op">=</span> age <span class="op">+</span> <span class="fl">10</span> <span class="op">*</span> <span class="fu">col</span>(<span class="st">"sans_diplome"</span>) <span class="op">+</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu">col</span>(<span class="st">"marie"</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>portes <span class="op">=</span> [<span class="st">"aucune"</span> <span class="op">=&gt;</span> <span class="fl">0.0</span> <span class="op">*</span> age, <span class="st">"profil"</span> <span class="op">=&gt;</span> profil, <span class="st">"revenus"</span> <span class="op">=&gt;</span> r74 <span class="op">+</span> <span class="fl">10.0</span> <span class="op">*</span> r75, <span class="st">"toutes"</span> <span class="op">=&gt;</span> profil <span class="op">+</span> <span class="fl">1000</span> <span class="op">*</span> r74 <span class="op">+</span> <span class="fl">10000</span> <span class="op">*</span> r75]; <span class="fu">v</span>(G) <span class="op">=</span> <span class="fu">var</span>(y[G]) <span class="op">/</span> <span class="fu">sum</span>(G)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom, C) <span class="kw">in</span> groupes</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (porte, s) <span class="kw">in</span> portes                                         <span class="co"># effet pour les formés (1.6) : écart dans chaque case, pesé par le nombre de formés</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        cases <span class="op">=</span> <span class="fu">intersect</span>(<span class="fu">unique</span>(s[T]), <span class="fu">unique</span>(s[C])); q <span class="op">=</span> [<span class="fu">count</span>(<span class="op">==</span>(k), s[T]) for k <span class="kw">in</span> cases]; <span class="cn">e</span> <span class="op">=</span> [<span class="fu">mean</span>(y[T <span class="op">.&amp;</span> (s <span class="op">.==</span> k)]) <span class="op">-</span> <span class="fu">mean</span>(y[C <span class="op">.&amp;</span> (s <span class="op">.==</span> k)]) for k <span class="kw">in</span> cases]; <span class="fu">sortir</span>(nom, [porte <span class="op">=&gt;</span> <span class="fu">dot</span>(q, <span class="cn">e</span>) <span class="op">/</span> <span class="fu">sum</span>(q), porte <span class="op">*</span> <span class="st">"_compares"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(q), porte <span class="op">*</span> <span class="st">"_cases"</span> <span class="op">=&gt;</span> <span class="fu">length</span>(cases)])</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> portes[<span class="fl">3</span>][<span class="fl">2</span>]; k <span class="op">=</span> [j for j <span class="kw">in</span> <span class="fu">unique</span>(s[T]) if <span class="fu">sum</span>(T <span class="op">.&amp;</span> (s <span class="op">.==</span> j)) <span class="op">&gt;</span> <span class="fl">1</span> <span class="op">&amp;&amp;</span> <span class="fu">sum</span>(C <span class="op">.&amp;</span> (s <span class="op">.==</span> j)) <span class="op">&gt;</span> <span class="fl">1</span>]; <span class="fu">sortir</span>(nom, [<span class="st">"erreur_aucune"</span> <span class="op">=&gt;</span> <span class="fu">sqrt</span>(<span class="fu">v</span>(T) <span class="op">+</span> <span class="fu">v</span>(C)), <span class="st">"erreur_revenus"</span> <span class="op">=&gt;</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((<span class="fu">sum</span>(T <span class="op">.&amp;</span> (s <span class="op">.==</span> j)) <span class="op">/</span> <span class="fu">sum</span>(T))<span class="op">^</span><span class="fl">2</span> <span class="op">*</span> (<span class="fu">v</span>(T <span class="op">.&amp;</span> (s <span class="op">.==</span> j)) <span class="op">+</span> <span class="fu">v</span>(C <span class="op">.&amp;</span> (s <span class="op">.==</span> j))) for j <span class="kw">in</span> k))])</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j, x) <span class="kw">in</span> (<span class="st">"formes"</span> <span class="op">=&gt;</span> T, <span class="st">"tires"</span> <span class="op">=&gt;</span> groupes[<span class="fl">1</span>][<span class="fl">2</span>], <span class="st">"enquete"</span> <span class="op">=&gt;</span> groupes[<span class="fl">2</span>][<span class="fl">2</span>]); <span class="fu">sortir</span>(<span class="st">"avant_</span><span class="sc">$</span>j<span class="st">"</span>, [<span class="st">"revenu74"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(<span class="fu">col</span>(<span class="st">"revenu74"</span>)[x]), <span class="st">"revenu75"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(<span class="fu">col</span>(<span class="st">"revenu75"</span>)[x]), <span class="st">"sans_revenu"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu">mean</span>(<span class="fu">col</span>(<span class="st">"revenu74"</span>)[x] <span class="op">.==</span> <span class="fl">0</span>)]); <span class="cf">end</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> etat <span class="op">=</span> <span class="fu">Ref</span>(<span class="fl">20270401</span>); <span class="fu">u01</span>() <span class="op">=</span> (etat[] <span class="op">=</span> <span class="fu">mod</span>(etat[] <span class="op">*</span> <span class="fl">1664525</span> <span class="op">+</span> <span class="fl">1013904223</span>, <span class="fl">4294967296</span>); (etat[] <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="fl">4294967296</span>); <span class="fu">normale</span>() <span class="op">=</span> (a <span class="op">=</span> <span class="fu">u01</span>(); <span class="fu">sqrt</span>(<span class="op">-</span><span class="fl">2</span> <span class="op">*</span> <span class="fu">log</span>(a)) <span class="op">*</span> <span class="fu">cos</span>(<span class="fl">2</span> <span class="op">*</span> <span class="cn">pi</span> <span class="op">*</span> <span class="fu">u01</span>()))</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="fu">pente</span>(y, X<span class="op">...</span>) <span class="op">=</span> (<span class="fu">hcat</span>(<span class="fu">ones</span>(<span class="fu">length</span>(y)), X<span class="op">...</span>)<span class="op">\</span>y)[<span class="fl">2</span>]</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">essai</span>()                                                     <span class="co"># 500 observations ; vrai effet total : 1 ; sans contrôle, puis avec</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="cn">e</span> <span class="op">=</span> <span class="fu">permutedims</span>(<span class="fu">reshape</span>([<span class="fu">normale</span>() for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2500</span>], <span class="fl">5</span>, <span class="fl">500</span>)); x <span class="op">=</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">1</span>]; d <span class="op">=</span> x <span class="op">+</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">2</span>]; y <span class="op">=</span> d <span class="op">+</span> x <span class="op">+</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">3</span>]; r <span class="op">=</span> [<span class="fu">pente</span>(y, d), <span class="fu">pente</span>(y, d, x)]                      <span class="co"># fourche : x agit sur d et sur y</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">1</span>]; m <span class="op">=</span> d <span class="op">+</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">2</span>]; y <span class="op">=</span> m <span class="op">+</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">3</span>]; <span class="fu">append!</span>(r, [<span class="fu">pente</span>(y, d), <span class="fu">pente</span>(y, d, m)])                                            <span class="co"># chaîne : d agit par m</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">1</span>]; y <span class="op">=</span> d <span class="op">+</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">2</span>]; c <span class="op">=</span> d <span class="op">+</span> y <span class="op">+</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">3</span>]; <span class="fu">append!</span>(r, [<span class="fu">pente</span>(y, d), <span class="fu">pente</span>(y, d, c)])                                        <span class="co"># collision : d et y agissent sur c</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">1</span>] <span class="op">+</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">2</span>]; y <span class="op">=</span> d <span class="op">+</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">3</span>] <span class="op">+</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">4</span>]; x <span class="op">=</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">1</span>] <span class="op">+</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">3</span>] <span class="op">+</span> <span class="cn">e</span>[<span class="op">:</span>, <span class="fl">5</span>]; <span class="fu">append!</span>(r, [<span class="fu">pente</span>(y, d), <span class="fu">pente</span>(y, d, x)])        <span class="co"># forme en M : x vient avant d, mais c'est une collision</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> <span class="fu">mean</span>([<span class="fu">essai</span>() for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">200</span>]); <span class="fu">sortir</span>(<span class="st">"sim"</span>, [a <span class="op">*</span> b for a <span class="kw">in</span> (<span class="st">"fourche"</span>, <span class="st">"chaine"</span>, <span class="st">"collision"</span>, <span class="st">"forme_m"</span>) for b <span class="kw">in</span> (<span class="st">""</span>, <span class="st">"_controle"</span>)] <span class="op">.=&gt;</span> B)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Julia (84 lignes)</summary>
+<pre class="sortie"><code>main_moyen                         2
+main_traites                       3
+main_autres                        1
+main_ecart                         -1
+main_depart                        -4
+main_effets                        1
+ferme_ecart                        -1.2
+ferme_moyen                        1.5
+ferme_traites                      1.8
+admission_femmes                   30.35422343
+admission_hommes                   44.51876626
+admission_ecart                    -14.16454282
+admission_erreur                   1.438723516
+admission_a_departement_egal       4.263679777
+admission_erreur_egal              1.830522976
+dep_A_femmes                       82.40740741
+dep_A_hommes                       62.06060606
+dep_A_part_femmes                  5.885558583
+dep_A_part_hommes                  30.65774805
+dep_B_femmes                       68
+dep_B_hommes                       63.03571429
+dep_B_part_femmes                  1.36239782
+dep_B_part_hommes                  20.81010777
+dep_C_femmes                       34.06408094
+dep_C_hommes                       36.92307692
+dep_C_part_femmes                  32.31607629
+dep_C_part_hommes                  12.07729469
+dep_D_femmes                       34.93333333
+dep_D_hommes                       33.09352518
+dep_D_part_femmes                  20.4359673
+dep_D_part_hommes                  15.4960981
+dep_E_femmes                       23.91857506
+dep_E_hommes                       27.7486911
+dep_E_part_femmes                  21.41689373
+dep_E_part_hommes                  7.097733185
+dep_F_femmes                       7.038123167
+dep_F_hommes                       5.898123324
+dep_F_part_femmes                  18.58310627
+dep_F_part_hommes                  13.86101821
+tirage_aucune                      1794.349896
+tirage_aucune_compares             185
+tirage_aucune_cases                1
+tirage_profil                      1666.542705
+tirage_profil_compares             185
+tirage_profil_cases                15
+tirage_revenus                     1850.922624
+tirage_revenus_compares            185
+tirage_revenus_cases               14
+tirage_toutes                      1604.775272
+tirage_toutes_compares             138
+tirage_toutes_cases                35
+tirage_erreur_aucune               670.9965354
+tirage_erreur_revenus              664.8716652
+enquete_aucune                     -8497.570024
+enquete_aucune_compares            185
+enquete_aucune_cases               1
+enquete_profil                     -4619.287792
+enquete_profil_compares            185
+enquete_profil_cases               15
+enquete_revenus                    905.258202
+enquete_revenus_compares           185
+enquete_revenus_cases              14
+enquete_toutes                     1012.776919
+enquete_toutes_compares            184
+enquete_toutes_cases               64
+enquete_erreur_aucune              583.4321237
+enquete_erreur_revenus             568.0150533
+avant_formes_revenu74              2095.562162
+avant_formes_revenu75              1532.059459
+avant_formes_sans_revenu           70.81081081
+avant_tires_revenu74               2107.007692
+avant_tires_revenu75               1266.907692
+avant_tires_sans_revenu            75
+avant_enquete_revenu74             14016.73599
+avant_enquete_revenu75             13650.88857
+avant_enquete_sans_revenu          11.96223112
+sim_fourche                        1.503866339
+sim_fourche_controle               1.002294044
+sim_chaine                         0.998486799
+sim_chaine_controle                -0.0008591719143
+sim_collision                      0.9969703941
+sim_collision_controle             0.00390607955
+sim_forme_m                        1.002525641
+sim_forme_m_controle               0.8001186067</code></pre>
+</details>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-01-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-interpretation">L’interprétation économique</h2>
+<section id="quatre-graphes-une-seule-vérité" class="level3">
+<h3 class="anchored" data-anchor-id="quatre-graphes-une-seule-vérité">Quatre graphes, une seule vérité</h3>
+<p>On simule quatre mondes. Dans chacun, l’effet total de <span class="math inline">\(d\)</span> sur <span class="math inline">\(y\)</span> est exactement 1. On fait 200 échantillons de 500 personnes.</p>
+<div id="fig-graphes" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Quatre petits graphes. Fourche : x agit sur d et sur y ; pente 1,50 sans contrôle, 1,00 avec. Chaîne : d agit sur m, qui agit sur y ; 1,00 sans contrôle, 0,00 avec. Collision : d et y agissent sur c ; 1,00 sans contrôle, 0,00 avec. Forme en M : deux causes cachées a et b agissent sur x ; a agit sur d, b agit sur y ; 1,00 sans contrôle, 0,80 avec.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-graphes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/graphes.svg" class="img-fluid figure-img" style="width:100.0%" alt="Quatre petits graphes. Fourche : x agit sur d et sur y ; pente 1,50 sans contrôle, 1,00 avec. Chaîne : d agit sur m, qui agit sur y ; 1,00 sans contrôle, 0,00 avec. Collision : d et y agissent sur c ; 1,00 sans contrôle, 0,00 avec. Forme en M : deux causes cachées a et b agissent sur x ; a agit sur d, b agit sur y ; 1,00 sans contrôle, 0,80 avec.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-graphes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Quatre graphes. La variable grise est celle que l’on hésite à contrôler. Sous chaque graphe&nbsp;: la pente moyenne sans, puis avec ce contrôle. La bonne réponse est toujours 1.
+</figcaption>
+</figure>
+</div>
+<div class="defile"><table class="caption-top table">
+<caption>Pente moyenne de <span class="insecable"><span class="math inline">\(d\)</span> ;</span> la vraie valeur est 1</caption>
+<colgroup>
+<col style="width: 24%">
+<col style="width: 24%">
+<col style="width: 24%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Graphe</th>
+<th style="text-align: right;">Sans contrôle</th>
+<th style="text-align: right;">Avec contrôle</th>
+<th style="text-align: left;">Que faire ?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fourche</td>
+<td style="text-align: right;"><strong>1,50</strong></td>
+<td style="text-align: right;">1,00</td>
+<td style="text-align: left;">contrôler</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">chaîne</td>
+<td style="text-align: right;">1,00</td>
+<td style="text-align: right;"><strong>0,00</strong></td>
+<td style="text-align: left;">ne pas contrôler</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">collision</td>
+<td style="text-align: right;">1,00</td>
+<td style="text-align: right;"><strong>0,00</strong></td>
+<td style="text-align: left;">ne pas contrôler</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">forme en M</td>
+<td style="text-align: right;">1,00</td>
+<td style="text-align: right;"><strong>0,80</strong></td>
+<td style="text-align: left;">ne pas contrôler</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Contrôler peut guérir, ou rendre malade.</strong> Dans trois cas sur quatre, l’ajout d’une variable détruit une bonne réponse. Et les données ne disent pas dans quel cas on se trouve&nbsp;: c’est le graphe qui le dit.</p>
+<p>La forme en M surprend. La variable <span class="math inline">\(x\)</span> existe <strong>avant</strong> le traitement, et elle est liée à <span class="math inline">\(d\)</span> et à <span class="insecable"><span class="math inline">\(y\)</span>.</span> Tout invite à la contrôler. C’est pourtant une collision entre deux causes cachées.</p>
+</section>
+<section id="berkeley-quelle-est-la-question" class="level3">
+<h3 class="anchored" data-anchor-id="berkeley-quelle-est-la-question">Berkeley&nbsp;: quelle est la question ?</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Admissions à Berkeley en 1973, six départements <span class="citation" data-cites="bickel1975">(<a href="#ref-bickel1975" role="doc-biblioref">Bickel et al., 1975</a>)</span></caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 19%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Département</th>
+<th style="text-align: right;">Femmes acceptées</th>
+<th style="text-align: right;">Hommes acceptés</th>
+<th style="text-align: right;">Part des candidates</th>
+<th style="text-align: right;">Part des candidats</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;"><strong>82&nbsp;%</strong></td>
+<td style="text-align: right;">62&nbsp;%</td>
+<td style="text-align: right;">6&nbsp;%</td>
+<td style="text-align: right;"><strong>31&nbsp;%</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">68&nbsp;%</td>
+<td style="text-align: right;">63&nbsp;%</td>
+<td style="text-align: right;">1&nbsp;%</td>
+<td style="text-align: right;"><strong>21&nbsp;%</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">34&nbsp;%</td>
+<td style="text-align: right;">37&nbsp;%</td>
+<td style="text-align: right;"><strong>32&nbsp;%</strong></td>
+<td style="text-align: right;">12&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: right;">35&nbsp;%</td>
+<td style="text-align: right;">33&nbsp;%</td>
+<td style="text-align: right;">20&nbsp;%</td>
+<td style="text-align: right;">15&nbsp;%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E</td>
+<td style="text-align: right;">24&nbsp;%</td>
+<td style="text-align: right;">28&nbsp;%</td>
+<td style="text-align: right;"><strong>21&nbsp;%</strong></td>
+<td style="text-align: right;">7&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">F</td>
+<td style="text-align: right;">7&nbsp;%</td>
+<td style="text-align: right;">6&nbsp;%</td>
+<td style="text-align: right;">19&nbsp;%</td>
+<td style="text-align: right;">14&nbsp;%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ensemble</td>
+<td style="text-align: right;"><strong>30,4&nbsp;%</strong></td>
+<td style="text-align: right;"><strong>44,5&nbsp;%</strong></td>
+<td style="text-align: right;">100&nbsp;%</td>
+<td style="text-align: right;">100&nbsp;%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>L’écart total est de <span class="math inline">\(-14{,}2\)</span> points</strong> (écart-type 1,4). <strong>À département égal, il est de <span class="math inline">\(+4{,}3\)</span> points</strong> (écart-type 1,8), avec la formule (1.7).</p>
+<p>Les femmes se présentent surtout dans des départements difficiles. Le département est donc <strong>sur le chemin</strong>&nbsp;: femme <span class="math inline">\(\to\)</span> département <span class="math inline">\(\to\)</span> admission. C’est une chaîne, pas une fourche.</p>
+<p>Les deux chiffres sont justes. Ils répondent à deux questions&nbsp;:</p>
+<ul>
+<li><strong>Les femmes ont-elles moins de chances d’entrer à l’université ?</strong> Oui, de 14 points. On ne contrôle pas.</li>
+<li><strong>Les départements préfèrent-ils les hommes, à candidature égale ?</strong> Ces données ne le montrent pas. On contrôle le département.</li>
+</ul>
+<p><strong>Même la seconde réponse est fragile.</strong> Si une cause cachée, comme la préparation en mathématiques, agit sur le choix du département et sur l’admission, le département devient aussi une collision. Et une autre question reste ouverte&nbsp;: pourquoi ces choix de départ ?</p>
+</section>
+<section id="retrouver-leffet-dune-formation" class="level3">
+<h3 class="anchored" data-anchor-id="retrouver-leffet-dune-formation">Retrouver l’effet d’une formation</h3>
+<p>On compare 185 hommes formés à deux groupes&nbsp;: 260 candidats que le tirage au sort n’a pas retenus, et 15 992 hommes d’une enquête ordinaire <span class="citation" data-cites="lalonde1986 dehejia1999">(<a href="#ref-dehejia1999" role="doc-biblioref">Dehejia &amp; Wahba, 1999</a>; <a href="#ref-lalonde1986" role="doc-biblioref">LaLonde, 1986</a>)</span>.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Effet de la formation sur le revenu de 1978, en dollars, avec (1.6)</caption>
+<colgroup>
+<col style="width: 42%">
+<col style="width: 30%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Portes fermées</th>
+<th style="text-align: right;">Avec le tirage au sort</th>
+<th style="text-align: right;">Avec l’enquête</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">aucune</td>
+<td style="text-align: right;"><strong>1 794</strong></td>
+<td style="text-align: right;"><strong><span class="math inline">\(-8\,498\)</span></strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">âge, diplôme, mariage</td>
+<td style="text-align: right;">1 667</td>
+<td style="text-align: right;"><span class="math inline">\(-4\,619\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">revenus de 1974 et 1975</td>
+<td style="text-align: right;">1 851</td>
+<td style="text-align: right;"><strong>905</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">toutes</td>
+<td style="text-align: right;">1 605</td>
+<td style="text-align: right;">1 013</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Avec le tirage au sort, fermer des portes ne change presque rien</strong>&nbsp;: elles sont déjà fermées.</p>
+<p><strong>Avec l’enquête, une seule porte compte vraiment&nbsp;: le revenu passé.</strong> Parmi les formés, 71&nbsp;% n’avaient aucun revenu en 1974. Dans l’enquête, ils sont 12&nbsp;%. Quand on compare des hommes au même passé, l’effet passe de <span class="math inline">\(-8\,498\)</span> à <span class="math inline">\(+905\)</span> dollars. Le signe est retrouvé.</p>
+<p><strong>La réponse n’est pas parfaite.</strong> Il reste près de 900 dollars d’écart avec le tirage au sort. Les écarts-types sont de 570 à 670 dollars&nbsp;: on ne peut pas dire si c’est le hasard ou une porte oubliée, comme la motivation.</p>
+<p><strong>Le prix à payer.</strong> Avec toutes les variables, il y a 64 cases, et certaines sont presque vides. Face au petit groupe du tirage au sort, 47 hommes formés n’ont plus personne à qui se comparer. Le chapitre 3 traite ce problème.</p>
+<div id="fig-cas" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche : une flèche va de femme à département, une autre de département à admission, une flèche directe en pointillé va de femme à admission, et une cause cachée, la préparation, agit sur le département et l'admission. À droite : le revenu passé agit sur la formation et sur le revenu de 1978, la formation agit sur le revenu de 1978, et une cause cachée, la motivation, agit en pointillé sur les deux.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/graphes-cas.svg" class="img-fluid figure-img" style="width:100.0%" alt="À gauche : une flèche va de femme à département, une autre de département à admission, une flèche directe en pointillé va de femme à admission, et une cause cachée, la préparation, agit sur le département et l'admission. À droite : le revenu passé agit sur la formation et sur le revenu de 1978, la formation agit sur le revenu de 1978, et une cause cachée, la motivation, agit en pointillé sur les deux.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Deux graphes pour deux questions. À gauche, le département est sur le chemin. À droite, le revenu passé ouvre une porte arrière.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="que-faire-en-pratique" class="level3">
+<h3 class="anchored" data-anchor-id="que-faire-en-pratique">Que faire en pratique ?</h3>
+<ol type="1">
+<li><strong>Écrire la question</strong> avec «&nbsp;si&nbsp;»&nbsp;: que se serait-il passé si… ?</li>
+<li><strong>Dire pour qui</strong>&nbsp;: tous, ou les traités ?</li>
+<li><strong>Dessiner le graphe avant de regarder les données</strong>, avec les causes cachées.</li>
+<li><strong>Lister les portes arrière</strong>, et chercher ce qui les ferme.</li>
+<li><strong>Rayer les conséquences</strong> du traitement de la liste des contrôles.</li>
+<li><strong>S’il reste une porte ouverte, le dire</strong>, et chercher une autre méthode&nbsp;: c’est l’objet des chapitres suivants.</li>
+</ol>
+</section>
+</section>
+<section id="sec-01-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-limites">Les limites</h2>
+<ol type="1">
+<li><strong>Un graphe n’est pas une preuve.</strong> Deux économistes peuvent dessiner deux graphes. Le dessin permet au moins de savoir sur quoi ils ne sont pas d’accord.</li>
+<li><strong>Une seule flèche oubliée peut tout changer.</strong></li>
+<li><strong>Les données ne testent qu’une partie du graphe</strong>&nbsp;: des absences de liens, jamais le sens de toutes les flèches.</li>
+<li><strong>Les boucles sont interdites.</strong> Pour un marché, où le prix et la quantité se décident ensemble, on préfère les équations simultanées (chapitre 6 de D-END). <span class="citation" data-cites="imbens2020">Imbens (<a href="#ref-imbens2020" role="doc-biblioref">2020</a>)</span> discute les forces et les limites des deux langages pour les économistes.</li>
+<li><strong>La contagion</strong> sort de ce cadre.</li>
+<li><strong>Parler d’un effet demande un changement que l’on peut imaginer.</strong> «&nbsp;L’effet d’être une femme&nbsp;» est moins clair que «&nbsp;l’effet du prénom écrit sur un dossier&nbsp;».</li>
+</ol>
+</section>
+<section id="sec-01-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-exercices">Exercices</h2>
+<div id="exr-decomposer" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application&nbsp;: décomposer un écart)</strong></span> Une aide à la création d’entreprise est donnée à 30&nbsp;% des candidats. Leur revenu est de 60, contre 50 pour les autres. Sans l’aide, ils auraient eu 55. L’effet de l’aide pour les non-aidés serait de 2. Calculer <span class="insecable"><span class="math inline">\(\tau_T\)</span>,</span> <span class="math inline">\(\tau\)</span> et les trois parties de (1.3).</p>
+</div>
+<div id="exr-graphe" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application&nbsp;: lire un graphe)</strong></span> Le microcrédit (<span class="insecable"><span class="math inline">\(d\)</span>)</span> peut changer le revenu (<span class="insecable"><span class="math inline">\(y\)</span>).</span> L’esprit d’entreprise, caché, agit sur les deux. Le microcrédit augmente le stock de la boutique, qui augmente le revenu. La région agit sur le microcrédit et sur le revenu. Dessiner le graphe. Quelles variables contrôler ? Que reste-t-il à craindre ?</p>
+</div>
+<div id="exr-pharmacie" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: une clinique)</strong></span> Dans une clinique, un nouveau conseil est donné à 80 patients graves et à 20 patients légers. L’ancien est donné à 20 graves et à 80 légers. Avec le nouveau&nbsp;: 50&nbsp;% de réussite chez les graves, 90&nbsp;% chez les légers. Avec l’ancien&nbsp;: 40&nbsp;% et 85&nbsp;%. Calculer l’écart simple, puis l’effet moyen.</p>
+</div>
+<div id="exr-collision" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé&nbsp;: la taille d’une collision)</strong></span> Soit <span class="math inline">\(d\)</span> et <span class="math inline">\(y\)</span> indépendants, de variance 1, et <span class="insecable"><span class="math inline">\(c = d + y + e\)</span>,</span> avec <span class="insecable"><span class="math inline">\(\operatorname{Var}(e) = s^2\)</span>.</span> Trouver le coefficient de <span class="math inline">\(d\)</span> dans la régression de <span class="math inline">\(y\)</span> sur <span class="math inline">\(d\)</span> et <span class="insecable"><span class="math inline">\(c\)</span>.</span> Que devient-il si <span class="math inline">\(s\)</span> est très petit ? très grand ?</p>
+</div>
+<div id="exr-m" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: retrouver le 0,80)</strong></span> Dans la forme en M, <span class="insecable"><span class="math inline">\(a\)</span>,</span> <span class="math inline">\(b\)</span> et trois erreurs sont indépendants, de variance 1&nbsp;: <span class="insecable"><span class="math inline">\(d = a + e_1\)</span>,</span> <span class="insecable"><span class="math inline">\(y = d + b + e_2\)</span>,</span> <span class="insecable"><span class="math inline">\(x = a + b + e_3\)</span>.</span> Montrer que la régression de <span class="math inline">\(y\)</span> sur <span class="math inline">\(d\)</span> et <span class="math inline">\(x\)</span> donne <span class="math inline">\(0{,}8\)</span> pour <span class="insecable"><span class="math inline">\(d\)</span>.</span></p>
+</div>
+</section>
+<section id="sec-01-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-corriges">Corrigés</h2>
+<p><strong><a href="#exr-decomposer" class="quarto-xref">Exercice&nbsp;1</a>.</strong> <span class="insecable"><span class="math inline">\(\tau_T = 60 - 55 = 5\)</span>.</span> <span class="insecable"><span class="math inline">\(\tau = 0{,}3 \times 5 + 0{,}7 \times 2 = 2{,}9\)</span>.</span> Différence de départ&nbsp;: <span class="insecable"><span class="math inline">\(55 - 50 = 5\)</span>.</span> Effets différents&nbsp;: <span class="insecable"><span class="math inline">\(0{,}7 \times (5 - 2) = 2{,}1\)</span>.</span> Total&nbsp;: <span class="insecable"><span class="math inline">\(2{,}9 + 5 + 2{,}1 = 10\)</span>,</span> l’écart observé.</p>
+<p><strong><a href="#exr-graphe" class="quarto-xref">Exercice&nbsp;2</a>.</strong> Portes arrière&nbsp;: par la région, et par l’esprit d’entreprise. On contrôle la région. On <strong>ne</strong> contrôle <strong>pas</strong> le stock&nbsp;: il est sur le chemin. L’esprit d’entreprise est caché&nbsp;: la porte reste ouverte. Il faut un tirage au sort, un instrument, ou des données avant et après.</p>
+<p><strong><a href="#exr-pharmacie" class="quarto-xref">Exercice&nbsp;3</a>.</strong> Nouveau&nbsp;: <span class="insecable"><span class="math inline">\(0{,}8 \times 50 + 0{,}2 \times 90 = 58\)</span>&nbsp;%.</span> Ancien&nbsp;: <span class="insecable"><span class="math inline">\(0{,}2 \times 40 + 0{,}8 \times 85 = 76\)</span>&nbsp;%.</span> L’écart simple est de <span class="math inline">\(-18\)</span> points. À gravité égale, le nouveau fait mieux&nbsp;: <span class="math inline">\(+10\)</span> et <span class="math inline">\(+5\)</span> points. Il y a 100 patients de chaque sorte&nbsp;: l’effet moyen est de <span class="math inline">\(+7{,}5\)</span> points.</p>
+<p><strong><a href="#exr-collision" class="quarto-xref">Exercice&nbsp;4</a>.</strong> Quand on connaît <span class="math inline">\(d\)</span> et <span class="insecable"><span class="math inline">\(c\)</span>,</span> on connaît <span class="insecable"><span class="math inline">\(c - d = y + e\)</span>.</span> La meilleure prévision de <span class="math inline">\(y\)</span> est <span class="insecable"><span class="math inline">\(\frac{1}{1 + s^2}(c - d)\)</span>.</span> Le coefficient de <span class="math inline">\(d\)</span> est <span class="insecable"><span class="math inline">\(-\frac{1}{1 + s^2}\)</span>.</span> Si <span class="math inline">\(s\)</span> est très petit, il tend vers <span class="insecable"><span class="math inline">\(-1\)</span>&nbsp;:</span> <span class="math inline">\(c\)</span> révèle tout. Si <span class="math inline">\(s\)</span> est très grand, il tend vers 0&nbsp;: <span class="math inline">\(c\)</span> n’apprend rien.</p>
+<p><strong><a href="#exr-m" class="quarto-xref">Exercice&nbsp;5</a>.</strong> Il faut le coefficient de <span class="math inline">\(d\)</span> dans la prévision de <span class="math inline">\(b\)</span> par <span class="math inline">\(d\)</span> et <span class="insecable"><span class="math inline">\(x\)</span>.</span> <span class="insecable"><span class="math inline">\(\operatorname{Var}(d) = 2\)</span>,</span> <span class="insecable"><span class="math inline">\(\operatorname{Var}(x) = 3\)</span>,</span> <span class="insecable"><span class="math inline">\(\operatorname{Cov}(d, x) = 1\)</span>,</span> <span class="insecable"><span class="math inline">\(\operatorname{Cov}(b, d) = 0\)</span>,</span> <span class="insecable"><span class="math inline">\(\operatorname{Cov}(b, x) = 1\)</span>.</span> Les coefficients <span class="math inline">\((p, q)\)</span> vérifient <span class="math inline">\(2p + q = 0\)</span> et <span class="insecable"><span class="math inline">\(p + 3q = 1\)</span>.</span> Donc <span class="math inline">\(q = 0{,}4\)</span> et <span class="insecable"><span class="math inline">\(p = -0{,}2\)</span>.</span> Pour <span class="insecable"><span class="math inline">\(y = d + b + e_2\)</span>,</span> le coefficient de <span class="math inline">\(d\)</span> est <span class="insecable"><span class="math inline">\(1 - 0{,}2 = 0{,}8\)</span>.</span></p>
+</section>
+<section id="sec-01-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir</caption>
+<colgroup>
+<col style="width: 26%">
+<col style="width: 40%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Résultats potentiels</td>
+<td style="text-align: left;"><span class="math inline">\(y_{1i},\ y_{0i}\)</span></td>
+<td style="text-align: left;">on n’en voit qu’un</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Écart simple</td>
+<td style="text-align: left;"><span class="math inline">\(\tau\)</span> + départ + effets différents</td>
+<td style="text-align: left;">ce n’est pas un effet</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Tirage au sort</td>
+<td style="text-align: left;"><span class="math inline">\((y_1, y_0) \perp d\)</span></td>
+<td style="text-align: left;">l’écart devient un effet</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fourche</td>
+<td style="text-align: left;"><span class="math inline">\(d \leftarrow x \to y\)</span></td>
+<td style="text-align: left;">contrôler <span class="math inline">\(x\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Chaîne</td>
+<td style="text-align: left;"><span class="math inline">\(d \to m \to y\)</span></td>
+<td style="text-align: left;">ne pas contrôler <span class="math inline">\(m\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Collision</td>
+<td style="text-align: left;"><span class="math inline">\(d \to c \leftarrow y\)</span></td>
+<td style="text-align: left;">ne jamais contrôler <span class="math inline">\(c\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Porte arrière</td>
+<td style="text-align: left;">écarts par case, puis moyenne</td>
+<td style="text-align: left;">comparer des semblables</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un tirage au sort ferme toutes les portes d’un coup, même celles que l’on ne connaît pas. Mais il faut bien l’organiser, et savoir quoi faire quand les gens refusent. C’est le sujet du chapitre 2, <strong>«&nbsp;Expériences randomisées&nbsp;»</strong>.</p>
+</section>
+<section id="sec-01-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Pourquoi ne voit-on jamais l'effet d'un traitement pour une personne précise&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Il faudrait un échantillon plus grand</span></label><label><input type="radio" name="quiz-1" value="2"> <span>L'un de ses deux résultats possibles manque toujours</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Les données sont mal mesurées</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. La région agit sur le crédit et sur le revenu. Que faire&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>La contrôler&nbsp;: c'est une cause commune</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Ne pas la contrôler&nbsp;: c'est une étape</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Cela n'a pas d'importance</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Une formation augmente les compétences, qui augmentent le salaire. On contrôle les compétences. Que se passe-t-il&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>L'effet devient plus précis</span></label><label><input type="radio" name="quiz-3" value="2"> <span>On trouve l'effet total</span></label><label><input type="radio" name="quiz-3" value="3"> <span>On efface une partie de l'effet</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Dans quel cas un contrôle peut-il créer un lien qui n'existe pas&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Quand la variable est une cause du résultat</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Quand la variable est une conséquence commune</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Jamais, un contrôle ne peut qu'aider</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>L'un de ses deux résultats possibles manque toujours.</strong> <span class="pourquoi">Une personne est traitée ou ne l'est pas. L'autre histoire n'existe pas dans les données.</span></li><li><strong>La contrôler&nbsp;: c'est une cause commune.</strong> <span class="pourquoi">C'est une fourche&nbsp;: elle ouvre une porte arrière entre le crédit et le revenu.</span></li><li><strong>On efface une partie de l'effet.</strong> <span class="pourquoi">Les compétences sont sur le chemin de l'effet. Les contrôler cache ce passage.</span></li><li><strong>Quand la variable est une conséquence commune.</strong> <span class="pourquoi">C'est une collision&nbsp;: la contrôler ouvre un chemin qui était fermé.</span></li></ol></details></form>
+</section>
+<section id="sec-01-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-figure">À manipuler</h2>
+<section id="fourche-chaîne-collision" class="level3">
+<h3 class="anchored" data-anchor-id="fourche-chaîne-collision">Fourche, chaîne, collision</h3>
+<figure class="demo figure" id="demo-quatreformes" data-demo="quatreformes"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Trait plein&nbsp;: la pente mesurée. Trait pointillé&nbsp;: le vrai effet. Pour chaque graphe, faut-il contrôler la troisième variable&nbsp;?</figcaption></figure>
+</section>
+<section id="comparer-des-semblables" class="level3">
+<h3 class="anchored" data-anchor-id="comparer-des-semblables">Comparer des semblables</h3>
+<figure class="demo figure" id="demo-semblables" data-demo="semblables"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Traits verts&nbsp;: l'écart à taille égale. Trait orange&nbsp;: l'écart simple. La taille des points montre le nombre de fermes. Quand l'écart simple est-il juste&nbsp;?</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+</section>
+<section id="citer-ce-chapitre" class="level2">
+<h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
+<div class="citer"><p>Kebieche, H. (2026). Résultats potentiels et graphes causaux. Dans <cite>Inférence causale et évaluation des politiques</cite> (H-CAU, chapitre 1, version 0.1.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/h-cau/01-resultats-graphes.html">https://kebhic.github.io/econometrics/lecture/h-cau/01-resultats-graphes.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_hcau_01,
+  author    = {Kebieche, Hicham},
+  title     = {Résultats potentiels et graphes causaux},
+  booktitle = {Inférence causale et évaluation des politiques},
+  chapter   = {1},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.1.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/h-cau/01-resultats-graphes.html}
+}</code></pre></details></div>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-bickel1975" class="csl-entry" role="listitem">
+Bickel, P. J., Hammel, E. A., &amp; O’Connell, J. W. (1975). Sex bias in graduate admissions: Data from <span>Berkeley</span>. <em>Science</em>, <em>187</em>(4175), 398‑404. <a href="https://doi.org/10.1126/science.187.4175.398">https://doi.org/10.1126/science.187.4175.398</a>
+</div>
+<div id="ref-cinelli2022" class="csl-entry" role="listitem">
+Cinelli, C., Forney, A., &amp; Pearl, J. (2022). A crash course in good and bad controls. <em>Sociological Methods &amp; Research</em>, <em>53</em>(3), 1071‑1104. <a href="https://doi.org/10.1177/00491241221099552">https://doi.org/10.1177/00491241221099552</a>
+</div>
+<div id="ref-dehejia1999" class="csl-entry" role="listitem">
+Dehejia, R. H., &amp; Wahba, S. (1999). Causal effects in nonexperimental studies: Reevaluating the evaluation of training programs. <em>Journal of the American Statistical Association</em>, <em>94</em>(448), 1053‑1062. <a href="https://doi.org/10.1080/01621459.1999.10473858">https://doi.org/10.1080/01621459.1999.10473858</a>
+</div>
+<div id="ref-holland1986" class="csl-entry" role="listitem">
+Holland, P. W. (1986). Statistics and causal inference. <em>Journal of the American Statistical Association</em>, <em>81</em>(396), 945‑960. <a href="https://doi.org/10.1080/01621459.1986.10478354">https://doi.org/10.1080/01621459.1986.10478354</a>
+</div>
+<div id="ref-imbens2020" class="csl-entry" role="listitem">
+Imbens, G. W. (2020). Potential outcome and directed acyclic graph approaches to causality: Relevance for empirical practice in economics. <em>Journal of Economic Literature</em>, <em>58</em>(4), 1129‑1179. <a href="https://doi.org/10.1257/jel.20191597">https://doi.org/10.1257/jel.20191597</a>
+</div>
+<div id="ref-lalonde1986" class="csl-entry" role="listitem">
+LaLonde, R. J. (1986). Evaluating the econometric evaluations of training programs with experimental data. <em>The American Economic Review</em>, <em>76</em>(4), 604‑620. <a href="https://ideas.repec.org/a/aea/aecrev/v76y1986i4p604-20.html">https://ideas.repec.org/a/aea/aecrev/v76y1986i4p604-20.html</a>
+</div>
+<div id="ref-pearl1995" class="csl-entry" role="listitem">
+Pearl, J. (1995). Causal diagrams for empirical research. <em>Biometrika</em>, <em>82</em>(4), 669‑688. <a href="https://doi.org/10.1093/biomet/82.4.669">https://doi.org/10.1093/biomet/82.4.669</a>
+</div>
+<div id="ref-rubin1974" class="csl-entry" role="listitem">
+Rubin, D. B. (1974). Estimating causal effects of treatments in randomized and nonrandomized studies. <em>Journal of Educational Psychology</em>, <em>66</em>(5), 688‑701. <a href="https://doi.org/10.1037/h0037350">https://doi.org/10.1037/h0037350</a>
+</div>
+<div id="ref-simpson1951" class="csl-entry" role="listitem">
+Simpson, E. H. (1951). The interpretation of interaction in contingency tables. <em>Journal of the Royal Statistical Society: Series B</em>, <em>13</em>(2), 238‑241. <a href="https://doi.org/10.1111/j.2517-6161.1951.tb00088.x">https://doi.org/10.1111/j.2517-6161.1951.tb00088.x</a>
+</div>
+<div id="ref-neyman1990" class="csl-entry" role="listitem">
+Splawa-Neyman, J., Dabrowska, D. M., &amp; Speed, T. P. (1990). On the application of probability theory to agricultural experiments. <span>Essay</span> on principles. <span>Section</span> 9. <em>Statistical Science</em>, <em>5</em>(4), 465‑472. <a href="https://doi.org/10.1214/ss/1177012031">https://doi.org/10.1214/ss/1177012031</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Textes et figures&nbsp;: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Détail des licences</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
