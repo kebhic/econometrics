@@ -895,6 +895,33 @@
       trace();
     },
 
+    /* quatreformes : fourche, chaîne, collision, forme en M (H-CAU, chapitre 1) ; 200 points simulés ; avec un contrôle, on trace ce qui reste de d et de y une fois x retiré */
+    quatreformes(fig) {
+      const W = 560, H = 330, svg = cadre(fig, W, H, "Un nuage de points, sans puis avec contrôle"), G = el("g", {}, svg), L = el("line", { class: "courbe" }, svg), V = el("line", { class: "reference" }, svg), px = v => 40 + (v + 5) / 10 * (W - 60), py = v => 292 - (v + 6) / 12 * 270; el("line", { x1: 40, x2: W - 20, y1: 292, y2: 292, class: "axe" }, svg); el("line", { x1: 40, x2: 40, y1: 22, y2: 292, class: "axe" }, svg); txt(svg, 46, 18, "résultat y"); txt(svg, W - 20, 314, "cause d", { "text-anchor": "end" });
+      const F = { fourche: ["Fourche : x agit sur d et sur y", "x est une cause commune : il faut la contrôler."], chaine: ["Chaîne : d agit sur y par m", "m est une étape de l'effet : la contrôler efface l'effet."], collision: ["Collision : d et y agissent sur c", "c est une conséquence commune : la contrôler crée un faux lien."], m: ["Forme en M : x existe avant d", "x est une collision entre deux causes cachées : il ne faut pas la contrôler."] }; let k = "fourche", b = 1, c = 0, g = 20270401, e = [];
+      const u = () => { g = Number((BigInt(g) * 1664525n + 1013904223n) % 4294967296n); return (g + 0.5) / 4294967296; }, N = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u()), tirer = () => { e = Array.from({ length: 200 }, () => [N(), N(), N(), N(), N()]); }; tirer();
+      const d = commandes(fig), liste = (nom, L, f) => { const l = document.createElement("label"), s = document.createElement("span"), o = document.createElement("select"); l.className = "champ"; s.textContent = nom; L.forEach(([v, t]) => o.append(new Option(t, v))); l.append(s, o); d.append(l); o.addEventListener("change", () => { f(o.value); trace(); }); }; liste("Graphe", Object.entries(F).map(([v, t]) => [v, t[0]]), v => { k = v; }); liste("Troisième variable", [["0", "non contrôlée"], ["1", "contrôlée"]], v => { c = +v; }); curseur(d, "Vrai effet total", 0, 2, 0.25, b, 2, v => { b = v; trace(); }); bouton(d, "Autre échantillon", () => { tirer(); trace(); }); const o = sortie(d);
+      const moy = v => v.reduce((s, a) => s + a, 0) / v.length, reste = (v, x) => { const mv = moy(v), mx = moy(x), p = x.reduce((s, a, i) => s + (a - mx) * (v[i] - mv), 0) / x.reduce((s, a) => s + (a - mx) ** 2, 0); return v.map((a, i) => a - mv - p * (x[i] - mx)); };
+      function trace() {
+        const T = e.map(z => { if (k === "fourche") { const x = z[0], D = x + z[1]; return [D, b * D + x + z[2], x]; } if (k === "chaine") { const m = z[0] + z[1]; return [z[0], b * m + z[2], m]; } if (k === "collision") { const y = b * z[0] + z[1]; return [z[0], y, z[0] + y + z[2]]; } const D = z[0] + z[1]; return [D, b * D + z[2] + z[3], z[0] + z[2] + z[4]]; }); let D = T.map(t => t[0]), Y = T.map(t => t[1]); if (c) { const X = T.map(t => t[2]); D = reste(D, X); Y = reste(Y, X); } const mD = moy(D), mY = moy(Y), p = D.reduce((s, a, i) => s + (a - mD) * (Y[i] - mY), 0) / D.reduce((s, a) => s + (a - mD) ** 2, 0), borne = (l, q) => { const x = 4.8; l.setAttribute("x1", px(-x)); l.setAttribute("x2", px(x)); l.setAttribute("y1", py(Math.max(-6, Math.min(6, -q * x)))); l.setAttribute("y2", py(Math.max(-6, Math.min(6, q * x)))); if (Math.abs(q) * x > 6) { l.setAttribute("x1", px(-6 / Math.abs(q))); l.setAttribute("x2", px(6 / Math.abs(q))); } };
+        G.replaceChildren(); D.forEach((a, i) => { const y = Y[i] - mY; if (Math.abs(a - mD) < 5 && Math.abs(y) < 6) el("circle", { cx: px(a - mD), cy: py(y), r: 3, class: "point", "fill-opacity": 0.5 }, G); }); borne(L, p); borne(V, b); o.textContent = `Pente : ${fr(p, 2)}. Vrai effet : ${fr(b, 2)}. ${F[k][1]}`;
+      }
+      trace();
+    },
+
+    /* semblables : le paradoxe de Simpson et la formule de la porte arrière (1.6) et (1.7), cent fermes inventées */
+    semblables(fig) {
+      const W = 560, H = 320, svg = cadre(fig, W, H, "Récolte sans et avec subvention"), X = [170, 420], py = v => 270 - (v - 2) / 8 * 230, Q = [["petites fermes", 3, 5], ["grandes fermes", 8, 9]]; [2, 4, 6, 8, 10].forEach(v => { el("line", { x1: 50, x2: W - 14, y1: py(v), y2: py(v), class: v === 2 ? "axe" : "grille" }, svg); txt(svg, 44, py(v) + 5, fr(v, 0), { "text-anchor": "end" }); }); txt(svg, 50, 20, "tonnes par hectare"); txt(svg, X[0], 294, "sans subvention", { "text-anchor": "middle" }); txt(svg, X[1], 294, "avec subvention", { "text-anchor": "middle" });
+      const S = Q.map(([n, a, b]) => { el("line", { x1: X[0], y1: py(a), x2: X[1], y2: py(b), class: "courbe" }, svg); txt(svg, X[0], py(a) - 24, n, { "text-anchor": "middle" }); return [el("circle", { cx: X[0], cy: py(a), class: "point" }, svg), el("circle", { cx: X[1], cy: py(b), class: "point" }, svg)]; }), M = el("line", { x1: X[0], x2: X[1], class: "droite" }, svg), P = [0, 1].map(i => el("circle", { cx: X[i], r: 6, class: "point-est" }, svg));
+      let p = 80, q = 20; const d = commandes(fig); curseur(d, "Petites fermes parmi les 50 aidées, en %", 0, 100, 10, p, 0, v => { p = v; trace(); }); curseur(d, "Petites fermes parmi les 50 autres, en %", 0, 100, 10, q, 0, v => { q = v; trace(); }); const o = sortie(d);
+      function trace() {
+        const a = p / 100, b = q / 100, avec = 5 * a + 9 * (1 - a), sans = 3 * b + 8 * (1 - b), e = avec - sans, w = (a + b) / 2, sg = v => (v > 0.004 ? "+" : "") + fr(Math.abs(v) < 0.005 ? 0 : v, 1); [[0, 0, b], [0, 1, a], [1, 0, 1 - b], [1, 1, 1 - a]].forEach(([i, j, z]) => S[i][j].setAttribute("r", z ? 3 + 13 * Math.sqrt(z) : 0)); M.setAttribute("y1", py(sans)); M.setAttribute("y2", py(avec)); P[0].setAttribute("cy", py(sans)); P[1].setAttribute("cy", py(avec));
+        const vide = (a === 0) !== (b === 0) || (a === 1) !== (b === 1);
+        o.textContent = `Écart simple : ${sg(e)} tonne${Math.abs(e) >= 2 ? "s" : ""}. ` + (vide ? "Une sorte de ferme n'a personne à qui se comparer : l'effet moyen n'est pas calculable." : `À taille égale : ${sg(2 * w + (1 - w))} pour toutes, ${sg(2 * a + (1 - a))} pour les fermes aidées. ` + (e < 0 ? "L'écart simple a le mauvais signe." : Math.abs(a - b) < 0.01 ? "Les deux groupes se ressemblent : l'écart simple est juste." : "L'écart simple se trompe."));
+      }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

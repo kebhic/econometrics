@@ -1,0 +1,406 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire une question causale avec deux résultats possibles ;
+- dire ce que contient un simple écart entre deux groupes ;
+- dessiner un graphe causal et y lire ce qu'il faut contrôler ;
+- reconnaître une variable qu'il ne faut **pas** contrôler ;
+- calculer un effet en comparant des personnes semblables.
+:::
+
+## Le problème économique {#sec-01-probleme}
+
+Une formation aide-t-elle à gagner plus ? Une université traite-t-elle les candidates et les candidats de la même façon ? Une subvention aide-t-elle les petites fermes ?
+
+Ces questions se ressemblent. On cherche ce qui **serait arrivé** autrement. Or on voit une seule histoire.
+
+**Un premier cas.** En 1973, l'université de Berkeley, aux États-Unis, accepte 44,5 % des hommes et 30,4 % des femmes dans ses six plus grands départements. L'écart est de 14 points. Mais si l'on compare département par département, les femmes sont acceptées un peu **plus** souvent. Quel chiffre répond à la question ?
+
+**Un second cas.** Des chômeurs formés gagnent 8 498 dollars de moins que les autres hommes de leur pays. Un tirage au sort a montré que la formation *ajoute* 1 794 dollars [@lalonde1986]. Peut-on retrouver le bon signe sans tirage au sort ?
+
+Les données ne répondent pas seules. Il faut dire d'où elles viennent. Ce chapitre donne deux outils pour cela : les **résultats potentiels** et les **graphes causaux**. Tout le volume les utilise.
+
+## Le modèle {#sec-01-modele}
+
+### Deux résultats pour chacun
+
+Soit $d_i = 1$ si la personne $i$ est traitée, et 0 sinon. « Traitée » veut dire formée, aidée, ou touchée par une loi. Chaque personne a **deux** résultats possibles : $y_{1i}$ avec le traitement, $y_{0i}$ sans [@neyman1990; @rubin1974]. On observe
+
+$$
+y_i = d_iy_{1i} + (1 - d_i)y_{0i} .
+\tag{1.1}
+$$
+
+L'effet pour la personne $i$ est $\tau_i = y_{1i} - y_{0i}$. **On ne le voit jamais** : l'un des deux résultats manque toujours. @holland1986 appelle cela le problème fondamental de l'inférence causale. Il faut donc se contenter de moyennes :
+
+$$
+\tau = E[y_1 - y_0] , \qquad \tau_T = E[y_1 - y_0 \mid d = 1] .
+\tag{1.2}
+$$
+
+$\tau$ est l'**effet moyen** (*average treatment effect*). $\tau_T$ est l'**effet pour les traités**. Pour juger une formation déjà faite, on veut $\tau_T$. Pour décider de l'offrir à tous, on veut $\tau$.
+
+### Un dessin pour dire ce que l'on suppose
+
+Un **graphe causal** est un dessin [@pearl1995]. Chaque variable est un point. Une flèche $x \to y$ veut dire : si l'on change $x$, $y$ peut changer. Il n'y a pas de boucle : une cause vient avant son effet.
+
+**L'absence d'une flèche est une hypothèse forte.** Elle dit : aucun effet direct. Une flèche présente ne dit presque rien : l'effet peut être grand, petit, ou même nul.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $y_{1i},\ y_{0i}$ | résultats de la personne $i$ avec et sans traitement |
+| $\tau,\ \tau_T,\ \tau_N$ | effet moyen de tous, des traités, des non-traités |
+| $\pi$ | part des traités |
+| $x$ | variables qui existent avant le traitement |
+| $x \to y$ | $x$ est une cause directe de $y$ |
+| $y \perp d \mid x$ | $y$ et $d$ sont indépendants quand on connaît $x$ |
+
+: Symboles du chapitre {tbl-colwidths="[24,76]"}
+
+## Les hypothèses {#sec-01-hypotheses}
+
+| Hypothèse | En mots | Si elle est fausse |
+|:-----|:------|:-----|
+| un seul traitement | la formation est la même pour tous | « l'effet » n'a pas de sens précis |
+| pas de contagion | mon traitement ne change pas votre résultat | l'équation (1.1) est fausse |
+| comparaison juste | à $x$ égal, le traitement est comme tiré au sort | l'effet est faux |
+| recouvrement | à $x$ égal, il y a des traités **et** des non-traités | personne à comparer |
+
+: Ce que l'on suppose {tbl-colwidths="[24,44,32]"}
+
+La contagion est fréquente en économie. Si l'on forme beaucoup de chômeurs dans une petite ville, ils prennent les emplois des autres.
+
+## La méthode {#sec-01-methode}
+
+### Ce que contient un écart
+
+::: {#prp-ecart}
+## Trois parties dans un écart
+
+Soit $\tau_N = E[y_1 - y_0 \mid d = 0]$ l'effet pour les non-traités. Alors
+
+$$
+E[y \mid d = 1] - E[y \mid d = 0] = \underbrace{\tau}_{\text{effet moyen}} + \underbrace{E[y_0 \mid d = 1] - E[y_0 \mid d = 0]}_{\text{différence de départ}} + \underbrace{(1 - \pi)(\tau_T - \tau_N)}_{\text{effets différents}} .
+\tag{1.3}
+$$
+:::
+
+::: {.proof}
+On ajoute et on retire $E[y_0 \mid d = 1]$ : l'écart vaut $\tau_T + E[y_0 \mid d = 1] - E[y_0 \mid d = 0]$. L'effet moyen est une moyenne pesée : $\tau = \pi\tau_T + (1 - \pi)\tau_N$. Donc $\tau_T - \tau = (1 - \pi)(\tau_T - \tau_N)$. On remplace $\tau_T$ par $\tau + (1 - \pi)(\tau_T - \tau_N)$.
+:::
+
+La deuxième partie est le **biais de sélection**. La troisième existe même si les deux groupes partent du même niveau : ceux qui profitent le plus se font traiter les premiers.
+
+**Un tirage au sort fait disparaître les deux.** Il rend $d$ indépendant des résultats possibles :
+
+$$
+(y_1, y_0) \perp d .
+\tag{1.4}
+$$
+
+### Trois formes à connaître
+
+Tout chemin dans un graphe est fait de trois formes.
+
+::: {#prp-formes}
+## Ouvert ou fermé
+
+Dans un modèle linéaire avec des erreurs normales et indépendantes, sans effet de $d$ sur $y$ en dehors du chemin :
+
+- **fourche** $d \leftarrow x \to y$ : $d$ et $y$ sont liés ; ils ne le sont plus si l'on contrôle $x$ ;
+- **chaîne** $d \to m \to y$ : $d$ et $y$ sont liés ; ils ne le sont plus si l'on contrôle $m$ ;
+- **collision** $d \to c \leftarrow y$ : $d$ et $y$ ne sont **pas** liés ; ils le **deviennent** si l'on contrôle $c$.
+:::
+
+::: {.proof}
+**Fourche.** $d = ax + e_d$ et $y = bx + e_y$. La covariance de $d$ et $y$ est $ab\operatorname{Var}(x)$. Si l'on fixe $x$, il reste $e_d$ et $e_y$, qui sont indépendants.
+
+**Chaîne.** $m = ad + e_m$ et $y = bm + e_y$. La covariance est $ab\operatorname{Var}(d)$. Si l'on fixe $m$, $y$ ne varie plus que par $e_y$, indépendant de $d$.
+
+**Collision.** $d$ et $y$ sont indépendants, et $c = d + y + e_c$. Prenons des variances égales à 1. Quand on connaît $d$ et $c$, on connaît $c - d = y + e_c$, et la meilleure prévision de $y$ est $(c - d)/2$. À $c$ fixé, si $d$ augmente de 1, $y$ prévu baisse de $1/2$ : un lien est apparu.
+:::
+
+**Un exemple de collision.** Dans une école, on entre avec de bonnes notes **ou** en étant bon en sport. Dans la population, notes et sport ne sont pas liés. Parmi les élèves de l'école, ceux qui sont mauvais en sport ont forcément de bonnes notes. Un lien négatif apparaît, par le seul fait de regarder l'école.
+
+Un chemin est **fermé** s'il contient une fourche ou une chaîne dont on contrôle le milieu, ou une collision que l'on ne contrôle pas, ni elle ni ses conséquences.
+
+### La porte arrière
+
+Un chemin entre $d$ et $y$ qui commence par une flèche **vers** $d$ est une **porte arrière** (*back-door path*). Il crée un lien qui n'est pas un effet. La règle de @pearl1995 dit quelles variables $x$ choisir :
+
+1. aucune n'est une conséquence de $d$ ;
+2. ensemble, elles ferment toutes les portes arrière.
+
+::: {#prp-porte}
+## La formule de la porte arrière
+
+Supposons $y = g(d, x, u)$ et $d = h(x, v)$, où $v$ est indépendant de $(x, u)$. Alors, à $x$ égal, le traitement est comme tiré au sort :
+
+$$
+(y_1, y_0) \perp d \mid x .
+\tag{1.5}
+$$
+
+S'il y a des traités et des non-traités pour chaque $x$, les effets sont
+
+$$
+\tau_T = \sum_x\big(E[y \mid d = 1, x] - E[y \mid d = 0, x]\big)\,P(x \mid d = 1) ,
+\tag{1.6}
+$$
+
+$$
+\tau = \sum_x\big(E[y \mid d = 1, x] - E[y \mid d = 0, x]\big)\,P(x) .
+\tag{1.7}
+$$
+:::
+
+::: {.proof}
+Les résultats possibles sont $y_1 = g(1, x, u)$ et $y_0 = g(0, x, u)$. Quand $x$ est fixé, ils ne dépendent que de $u$, et $d$ ne dépend que de $v$. Or $u$ et $v$ sont indépendants à $x$ fixé, car $v$ est indépendant de $(x, u)$ : c'est (1.5). Alors $E[y \mid d = 1, x] = E[y_1 \mid d = 1, x] = E[y_1 \mid x]$, et de même pour $y_0$. L'écart à $x$ fixé est donc $E[y_1 - y_0 \mid x]$, qui est aussi l'effet pour les traités de cette case. On fait la moyenne sur les cases, avec le poids des traités pour $\tau_T$, et celui de tout le monde pour $\tau$.
+:::
+
+**En mots : on compare des semblables, case par case, puis on fait une moyenne.** Les deux formules ont les mêmes écarts, avec des poids différents.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Les mauvais contrôles
+
+On entend souvent : « il faut contrôler le plus de variables possible ». **C'est faux.**
+
+::: {#prp-mauvais}
+## Contrôler une conséquence
+
+Soit $m = ad + w$ et $y = \delta d + bm + e$, où $d$, $w$ et $e$ sont indépendants. L'effet total de $d$ est $\delta + ab$. Une régression de $y$ sur $d$ donne cet effet ; une régression sur $d$ et $m$ donne seulement $\delta$. De plus, si une cause cachée $u$ agit sur $m$ et sur $y$, avec $m = d + u$ et $y = \delta d + u + e$, alors la régression sur $d$ et $m$ donne
+
+$$
+\delta - 1 .
+\tag{1.8}
+$$
+:::
+
+::: {.proof}
+On remplace $m$ : $y = (\delta + ab)d + bw + e$, et $d$ est indépendant de $w$ et $e$. Avec $m$ dans la régression, l'équation de $y$ est déjà écrite : le coefficient de $d$ est $\delta$. Pour le second cas, $u = m - d$, donc $y = (\delta - 1)d + m + e$.
+:::
+
+Dans le second cas, $m$ n'a **aucun** effet sur $y$. Il suffit de le contrôler pour tout fausser : $m$ est une collision entre $d$ et la cause cachée.
+
+| Variable | Faut-il la contrôler ? |
+|:------|:------|
+| cause commune de $d$ et de $y$ | **oui** |
+| variable sur le chemin entre $d$ et $y$ | non, si l'on veut l'effet total |
+| conséquence de $d$ et de $y$ | **jamais** |
+| variable d'avant $d$, mais collision entre deux causes cachées | non |
+| cause de $y$ seulement | utile : l'écart-type baisse |
+| cause de $d$ seulement | inutile, et parfois nuisible ; c'est peut-être un instrument |
+
+: Bons et mauvais contrôles, d'après @cinelli2022 {tbl-colwidths="[56,44]"}
+
+## Le calcul à la main {#sec-01-main}
+
+### Six personnes dont on verrait tout
+
+| Personne | Sans ($y_0$) | Avec ($y_1$) | Effet | Traitée | Observé |
+|:--|--:|--:|--:|:--:|--:|
+| A | 2 | 5 | 3 | oui | 5 |
+| B | 3 | 6 | 3 | oui | 6 |
+| C | 1 | 4 | 3 | oui | 4 |
+| D | 6 | 7 | 1 | non | 6 |
+| E | 7 | 8 | 1 | non | 7 |
+| F | 5 | 6 | 1 | non | 5 |
+
+: Un monde inventé, où l'on voit les deux résultats {tbl-colwidths="[20,14,14,16,18,18]"}
+
+L'effet moyen est $\tau = (3 + 3 + 3 + 1 + 1 + 1)/6 = 2$. L'écart observé est $5 - 6 = -1$. **Le traitement aide tout le monde, et l'écart est négatif.**
+
+La formule (1.3) explique tout : différence de départ, $2 - 6 = -4$ ; effets différents, $\frac12(3 - 1) = 1$. Et $2 - 4 + 1 = -1$.
+
+### Cent fermes
+
+Une subvention va surtout aux petites fermes. On regarde la récolte, en tonnes par hectare.
+
+| Ferme | Avec subvention | Sans subvention | Écart |
+|:-----|:--:|:--:|--:|
+| petite | 5 (40 fermes) | 3 (10 fermes) | 2 |
+| grande | 9 (10 fermes) | 8 (40 fermes) | 1 |
+
+: Récolte moyenne, chiffres inventés {tbl-colwidths="[22,30,30,18]"}
+
+**L'écart simple.** Avec : $(40 \times 5 + 10 \times 9)/50 = 5{,}8$. Sans : $(10 \times 3 + 40 \times 8)/50 = 7$. La subvention semble faire **perdre** 1,2 tonne.
+
+**À taille égale**, elle aide dans les deux cas. Avec (1.7) : $\frac12 \times 2 + \frac12 \times 1 = 1{,}5$ tonne. Pour les fermes aidées, avec (1.6) : $0{,}8 \times 2 + 0{,}2 \times 1 = 1{,}8$ tonne.
+
+La taille est la fourche : elle décide de la subvention **et** de la récolte. Quand un écart change de signe dès que l'on sépare en groupes, on parle du **paradoxe de Simpson** [@simpson1951].
+
+## La vérification dans trois langages {#sec-01-codes}
+
+Le programme refait ces calculs. Il traite ensuite 4 526 candidatures, puis 16 437 hommes. Il finit par quatre graphes simulés.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="graphes.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="graphes.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="graphes.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-01-interpretation}
+
+### Quatre graphes, une seule vérité
+
+On simule quatre mondes. Dans chacun, l'effet total de $d$ sur $y$ est exactement 1. On fait 200 échantillons de 500 personnes.
+
+![Quatre graphes. La variable grise est celle que l'on hésite à contrôler. Sous chaque graphe : la pente moyenne sans, puis avec ce contrôle. La bonne réponse est toujours 1.](../../commun/figures/graphes){#fig-graphes fig-alt="Quatre petits graphes. Fourche : x agit sur d et sur y ; pente 1,50 sans contrôle, 1,00 avec. Chaîne : d agit sur m, qui agit sur y ; 1,00 sans contrôle, 0,00 avec. Collision : d et y agissent sur c ; 1,00 sans contrôle, 0,00 avec. Forme en M : deux causes cachées a et b agissent sur x ; a agit sur d, b agit sur y ; 1,00 sans contrôle, 0,80 avec." width=100%}
+
+| Graphe | Sans contrôle | Avec contrôle | Que faire ? |
+|:-----|--:|--:|:----|
+| fourche | **1,50** | 1,00 | contrôler |
+| chaîne | 1,00 | **0,00** | ne pas contrôler |
+| collision | 1,00 | **0,00** | ne pas contrôler |
+| forme en M | 1,00 | **0,80** | ne pas contrôler |
+
+: Pente moyenne de $d$ ; la vraie valeur est 1 {tbl-colwidths="[24,24,24,28]"}
+
+**Contrôler peut guérir, ou rendre malade.** Dans trois cas sur quatre, l'ajout d'une variable détruit une bonne réponse. Et les données ne disent pas dans quel cas on se trouve : c'est le graphe qui le dit.
+
+La forme en M surprend. La variable $x$ existe **avant** le traitement, et elle est liée à $d$ et à $y$. Tout invite à la contrôler. C'est pourtant une collision entre deux causes cachées.
+
+### Berkeley : quelle est la question ?
+
+| Département | Femmes acceptées | Hommes acceptés | Part des candidates | Part des candidats |
+|:--|--:|--:|--:|--:|
+| A | **82 %** | 62 % | 6 % | **31 %** |
+| B | 68 % | 63 % | 1 % | **21 %** |
+| C | 34 % | 37 % | **32 %** | 12 % |
+| D | 35 % | 33 % | 20 % | 15 % |
+| E | 24 % | 28 % | **21 %** | 7 % |
+| F | 7 % | 6 % | 19 % | 14 % |
+| ensemble | **30,4 %** | **44,5 %** | 100 % | 100 % |
+
+: Admissions à Berkeley en 1973, six départements [@bickel1975] {tbl-colwidths="[20,21,21,19,19]"}
+
+**L'écart total est de $-14{,}2$ points** (écart-type 1,4). **À département égal, il est de $+4{,}3$ points** (écart-type 1,8), avec la formule (1.7).
+
+Les femmes se présentent surtout dans des départements difficiles. Le département est donc **sur le chemin** : femme $\to$ département $\to$ admission. C'est une chaîne, pas une fourche.
+
+Les deux chiffres sont justes. Ils répondent à deux questions :
+
+- **Les femmes ont-elles moins de chances d'entrer à l'université ?** Oui, de 14 points. On ne contrôle pas.
+- **Les départements préfèrent-ils les hommes, à candidature égale ?** Ces données ne le montrent pas. On contrôle le département.
+
+**Même la seconde réponse est fragile.** Si une cause cachée, comme la préparation en mathématiques, agit sur le choix du département et sur l'admission, le département devient aussi une collision. Et une autre question reste ouverte : pourquoi ces choix de départ ?
+
+### Retrouver l'effet d'une formation
+
+On compare 185 hommes formés à deux groupes : 260 candidats que le tirage au sort n'a pas retenus, et 15 992 hommes d'une enquête ordinaire [@lalonde1986; @dehejia1999].
+
+| Portes fermées | Avec le tirage au sort | Avec l'enquête |
+|:------|--:|--:|
+| aucune | **1 794** | **$-8\,498$** |
+| âge, diplôme, mariage | 1 667 | $-4\,619$ |
+| revenus de 1974 et 1975 | 1 851 | **905** |
+| toutes | 1 605 | 1 013 |
+
+: Effet de la formation sur le revenu de 1978, en dollars, avec (1.6) {tbl-colwidths="[42,30,28]"}
+
+**Avec le tirage au sort, fermer des portes ne change presque rien** : elles sont déjà fermées.
+
+**Avec l'enquête, une seule porte compte vraiment : le revenu passé.** Parmi les formés, 71 % n'avaient aucun revenu en 1974. Dans l'enquête, ils sont 12 %. Quand on compare des hommes au même passé, l'effet passe de $-8\,498$ à $+905$ dollars. Le signe est retrouvé.
+
+**La réponse n'est pas parfaite.** Il reste près de 900 dollars d'écart avec le tirage au sort. Les écarts-types sont de 570 à 670 dollars : on ne peut pas dire si c'est le hasard ou une porte oubliée, comme la motivation.
+
+**Le prix à payer.** Avec toutes les variables, il y a 64 cases, et certaines sont presque vides. Face au petit groupe du tirage au sort, 47 hommes formés n'ont plus personne à qui se comparer. Le chapitre 3 traite ce problème.
+
+![Deux graphes pour deux questions. À gauche, le département est sur le chemin. À droite, le revenu passé ouvre une porte arrière.](../../commun/figures/graphes-cas){#fig-cas fig-alt="À gauche : une flèche va de femme à département, une autre de département à admission, une flèche directe en pointillé va de femme à admission, et une cause cachée, la préparation, agit sur le département et l'admission. À droite : le revenu passé agit sur la formation et sur le revenu de 1978, la formation agit sur le revenu de 1978, et une cause cachée, la motivation, agit en pointillé sur les deux." width=100%}
+
+### Que faire en pratique ?
+
+1. **Écrire la question** avec « si » : que se serait-il passé si… ?
+2. **Dire pour qui** : tous, ou les traités ?
+3. **Dessiner le graphe avant de regarder les données**, avec les causes cachées.
+4. **Lister les portes arrière**, et chercher ce qui les ferme.
+5. **Rayer les conséquences** du traitement de la liste des contrôles.
+6. **S'il reste une porte ouverte, le dire**, et chercher une autre méthode : c'est l'objet des chapitres suivants.
+
+## Les limites {#sec-01-limites}
+
+1. **Un graphe n'est pas une preuve.** Deux économistes peuvent dessiner deux graphes. Le dessin permet au moins de savoir sur quoi ils ne sont pas d'accord.
+2. **Une seule flèche oubliée peut tout changer.**
+3. **Les données ne testent qu'une partie du graphe** : des absences de liens, jamais le sens de toutes les flèches.
+4. **Les boucles sont interdites.** Pour un marché, où le prix et la quantité se décident ensemble, on préfère les équations simultanées (chapitre 6 de D-END). @imbens2020 discute les forces et les limites des deux langages pour les économistes.
+5. **La contagion** sort de ce cadre.
+6. **Parler d'un effet demande un changement que l'on peut imaginer.** « L'effet d'être une femme » est moins clair que « l'effet du prénom écrit sur un dossier ».
+
+## Exercices {#sec-01-exercices}
+
+::: {#exr-decomposer}
+## Application : décomposer un écart
+
+Une aide à la création d'entreprise est donnée à 30 % des candidats. Leur revenu est de 60, contre 50 pour les autres. Sans l'aide, ils auraient eu 55. L'effet de l'aide pour les non-aidés serait de 2. Calculer $\tau_T$, $\tau$ et les trois parties de (1.3).
+:::
+
+::: {#exr-graphe}
+## Application : lire un graphe
+
+Le microcrédit ($d$) peut changer le revenu ($y$). L'esprit d'entreprise, caché, agit sur les deux. Le microcrédit augmente le stock de la boutique, qui augmente le revenu. La région agit sur le microcrédit et sur le revenu. Dessiner le graphe. Quelles variables contrôler ? Que reste-t-il à craindre ?
+:::
+
+::: {#exr-pharmacie}
+## Application : une clinique
+
+Dans une clinique, un nouveau conseil est donné à 80 patients graves et à 20 patients légers. L'ancien est donné à 20 graves et à 80 légers. Avec le nouveau : 50 % de réussite chez les graves, 90 % chez les légers. Avec l'ancien : 40 % et 85 %. Calculer l'écart simple, puis l'effet moyen.
+:::
+
+::: {#exr-collision}
+## Avancé : la taille d'une collision
+
+Soit $d$ et $y$ indépendants, de variance 1, et $c = d + y + e$, avec $\operatorname{Var}(e) = s^2$. Trouver le coefficient de $d$ dans la régression de $y$ sur $d$ et $c$. Que devient-il si $s$ est très petit ? très grand ?
+:::
+
+::: {#exr-m}
+## Avancé : retrouver le 0,80
+
+Dans la forme en M, $a$, $b$ et trois erreurs sont indépendants, de variance 1 : $d = a + e_1$, $y = d + b + e_2$, $x = a + b + e_3$. Montrer que la régression de $y$ sur $d$ et $x$ donne $0{,}8$ pour $d$.
+:::
+
+## Corrigés {#sec-01-corriges}
+
+**@Exr-decomposer.** $\tau_T = 60 - 55 = 5$. $\tau = 0{,}3 \times 5 + 0{,}7 \times 2 = 2{,}9$. Différence de départ : $55 - 50 = 5$. Effets différents : $0{,}7 \times (5 - 2) = 2{,}1$. Total : $2{,}9 + 5 + 2{,}1 = 10$, l'écart observé.
+
+**@Exr-graphe.** Portes arrière : par la région, et par l'esprit d'entreprise. On contrôle la région. On **ne** contrôle **pas** le stock : il est sur le chemin. L'esprit d'entreprise est caché : la porte reste ouverte. Il faut un tirage au sort, un instrument, ou des données avant et après.
+
+**@Exr-pharmacie.** Nouveau : $0{,}8 \times 50 + 0{,}2 \times 90 = 58$ %. Ancien : $0{,}2 \times 40 + 0{,}8 \times 85 = 76$ %. L'écart simple est de $-18$ points. À gravité égale, le nouveau fait mieux : $+10$ et $+5$ points. Il y a 100 patients de chaque sorte : l'effet moyen est de $+7{,}5$ points.
+
+**@Exr-collision.** Quand on connaît $d$ et $c$, on connaît $c - d = y + e$. La meilleure prévision de $y$ est $\frac{1}{1 + s^2}(c - d)$. Le coefficient de $d$ est $-\frac{1}{1 + s^2}$. Si $s$ est très petit, il tend vers $-1$ : $c$ révèle tout. Si $s$ est très grand, il tend vers 0 : $c$ n'apprend rien.
+
+**@Exr-m.** Il faut le coefficient de $d$ dans la prévision de $b$ par $d$ et $x$. $\operatorname{Var}(d) = 2$, $\operatorname{Var}(x) = 3$, $\operatorname{Cov}(d, x) = 1$, $\operatorname{Cov}(b, d) = 0$, $\operatorname{Cov}(b, x) = 1$. Les coefficients $(p, q)$ vérifient $2p + q = 0$ et $p + 3q = 1$. Donc $q = 0{,}4$ et $p = -0{,}2$. Pour $y = d + b + e_2$, le coefficient de $d$ est $1 - 0{,}2 = 0{,}8$.
+
+## Synthèse {#sec-01-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Résultats potentiels | $y_{1i},\ y_{0i}$ | on n'en voit qu'un |
+| Écart simple | $\tau$ + départ + effets différents | ce n'est pas un effet |
+| Tirage au sort | $(y_1, y_0) \perp d$ | l'écart devient un effet |
+| Fourche | $d \leftarrow x \to y$ | contrôler $x$ |
+| Chaîne | $d \to m \to y$ | ne pas contrôler $m$ |
+| Collision | $d \to c \leftarrow y$ | ne jamais contrôler $c$ |
+| Porte arrière | écarts par case, puis moyenne | comparer des semblables |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,40,34]"}
+
+Un tirage au sort ferme toutes les portes d'un coup, même celles que l'on ne connaît pas. Mais il faut bien l'organiser, et savoir quoi faire quand les gens refusent. C'est le sujet du chapitre 2, **« Expériences randomisées »**.

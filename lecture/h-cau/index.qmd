@@ -1,0 +1,68 @@
+---
+pagetitle: "Inférence causale et évaluation des politiques | ECONOMETRICS"
+toc: false
+sidebar: false
+body-classes: volume
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<nav class="fil" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a href="../../sections/econometrie.html">Économétrie</a> › H-CAU</nav><titre-page>Inférence causale et évaluation des politiques</titre-page><p class="chapeau">1 chapitre rédigé sur 10, en première version. Chaque chapitre part d'une question économique, démontre, calcule à la main, puis vérifie sur des données réelles.</p><div class="avancement" role="img" aria-label="1 chapitre rédigé sur 10"><i class="fait"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><div class="actions"><a class="bouton" href="01-resultats-graphes.html">Commencer la lecture <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="bouton second" href="../../telechargements/H-CAU-MAN.pdf">Manuel PDF</a><a class="bouton second" href="revision.html">Fiches de révision</a><a class="bouton second" href="quiz.html">Quiz du volume</a></div>
+```
+
+## Quel chapitre pour votre problème ?
+
+{{< include ../../manuels/h-cau/_guide.qmd >}}
+
+## Lire votre graphe causal
+
+```{=html}
+<!-- titre : Lire votre graphe causal -->
+<p>Écrivez vos flèches, puis la cause et le résultat. La page dessine le graphe, liste les chemins et dit quelles variables contrôler (chapitre 1). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-graphe-causal>
+<label for="gc-fleches">Vos flèches, une par ligne</label>
+<textarea id="gc-fleches" rows="7" spellcheck="false" autocomplete="off" aria-describedby="gc-aide"></textarea>
+<p class="note" id="gc-aide">Écrivez : cause -&gt; effet. Vous pouvez enchaîner : a -&gt; b -&gt; c, ou séparer par des virgules : région -&gt; crédit, revenu. Une étoile veut dire « cachée, non mesurée » : talent* -&gt; salaire. De deux à douze variables.</p>
+<div class="champs">
+<label for="gc-cause">La cause étudiée<input id="gc-cause" type="text" autocomplete="off" spellcheck="false"></label>
+<label for="gc-effet">Le résultat<input id="gc-effet" type="text" autocomplete="off" spellcheck="false"></label>
+</div>
+<div class="actions"><button type="submit" class="bouton">Lire le graphe</button><button type="button" class="bouton second" data-exemple="formation">Exemple : une formation</button><button type="button" class="bouton second" data-exemple="credit">Exemple : le microcrédit</button><button type="button" class="bouton second" data-exemple="berkeley">Exemple : Berkeley</button><button type="button" class="bouton second" data-exemple="m">Exemple : la forme en M</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Cette lecture demande JavaScript. Sans lui, suivez les règles du chapitre 1.</p></noscript>
+<details class="code-r"><summary>Calculer l'effet en R, une fois les contrôles choisis</summary>
+<p>Avec R de base. Le programme compare des semblables, case par case (formules 1.6 et 1.7). Changez les noms de la deuxième ligne.</p>
+<pre tabindex="0" aria-label="Programme R de la porte arrière"><code>d &lt;- read.csv("donnees.csv")
+y &lt;- d$revenu78; t &lt;- d$formation == 1; x &lt;- d[c("sans_diplome", "marie")]
+case &lt;- interaction(x, drop = TRUE)
+avec &lt;- tapply(y[t], case[t], mean); sans &lt;- tapply(y[!t], case[!t], mean)
+traites &lt;- table(case[t]); tous &lt;- table(case)
+ok &lt;- !is.na(avec) &amp; !is.na(sans)          # cases avec les deux groupes
+c(ecart_simple = mean(y[t]) - mean(y[!t]),
+  effet_traites = weighted.mean((avec - sans)[ok], traites[ok]),
+  effet_moyen = weighted.mean((avec - sans)[ok], tous[ok]),
+  personnes_sans_semblable = sum(tous[!ok]))</code></pre>
+<p>Une variable continue, comme un âge ou un revenu, doit d'abord être coupée en classes avec <code>cut</code>. Pour lire un graphe dans R, le package <code>dagitty</code> donne les mêmes réponses : <code>adjustmentSets(dagitty("dag { d -&gt; y ; x -&gt; d ; x -&gt; y }"), "d", "y")</code>.</p>
+</details>
+<p class="note">La réponse vaut ce que vaut le graphe. Une flèche oubliée peut tout changer.</p>
+<script src="../../commun/web/js/graphe-causal.js"></script>
+<script src="../../commun/web/js/lecture.js"></script>
+```
+
+## Les chapitres
+
+```{=html}
+<ol class="sommaire"><li class="ecrit"><h3><a href="../../lecture/h-cau/01-resultats-graphes.html">Résultats potentiels et graphes causaux</a></h3><p>Que serait-il arrivé sans la formation, la loi ou l&#x27;aide ?</p></li><li><h3>Expériences randomisées</h3><p>Prévu.</p></li><li><h3>Sélection sur observables : appariement et pondération</h3><p>Prévu.</p></li><li><h3>Différences de différences</h3><p>Prévu.</p></li><li><h3>Adoption échelonnée et effets hétérogènes</h3><p>Prévu.</p></li><li><h3>Triple différence et études d&#x27;événement</h3><p>Prévu.</p></li><li><h3>Régression sur discontinuité</h3><p>Prévu.</p></li><li><h3>Contrôle synthétique</h3><p>Prévu.</p></li><li><h3>Instruments de type shift-share</h3><p>Prévu.</p></li><li><h3>Analyse de sensibilité</h3><p>Prévu.</p></li></ol>
+```
+
+## Avant de commencer
+
+Ce volume demande : [D-END, Endogénéité et variables instrumentales](../../bibliotheques/d.html#d-end), [E-STA, Panels statiques](../../bibliotheques/e.html#e-sta).
+
+## Présentations, codes et carnets
+
+```{=html}
+<ul class="recents"><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3h20" /> <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /> <path d="m7 21 5-5 5 5" /></svg>Beamer</span><span><a href="../../fiches/h-cau-bea-01.html">Résultats potentiels et graphes causaux</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-26">26/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></svg>Fiche</span><span><a href="../../fiches/h-cau-fic-01.html">Fiches de révision</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-26">26/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6" /> <path d="m8 6-6 6 6 6" /></svg>Code</span><span><a href="../../fiches/h-cau-cod-01.html">Décomposition d&#x27;un écart, porte arrière et quatre graphes simulés</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-26">26/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></svg>Carnet</span><span><a href="../../fiches/h-cau-car-01.html">Résultats potentiels et graphes causaux</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-26">26/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg>Interactif</span><span><a href="../../fiches/h-cau-int-01.html">Fourche, chaîne, collision</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-26">26/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg>Interactif</span><span><a href="../../fiches/h-cau-int-02.html">Comparer des semblables</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-26">26/12/2026</time></span></li></ul>
+```

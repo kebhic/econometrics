@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.49.0, 26 décembre 2026
+
+- **Ouverture du volume H-CAU, « Inférence causale et évaluation des politiques ».**
+- H-CAU, chapitre 1, « Résultats potentiels et graphes causaux » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Décomposition d'un écart, fourche, chaîne et collision, porte arrière, mauvais contrôles.
+- Données : 4 526 candidatures à Berkeley, 1973 ; 16 437 hommes et une formation tirée au sort.
+- Figures interactives « Fourche, chaîne, collision » et « Comparer des semblables ».
+- Site : outil « Lire votre graphe causal » dans le volume H-CAU. On écrit ses flèches ; la page dessine le graphe, trouve les portes arrière, les contrôles nécessaires et les contrôles interdits.
+
 ## 0.48.0, 26 décembre 2026
 
 - G-BIN, chapitre 8, « Endogénéité et réponses multivariées » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Fonction de contrôle, probit bivarié, modèle récursif, effet moyen et effet pour les conformes, danger d'un modèle sans instrument, tableau de choix d'un modèle. **Le volume G-BIN est complet en première version.**
