@@ -1,0 +1,439 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- expliquer un nombre d'événements : 0, 1, 2, 3 ;
+- corriger un écart-type trop petit quand les données sont très dispersées ;
+- traiter un excès de zéros sans se tromper de question ;
+- estimer le commerce entre pays sans jeter les zéros ;
+- dire pourquoi une régression sur le logarithme peut tromper.
+:::
+
+## Le problème économique {#sec-07-probleme}
+
+Deux questions ouvrent ce chapitre.
+
+**La santé.** Une assurance privée fait-elle aller plus souvent chez le médecin ? La réponse est un nombre : 0, 1, 2… visites. Il n'est jamais négatif. Beaucoup de personnes ont zéro visite, et quelques-unes en ont plus de cinquante.
+
+**Le commerce.** En 2006, combien l'Algérie vend-elle à chaque pays ? Vers 147 destinations possibles, **37 % des flux sont nuls**. La méthode habituelle prend le logarithme du commerce. Mais le logarithme de zéro n'existe pas. On jette alors les zéros. Est-ce grave ?
+
+La même méthode répond aux deux questions. Elle vient des comptages, et elle est très utilisée aujourd'hui pour le commerce international.
+
+## Le modèle {#sec-07-modele}
+
+### La loi de Poisson
+
+Soit $\mu$ le nombre moyen d'événements. La loi de Poisson donne
+
+$$
+P(y = k) = \frac{e^{-\mu}\mu^k}{k!} , \qquad k = 0, 1, 2, \dots
+\tag{7.1}
+$$
+
+Sa variance est égale à sa moyenne. Pour relier $\mu$ aux variables, on prend une exponentielle : le résultat est toujours positif.
+
+$$
+\mu_i = E[y_i \mid x_i] = \exp(x_i'\beta) .
+\tag{7.2}
+$$
+
+**Un coefficient se lit en pourcentage.** Si $x$ augmente de 1, la moyenne est multipliée par $e^{\beta}$. Pour un petit $\beta$, c'est environ $100\beta$ %.
+
+### Le commerce : le modèle de gravité
+
+Deux pays commercent plus s'ils sont grands, et moins s'ils sont loin. Pour le pays $o$ qui vend et le pays $d$ qui achète :
+
+$$
+y_{od} = \exp(a_o + b_d + x_{od}'\beta)\,\eta_{od} , \qquad E[\eta_{od} \mid x] = 1 .
+\tag{7.3}
+$$
+
+$a_o$ est un effet propre au vendeur, $b_d$ un effet propre à l'acheteur. Ils contiennent la taille, les prix, la position dans le monde. @anderson2003 montrent qu'il faut en tenir compte. $x_{od}$ contient la distance, une frontière commune, une langue commune, un accord commercial, une monnaie commune.
+
+C'est encore (7.2) : **une moyenne en exponentielle**. Le commerce n'est pas un nombre entier, mais cela n'a pas d'importance, comme on va le voir.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $\mu_i$ | moyenne de $y_i$ quand on connaît $x_i$ |
+| $\alpha$ | dispersion en plus de celle de Poisson |
+| $\pi_i$ | probabilité d'être dans le groupe « jamais » |
+| $\eta$ | erreur qui multiplie, de moyenne 1 |
+| $a_o,\ b_d$ | effets du pays vendeur et du pays acheteur |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-07-hypotheses}
+
+| Hypothèse | Pour quoi faire ? | Si elle est fausse |
+|:-----|:-----|:------|
+| la moyenne est bien $\exp(x_i'\beta)$ | tout | les coefficients sont faux |
+| la variance est égale à la moyenne | écarts-types simples | écarts-types robustes, ou binomial négatif |
+| la loi est exactement celle de Poisson | probabilité de chaque nombre | les zéros sont mal prévus, mais **$\beta$ reste bon** |
+| les zéros viennent d'une décision à part | haie, excès de zéros | deux modèles pour rien |
+| les observations sont indépendantes | écarts-types | grouper, par paire de pays ici |
+
+: Ce que l'on suppose {tbl-colwidths="[37,27,36]"}
+
+## La méthode {#sec-07-methode}
+
+### Estimer : une équation très simple
+
+La log-vraisemblance de Poisson est $\sum_i(y_ix_i'\beta - e^{x_i'\beta} - \ln y_i!)$. Elle est concave. Au sommet :
+
+$$
+\sum_i(y_i - \mu_i)\,x_i = 0 .
+\tag{7.4}
+$$
+
+C'est la condition des moindres carrés, avec une moyenne en exponentielle.
+
+::: {#prp-ppml}
+## Seule la moyenne compte
+
+Si (7.2) est vraie, l'estimateur défini par (7.4) tend vers le bon $\beta$, **même si $y$ ne suit pas une loi de Poisson**, et même si $y$ n'est pas un nombre entier.
+:::
+
+::: {.proof}
+La fonction moyenne $q(b) = E\big[y\,x'b - e^{x'b}\big]$ est concave en $b$. Sa dérivée est $E[(y - e^{x'b})x]$. Si (7.2) est vraie, elle vaut $E\big[(e^{x'\beta} - e^{x'b})x\big]$, qui est nulle en $b = \beta$. Si les variables ne sont pas liées entre elles, $q$ est strictement concave, et $\beta$ est le seul sommet. Le sommet de la moyenne sur l'échantillon tend alors vers $\beta$. La loi de $y$ n'a servi à rien, sauf par sa moyenne.
+:::
+
+On parle alors de **pseudo-maximum de vraisemblance de Poisson**, ou PPML (*Poisson pseudo maximum likelihood*). @gourieroux1984 l'ont étudié pour les comptages.
+
+### Les écarts-types
+
+Si la variance n'est pas égale à la moyenne, les écarts-types simples sont faux. On prend la matrice robuste :
+
+$$
+\hat V = \Big(\sum_i\hat\mu_ix_ix_i'\Big)^{-1}\Big(\sum_i(y_i - \hat\mu_i)^2x_ix_i'\Big)\Big(\sum_i\hat\mu_ix_ix_i'\Big)^{-1} .
+\tag{7.5}
+$$
+
+### Quand les données sont trop dispersées
+
+Deux personnes avec les mêmes $x$ ne sont pas identiques. L'une est inquiète, l'autre non. On écrit que la moyenne de chaque personne est $\mu_i\nu_i$, où $\nu_i$ suit une loi gamma de moyenne 1 et de variance $\alpha$.
+
+::: {#prp-nb}
+## Une variance plus grande, et plus de zéros
+
+Si $y$ suit une loi de Poisson de moyenne $\mu\nu$, où $\nu$ est au hasard, de moyenne 1 et de variance $\alpha > 0$, alors
+
+$$
+\mathrm{Var}(y) = \mu + \alpha\mu^2 ,
+\tag{7.6}
+$$
+
+et la probabilité de zéro est plus grande que $e^{-\mu}$.
+:::
+
+::: {.proof}
+On utilise la formule de la variance totale. $E[\mathrm{Var}(y \mid \nu)] = E[\mu\nu] = \mu$. $\mathrm{Var}(E[y \mid \nu]) = \mathrm{Var}(\mu\nu) = \alpha\mu^2$. La somme donne (7.6). Pour les zéros, $P(y = 0) = E[e^{-\mu\nu}]$. La fonction $e^{-\mu\nu}$ est strictement convexe : par l'inégalité de Jensen, sa moyenne dépasse $e^{-\mu E[\nu]} = e^{-\mu}$.
+:::
+
+Avec la loi gamma, on obtient une formule, la loi **binomiale négative** :
+
+$$
+P(y = k) = \frac{\Gamma(k + r)}{\Gamma(r)\,k!}\left(\frac{r}{r + \mu}\right)^{r}\left(\frac{\mu}{r + \mu}\right)^{k} , \qquad r = \frac1\alpha .
+\tag{7.7}
+$$
+
+En particulier, $P(y = 0) = (1 + \alpha\mu)^{-1/\alpha}$. On estime $\beta$ et $\alpha$ ensemble.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Deux histoires pour les zéros
+
+**La haie** (*hurdle*). Il y a deux décisions. D'abord, aller ou non chez le médecin. Ensuite, si l'on y va, combien de fois. Soit $f$ la loi (7.7) :
+
+$$
+P(y = 0) = 1 - p , \qquad P(y = k) = p\,\frac{f(k)}{1 - f(0)} \ \text{ pour } k \ge 1 .
+\tag{7.8}
+$$
+
+On estime un logit pour passer la haie, puis un modèle de comptage sur les seuls $y > 0$. Les deux parties sont séparées. @mullahy1986 propose ce modèle.
+
+**L'excès de zéros** (*zero inflation*). Il y a deux groupes. Le premier ne va **jamais** chez le médecin. Le second suit un comptage normal, et peut avoir zéro visite cette année, par chance :
+
+$$
+P(y = 0) = \pi + (1 - \pi)f(0) , \qquad P(y = k) = (1 - \pi)f(k) \ \text{ pour } k \ge 1 .
+\tag{7.9}
+$$
+
+@lambert1992 l'a proposé pour les défauts d'une usine : une machine bien réglée ne fait jamais de défaut.
+
+La différence est dans l'histoire. Avec la haie, tous les zéros sont une décision. Avec l'excès de zéros, certains zéros sont définitifs et d'autres non. **Il faut choisir l'histoire qui a un sens pour la question.**
+
+### Pourquoi le logarithme peut tromper
+
+La méthode ancienne prend le logarithme de (7.3) et utilise les moindres carrés :
+
+$$
+\ln y_{od} = a_o + b_d + x_{od}'\beta + \ln\eta_{od} .
+\tag{7.10}
+$$
+
+::: {#prp-log}
+## Le logarithme ne garde pas la moyenne
+
+Même si $E[\eta \mid x] = 1$, la moyenne de $\ln\eta$ peut dépendre de $x$. Si $\ln\eta$ suit une loi normale de variance $\sigma^2(x)$, alors $E[\ln\eta \mid x] = -\sigma^2(x)/2$. La pente estimée par (7.10) n'est la bonne que si cette variance ne dépend pas de $x$.
+:::
+
+::: {.proof}
+Si $\ln\eta$ suit une loi normale de moyenne $m$ et de variance $\sigma^2$, alors $E[\eta] = e^{m + \sigma^2/2}$. Pour que ce soit 1, il faut $m = -\sigma^2/2$. La moyenne de $\ln y$ est donc $x'\beta - \sigma^2(x)/2$. Si $\sigma^2$ change avec $x$, la pente de cette moyenne n'est pas $\beta$.
+:::
+
+Or, dans le commerce, les petits flux sont plus irréguliers que les grands. La variance de $\ln\eta$ change donc avec la distance et la taille. @santossilva2006 ont montré ce problème et proposé le PPML. **Il en règle deux d'un coup : les zéros et la variance.**
+
+### Des effets fixes sans difficulté
+
+Avec 166 pays, il y a 331 effets de pays. Pour le logit, trop d'effets fixes déforment les autres coefficients. Pour Poisson, ce n'est pas un problème ici, et l'on gagne une propriété.
+
+::: {#prp-totaux}
+## Les totaux sont exacts
+
+Avec un effet par vendeur et un effet par acheteur, la somme des flux prévus pour chaque vendeur est égale à la somme observée. C'est vrai aussi pour chaque acheteur.
+:::
+
+::: {.proof}
+La condition (7.4) est vraie pour chaque variable, donc aussi pour l'indicatrice du vendeur $o$ : $\sum_d(y_{od} - \mu_{od}) = 0$. De même pour chaque acheteur.
+:::
+
+Le modèle ne se trompe donc pas sur le total des exportations de l'Algérie. Il ne peut se tromper que sur **leur répartition** entre les pays.
+
+## Le calcul à la main {#sec-07-main}
+
+### Deux lois de moyenne 2
+
+**Poisson.** $P(0) = e^{-2} = 0{,}135$. $P(1) = 2e^{-2} = 0{,}271$. La variance est 2.
+
+**Binomiale négative, $\alpha = 0{,}5$.** La variance est $2 + 0{,}5 \times 4 = 4$. $P(0) = (1 + 0{,}5 \times 2)^{-2} = 0{,}25$. **La moyenne est la même, mais il y a presque deux fois plus de zéros.**
+
+### Six flux de commerce
+
+| Acheteurs | Flux | Moyenne |
+|:-----|:--:|--:|
+| proches | 16, 4, 1 | 7 |
+| lointains | 6, 0, 0 | 2 |
+
+: Six flux inventés, en millions {tbl-colwidths="[34,33,33]"}
+
+**Avec le logarithme**, on jette les deux zéros. Pays proches : $(\ln16 + \ln4 + \ln1)/3 = 1{,}39$. Pays lointains : $\ln6 = 1{,}79$. La méthode conclut que l'on vend **plus** aux pays lointains, $e^{0{,}41} = 1{,}5$ fois plus.
+
+**Avec le PPML**, une seule indicatrice donne deux moyennes. $\hat\beta = \ln(7/2) = 1{,}25$ : on vend 3,5 fois plus aux pays proches. **C'est ce que disent les données.**
+
+## La vérification dans trois langages {#sec-07-codes}
+
+Le programme refait ces calculs. Il estime cinq modèles pour les visites, puis le modèle de gravité avec 331 effets de pays. Il finit par une simulation.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="comptages.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="comptages.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="comptages.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-07-interpretation}
+
+### Des visites chez le médecin
+
+L'enquête porte sur 4 406 personnes de 66 ans et plus, aux États-Unis, en 1987 et 1988 [@zeileis2008]. La moyenne est de 5,8 visites. La variance est de **45,7** : huit fois la moyenne.
+
+| Nombre de visites | Observé | Poisson | Binomial négatif |
+|:-----|--:|--:|--:|
+| 0 | **15,5 %** | **1,0 %** | 14,0 % |
+| 1 | 10,9 % | 3,9 % | 13,0 % |
+| 2 | 9,7 % | 8,1 % | 11,3 % |
+| 3 | 9,5 % | 11,9 % | 9,6 % |
+| 4 | 8,7 % | 13,9 % | 8,1 % |
+| 5 | 7,7 % | 13,9 % | 6,8 % |
+
+: Part des personnes, observée et prévue {tbl-colwidths="[31,23,23,23]"}
+
+La loi de Poisson prévoit 1 % de zéros ; il y en a 15,5 %. **Ce n'est pas encore un « excès de zéros ».** C'est une dispersion trop forte. Le binomial négatif en prévoit déjà 14 %, sans aucun groupe spécial.
+
+| Variable | Poisson | Écart-type simple | Écart-type robuste | Binomial négatif | Écart-type |
+|:-----|--:|--:|--:|--:|--:|
+| mauvaise santé | 0,318 | 0,017 | 0,056 | 0,368 | 0,048 |
+| excellente santé | $-0{,}379$ | 0,030 | 0,078 | $-0{,}374$ | 0,062 |
+| une maladie chronique | 0,169 | 0,004 | 0,012 | 0,196 | 0,012 |
+| homme | $-0{,}108$ | 0,013 | 0,036 | $-0{,}115$ | 0,032 |
+| une année d'études | 0,026 | 0,002 | 0,005 | 0,027 | 0,004 |
+| assurance privée | **0,216** | **0,017** | **0,043** | 0,250 | 0,040 |
+
+: Deux modèles de comptage {tbl-colwidths="[25,12,16,17,15,15]"}
+
+**Les écarts-types simples sont deux à trois fois trop petits.** C'est l'erreur la plus fréquente avec la loi de Poisson. Les coefficients des deux modèles, eux, se ressemblent, comme le dit la proposition.
+
+**L'assurance.** Les personnes assurées font $e^{0{,}216} = 1{,}24$ fois plus de visites, soit 1,2 visite de plus par personne. Ce n'est pas un effet causal pur : une personne qui prévoit d'être malade achète plus volontiers une assurance. C'est le sujet du chapitre 8.
+
+### Aller, puis revenir
+
+| Modèle | Log-vraisemblance | Paramètres |
+|:-----|--:|--:|
+| Poisson | $-18\,291$ | 7 |
+| binomial négatif | $-12\,227$ | 8 |
+| excès de zéros | $-12\,155$ | 15 |
+| haie | **$-12\,150$** | 15 |
+
+: Quatre modèles pour les mêmes visites {tbl-colwidths="[40,34,26]"}
+
+Le grand progrès vient de la dispersion. Traiter les zéros à part améliore encore un peu.
+
+**La haie dit quelque chose de nouveau.** L'assurance augmente la probabilité d'aller au moins une fois de **10 points**. Parmi ceux qui y vont, elle ajoute 0,7 visite. Elle ouvre surtout la porte. Une fois dans le cabinet, c'est souvent le médecin qui décide de la suite.
+
+**Et l'excès de zéros ?** Il trouve un groupe « jamais » de 7 %. Mais existe-t-il des personnes de plus de 66 ans qui n'iront *jamais* chez un médecin ? L'histoire est douteuse. La haie a plus de sens ici. **On ne choisit pas un modèle seulement parce qu'il y a beaucoup de zéros.**
+
+### Le commerce de 166 pays
+
+Les données donnent 22 588 flux en 2006, en millions de dollars [@head2010]. 24 % sont nuls.
+
+| Variable | Logarithme | Écart-type | PPML | Écart-type |
+|:-----|--:|--:|--:|--:|
+| distance (logarithme) | **$-1{,}62$** | 0,04 | **$-0{,}83$** | 0,04 |
+| frontière commune | 0,92 | 0,14 | 0,41 | 0,07 |
+| langue commune | **0,99** | 0,06 | **0,24** | 0,07 |
+| accord commercial | 0,50 | 0,07 | 0,43 | 0,09 |
+| monnaie commune | $-0{,}04$ | 0,18 | $-0{,}17$ | 0,09 |
+
+: Modèle de gravité, avec un effet par vendeur et par acheteur ; écarts-types groupés par paire {tbl-colwidths="[32,17,17,17,17]"}
+
+**La distance compte deux fois moins que ne le dit le logarithme.** Si la distance double, le commerce baisse de 67 % avec le logarithme, et de 44 % avec le PPML. C'est aussi le résultat de @santossilva2006, avec d'autres données.
+
+**La langue.** Le logarithme dit : 2,7 fois plus de commerce avec une langue commune. Le PPML dit : 27 % de plus. Pour un ministre, ce n'est pas la même politique.
+
+**Est-ce à cause des zéros ?** Non, pas ici. Sans les zéros, le PPML donne presque les mêmes nombres : $-0{,}83$ pour la distance. **C'est le logarithme qui pose problème, et non les zéros.** Il donne le même poids à un flux de 10 000 dollars et à un flux de 10 milliards. Le PPML explique la moyenne, donc surtout les grands flux.
+
+**Une fausse solution : $\ln(y + 1)$.** On garde les zéros, mais le résultat dépend de l'unité. En millions, l'effet d'un accord est 0,84. En dollars, ce serait autre chose. On ne peut pas le lire en pourcentage.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Et l'Algérie ?
+
+En 2006, l'Algérie a vendu pour 58,5 milliards de dollars, surtout du pétrole et du gaz. Le modèle donne le même total : c'est la proposition. La répartition est plus instructive.
+
+| Acheteur | Observé | Prévu par le PPML |
+|:-----|--:|--:|
+| États-Unis | **16,1** | 6,7 |
+| Italie | **10,0** | 5,3 |
+| Espagne | 5,8 | 6,2 |
+| France | 5,2 | 6,1 |
+| Allemagne | 1,4 | **5,7** |
+| Chine | 0,1 | **1,6** |
+| Tunisie, Maroc et Libye | 0,6 | **1,3** |
+
+: Exportations de l'Algérie en 2006, en milliards de dollars {tbl-colwidths="[42,26,32]"}
+
+**L'énergie explique sans doute une grande partie des écarts.** L'Italie, par exemple, est reliée à l'Algérie par un gazoduc. Le modèle ne connaît ni les gazoducs, ni le type de produit. Vers les trois voisins, les ventes sont **la moitié** de ce que prévoit le modèle.
+
+Un écart n'est pas une preuve. Il dit où chercher : quel produit, quelle route, quelle règle ? C'est une bonne première question pour un mémoire.
+
+![À gauche : part des personnes selon le nombre de visites, observée et prévue. À droite : exportations de l'Algérie, observées et prévues par le PPML.](../../commun/figures/comptages){#fig-comptages fig-alt="À gauche, des barres pour 0 à 5 visites. La courbe de Poisson est presque nulle à zéro, alors que 15 % des personnes ont zéro visite. La courbe binomiale négative suit bien les barres. À droite, un nuage de points en échelle logarithmique, autour d'une diagonale. Les États-Unis et l'Italie sont au-dessus, l'Allemagne, la Chine et les trois voisins sont en dessous." width=100%}
+
+### Une vérification par simulation
+
+On crée 300 échantillons de 500 observations, avec une vraie pente de 1 et une erreur $\eta$ de moyenne 1.
+
+| Variance de $y$ | Logarithme | PPML |
+|:-----|--:|--:|
+| proportionnelle à $\mu^2$ | 1,00 | 0,99 |
+| proportionnelle à $\mu$ | **1,25** | 1,00 |
+
+: Pente moyenne, sans aucun zéro {tbl-colwidths="[44,28,28]"}
+
+Dans le premier cas, la variance de $\ln\eta$ est la même pour tous, et le logarithme va bien. Dans le second, il se trompe de 25 %, **sans aucun zéro**, et plus de données n'y changeront rien.
+
+Pour un comptage très dispersé ($\alpha = 1$), l'intervalle simple de Poisson à 95 % ne contient la vraie pente que dans **50 %** des échantillons. L'intervalle robuste monte à 90 % : c'est bien mieux, mais encore un peu optimiste avec 500 observations.
+
+### Que faire en pratique ?
+
+1. **Regarder la moyenne, la variance et la part des zéros.**
+2. **Estimer un Poisson avec des écarts-types robustes.** Pour un effet sur la moyenne, cela suffit souvent.
+3. **Passer au binomial négatif** si l'on veut la probabilité de chaque nombre.
+4. **Séparer les zéros** seulement si deux décisions, ou deux groupes, ont un sens.
+5. **Pour le commerce**, un PPML avec un effet par vendeur et par acheteur, et des écarts-types groupés par paire.
+6. **Ne jamais écrire $\ln(y + 1)$.**
+
+## Les limites {#sec-07-limites}
+
+1. **Un accord commercial n'est pas tiré au sort.** Les pays qui commercent déjà beaucoup signent plus d'accords. Il faut des données sur plusieurs années.
+2. **Le PPML est guidé par les grands flux.** Si la question porte sur les petits pays, il faut le vérifier à part.
+3. **Les effets sont partiels.** Un accord change aussi les prix dans tous les autres pays ; (7.3) ne le montre pas.
+4. **Un zéro peut cacher un petit flux** non déclaré. De plus, les flux manquants ont été retirés de ce fichier : on ne sait pas s'ils étaient nuls.
+5. **Le binomial négatif demande que (7.7) soit vraie.** Le PPML demande seulement la moyenne.
+6. **Une année, 2006.** Le commerce de l'Algérie a changé depuis.
+
+## Exercices {#sec-07-exercices}
+
+::: {#exr-poisson}
+## Application : combien de zéros ?
+
+Un guichet reçoit en moyenne 3 réclamations par jour. Avec la loi de Poisson, quelle part des jours est sans réclamation ? On observe 20 % de jours sans réclamation, et une variance de 9. Calculer $\alpha$ avec (7.6), puis la part de zéros du modèle binomial négatif.
+:::
+
+::: {#exr-lire}
+## Application : lire des coefficients
+
+Avec le PPML, le coefficient de la distance est $-0{,}83$, celui de l'accord 0,43, celui de la langue 0,24. Par combien le commerce est-il multiplié si la distance est divisée par deux ? Si deux pays ont un accord **et** une langue commune ?
+:::
+
+::: {#exr-histoire}
+## Application : quelle histoire pour les zéros ?
+
+Pour chaque cas, choisir entre haie, excès de zéros et binomial négatif : (a) nombre de cigarettes fumées hier ; (b) nombre d'enfants d'une femme de 45 ans ; (c) nombre de pannes d'une machine en un mois, quand certaines machines sont à l'arrêt sans que le fichier le dise.
+:::
+
+::: {#exr-biais}
+## Avancé : retrouver le 1,25 de la simulation
+
+Soit $\mu = e^{x\beta}$ avec $\beta = 1$, et $\mathrm{Var}(\eta) = 1/\mu$. Si $\ln\eta$ est normal, sa variance est $\sigma^2 = \ln(1 + 1/\mu)$. Calculer la pente de $E[\ln y]$ par rapport à $x$, en $x = 0$.
+:::
+
+::: {#exr-unites}
+## Avancé : changer d'unité
+
+On multiplie tous les flux par $c > 0$. Montrer que le PPML donne la même pente et une autre constante. Montrer avec deux observations que ce n'est pas vrai pour $\ln(y + 1)$.
+:::
+
+## Corrigés {#sec-07-corriges}
+
+**@Exr-poisson.** $e^{-3} = 0{,}050$ : un jour sur vingt. Avec (7.6), $9 = 3 + 9\alpha$, donc $\alpha = 2/3$. La part de zéros est $(1 + 2)^{-1{,}5} = 0{,}192$. C'est presque les 20 % observés : **la dispersion suffit à expliquer les zéros.**
+
+**@Exr-lire.** Distance divisée par deux : $2^{0{,}83} = 1{,}78$, soit 78 % de plus. Accord et langue : $e^{0{,}43 + 0{,}24} = e^{0{,}67} = 1{,}95$, presque le double. On additionne les coefficients, et non les pourcentages.
+
+**@Exr-histoire.** (a) Excès de zéros, ou haie : il y a des non-fumeurs, qui ne fument jamais, et des fumeurs qui n'ont pas fumé hier. L'excès de zéros décrit bien les deux. (b) Haie, si l'on pense que la décision d'avoir un premier enfant est différente des suivantes ; sinon, un comptage simple. (c) Excès de zéros : la machine à l'arrêt ne peut pas tomber en panne.
+
+**@Exr-biais.** $E[\ln y] = x - \tfrac12\ln(1 + e^{-x})$. La dérivée est $1 + \tfrac12\,\dfrac{e^{-x}}{1 + e^{-x}} = 1 + \dfrac1{2(1 + \mu)}$. En $x = 0$, $\mu = 1$, et la pente est **1,25**. C'est ce que donne la simulation. Pour un grand $\mu$, le biais disparaît.
+
+**@Exr-unites.** Dans (7.4), on remplace $y_i$ par $cy_i$ et la constante $\beta_0$ par $\beta_0 + \ln c$. Alors $\mu_i$ devient $c\mu_i$, et la condition est multipliée par $c$ : elle reste vraie, avec les mêmes pentes. Pour $\ln(y + 1)$, prenons $y = 1$ et $y = 3$. L'écart est $\ln4 - \ln2 = 0{,}69$. Avec $c = 1000$, il devient $\ln3001 - \ln1001 = 1{,}10$. **Le même commerce, une autre pente.**
+
+## Synthèse {#sec-07-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Moyenne | $\exp(x_i'\beta)$ | on lit en pourcentage |
+| PPML | $\sum_i(y_i - \mu_i)x_i = 0$ | seule la moyenne doit être juste |
+| Dispersion | $\mu + \alpha\mu^2$ | écarts-types robustes, ou binomial négatif |
+| Haie | logit, puis comptage positif | deux décisions |
+| Excès de zéros | $\pi + (1 - \pi)f(0)$ | un groupe « jamais » |
+| Gravité | effets du vendeur et de l'acheteur | PPML, et non le logarithme |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,38,38]"}
+
+L'assurance est choisie. Un accord commercial aussi. Que faire quand la cause elle-même est une décision, et que la réponse est un oui, un choix ou un comptage ? C'est le sujet du dernier chapitre, **« Endogénéité et réponses multivariées »**.

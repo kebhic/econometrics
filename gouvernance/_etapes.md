@@ -9,7 +9,7 @@
 | 4. Volume D-END | huit chapitres sur huit en première version ; relecture à faire |
 | 5. Volume F-UNI | huit chapitres sur huit en première version ; relecture à faire |
 | 6. Volume E-STA | sept chapitres sur sept en première version ; relecture à faire |
-| 7. Volume G-BIN | six chapitres sur huit en première version |
+| 7. Volume G-BIN | sept chapitres sur huit en première version |
 
 : Avancement des étapes {tbl-colwidths="[30,70]"}
 
@@ -18,4 +18,4 @@
 1. Sauvegarder les sources des manuels existants dans un dépôt privé.
 2. Faire compiler le dépôt par une personne extérieure, sous Windows.
 3. Relire les volumes D-REG, D-DIA, D-END, F-UNI et E-STA (trente-neuf chapitres).
-4. Poursuivre G-BIN, chapitre 7 : Poisson, binomial négatif, PPML et excès de zéros.
+4. Terminer G-BIN, chapitre 8 : endogénéité et réponses multivariées.

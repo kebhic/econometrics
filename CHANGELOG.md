@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.47.0, 26 décembre 2026
+
+- G-BIN, chapitre 7, « Poisson, binomial négatif, PPML et excès de zéros » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Moyenne en exponentielle, écarts-types robustes, dispersion, haie, excès de zéros, modèle de gravité avec un effet par vendeur et par acheteur.
+- Données : visites chez le médecin de 4 406 personnes, États-Unis ; 22 588 flux de commerce entre 166 pays, 2006, et leur PIB.
+- Figures interactives « Trop de zéros, ou trop de dispersion ? » et « À qui un pays vend-il plus que prévu ? ».
+- Site : l'examen d'une réponse du volume G-BIN accepte un nombre d'événements ou un montant positif, avec des zéros (Poisson, écart-type robuste, binomial négatif, zéros prévus, comparaison avec le logarithme), et un programme R.
+
 ## 0.46.0, 26 décembre 2026
 
 - G-BIN, chapitre 6, « Probit multinomial et logit mixte » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Erreurs corrélées et méthode GHK, suites de Halton, goûts différents, choix répétés, vraisemblance simulée, loi de la valeur du temps.
