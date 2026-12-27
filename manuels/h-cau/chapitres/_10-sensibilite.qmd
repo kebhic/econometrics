@@ -1,0 +1,389 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- mesurer la force qu'une cause cachée devrait avoir pour changer votre conclusion ;
+- résumer cette force en un seul nombre ;
+- la comparer à une variable que vous connaissez ;
+- faire le même travail avec un risque, ou avec des paires ;
+- écrire un paragraphe honnête sur vos limites.
+:::
+
+## Le problème économique {#sec-10-probleme}
+
+Le chapitre 3 a étudié un plan d'épargne proposé par l'employeur, aux États-Unis. À revenu, âge et famille semblables, les ménages qui y ont droit possèdent environ 9 000 dollars de plus.
+
+**Il restait un doute.** Une personne économe peut choisir un employeur qui propose un plan. Le goût de l'épargne n'est pas dans les données. Est-ce lui qui fait tout ?
+
+**On ne peut pas le savoir.** Mais on peut poser une meilleure question : *quelle force cette cause cachée devrait-elle avoir pour effacer le résultat ?* C'est l'**analyse de sensibilité** (*sensitivity analysis*).
+
+L'idée est ancienne. En 1959, des chercheurs défendent le lien entre le tabac et le cancer du poumon. On leur oppose une cause cachée, peut-être génétique. Ils répondent : les fumeurs ont neuf fois plus de risque, donc cette cause devrait être au moins neuf fois plus fréquente chez eux [@cornfield1959]. Personne ne connaît une telle cause.
+
+## Le modèle {#sec-10-modele}
+
+Le vrai modèle contient une cause cachée $u$ :
+
+$$
+y = \beta\,d + c'\gamma + \lambda\,u + e .
+\tag{10.1}
+$$
+
+On connaît le résultat $y$, la cause étudiée $d$ et les contrôles $c$. On ne voit pas $u$. On estime donc une régression **courte**, sans $u$. Le volume D-DIA, chapitre 6, a montré que, dans l'échantillon,
+
+$$
+\hat\beta_{\text{courte}} - \hat\beta = \hat\lambda\,\hat\delta ,
+\tag{10.2}
+$$
+
+où $\hat\delta$ est la pente de $u$ sur $d$, à contrôles donnés. **Le biais demande deux liens** : un avec le résultat, un avec la cause étudiée. Si l'un des deux est nul, il n'y a pas de biais.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $u$ | cause cachée |
+| $R^2_y$ | part de $y$ que $u$ explique, une fois $d$ et $c$ retirés |
+| $R^2_d$ | part de $d$ que $u$ explique, une fois $c$ retirés |
+| $\nu$ | degrés de liberté de la régression courte |
+| $f$ | force du résultat : $\lvert t\rvert/\sqrt\nu$ |
+| RV | valeur de robustesse |
+| $k$ | force de $u$, comparée à une variable connue |
+| $\delta$ | force des causes cachées, comparée à tous les contrôles |
+| RR, $E$ | rapport de risques, valeur E |
+| $\Gamma$ | déséquilibre caché dans une paire |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-10-hypotheses}
+
+**Cette méthode ne supprime pas l'hypothèse « il n'y a pas de cause cachée ». Elle la remplace par une question sur sa force.**
+
+1. Le modèle (10.1) est bon : les effets s'additionnent.
+2. Les contrôles sont fixés **avant** la cause étudiée. Un mauvais contrôle fausse tout (chapitre 1).
+3. $u$ résume **toutes** les causes cachées. Une seule variable suffit dans le calcul, car elle peut être un mélange.
+4. Pour comparer $u$ à une variable connue, on suppose que $u$ n'est pas liée aux contrôles. On garde seulement ce que les contrôles n'ont pas déjà pris.
+
+## La méthode {#sec-10-methode}
+
+### La taille du biais
+
+::: {#prp-taille}
+## Biais et force de la cause cachée
+
+Soit $\widehat{\text{se}}$ l'écart-type classique de $\hat\beta_{\text{courte}}$. Alors, exactement,
+
+$$
+\lvert\text{biais}\rvert = \widehat{\text{se}}\,\sqrt{\nu\,\frac{R^2_y\,R^2_d}{1 - R^2_d}} .
+\tag{10.3}
+$$
+:::
+
+::: {.proof}
+On retire d'abord les contrôles $c$ de $y$, $d$ et $u$. Le théorème de Frisch-Waugh-Lovell dit que les pentes ne changent pas. On note $\sigma(\cdot)$ l'écart-type empirique. On note $\tilde y$ et $\tilde u$ ce qui reste quand on retire aussi $d$. Alors $\lvert\hat\lambda\rvert = R_y\,\sigma(\tilde y)/\sigma(\tilde u)$ et $\lvert\hat\delta\rvert = R_d\,\sigma(u)/\sigma(d)$, avec $\sigma(\tilde u) = \sigma(u)\sqrt{1 - R^2_d}$. Le produit est $\frac{R_yR_d}{\sqrt{1 - R^2_d}}\cdot\frac{\sigma(\tilde y)}{\sigma(d)}$. Or $\sigma(\tilde y)/\sigma(d) = \widehat{\text{se}}\sqrt\nu$.
+:::
+
+L'écart-type change aussi. Avec $u$ dans la régression, il devient
+
+$$
+\widehat{\text{se}}_u = \widehat{\text{se}}\,\sqrt{\frac{1 - R^2_y}{1 - R^2_d}\cdot\frac{\nu}{\nu - 1}} .
+\tag{10.4}
+$$
+
+### Un seul nombre : la valeur de robustesse
+
+On cherche une cause aussi liée à $y$ qu'à $d$ : $R^2_y = R^2_d = \text{RV}$. Quelle valeur annule l'effet ? @cinelli2020 donnent la réponse :
+
+$$
+\text{RV} = \frac12\Big(\sqrt{f^4 + 4f^2} - f^2\Big) , \qquad f = \frac{\lvert t\rvert}{\sqrt\nu} .
+\tag{10.5}
+$$
+
+**Lecture.** Avec RV = 20 %, une cause cachée doit expliquer plus de 20 % de ce qui reste de $y$, **ou** plus de 20 % de ce qui reste de $d$. Si elle reste sous 20 % des deux côtés, elle ne peut pas effacer l'effet.
+
+On peut demander moins : non pas annuler l'effet, mais le rendre **non significatif**. On remplace alors $f$ par
+
+$$
+f_{5\,\%} = f - \frac{t_{\text{critique}}}{\sqrt{\nu - 1}} .
+\tag{10.6}
+$$
+
+### Comparer avec une variable connue
+
+« 7 % », est-ce beaucoup ? Pour le savoir, on prend une variable connue, comme le revenu. On imagine une cause cachée **$k$ fois plus forte** qu'elle.
+
+::: {#prp-comparer}
+## Une cause $k$ fois plus forte qu'une variable connue
+
+Soit $r_d$ la part de $d$ expliquée par la variable connue $x$, et $r_y$ la part de $y$, à autres variables données. Si $u$ n'est pas liée aux contrôles,
+
+$$
+R^2_d = \frac{k\,r_d}{1 - r_d} , \qquad R^2_y \le \left(\frac{\sqrt k + \sqrt\zeta}{\sqrt{1 - \zeta}}\right)^2\frac{r_y}{1 - r_y} , \qquad \zeta = \frac{k\,r_d^2}{(1 - k\,r_d)(1 - r_d)} .
+\tag{10.7}
+$$
+:::
+
+::: {.proof}
+Pour la première égalité : sans $x$ dans les contrôles, $u$ explique la part $k\,r_d$ de $d$, par définition de $k$. On ajoute $x$. Comme $u$ et $x$ ne sont pas liées, $u$ explique toujours la même quantité de $d$. Mais il ne reste que la part $1 - r_d$. On divise donc par $1 - r_d$. La seconde partie demande un calcul plus long, donné par @cinelli2020. Nous l'admettons.
+:::
+
+### Une autre idée : la pente bouge-t-elle ?
+
+On ajoute des contrôles, et la pente change peu. Est-ce rassurant ? **Seulement si ces contrôles expliquent quelque chose.** Ajouter la couleur des yeux ne change jamais rien.
+
+@altonji2005 et @oster2019 comparent donc deux mouvements : celui de la pente, et celui du $R^2$. Sans contrôles, on a $\beta_0$ et $R_0$. Avec eux, $\beta_1$ et $R_1$. Si toutes les causes cachées sont $\delta$ fois plus fortes que tous les contrôles, une valeur approchée de l'effet est
+
+$$
+\beta^* \approx \beta_1 - \delta\,(\beta_0 - \beta_1)\,\frac{R_{\max} - R_1}{R_1 - R_0} .
+\tag{10.8}
+$$
+
+$R_{\max}$ est le $R^2$ que l'on aurait en voyant tout. On ne le connaît pas. @oster2019 propose $1{,}3 \times R_1$. **Le résultat dépend beaucoup de ce choix.**
+
+### Avec un risque : la valeur E
+
+En santé, on mesure souvent un **rapport de risques** RR : le risque des exposés, divisé par celui des autres. @vanderweele2017 demandent quel lien, en rapport de risques, $u$ devrait avoir **avec les deux** :
+
+$$
+E = \text{RR} + \sqrt{\text{RR}\,(\text{RR} - 1)} .
+\tag{10.9}
+$$
+
+::: {.proof}
+Si $u$ a un lien $E$ avec l'exposition et un lien $E$ avec la maladie, elle peut créer au plus un rapport $\frac{E^2}{2E - 1}$ ; les deux auteurs le démontrent. On pose $\frac{E^2}{2E - 1} = \text{RR}$, donc $E^2 - 2\,\text{RR}\,E + \text{RR} = 0$. La plus grande racine est (10.9).
+:::
+
+Si RR est plus petit que 1, on utilise $1/\text{RR}$.
+
+### Avec des paires : le tirage truqué
+
+On forme $n$ paires, comme au chapitre 3. Dans chaque paire, une personne est traitée. Sans effet et sans cause cachée, c'est pile ou face : la traitée fait mieux une fois sur deux.
+
+@rosenbaum1987 imagine un tirage **truqué**. Dans une paire, une personne peut avoir $\Gamma$ fois plus de chances que l'autre d'être traitée, au sens des cotes.
+
+::: {#prp-paires}
+## Le pire des cas dans une paire
+
+Sans effet, la probabilité que la traitée fasse mieux est au plus $p^+ = \Gamma/(1 + \Gamma)$. Donc, si la traitée fait mieux dans $m$ paires sur $n$,
+
+$$
+p\text{-valeur} \le \sum_{i = m}^{n}\binom ni (p^+)^i(1 - p^+)^{n - i} .
+\tag{10.10}
+$$
+:::
+
+::: {.proof}
+Soit $\pi_1$ et $\pi_2$ les chances d'être traitées des deux personnes. Une seule l'est. La première est donc la traitée avec la probabilité $\frac{\pi_1(1 - \pi_2)}{\pi_1(1 - \pi_2) + \pi_2(1 - \pi_1)} = \frac{o_1}{o_1 + o_2}$, où $o = \pi/(1 - \pi)$ est la cote. Comme $o_1 \le \Gamma o_2$, cette probabilité est au plus $\Gamma/(1 + \Gamma)$. Sans effet, celle qui fait mieux est fixée d'avance : le pire des cas est qu'elle soit toujours la plus souvent traitée. Les paires sont indépendantes, d'où la somme.
+:::
+
+## Le calcul à la main {#sec-10-main}
+
+**La taille du biais.** Une régression donne un effet de 10, un écart-type de 2 et 100 degrés de liberté. Une cause cachée explique 20 % de $y$ et 10 % de $d$. Avec (10.3), le biais est $2\sqrt{100 \times \frac{0{,}2 \times 0{,}1}{0{,}9}} = 2 \times 1{,}49 = 2{,}98$. L'effet tombe à **7,02**. Il ne disparaît pas.
+
+**La valeur de robustesse.** $t = 5$, donc $f = 5/10 = 0{,}5$ et $f^2 = 0{,}25$. $\text{RV} = \frac12\big(\sqrt{0{,}0625 + 1} - 0{,}25\big) = \frac12(1{,}031 - 0{,}25) =$ **39 %**.
+
+**La pente bouge.** Sans contrôles : pente 10, $R^2 = 0{,}20$. Avec : pente 8, $R^2 = 0{,}50$. On prend $R_{\max} = 0{,}65$ et $\delta = 1$. $\beta^* = 8 - 2 \times \frac{0{,}15}{0{,}30} =$ **7**. Pour arriver à zéro, il faudrait $\delta = 8$.
+
+**La valeur E.** Pour RR = 2 : $E = 2 + \sqrt 2 =$ **3,4**. Pour le tabac, RR = 9 : $E = 9 + \sqrt{72} =$ **17,5**.
+
+**Les paires.** Dix paires ; la traitée fait mieux 9 fois. Sans cause cachée, $p = \frac{10 + 1}{1\,024} = 0{,}011$. Avec $\Gamma = 2$, $p^+ = \frac23$ et $p = 10 \times \big(\tfrac23\big)^9 \times \tfrac13 + \big(\tfrac23\big)^{10} = 0{,}087 + 0{,}017 = 0{,}104$. **La conclusion tombe.** La limite est $\Gamma = 1{,}54$. Avec 90 paires sur 100, elle serait de 5,1.
+
+## La vérification dans trois langages {#sec-10-codes}
+
+Le programme refait ces calculs. Il étudie ensuite le plan d'épargne, puis les wilayas d'Algérie. Il finit par une simulation, où l'on connaît la cause cachée.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="sensibilite.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="sensibilite.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="sensibilite.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-10-interpretation}
+
+### Le plan d'épargne
+
+On compte 9 275 ménages. La régression garde le revenu, l'âge, le mariage et la taille de la famille.
+
+| Quantité | Valeur |
+|:------|--:|
+| effet, en milliers de dollars | 9,4 |
+| écart-type classique | 1,3 |
+| $t$ | 7,4 |
+| **valeur de robustesse** | **7,4 %** |
+| la même, pour rester significatif | 5,5 % |
+
+: Le résultat, et sa résistance {tbl-colwidths="[66,34]"}
+
+**Un grand $t$ ne protège pas.** Avec $t = 7{,}4$, le hasard est exclu. Mais une cause cachée qui explique 7,4 % de chaque côté suffit à tout effacer. Le $t$ est grand parce qu'il y a beaucoup de ménages, pas parce que le lien est fort.
+
+**Est-ce beaucoup, 7,4 % ?** Comparons.
+
+| Cause cachée, aussi forte que | Lien $R^2_d$ | Lien $R^2_y$ | Effet qui reste |
+|:-----|--:|--:|--:|
+| le mariage | 0,1 % | 0,0 % | 9,3 |
+| la taille de la famille | 0,0 % | 0,1 % | 9,3 |
+| l'âge | 0,5 % | 3,7 % | 7,7 |
+| deux fois l'âge | 1,0 % | 7,4 % | 5,9 |
+| **le revenu** | **8,0 %** | **20,0 %** | **$-6{,}8$** |
+
+: Effet corrigé, en milliers de dollars {tbl-colwidths="[40,18,18,24]"}
+
+**Le résultat résiste à une cause aussi forte que l'âge. Il ne résiste pas à une cause aussi forte que le revenu.** Il suffit même de 0,6 fois la force du revenu.
+
+La question devient donc précise : à revenu et âge égaux, le goût de l'épargne compte-t-il plus que la moitié du revenu ? **Des économistes peuvent en discuter.** Avant, ils pouvaient seulement dire « il manque une variable ».
+
+**Avec la méthode de la pente qui bouge.** Sans contrôles, l'effet est de 18,9, et de 9,4 avec. Le $R^2$ passe de 0,02 à 0,20.
+
+| $R_{\max}$ choisi | Effet si $\delta = 1$ | $\delta$ qui annule l'effet |
+|:-----|--:|--:|
+| 0,27 (1,3 fois 0,20) | 6,2 | 3,0 |
+| 1 | $-31{,}7$ | 0,2 |
+
+: La même étude, deux choix {tbl-colwidths="[38,28,34]"}
+
+**Un choix rassure, l'autre détruit.** Un article qui montre seulement la première ligne ne dit pas tout.
+
+![Force qu'une cause cachée devrait avoir pour annuler l'effet. Au-dessus de la courbe, le signe change. Les points montrent des causes aussi fortes que des variables connues.](../../commun/figures/sensibilite){#fig-sensibilite fig-alt="Deux graphiques. Horizontalement, le lien de la cause cachée avec la cause étudiée ; verticalement, son lien avec le résultat. À gauche, le plan d'épargne : la courbe est basse ; une cause aussi forte que l'âge est dessous, une cause aussi forte que le revenu est dessus. À droite, les wilayas : la courbe est beaucoup plus haute ; l'urbanisation et le littoral sont dessous." width=100%}
+
+### Les wilayas d'Algérie
+
+Dans les wilayas où l'analphabétisme est plus fort, on crée moins d'entreprises. On compare les 48 wilayas, à urbanisation égale : l'analphabétisme vient du recensement de 2008, les créations de 2021.
+
+**Un point d'analphabétisme en plus va avec 5,8 % de créations en moins** (écart-type 1,1), par habitant. La valeur de robustesse est de **53 %**. C'est sept fois plus que pour le plan d'épargne, avec un $t$ plus petit ($-5{,}2$).
+
+**Une cause aussi forte que l'urbanisation** laisserait $-3{,}8$ (1,3). Il faudrait une cause presque deux fois plus forte pour tout effacer.
+
+**Essayons une vraie cause cachée.** On peut penser à la **mer**. Les 14 wilayas du littoral sont proches des ports, et cela peut compter pour les écoles comme pour les entreprises. Que dit la formule, avant d'ajouter la variable ? Le littoral explique 14 % de l'analphabétisme restant et 3 % des créations restantes. (10.3) annonce $-5{,}24$. On ajoute la variable : on trouve $-5{,}24$. **C'est exact.**
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Contrôles | Effet d'un point | Écart-type |
+|:-----|--:|--:|
+| aucun | $-4{,}8$ % | 1,0 |
+| **urbanisation** | **$-5{,}8$ %** | 1,1 |
+| urbanisation, littoral | $-5{,}2$ % | 1,2 |
+| urbanisation, Sud | $-6{,}0$ % | 1,1 |
+| urbanisation, littoral, Sud, population | $-6{,}1$ % | 1,3 |
+
+: Les cinq modèles essayés, tous montrés {tbl-colwidths="[52,26,22]"}
+
+**Est-ce une preuve que l'école crée des entreprises ? Non.** Et c'est la leçon la plus importante du chapitre.
+
+- **Le sens peut être inverse** : les familles instruites peuvent partir vers les wilayas qui ont des entreprises.
+- **Une wilaya n'est pas une personne** : on ne sait pas qui crée l'entreprise.
+- **48 wilayas, c'est peu**, et treize ans séparent les deux mesures.
+
+**« Résiste à une cause cachée » ne veut pas dire « est un effet ».** L'analyse de sensibilité répond à une seule menace.
+
+### Une simulation
+
+On crée 300 personnes, 1 000 fois. Une cause visible $x$ et une cause cachée $u$ agissent. La règle prudente est : **garder un résultat seulement s'il résiste à une cause aussi forte que $x$**.
+
+| Vrai effet | Force de $u$ | Effet moyen estimé | Test habituel | Règle prudente |
+|--:|:--|--:|--:|--:|
+| 0 | aucune | 0,00 | 4 % | 0 % |
+| 0 | la moitié de $x$ | 0,07 | 23 % | 0 % |
+| 0 | égale à $x$ | 0,14 | **67 %** | 6 % |
+| 0 | double de $x$ | 0,24 | 99 % | **64 %** |
+| 0,3 | aucune | 0,30 | 100 % | 47 % |
+| 0,3 | égale à $x$ | 0,44 | 100 % | 99 % |
+
+: Part des cas où l'on annonce un effet {tbl-colwidths="[16,22,22,20,20]"}
+
+**Trois leçons.**
+
+1. Le test habituel ne voit pas la cause cachée. Il annonce un faux effet deux fois sur trois.
+2. La règle prudente marche si $u$ n'est pas plus forte que $x$. **Si elle est deux fois plus forte, la règle échoue.** Elle vaut ce que vaut la comparaison.
+3. La prudence a un prix. Un vrai effet de 0,3, sans cause cachée, est gardé une fois sur deux seulement.
+
+### Que faire en pratique ?
+
+1. **Nommer la cause cachée** qui vous inquiète. « Il peut manquer une variable » ne suffit pas.
+2. **Donner la valeur de robustesse** à côté du $t$.
+3. **Choisir la variable de comparaison** avant le calcul, et la défendre.
+4. **Montrer aussi les comparaisons qui vous gênent**, comme le revenu ici.
+5. **Écrire la conclusion au conditionnel** : « l'effet reste positif, sauf si… ».
+
+**Un modèle de phrase** : « L'effet est de 9,4. Une cause cachée aussi forte que l'âge le réduirait à 7,7. Une cause 0,6 fois aussi forte que le revenu suffirait à l'annuler. Nous ne pouvons pas l'exclure. »
+
+## Les limites {#sec-10-limites}
+
+1. **Aucun seuil n'existe.** Une RV de 10 % n'est ni bonne ni mauvaise en soi.
+2. **La comparaison est un jugement.** Rien ne prouve que la cause cachée ressemble à une variable connue.
+3. **Une seule menace est traitée.** Le sens inverse, la mesure et le mauvais contrôle restent.
+4. **L'écart-type de (10.4) est le classique.** Pour le plan d'épargne, l'écart-type robuste est de 1,37 au lieu de 1,28. Le biais (10.3) reste exact, mais la version « significative » est approchée.
+5. **La valeur E est critiquée.** Elle suppose deux liens égaux, et elle devient vite un rituel.
+6. **Pour les autres méthodes**, il existe d'autres analyses : le chapitre 6 en donne une pour les tendances non parallèles.
+
+## Exercices {#sec-10-exercices}
+
+::: {#exr-rv}
+## Application : la valeur de robustesse
+
+Une étude donne un effet de 3, un écart-type de 1 et 900 degrés de liberté. Calculer $f$ et RV. Une autre étude a le même $t$, mais 36 degrés de liberté. Laquelle résiste le mieux à une cause cachée ?
+:::
+
+::: {#exr-biais}
+## Application : une cause cachée précise
+
+Un effet vaut 6, avec un écart-type de 1,5 et 400 degrés de liberté. Une cause cachée explique 10 % de $y$ et 5 % de $d$. Quel est l'effet corrigé ? L'effet change-t-il de signe si elle explique 30 % des deux ?
+:::
+
+::: {#exr-valeur-e}
+## Application : la valeur E
+
+Dans une enquête inventée, les enfants d'une zone polluée ont 1,8 fois plus de risque d'asthme. Calculer la valeur E. Que veut-elle dire ?
+:::
+
+::: {#exr-rv-preuve}
+## Avancé : démontrer (10.5)
+
+Dans (10.3), on pose $R^2_y = R^2_d = r$ et on écrit que le biais est égal à l'effet. Montrer que $r^2/(1 - r) = f^2$. En déduire (10.5).
+:::
+
+::: {#exr-stable}
+## Avancé : une pente qui ne bouge pas
+
+On ajoute cinq contrôles. La pente passe de 5,0 à 4,9 et le $R^2$ de 0,300 à 0,305. Un collègue dit : « Le résultat est très stable ». Calculer $\beta^*$ avec $\delta = 1$ et $R_{\max} = 0{,}5$. Que lui répondez-vous ?
+:::
+
+## Corrigés {#sec-10-corriges}
+
+**@Exr-rv.** $f = 3/30 = 0{,}1$ et $\text{RV} = \frac12\big(\sqrt{0{,}0001 + 0{,}04} - 0{,}01\big) = 9{,}5$ %. Avec 36 degrés de liberté, $f = 3/6 = 0{,}5$ et RV = 39 %. **La petite étude résiste mieux** à une cause cachée. Le même $t$ avec peu de données demande un lien plus fort.
+
+**@Exr-biais.** Le biais est $1{,}5\sqrt{400 \times \frac{0{,}1 \times 0{,}05}{0{,}95}} = 1{,}5 \times 1{,}45 = 2{,}2$. L'effet corrigé est 3,8. Avec 30 % des deux côtés : $1{,}5\sqrt{400 \times \frac{0{,}09}{0{,}7}} = 1{,}5 \times 7{,}17 = 10{,}8$. L'effet devient $-4{,}8$ : le signe change. On le savait avec la RV : $f = 4/20 = 0{,}2$ et RV = 18 %.
+
+**@Exr-valeur-e.** $E = 1{,}8 + \sqrt{1{,}8 \times 0{,}8} = 1{,}8 + 1{,}2 = 3{,}0$. Une cause cachée, comme la pauvreté, devrait tripler à la fois la chance de vivre dans la zone et le risque d'asthme. Plus faible des deux côtés, elle ne peut pas tout expliquer.
+
+**@Exr-rv-preuve.** L'effet est $\lvert t\rvert\,\widehat{\text{se}}$. On pose $\lvert t\rvert\,\widehat{\text{se}} = \widehat{\text{se}}\sqrt{\nu\,r^2/(1 - r)}$. On divise par $\widehat{\text{se}}\sqrt\nu$, puis on met au carré : $f^2 = r^2/(1 - r)$. Donc $r^2 + f^2r - f^2 = 0$. La racine positive est $\frac12\big(-f^2 + \sqrt{f^4 + 4f^2}\big)$.
+
+**@Exr-stable.** $\beta^* = 4{,}9 - 0{,}1 \times \frac{0{,}5 - 0{,}305}{0{,}305 - 0{,}300} = 4{,}9 - 0{,}1 \times 39 = 1{,}0$. La pente bouge peu, car les contrôles n'expliquent presque rien. **Cette stabilité ne prouve rien.** Il faut de meilleurs contrôles.
+
+## Synthèse {#sec-10-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Biais | deux liens (10.3) | un seul lien ne suffit pas |
+| Valeur de robustesse | (10.5) | à donner à côté du $t$ |
+| Comparaison | $k$ fois $x$ (10.7) | « aussi fort que le revenu » |
+| Pente et $R^2$ | $\delta$, $R_{\max}$ (10.8) | montrer plusieurs $R_{\max}$ |
+| Valeur E | (10.9) | pour un rapport de risques |
+| Paires | $\Gamma$ (10.10) | un tirage un peu truqué |
+
+: Ce qu'il faut retenir {tbl-colwidths="[28,32,40]"}
+
+**C'est la fin du volume H-CAU.** Il a présenté plusieurs façons de chercher une cause, et des façons d'en douter. La meilleure méthode n'est pas la plus moderne. C'est celle dont vous pouvez **défendre l'hypothèse** devant quelqu'un qui connaît le terrain.

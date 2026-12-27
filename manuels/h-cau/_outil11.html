@@ -1,0 +1,45 @@
+<!-- titre : Quelle cause cachée changerait votre conclusion ? -->
+<p>Votre régression donne un effet, mais une variable manque peut-être. Recopiez vos résultats : la page dit quelle force cette cause cachée devrait avoir, la compare à vos variables connues, et propose une phrase honnête pour votre article (chapitre 10). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-force>
+<div class="champs"><label for="fo-effet">Effet estimé<input id="fo-effet" type="text" inputmode="decimal" autocomplete="off"></label><label for="fo-ecart">Écart-type classique<input id="fo-ecart" type="text" inputmode="decimal" autocomplete="off"></label><label for="fo-libertes">Degrés de liberté<input id="fo-libertes" type="text" inputmode="decimal" autocomplete="off"></label></div>
+<label for="fo-connues">Variables connues, une par ligne (facultatif)</label>
+<textarea id="fo-connues" rows="4" spellcheck="false" autocomplete="off" aria-describedby="fo-aide"></textarea>
+<p class="note" id="fo-aide">Écrivez : nom ; part du résultat ; part de la cause étudiée. Ce sont des R² partiels, en %. Pour une seule variable, la part est t² / (t² + degrés de liberté), avec le t de cette variable dans la régression du résultat, puis dans celle de la cause étudiée. Le programme R ci-dessous les calcule.</p>
+<div class="champs"><label for="fo-sans">Effet sans contrôles (facultatif)<input id="fo-sans" type="text" inputmode="decimal" autocomplete="off"></label><label for="fo-r0">R² sans contrôles<input id="fo-r0" type="text" inputmode="decimal" autocomplete="off"></label><label for="fo-r1">R² avec contrôles<input id="fo-r1" type="text" inputmode="decimal" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Calculer</button><button type="button" class="bouton second" data-exemple="epargne">Exemple : un plan d'épargne</button><button type="button" class="bouton second" data-exemple="wilayas">Exemple : les wilayas d'Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<p>Avec un <strong>rapport de risques</strong>, en santé par exemple, on calcule plutôt la valeur E.</p>
+<form class="examen" data-valeur-e>
+<div class="champs"><label for="fo-rr">Rapport de risques<input id="fo-rr" type="text" inputmode="decimal" autocomplete="off"></label><label for="fo-borne">Borne de l'intervalle la plus proche de 1 (facultatif)<input id="fo-borne" type="text" inputmode="decimal" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Calculer la valeur E</button><button type="button" class="bouton second" data-exemple="tabac">Exemple : le tabac en 1959</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. Remplacez les noms par ceux de vos colonnes.</p>
+<pre tabindex="0" aria-label="Programme R de l'analyse de sensibilité"><code>d &lt;- read.csv("donnees.csv")
+grand &lt;- lm(resultat ~ cause + controle1 + controle2, d)   # votre régression
+
+s &lt;- unname(summary(grand)$coef["cause", ]); nu &lt;- grand$df.residual
+f &lt;- abs(s[1] / s[2]) / sqrt(nu)
+rv &lt;- function(f) if (f &gt; 0) (sqrt(f^4 + 4 * f^2) - f^2) / 2 else 0
+c(robustesse = rv(f), a_5_pourcent = rv(f - qt(0.975, nu - 1) / sqrt(nu - 1)))
+
+# Force d'une variable connue : ici controle1
+part &lt;- function(petit, grand) 1 - deviance(grand) / deviance(petit)
+ry &lt;- part(update(grand, . ~ . - controle1), grand)
+cause &lt;- lm(cause ~ controle1 + controle2, d)
+rd &lt;- part(update(cause, . ~ . - controle1), cause)
+round(100 * c(resultat = ry, cause = rd), 3)               # les deux parts, en %
+
+# Effet qui reste, si la cause cachée est k fois plus forte (10.7)
+reste &lt;- function(k) {
+  a &lt;- k * rd / (1 - rd); z &lt;- k * rd^2 / ((1 - k * rd) * (1 - rd))
+  y &lt;- ((sqrt(k) + sqrt(z)) / sqrt(1 - z))^2 * ry / (1 - ry)
+  s[1] - sign(s[1]) * s[2] * sqrt(nu * y * a / (1 - a))
+}
+sapply(c(une_fois = 1, deux_fois = 2), reste)</code></pre>
+</details>
+<p class="note">Résister à une cause cachée ne prouve pas un effet : le sens peut être inverse, et les mesures peuvent être fausses.</p>
+<script src="../../commun/web/js/sensibilite.js"></script>

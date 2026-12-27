@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.58.0, 27 décembre 2026
+
+- H-CAU, chapitre 10, « Analyse de sensibilité » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Valeur de robustesse, comparaison avec une variable connue, pente et R², valeur E, tirage truqué. **Le volume H-CAU est complet, en première version.**
+- Données : analphabétisme et créations d'entreprises dans les 48 wilayas.
+- Page « L'Algérie en données » : un nouveau résultat sur l'analphabétisme et les entreprises.
+- Figures interactives « Une cause cachée peut-elle tout expliquer ? » et « Un tirage truqué ».
+- Site : outil « Quelle cause cachée changerait votre conclusion ? » dans le volume H-CAU. Il calcule la force nécessaire et propose une phrase pour un article.
+
 ## 0.57.0, 27 décembre 2026
 
 - H-CAU, chapitre 9, « Instruments de type *shift-share* » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Équation par secteur, poids de Rotemberg, somme des parts, chocs utiles, faux chocs.
