@@ -1138,6 +1138,23 @@
       trace();
     },
 
+    /* vraisemblable : trois durées et une loi exponentielle (D-EST, chapitre 2) */
+    vraisemblable(fig) {
+      const W = 560, H = 330, svg = cadre(fig, W, H, "Densité de trois observations, et log-vraisemblance"), Y = [2, 3, 7], px = v => 40 + v / 12 * (W - 60), py = v => 140 - v / 0.6 * 110, qx = v => 40 + (v - 1) / 11 * (W - 60), qy = v => 296 - (v + 12) / 5 * 100, l = m => -3 * Math.log(m) - 12 / m; el("line", { x1: 40, x2: W - 20, y1: 140, y2: 140, class: "axe" }, svg); el("line", { x1: 40, x2: W - 20, y1: 296, y2: 296, class: "axe" }, svg); [0, 2, 3, 7, 12].forEach(v => txt(svg, px(v), 160, fr(v, 0), { "text-anchor": "middle" })); [1, 4, 8, 12].forEach(v => txt(svg, qx(v), 316, fr(v, 0), { "text-anchor": "middle" })); txt(svg, W - 20, 20, "densité des trois durées", { "text-anchor": "end" }); txt(svg, W - 20, 186, "log-vraisemblance, selon la durée moyenne", { "text-anchor": "end" });
+      const C = el("path", { class: "courbe" }, svg), T = Y.map(y => el("line", { x1: px(y), x2: px(y), y1: 140, class: "droite" }, svg)); el("path", { class: "courbe", d: chemin(Array.from({ length: 150 }, (_, i) => { const m = 1 + i / 149 * 11; return [qx(m), qy(Math.max(-12, l(m)))]; }).filter(p => p[1] < 296)) }, svg); const P = el("circle", { r: 7, class: "cible" }, svg);
+      let m = 2; const d = commandes(fig); curseur(d, "Durée moyenne supposée, en mois", 1, 12, 0.1, m, 1, v => { m = v; trace(); }); const o = sortie(d);
+      function trace() { const g = y => Math.exp(-y / m) / m; C.setAttribute("d", chemin(Array.from({ length: 121 }, (_, i) => [px(i / 10), py(Math.min(0.6, g(i / 10)))]))); T.forEach((t, i) => t.setAttribute("y2", py(g(Y[i])))); P.setAttribute("cx", qx(m)); P.setAttribute("cy", qy(Math.max(-12, l(m)))); o.textContent = `Densités : ${Y.map(y => fr(g(y), 3)).join(" ; ")}. Log-vraisemblance : ${fr(l(m), 2)}. ` + (Math.abs(m - 4) < 0.05 ? "C'est le sommet : la durée moyenne la plus vraisemblable est de 4 mois." : m < 4 ? "La durée de 7 mois devient presque impossible : essayez une moyenne plus grande." : "Les durées de 2 et 3 mois deviennent moins probables : essayez une moyenne plus petite."); }
+      trace();
+    },
+
+    /* colline : log-vraisemblance d'une proportion selon n */
+    colline(fig) {
+      const W = 560, H = 270, svg = cadre(fig, W, H, "Log-vraisemblance d'une proportion, comparée à son maximum"), px = v => 40 + v * (W - 74), py = v => 30 + Math.min(6, -v) / 6 * 190, X = [0, 0.25, 0.5, 0.75, 1]; el("line", { x1: 40, x2: W - 20, y1: 220, y2: 220, class: "axe" }, svg); X.forEach(v => txt(svg, px(v), 242, fr(100 * v, 0) + "\u00a0%", { "text-anchor": "middle" })); el("line", { x1: 40, x2: W - 20, y1: py(-1.92), y2: py(-1.92), class: "reference" }, svg); const Q = el("path", { class: "trajet" }, svg), C = el("path", { class: "courbe" }, svg), I = el("line", { y1: 220, y2: 220, class: "accepte" }, svg), M = el("circle", { cy: 30, r: 6, class: "cible" }, svg);
+      let n = 20, q = 30; const d = commandes(fig); curseur(d, "Nombre d'observations", 10, 1000, 10, n, 0, v => { n = v; trace(); }); curseur(d, "Part de oui, en %", 10, 90, 10, q, 0, v => { q = v; trace(); }); const o = sortie(d);
+      function trace() { const p = q / 100, l = v => n * (p * Math.log(v / p) + (1 - p) * Math.log((1 - v) / (1 - p))), s = Math.sqrt(p * (1 - p) / n), D = F => { const L = []; for (let i = 1; i < 1000; i++) { const v = i / 1000, y = F(v); if (y > -6) L.push([px(v), py(y)]); } return chemin(L); }, z = (a, b) => { for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (l(m) < -1.92) a = m; else b = m; } return (a + b) / 2; }; C.setAttribute("d", D(l)); Q.setAttribute("d", D(v => -(((v - p) / s) ** 2) / 2)); const a = z(1e-9, p), b = z(1 - 1e-9, p); I.setAttribute("x1", px(a)); I.setAttribute("x2", px(b)); M.setAttribute("cx", px(p)); o.textContent = `Écart-type : ${fr(100 * s, 1)} points. Valeurs vraisemblables, à 95 % : de ${fr(100 * a, 1)} à ${fr(100 * b, 1)} %. ` + (n < 60 ? "La colline est large et penchée : la parabole la suit mal." : n < 300 ? "La colline ressemble à une parabole." : "La colline est pointue : les données parlent fort."); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

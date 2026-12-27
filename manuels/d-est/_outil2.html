@@ -1,0 +1,38 @@
+<!-- titre : Quelle loi pour vos données ? -->
+<p>Collez une série de nombres : revenus, durées, tailles d'entreprises. La page estime quatre lois par maximum de vraisemblance, les compare, dessine les deux meilleures, et vérifie si la gagnante retrouve vos données (chapitre 2). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-lois>
+<label for="lo-donnees">Vos données, une valeur par ligne</label>
+<textarea id="lo-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="lo-aide"></textarea>
+<p class="note" id="lo-aide">Une seule colonne, avec ou sans titre. Les lois lognormale, gamma et exponentielle demandent des valeurs positives.</p>
+<div class="champs"><label for="lo-seuil">Un seuil à étudier (facultatif)<input id="lo-seuil" type="text" inputmode="decimal" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Comparer les lois</button><button type="button" class="bouton second" data-exemple="wilayas">Exemple : les entreprises des 48 wilayas</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base.</p>
+<pre tabindex="0" aria-label="Programme R des lois"><code>y &lt;- read.csv("donnees.csv")[[1]]                 # une seule colonne, valeurs positives
+n &lt;- length(y); z &lt;- log(y); m &lt;- mean(y)
+ecart &lt;- function(v) sqrt(mean((v - mean(v))^2))
+
+# Gamma : la moyenne est m ; on cherche la forme k
+k &lt;- uniroot(function(k) log(k) - digamma(k) - log(m) + mean(z), c(1e-3, 1e6), tol = 1e-10)$root
+
+l &lt;- c(normale = sum(dnorm(y, m, ecart(y), log = TRUE)),
+       lognormale = sum(dlnorm(y, mean(z), ecart(z), log = TRUE)),
+       gamma = sum(dgamma(y, k, k / m, log = TRUE)),
+       exponentielle = sum(dexp(y, 1 / m, log = TRUE)))
+p &lt;- c(2, 2, 2, 1)
+sort(2 * p - 2 * l)                                # AIC (2.10)
+
+rbind(lognormale = c(mean(z), ecart(z)),
+      ecart_type = c(ecart(z) / sqrt(n), ecart(z) / sqrt(2 * n)))
+
+q &lt;- c(0.1, 0.5, 0.9)                              # la loi retrouve-t-elle les données ?
+rbind(observe = quantile(y, q), prevu = qlnorm(q, mean(z), ecart(z)))
+
+hist(y, freq = FALSE, breaks = 15)
+curve(dlnorm(x, mean(z), ecart(z)), add = TRUE)</code></pre>
+</details>
+<p class="note">Le plus petit AIC désigne la moins mauvaise loi de la liste, pas la vraie loi.</p>
+<script src="../../commun/web/js/lois.js"></script>

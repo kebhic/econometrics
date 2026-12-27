@@ -1,0 +1,380 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire la vraisemblance d'un échantillon ;
+- trouver le paramètre le plus vraisemblable, à la main et par Newton ;
+- calculer sa précision, de trois façons ;
+- comparer plusieurs lois sur les mêmes données ;
+- tenir compte de données coupées ;
+- reconnaître les cas où la méthode échoue.
+:::
+
+## Le problème économique {#sec-02-probleme}
+
+Le chapitre 1 a donné la moyenne et la médiane des créations d'entreprises par wilaya. Mais on veut parfois plus : **toute la distribution**. Quelle part des wilayas dépasse 1 création pour 1 000 habitants ? Quel taux est vraiment rare ?
+
+Pour répondre, on choisit une **loi** : normale, lognormale, gamma… Chacune a des paramètres inconnus. Comment les choisir ? Et comment choisir la loi ?
+
+**L'idée est simple.** Un policier trouve des traces de pas. Il garde le suspect qui rend ces traces les plus normales. @fisher1922 fait de même avec les données : **on garde le paramètre qui les rend les plus probables.** C'est le **maximum de vraisemblance** (*maximum likelihood*). @aldrich1997 raconte comment Fisher y est arrivé, en dix ans.
+
+## Le modèle {#sec-02-modele}
+
+Les observations $y_1, \dots, y_n$ sont indépendantes, de densité $f(y; \theta)$. La **vraisemblance** est la densité de tout l'échantillon, lue comme une fonction de $\theta$ :
+
+$$
+L(\theta) = \prod_{i=1}^nf(y_i; \theta) .
+\tag{2.1}
+$$
+
+Un produit de 9 000 petits nombres est minuscule : l'ordinateur affiche zéro. On prend donc le logarithme. Le maximum ne bouge pas :
+
+$$
+\ell(\theta) = \sum_{i=1}^n\ln f(y_i; \theta) , \qquad \hat\theta = \arg\max_\theta\ \ell(\theta) .
+\tag{2.2}
+$$
+
+**C'est une M-estimation**, avec la perte $\rho = -\ln f$. Toute la théorie du chapitre 1 s'applique. Mais elle devient plus simple, et plus forte.
+
+**Attention aux mots.** $L(\theta)$ n'est pas la probabilité que $\theta$ soit vrai. C'est la densité des données, **si** $\theta$ est vrai.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $f(y; \theta)$ | densité, ou probabilité si $y$ est discret |
+| $L,\ \ell$ | vraisemblance ; son logarithme |
+| $s(y, \theta)$ | score : $\partial\ln f/\partial\theta$ |
+| $I(\theta)$ | information de Fisher, pour une observation |
+| $\hat A,\ \hat B$ | courbure et bruit, comme au chapitre 1 |
+| $K$ | divergence de Kullback-Leibler |
+| $p$ | nombre de paramètres |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-02-hypotheses}
+
+1. **La loi est la bonne** : les données viennent de $f(y; \theta_0)$. C'est l'hypothèse la plus forte. Le chapitre 4 la retire.
+2. **Les observations sont indépendantes.** Pour une série, on écrit la densité de chaque valeur sachant le passé.
+3. **Deux paramètres différents donnent deux lois différentes** : l'identification.
+4. **Les valeurs possibles de $y$ ne dépendent pas de $\theta$**, et $\ln f$ est lisse. L'exercice 4 montre ce qui se passe sinon.
+
+## La méthode {#sec-02-methode}
+
+### Pourquoi cela marche
+
+::: {#prp-kl}
+## Le vrai paramètre est le plus vraisemblable, en moyenne
+
+Si la loi est la bonne, alors pour tout $\theta$,
+
+$$
+K(\theta) = E\big[\ln f(y; \theta_0) - \ln f(y; \theta)\big] \ge 0 ,
+\tag{2.3}
+$$
+
+avec égalité seulement si les deux lois sont les mêmes.
+:::
+
+::: {.proof}
+Le logarithme est concave. L'inégalité de Jensen donne $E\left[\ln\frac{f(y; \theta)}{f(y; \theta_0)}\right] \le \ln E\left[\frac{f(y; \theta)}{f(y; \theta_0)}\right] = \ln\int\frac{f(y; \theta)}{f(y; \theta_0)}f(y; \theta_0)\,dy = \ln 1 = 0$. L'égalité demande que le rapport soit constant, donc égal à 1.
+:::
+
+$K$ est la **divergence** de @kullback1951 : la distance entre la vraie loi et la loi choisie. **Le maximum de vraisemblance cherche la loi la plus proche des données.** Avec la proposition 1 du chapitre 1, $\hat\theta$ converge vers $\theta_0$.
+
+### Deux égalités utiles
+
+::: {#prp-information}
+## Score et information
+
+Si la loi est la bonne et lisse, alors en $\theta_0$,
+
+$$
+E[s] = 0 , \qquad \underbrace{E[s\,s']}_{B} = \underbrace{-E\left[\frac{\partial^2\ln f}{\partial\theta\,\partial\theta'}\right]}_{A} = I(\theta_0) .
+\tag{2.4}
+$$
+:::
+
+::: {.proof}
+La densité vérifie $\int f\,dy = 1$ pour tout $\theta$. On dérive : $0 = \int\partial f = \int s\,f\,dy = E[s]$. On dérive encore : $0 = \int(\partial s)f\,dy + \int s\,s'f\,dy$. Donc $E[s\,s'] = -E[\partial s]$.
+:::
+
+**Le bruit est égal à la courbure.** Le sandwich $A^{-1}BA^{-1}$ du chapitre 1 se simplifie :
+
+$$
+\sqrt n\,(\hat\theta - \theta_0) \xrightarrow{\ d\ } N\big(0,\ I(\theta_0)^{-1}\big) .
+\tag{2.5}
+$$
+
+**Lecture.** $I$ est l'**information de Fisher**. Si la vraisemblance est très pointue, les données parlent fort, et l'estimation est précise.
+
+### On ne peut pas faire mieux
+
+::: {#prp-cramer}
+## Borne de Cramér-Rao
+
+Soit $T$ un estimateur sans biais de $\theta$, un seul nombre. Alors
+
+$$
+\operatorname{Var}(T) \ge \frac{1}{n\,I(\theta)} .
+\tag{2.6}
+$$
+:::
+
+::: {.proof}
+Soit $S = \sum_is(y_i, \theta)$. $T$ est sans biais : $\int T\,L\,dy = \theta$. On dérive : $\int T\,S\,L\,dy = E[TS] = 1$. Comme $E[S] = 0$, on a $\operatorname{Cov}(T, S) = 1$. L'inégalité de Cauchy-Schwarz donne $1 \le \operatorname{Var}(T)\operatorname{Var}(S)$, avec $\operatorname{Var}(S) = nI(\theta)$.
+:::
+
+Le maximum de vraisemblance atteint cette borne quand $n$ est grand. **Si la loi est la bonne**, aucune méthode régulière n'est plus précise.
+
+### Changer de paramètre
+
+::: {#prp-invariance}
+## Invariance
+
+Si $\hat\theta$ est le maximum de vraisemblance de $\theta$, alors $g(\hat\theta)$ est celui de $g(\theta)$. Son écart-type approché est
+
+$$
+\operatorname{se}\big(g(\hat\theta)\big) \approx \lvert g'(\hat\theta)\rvert\ \operatorname{se}(\hat\theta) .
+\tag{2.7}
+$$
+:::
+
+::: {.proof}
+La loi de paramètre $\hat\theta$ rend les données les plus probables. Changer le nom du paramètre ne change pas la loi. Pour la précision, on développe : $g(\hat\theta) - g(\theta_0) \approx g'(\theta_0)(\hat\theta - \theta_0)$.
+:::
+
+C'est très pratique. Une fois la loi estimée, on en tire une médiane, une moyenne ou une probabilité, sans nouveau calcul.
+
+### Trois écarts-types
+
+En pratique, il y a trois façons d'estimer la variance de $\hat\theta$ :
+
+$$
+\frac1n\hat A^{-1} , \qquad \frac1n\hat B^{-1} , \qquad \frac1n\hat A^{-1}\hat B\hat A^{-1} .
+\tag{2.8}
+$$
+
+La première utilise la **courbure**, la deuxième le **bruit**, la troisième est le **sandwich**. Si la loi est la bonne, les trois se ressemblent. **Si elles sont très différentes, la loi est sans doute mauvaise.** Seul le sandwich reste alors juste.
+
+On peut aussi remplacer $\hat A$ par $\hat B$ dans les pas de Newton. On n'a plus besoin des dérivées secondes. C'est ce que fait notre programme pour les revenus.
+
+### Des données coupées
+
+Une enquête garde seulement les revenus entre $a$ et $b$. Le reste n'apparaît nulle part : on parle de données **tronquées**. La densité de ce que l'on voit est plus grande, car la loi est limitée à un morceau :
+
+$$
+f(y \mid a \le y \le b) = \frac{f(y; \theta)}{F(b; \theta) - F(a; \theta)} .
+\tag{2.9}
+$$
+
+On maximise cette vraisemblance-là. **C'est la grande force de la méthode** : on écrit exactement comment les données arrivent, et le calcul en tient compte.
+
+### Comparer des lois
+
+Une loi avec plus de paramètres colle toujours mieux. @akaike1974 propose une pénalité :
+
+$$
+\text{AIC} = 2p - 2\,\ell(\hat\theta) .
+\tag{2.10}
+$$
+
+On garde le plus petit AIC. Un écart de moins de 2 ne départage pas les lois.
+
+**Un piège.** On compare des densités **de la même variable**. Si $\ln y$ est normale, la densité de $y$ est $\frac1y$ fois celle de $\ln y$. Il faut donc retirer $\sum\ln y_i$ à la vraisemblance des logarithmes. L'oublier fausse tout.
+
+## Le calcul à la main {#sec-02-main}
+
+**Trois durées de chômage** : 2, 3 et 7 mois. On prend la loi exponentielle : $f(y; \lambda) = \lambda e^{-\lambda y}$.
+
+**La log-vraisemblance** : $\ell(\lambda) = 3\ln\lambda - \lambda(2 + 3 + 7) = 3\ln\lambda - 12\lambda$.
+
+| Taux $\lambda$ | 0,10 | **0,25** | 0,50 |
+|:--|--:|--:|--:|
+| $\ell(\lambda)$, log-vraisemblance | $-8{,}11$ | **$-7{,}16$** | $-8{,}08$ |
+
+: On essaie trois valeurs {tbl-colwidths="[40,20,20,20]"}
+
+**Le maximum** : la dérivée est $\frac3\lambda - 12 = 0$, donc $\hat\lambda = 3/12 = 0{,}25$. C'est l'inverse de la durée moyenne.
+
+**La précision** : la dérivée seconde est $-3/\lambda^2$. L'écart-type est $\hat\lambda/\sqrt3 = 0{,}144$.
+
+**L'invariance** : la durée moyenne est $1/\hat\lambda = 4$ mois. Avec (2.7), son écart-type est $\frac{1}{\hat\lambda^2} \times 0{,}144 = 2{,}31$ mois. **Trois observations ne disent pas grand-chose.**
+
+## La vérification dans trois langages {#sec-02-codes}
+
+Le programme refait ce calcul. Il estime ensuite quatre lois pour les 48 wilayas, puis les revenus tronqués. Il finit par une simulation.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="vraisemblance.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="vraisemblance.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="vraisemblance.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-02-interpretation}
+
+### Quelle loi pour les wilayas ?
+
+| Loi | Paramètres | $\ell(\hat\theta)$, maximum | AIC |
+|:-----|--:|--:|--:|
+| **lognormale** | 2 | $-12{,}8$ | **29,5** |
+| gamma | 2 | $-16{,}1$ | 36,3 |
+| normale | 2 | $-28{,}9$ | 61,7 |
+| exponentielle | 1 | $-35{,}7$ | 73,4 |
+
+: Entreprises créées en 2021 pour 1 000 habitants, 48 wilayas {tbl-colwidths="[30,20,28,22]"}
+
+**La loi lognormale gagne nettement.** Le logarithme du taux suit presque une loi normale. Cette loi apparaît quand beaucoup de petites causes **se multiplient**, au lieu de s'ajouter. C'est une piste pour l'économiste, pas une preuve.
+
+**La loi normale est absurde ici.** Elle donne 4 % de wilayas avec un taux **négatif**.
+
+**À quoi sert la loi ?** Par invariance, elle donne :
+
+- la médiane : $e^{\hat\mu} = 0{,}69$ (0,05) ;
+- la moyenne : $e^{\hat\mu + \hat\sigma^2/2} = 0{,}76$ ;
+- la part des wilayas au-dessus de 1 : **20,8 %**.
+
+Dans les données, 10 wilayas sur 48 dépassent 1, soit **20,8 %**. La loi décrit très bien ce point, que l'on n'a pas utilisé directement.
+
+![À gauche : la log-vraisemblance de trois durées, avec son maximum en 0,25. À droite : les 48 wilayas, et trois lois estimées.](../../commun/figures/vraisemblance){#fig-vraisemblance fig-alt="À gauche, une courbe en forme de colline, avec un sommet à 0,25 et une hauteur de moins 7,16. À droite, un histogramme des taux de création, penché à droite, avec trois courbes : la loi lognormale suit bien les barres, la loi gamma un peu moins, la loi normale est trop large et donne des valeurs négatives." width=100%}
+
+### Trois écarts-types, un signal
+
+| Paramètre | Valeur | Courbure | Bruit | Sandwich |
+|:------|--:|--:|--:|--:|
+| lognormale, $\mu$ | $-0{,}37$ | 0,066 | 0,072 | 0,066 |
+| lognormale, $\sigma$ | 0,46 | 0,047 | 0,045 | 0,053 |
+| gamma, moyenne | 0,77 | 0,053 | 0,058 | 0,064 |
+| gamma, forme $k$ | 4,46 | 0,88 | 0,90 | 1,14 |
+
+: Les trois formules (2.8) {tbl-colwidths="[32,17,17,17,17]"}
+
+**Pour la loi lognormale, les trois sont proches.** Pour la loi gamma, le sandwich dépasse la courbure de 20 à 30 %. C'est un signal : la queue des données est plus lourde que celle de la loi gamma. C'est surtout Tipaza : sans elle, l'écart devient petit.
+
+### Des revenus coupés
+
+L'enquête du chapitre 1 garde seulement les ménages qui gagnent entre 10 000 et 200 000 dollars [@abadie2003]. On estime une loi lognormale de deux façons.
+
+| Méthode | $e^{\hat\mu}$, médiane | $\hat\sigma$, dispersion | $\ell(\hat\theta)$, maximum | Sous 10 000 |
+|:-----|--:|--:|--:|--:|
+| sans la coupure | 33,2 | 0,576 | $-40\,544$ | 1,9 % |
+| **avec la coupure** | **31,8** | **0,630** | **$-40\,307$** | 3,3 % |
+
+: Revenus en milliers de dollars {tbl-colwidths="[24,20,20,20,16]"}
+
+**La première ligne se contredit.** Elle prévoit 1,9 % de ménages sous 10 000 dollars, alors que l'enquête n'en contient aucun. Oublier la coupure donne une population **trop riche et trop égale**. L'erreur sur $\sigma$ est de 0,054, soit huit fois l'écart-type (0,006).
+
+**Une limite honnête** : la dernière colonne de la seconde ligne parle de ménages que l'on n'a **jamais vus**. Elle repose entièrement sur la loi choisie.
+
+### Une simulation
+
+On tire 2 000 échantillons de lois connues.
+
+| Question | $n = 10$, petit | $n = 100$, grand |
+|:------|--:|--:|
+| loi exponentielle, $\lambda = 1$ : estimation moyenne | 1,10 | 1,01 |
+| la même : couverture de l'intervalle à 95 % | 94,9 % | 96,4 % |
+| fausse loi, écart-type de la courbure | 97,4 % | **99,0 %** |
+| fausse loi, écart-type sandwich | 89,1 % | 94,0 % |
+
+: Des lois connues, puis une loi fausse {tbl-colwidths="[60,20,20]"}
+
+**Trois leçons.**
+
+1. **La méthode a un biais avec peu de données** : 10 % pour $n = 10$. Il disparaît ensuite.
+2. **Avec une fausse loi, la courbure trompe.** Ici, les données suivent une loi gamma, et l'on croit à une exponentielle. L'intervalle est trop large. Dans d'autres cas, il est trop court.
+3. **Le sandwich corrige**, quand $n$ est assez grand.
+
+**Et la borne (2.6) ?** Pour la forme $k = 2$ d'une loi gamma, avec $n = 200$, l'écart-type multiplié par $\sqrt n$ vaut 2,75 avec la vraisemblance, et 3,57 avec la moyenne et la variance. La borne est 2,63. **La vraisemblance est presque au maximum possible.**
+
+### Que faire en pratique ?
+
+1. **Dessiner les données** avant de choisir une loi.
+2. **Écrire comment elles arrivent** : coupées, arrondies, groupées ?
+3. **Essayer plusieurs lois**, et montrer tous les AIC.
+4. **Vérifier un chiffre simple** : une part, un quantile, que la loi doit retrouver.
+5. **Comparer les trois écarts-types.**
+6. **Partir de plusieurs points** si la vraisemblance n'est pas une seule colline.
+
+## Les limites {#sec-02-limites}
+
+1. **Tout repose sur la loi.** Un meilleur AIC ne prouve pas qu'elle est vraie : elle est la moins mauvaise de la liste.
+2. **Le bord.** Si $\theta_0$ est à la limite des valeurs permises, comme une variance nulle, la loi (2.5) est fausse.
+3. **Une vraisemblance infinie** existe : dans un mélange de deux lois normales, une loi collée à un seul point a une hauteur sans limite.
+4. **Trop de paramètres.** Si leur nombre grandit avec $n$, comme un effet par individu, l'estimation peut ne pas converger.
+5. **On a choisi la loi avec les données.** Les écarts-types ne comptent pas cette étape.
+6. **Les 48 wilayas** ne sont pas vraiment indépendantes : des voisines se ressemblent.
+
+Pour les démonstrations complètes, voir @newey1994 et @vaart1998.
+
+## Exercices {#sec-02-exercices}
+
+::: {#exr-bernoulli}
+## Application : un crédit accepté
+
+Sur 20 demandes de crédit, 6 sont acceptées. Écrire la log-vraisemblance de la probabilité $q$. Trouver $\hat q$ et son écart-type.
+:::
+
+::: {#exr-poisson}
+## Application : des pannes
+
+Une machine a 1, 0, 2 et 5 pannes en quatre mois. On prend une loi de Poisson de moyenne $\lambda$. Trouver $\hat\lambda$, son écart-type, et la probabilité d'un mois sans panne.
+:::
+
+::: {#exr-aic}
+## Application : lire un AIC
+
+Une loi à 2 paramètres donne $\ell = -120{,}4$. Une loi à 3 paramètres donne $\ell = -119{,}9$. Laquelle garder ?
+:::
+
+::: {#exr-uniforme}
+## Avancé : quand la théorie ne marche pas
+
+Les données sont uniformes entre 0 et $\theta$. Montrer que $\hat\theta$ est la plus grande observation. Pourquoi (2.5) ne s'applique-t-elle pas ? Dans la simulation, l'erreur de $\hat\theta$ passe de 0,119 à 0,014 quand $n$ passe de 10 à 100. Celle de $2\bar y$ passe de 0,184 à 0,057. Que remarquez-vous ?
+:::
+
+::: {#exr-normale}
+## Avancé : la loi normale et les moindres carrés
+
+On suppose $y_i = x_i'\beta + e_i$, avec $e_i$ normale de variance $\sigma^2$. Montrer que le maximum de vraisemblance de $\beta$ est celui des moindres carrés. Quel est celui de $\sigma^2$ ? Est-il sans biais ?
+:::
+
+## Corrigés {#sec-02-corriges}
+
+**@Exr-bernoulli.** $\ell(q) = 6\ln q + 14\ln(1 - q)$. La dérivée $\frac6q - \frac{14}{1 - q}$ est nulle pour $\hat q = 6/20 = 0{,}30$. L'information est $\frac{1}{q(1 - q)}$, donc l'écart-type est $\sqrt{0{,}3 \times 0{,}7/20} = 0{,}102$.
+
+**@Exr-poisson.** $\ell(\lambda) = 8\ln\lambda - 4\lambda$, à une constante près. Donc $\hat\lambda = 8/4 = 2$. La dérivée seconde est $-8/\lambda^2 = -2$, et l'écart-type $1/\sqrt2 = 0{,}71$. Par invariance, la probabilité d'un mois sans panne est $e^{-2} = 0{,}135$. Son écart-type est $e^{-2} \times 0{,}71 = 0{,}096$.
+
+**@Exr-aic.** Le premier AIC est $4 + 240{,}8 = 244{,}8$. Le second est $6 + 239{,}8 = 245{,}8$. Le premier est plus petit, mais l'écart est de 1 : les données ne départagent pas les deux lois. On garde la plus simple.
+
+**@Exr-uniforme.** La densité est $1/\theta$ si $y \le \theta$, et 0 sinon. $L(\theta) = \theta^{-n}$ si $\theta$ dépasse toutes les observations, et 0 sinon. Elle baisse avec $\theta$ : on prend le plus petit $\theta$ permis, le maximum des $y_i$. L'ensemble des valeurs possibles dépend de $\theta$, donc l'hypothèse 4 est fausse. L'erreur est divisée par 8,5 quand $n$ est multiplié par 10 : elle baisse presque comme $1/n$. Celle de $2\bar y$ est divisée par 3,2, comme $1/\sqrt n$. **Le cas « irrégulier » est ici plus précis**, mais sa loi n'est pas normale.
+
+**@Exr-normale.** $\ell = -\frac n2\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum(y_i - x_i'\beta)^2$. Pour tout $\sigma^2$, maximiser en $\beta$ revient à minimiser la somme des carrés. Ensuite, la dérivée en $\sigma^2$ donne $\hat\sigma^2 = \frac1n\sum\hat e_i^2$. Il est trop petit en moyenne : le volume D-REG divise par $n - k$, où $k$ est le nombre de coefficients.
+
+## Synthèse {#sec-02-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Log-vraisemblance | $\sum\ln f$ (2.2) | rendre les données probables |
+| Égalité de l'information | $A = B$ (2.4) | vraie si la loi est la bonne |
+| Précision | $I^{-1}$ (2.5) | la meilleure possible |
+| Invariance | $g(\hat\theta)$ (2.7) | une loi donne tout le reste |
+| Troncature | (2.9) | écrire comment les données arrivent |
+| AIC | (2.10) | comparer des lois de la même variable |
+
+: Ce qu'il faut retenir {tbl-colwidths="[30,28,42]"}
+
+On sait estimer, et on connaît la précision. Il reste à **tester** : la loi exponentielle suffit-elle, ou faut-il la loi gamma ? La vraisemblance offre trois tests, qui regardent la même colline de trois endroits. C'est le sujet du chapitre 3, **« Tests de Wald, du score et du rapport de vraisemblance »**.

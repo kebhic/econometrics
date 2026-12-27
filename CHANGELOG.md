@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.60.0, 27 décembre 2026
+
+- D-EST, chapitre 2, « Maximum de vraisemblance » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Vraisemblance, information de Fisher, borne de Cramér-Rao, invariance, trois écarts-types, données tronquées, AIC.
+- Figures interactives « Trouver le sommet de la vraisemblance » et « Une colline large ou pointue ».
+- Site : outil « Quelle loi pour vos données ? » dans le volume D-EST. Il estime quatre lois, les compare, les dessine, et vérifie si la meilleure retrouve les données.
+
 ## 0.59.0, 27 décembre 2026
 
 - **Ouverture du volume D-EST, « Trois principes d'estimation : vraisemblance, moments, quantiles ».**
