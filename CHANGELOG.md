@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.57.0, 27 décembre 2026
+
+- H-CAU, chapitre 9, « Instruments de type *shift-share* » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Équation par secteur, poids de Rotemberg, somme des parts, chocs utiles, faux chocs.
+- Données : importations chinoises et emploi industriel dans 722 zones américaines ; microcrédits de l'ANGEM par wilaya et par secteur, fin 2013 et fin 2014.
+- Page « L'Algérie en données » : un nouveau résultat sur le microcrédit.
+- Figures interactives « Deux régions, un choc » et « De faux chocs ».
+- Site : outil « Effet de structure ou effet local ? » dans le volume H-CAU. Il décompose la croissance d'une région et compte les chocs utiles.
+
 ## 0.56.0, 26 décembre 2026
 
 - H-CAU, chapitre 8, « Contrôle synthétique » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Poids positifs, essais à blanc, quatre listes de donneurs, surajustement.

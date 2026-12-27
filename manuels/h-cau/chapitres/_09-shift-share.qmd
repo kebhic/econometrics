@@ -1,0 +1,371 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- construire un instrument avec un choc national et la structure de chaque région ;
+- dire d'où vient sa force : des parts, ou des chocs ;
+- refaire l'estimation avec les secteurs, et trouver le même nombre ;
+- voir quels secteurs portent le résultat ;
+- compter les vrais chocs, et corriger l'écart-type.
+:::
+
+## Le problème économique {#sec-09-probleme}
+
+Entre 1990 et 2007, les importations américaines venues de Chine explosent. **Ont-elles détruit des emplois industriels aux États-Unis ?**
+
+La comparaison simple est trompeuse. Une région importe plus parce que ses usines ferment, ou parce que ses habitants s'enrichissent. Les importations sont **endogènes** : c'est le problème du volume D-END. Il faut un instrument.
+
+**L'idée.** Une région qui fabrique des jouets est plus exposée qu'une région de céréales. Le choc est le même pour tout le pays. Mais il ne frappe pas partout avec la même force. On peut **prédire** l'exposition d'une région avec deux choses :
+
+- sa structure **avant** le choc : la part de chaque secteur ;
+- la hausse nationale, ou mondiale, dans chaque secteur.
+
+@bartik1991 a rendu cette idée célèbre, pour étudier l'emploi des villes. @autor2013 l'appliquent à la Chine. En anglais, on dit *shift-share* : le choc (*shift*) et la part (*share*).
+
+## Le modèle {#sec-09-modele}
+
+La région $\ell$ a une part $s_{\ell k}$ de son emploi dans le secteur $k$. Le secteur $k$ subit un choc $g_k$. L'**exposition** de la région est
+
+$$
+z_\ell = \sum_{k} s_{\ell k}\,g_k .
+\tag{9.1}
+$$
+
+C'est une moyenne des chocs, avec les parts comme poids. On s'en sert comme instrument dans
+
+$$
+y_\ell = \beta\,x_\ell + c_\ell'\gamma + e_\ell ,
+\tag{9.2}
+$$
+
+où $x_\ell$ est la hausse des importations par travailleur, $y_\ell$ la variation de l'emploi industriel, et $c_\ell$ les variables de contrôle.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $s_{\ell k}$ | part du secteur $k$ dans la région $\ell$, avant le choc |
+| $g_k$ | choc du secteur $k$ |
+| $z_\ell$ | exposition de la région, l'instrument |
+| $S_\ell$ | somme des parts de la région |
+| $w_\ell$ | poids de la région, comme sa population |
+| $y^\perp,\ x^\perp$ | résidus, une fois les contrôles retirés |
+| $s_k$ | taille du secteur : $\sum_\ell w_\ell s_{\ell k}$ |
+| $\bar y_k,\ \bar x_k$ | moyennes de $y^\perp$ et $x^\perp$, vues depuis le secteur $k$ |
+| $\alpha_k$ | poids de Rotemberg du secteur $k$ |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-09-hypotheses}
+
+L'instrument doit être fort, et sans lien avec l'erreur. **Mais qu'est-ce qui est sans lien : les parts, ou les chocs ?** Il y a deux réponses, et il faut en choisir une.
+
+**Réponse 1 : les parts sont bonnes.** Les régions à jouets et les régions à céréales auraient évolué de la même façon, sans la Chine [@goldsmith2020]. C'est comme une double différence avec beaucoup de groupes. C'est souvent difficile à croire.
+
+**Réponse 2 : les chocs sont bons.** Peu importe que les régions soient différentes. Il suffit que les chocs tombent sur les secteurs **comme au hasard** [@borusyakhull2022] :
+
+$$
+E[g_k \mid \text{parts, erreurs}] = \mu_t \qquad \text{pour tous les secteurs } k \text{ de la période } t .
+\tag{9.3}
+$$
+
+Il faut aussi **beaucoup** de chocs, sans qu'un seul domine.
+
+**Dans l'exemple**, on mesure $g_k$ avec les importations chinoises de huit **autres** pays riches. On veut capter la montée de la Chine, et non la demande américaine.
+
+## La méthode {#sec-09-methode}
+
+L'effet estimé est celui des variables instrumentales, avec les poids $w_\ell$ :
+
+$$
+\hat\beta = \frac{\sum_\ell w_\ell\,z_\ell\,y_\ell^\perp}{\sum_\ell w_\ell\,z_\ell\,x_\ell^\perp} .
+\tag{9.4}
+$$
+
+### Le même nombre, vu des secteurs
+
+::: {#prp-equivalence}
+## L'équation par secteur
+
+Soit $s_k = \sum_\ell w_\ell s_{\ell k}$ et $\bar y_k = \sum_\ell w_\ell s_{\ell k}\,y^\perp_\ell / s_k$, et de même pour $\bar x_k$. Alors
+
+$$
+\hat\beta = \frac{\sum_k s_k\,g_k\,\bar y_k}{\sum_k s_k\,g_k\,\bar x_k} .
+\tag{9.5}
+$$
+:::
+
+::: {.proof}
+On remplace $z_\ell$ par (9.1), et on change l'ordre des sommes : $\sum_\ell w_\ell z_\ell y^\perp_\ell = \sum_k g_k\sum_\ell w_\ell s_{\ell k}y^\perp_\ell = \sum_k g_k s_k\bar y_k$. Le bas de la fraction se traite de la même façon.
+:::
+
+**C'est exact, pas approché.** $\bar y_k$ dit comment va l'emploi dans les régions qui ont beaucoup du secteur $k$. L'étude est donc aussi une régression sur des **secteurs**, avec $g_k$ comme instrument. **Le vrai nombre d'observations est le nombre de chocs**, pas le nombre de régions.
+
+### Qui porte le résultat ?
+
+::: {#prp-rotemberg}
+## Les poids de Rotemberg
+
+Soit $\hat\beta_k = \bar y_k/\bar x_k$ l'effet que l'on trouve avec le secteur $k$ seul. Alors
+
+$$
+\hat\beta = \sum_k \alpha_k\,\hat\beta_k , \qquad \alpha_k = \frac{s_k\,g_k\,\bar x_k}{\sum_j s_j\,g_j\,\bar x_j} , \qquad \sum_k\alpha_k = 1 .
+\tag{9.6}
+$$
+:::
+
+::: {.proof}
+Dans (9.5), on écrit $s_kg_k\bar y_k = (s_kg_k\bar x_k)\,\hat\beta_k$, puis on divise par le bas de la fraction.
+:::
+
+Un secteur a un grand poids s'il est gros, s'il subit un grand choc, et s'il prédit bien les importations. **Certains poids peuvent être négatifs.** @goldsmith2020 conseillent de toujours montrer les cinq plus grands.
+
+### Des parts qui ne font pas 1
+
+Dans l'étude, les parts couvrent seulement l'**industrie**. Leur somme $S_\ell$ change d'une région à l'autre. C'est un piège.
+
+::: {#prp-somme}
+## Contrôler la somme des parts
+
+Sous (9.3), si les contrôles contiennent $S_\ell$ multipliée par chaque période, alors $E\big[\sum_\ell w_\ell z_\ell e^\perp_\ell\big] = 0$.
+:::
+
+::: {.proof}
+À parts et erreurs données, l'espérance de $z_\ell$ est $\sum_k s_{\ell k}\,\mu_t = \mu_tS_\ell$. L'espérance de la somme est donc $\sum_t\mu_t\sum_{\ell \in t}w_\ell S_\ell e^\perp_\ell$. Or $e^\perp$ est le résidu d'une régression qui contient $S_\ell$ pour chaque période. Chaque somme intérieure est donc nulle.
+:::
+
+**Sans ce contrôle**, l'instrument est grand dans les régions très industrielles, même si les chocs sont tirés au hasard. Il capte alors le déclin général de l'industrie.
+
+### L'écart-type habituel est trop petit
+
+Deux régions à jouets subissent les mêmes chocs, connus et inconnus. Leurs erreurs se ressemblent, même si elles sont loin l'une de l'autre. Grouper par État ne suffit pas [@adao2019]. On calcule l'écart-type avec les secteurs :
+
+$$
+\widehat{\operatorname{Var}}(\hat\beta) = \frac{\sum_c\Big(\sum_{k \in c}s_k\,\tilde g_k\,\hat e_k\Big)^2}{\Big(\sum_k s_k\,\tilde g_k\,\bar x_k\Big)^2} .
+\tag{9.7}
+$$
+
+$\tilde g_k$ est le choc moins sa moyenne de la période. $\hat e_k$ est le résidu de $\bar y_k - \hat\beta\bar x_k$, centré de la même façon. $c$ est une famille de secteurs proches.
+
+**Combien de chocs a-t-on vraiment ?** Si quelques secteurs sont énormes, la réponse est « peu » :
+
+$$
+K_{\text{utile}} = \frac{\big(\sum_k s_k\big)^2}{\sum_k s_k^2} .
+\tag{9.8}
+$$
+
+### Une version simple : séparer la structure et le local
+
+Même sans chercher une cause, l'idée est utile. Soit $N$ la croissance nationale. Pour chaque région, avec des parts dont la somme est 1,
+
+$$
+\text{croissance} = N + \underbrace{(z_\ell - N)}_{\text{structure}} + \underbrace{(\text{croissance} - z_\ell)}_{\text{local}} .
+\tag{9.9}
+$$
+
+La **structure** dit si la région avait les bons secteurs. Le **local** dit si elle a fait mieux que ses secteurs.
+
+## Le calcul à la main {#sec-09-main}
+
+Deux régions, deux secteurs.
+
+| Région | Part textile | Part machines | Importations $x$ | Emploi $y$ |
+|:--|--:|--:|--:|--:|
+| A | 0,6 | 0,1 | 5 | $-4$ |
+| B | 0,2 | 0,3 | 2 | $-1$ |
+
+: Les chocs sont 10 dans le textile et 2 dans les machines {tbl-colwidths="[16,21,23,22,18]"}
+
+**L'exposition** : $z_A = 0{,}6 \times 10 + 0{,}1 \times 2 = 6{,}2$ et $z_B = 0{,}2 \times 10 + 0{,}3 \times 2 = 2{,}6$.
+
+**L'effet** : avec une constante, les écarts à la moyenne sont $y^\perp = (-1{,}5,\ 1{,}5)$ et $x^\perp = (1{,}5,\ -1{,}5)$. Donc $\hat\beta = \frac{6{,}2 \times (-1{,}5) + 2{,}6 \times 1{,}5}{6{,}2 \times 1{,}5 - 2{,}6 \times 1{,}5} = \frac{-5{,}4}{5{,}4} = -1$.
+
+**Le même calcul par secteur**, avec des poids $\frac12$ :
+
+- textile : $s = 0{,}4$ et $\bar y = \frac{0{,}6 \times (-1{,}5) + 0{,}2 \times 1{,}5}{0{,}8} = -0{,}75$ ; $\bar x = 0{,}75$ ;
+- machines : $s = 0{,}2$ et $\bar y = 0{,}75$ ; $\bar x = -0{,}75$.
+
+$\hat\beta = \frac{0{,}4 \times 10 \times (-0{,}75) + 0{,}2 \times 2 \times 0{,}75}{0{,}4 \times 10 \times 0{,}75 - 0{,}2 \times 2 \times 0{,}75} = \frac{-2{,}7}{2{,}7} = -1$. **C'est le même nombre.**
+
+## La vérification dans trois langages {#sec-09-codes}
+
+Le programme refait ces calculs. Il étudie ensuite le choc chinois, par région puis par secteur. Il décompose le microcrédit en Algérie. Il finit par une simulation de faux chocs.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="exposition.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="exposition.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="exposition.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-09-interpretation}
+
+### Le choc chinois, par région
+
+Il y a 722 zones d'emploi, et deux périodes : 1990-2000, et 2000-2007 ramenée à dix ans. $x$ est la hausse des importations chinoises, en milliers de dollars par travailleur. $y$ est la variation de la part des adultes qui travaillent dans l'industrie, en points.
+
+| Méthode | Effet | Écart-type |
+|:------|--:|--:|
+| moindres carrés, avec contrôles | $-0{,}17$ | 0,03 |
+| instrument, sans contrôles | $-0{,}75$ | 0,07 |
+| **instrument, contrôles de l'étude** | **$-0{,}60$** | 0,10 |
+| plus la somme des parts $S_\ell$ | $-0{,}50$ | 0,08 |
+| **plus $S_\ell$ pour chaque période** | **$-0{,}28$** | 0,08 |
+
+: Effet de 1 000 dollars d'importations par travailleur, sur la part de l'emploi industriel {tbl-colwidths="[58,20,22]"}
+
+**La troisième ligne retrouve le résultat célèbre** de @autor2013 : $-0{,}596$, avec un écart-type de 0,099. Mille dollars d'importations de plus par travailleur font perdre 0,6 point d'emploi industriel.
+
+**La dernière ligne le divise par deux.** Pourquoi ? Dans les années 2000, les chocs chinois sont plus forts, **et** l'industrie recule partout. Sans le bon contrôle, on donne à la Chine tout ce recul. @borusyakhull2022 l'ont montré ; avec des contrôles un peu différents, ils trouvent $-0{,}27$.
+
+**La conclusion tient, mais elle est plus petite** : les importations ont détruit des emplois industriels. L'effet est négatif dans tous les cas.
+
+### Le choc chinois, par secteur
+
+Il y a 770 chocs : 375 secteurs dans la première période, 395 dans la seconde. Avec (9.5), l'effet par secteur est aussi $-0{,}28$, comme prévu. Son écart-type (9.7) est de 0,10, au lieu de 0,08. Il est plus honnête.
+
+**Les chocs utiles** : (9.8) donne 184. C'est assez pour que la réponse 2 soit défendable.
+
+| Secteur | Poids $\alpha_k$ | Effet avec ce secteur seul |
+|:-----|--:|--:|
+| ordinateurs | 0,23 | $-0{,}43$ |
+| jouets et jeux | 0,16 | $-0{,}05$ |
+| appareils audio et vidéo | 0,10 | $+0{,}28$ |
+| téléphones | 0,08 | $-0{,}25$ |
+| périphériques d'ordinateur | 0,06 | $-0{,}17$ |
+
+: Les cinq plus grands poids de Rotemberg, sur les deux périodes {tbl-colwidths="[44,22,34]"}
+
+**Cinq secteurs portent 64 % du poids**, et ils ne disent pas tous la même chose. Les poids négatifs font $-0{,}17$ au total. Si l'on retire les trois premiers secteurs, l'effet monte à $-0{,}40$ (0,12). Le signe reste le même.
+
+![À gauche : effet des importations sur l'emploi industriel, selon les contrôles, avec un intervalle à 95 %. À droite : croissance du microcrédit par wilaya en 2014, selon la croissance prévue par ses secteurs ; sur les tirets, les deux sont égales.](../../commun/figures/exposition){#fig-exposition fig-alt="À gauche, quatre points avec leur intervalle : sans contrôles, moins 0,75 ; contrôles de l'étude, moins 0,60 ; plus la somme des parts, moins 0,50 ; somme des parts par période, moins 0,28 ; tous sont sous zéro. À droite, 48 points très dispersés : la croissance prévue va de 17,5 à 23 pour cent, la croissance réelle de 8 à 38 pour cent." width=100%}
+
+### Le microcrédit en Algérie
+
+L'Agence nationale de gestion du microcrédit, l'ANGEM, prête de petites sommes. Les bulletins de la PME donnent le nombre de prêts par wilaya **et** par secteur, en total cumulé, fin 2013 et fin 2014. C'est exactement ce qu'il faut pour (9.9).
+
+**En 2014, le nombre de prêts augmente de 20,9 %.** Mais les secteurs avancent à des vitesses différentes : l'agriculture de 14,0 %, la très petite industrie de 23,0 %, les services de 21,3 %.
+
+| Wilaya | Croissance | Structure | Local |
+|:-----|--:|--:|--:|
+| Chlef | 38,0 % | $-0{,}4$ | $+17{,}5$ |
+| Alger | 35,9 % | $+1{,}4$ | $+13{,}7$ |
+| Béjaïa | 24,1 % | $-0{,}6$ | $+3{,}8$ |
+
+: Écart avec les 20,9 % du pays, en points {tbl-colwidths="[28,24,24,24]"}
+
+**La structure explique très peu.** Selon leurs secteurs, les wilayas auraient dû croître de 17,5 à 23,2 %. En vrai, elles vont de 8 à 38 %. Presque tout est **local** : l'antenne de l'agence, les banques, la demande.
+
+**Peut-on en faire un instrument ? Non.** Il y a trois raisons, et elles sont instructives.
+
+1. **Il n'y a que sept secteurs**, et (9.8) donne 4 chocs utiles. On ne peut rien dire du hasard avec quatre chocs.
+2. **La wilaya entre dans le choc.** La croissance nationale contient celle de la wilaya. En régressant la croissance réelle sur la croissance prévue, on trouve une pente de 3,1 (0,7). Si l'on calcule le choc **sans la wilaya**, la pente tombe à 1,9 (0,9). Une partie du lien était fabriquée.
+3. **Un choc absurde** : le commerce augmente de 372 %, car il partait de 298 prêts. Il faut toujours regarder les chocs un par un.
+
+**Pour un vrai instrument en Algérie**, il faudrait l'emploi par wilaya et par secteur fin, avant un choc. Le recensement économique de l'ONS, en 2011, a compté les entreprises par activité. Avec les importations par produit, on pourrait étudier l'effet des importations sur l'emploi des wilayas. À notre connaissance, le croisement fin n'est pas publié.
+
+### De faux chocs
+
+On simule 200 régions. L'exposition n'a **aucun effet**. Mais les régions qui ont les mêmes secteurs ont aussi des erreurs semblables.
+
+| Nombre de secteurs | Test habituel | Test par secteur (9.7) |
+|--:|--:|--:|
+| 10 | **70 %** | 20 % |
+| 50 | 37 % | 9 % |
+| 200 | 17 % | 6 % |
+
+: Part des cas où un test à 5 % trouve un faux effet, sur 1 000 échantillons {tbl-colwidths="[34,30,36]"}
+
+**Avec dix secteurs, le test habituel se trompe sept fois sur dix.** Le test par secteur corrige beaucoup, mais il a besoin de nombreux chocs. Avec dix chocs, aucun test simple n'est fiable.
+
+### Que faire en pratique ?
+
+1. **Dire ce qui est bon** : les parts, ou les chocs. L'écrire dans l'article.
+2. **Prendre les parts avant le choc**, jamais après.
+3. **Mesurer le choc ailleurs**, ou sans la région.
+4. **Contrôler la somme des parts**, pour chaque période.
+5. **Montrer les cinq plus grands poids** de Rotemberg.
+6. **Compter les chocs utiles** (9.8).
+7. **Calculer l'écart-type avec les secteurs** (9.7).
+
+## Les limites {#sec-09-limites}
+
+1. **L'effet est relatif.** On compare les régions entre elles. Si la Chine baisse les prix partout, on ne le voit pas.
+2. **Les gens peuvent bouger.** S'ils quittent la région touchée, l'effet mesuré change de sens.
+3. **Les chocs ont des causes.** Une nouvelle machine peut toucher les mêmes secteurs partout dans le monde.
+4. **Les parts d'avant ne sont pas neutres** : une vieille région industrielle a aussi une vieille histoire.
+5. **Le passé peut revenir.** Si le choc de 1995 agit encore en 2005, on mélange deux effets.
+6. **Notre écart-type est simple.** @adao2019 donnent une formule complète, avec un programme.
+
+@borusyakhull2025 proposent un guide pratique, plus facile à lire que les articles techniques.
+
+## Exercices {#sec-09-exercices}
+
+::: {#exr-expo}
+## Application : l'exposition d'une wilaya
+
+Une wilaya a 50 % de ses emplois dans l'agriculture, 20 % dans l'industrie et 30 % dans les services. Au niveau national, ces secteurs croissent de 2, 8 et 5 %. Quelle croissance prévoit-on ? La croissance réelle est de 6 %, et celle du pays de 5 %. Quelles sont la part de la structure et la part locale ?
+:::
+
+::: {#exr-utiles}
+## Application : combien de chocs ?
+
+Quatre secteurs pèsent 0,7, 0,1, 0,1 et 0,1. Combien y a-t-il de chocs utiles ? Et si les quatre secteurs étaient égaux ?
+:::
+
+::: {#exr-rotemberg}
+## Application : les poids de Rotemberg
+
+Pour l'exemple à la main, calculer $\alpha$ et $\hat\beta_k$ des deux secteurs. Que remarquez-vous ?
+:::
+
+::: {#exr-invariance}
+## Avancé : ajouter une constante aux chocs
+
+On ajoute le même nombre $a$ à tous les chocs $g_k$. Montrer que l'exposition devient $z_\ell + aS_\ell$. Pourquoi $\hat\beta$ ne change-t-il pas si $S_\ell$ est dans les contrôles ?
+:::
+
+::: {#exr-soi}
+## Avancé : la région dans son propre choc
+
+La croissance nationale d'un secteur est $g = \sum_\ell m_\ell g_\ell$, où $m_\ell$ est la part de la région dans le secteur. Les $g_\ell$ sont indépendantes, de variance $\sigma^2$. Montrer que $\operatorname{Cov}(g, g_\ell) = m_\ell\sigma^2$. Que devient cette covariance si l'on calcule le choc sans la région ?
+:::
+
+## Corrigés {#sec-09-corriges}
+
+**@Exr-expo.** La croissance prévue est $0{,}5 \times 2 + 0{,}2 \times 8 + 0{,}3 \times 5 = 4{,}1$ %. La structure vaut $4{,}1 - 5 = -0{,}9$ point : la wilaya a les mauvais secteurs. Le local vaut $6 - 4{,}1 = +1{,}9$ point : elle fait mieux que ses secteurs.
+
+**@Exr-utiles.** La somme des parts est 1. $K_{\text{utile}} = 1/(0{,}49 + 3 \times 0{,}01) = 1/0{,}52 = 1{,}9$. Avec quatre secteurs égaux, $K_{\text{utile}} = 1/(4 \times 0{,}0625) = 4$.
+
+**@Exr-rotemberg.** Textile : $s\,g\,\bar x = 0{,}4 \times 10 \times 0{,}75 = 3$. Machines : $0{,}2 \times 2 \times (-0{,}75) = -0{,}3$. La somme est 2,7, donc $\alpha = 1{,}11$ et $-0{,}11$. Les deux $\hat\beta_k$ valent $-1$. Un poids est négatif, mais cela ne change rien ici, car les deux secteurs disent la même chose.
+
+**@Exr-invariance.** $\sum_ks_{\ell k}(g_k + a) = z_\ell + a\sum_ks_{\ell k} = z_\ell + aS_\ell$. Dans (9.4), le terme ajouté en haut est $a\sum_\ell w_\ell S_\ell y^\perp_\ell$. Il est nul, car $y^\perp$ est un résidu d'une régression qui contient $S_\ell$. Le bas ne change pas non plus. Avec ce contrôle, seules comptent les **différences** entre les chocs.
+
+**@Exr-soi.** $\operatorname{Cov}\big(\sum_jm_jg_j,\ g_\ell\big) = m_\ell\operatorname{Var}(g_\ell) = m_\ell\sigma^2$. Le lien est positif, même si les régions n'ont rien en commun. Sans la région, $g_\ell$ n'est plus dans la somme, et la covariance est nulle.
+
+## Synthèse {#sec-09-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Exposition | $\sum_k s_{\ell k}g_k$ (9.1) | un choc national, une force locale |
+| Deux réponses | parts ou chocs | choisir, et le dire |
+| Équation par secteur | (9.5) | le même nombre, vu autrement |
+| Poids de Rotemberg | $\alpha_k$ (9.6) | qui porte le résultat ? |
+| Somme des parts | $S_\ell$ | un contrôle qui divise l'effet par deux |
+| Chocs utiles | (9.8) | peu de chocs, peu de preuves |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,32,42]"}
+
+Dans tout ce volume, chaque méthode demande une hypothèse que l'on ne peut pas prouver. Il reste une question : **si une cause cachée existe, quelle force devrait-elle avoir pour changer la conclusion ?** C'est le sujet du chapitre 10, **« Analyse de sensibilité »**.

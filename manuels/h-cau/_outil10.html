@@ -1,0 +1,37 @@
+<!-- titre : Effet de structure ou effet local ? -->
+<p>Une région grandit plus vite que le pays. Est-ce grâce à ses secteurs, ou grâce à autre chose ? Collez vos données par région et par secteur, à deux dates : emplois, entreprises, crédits, exportations. La page sépare les deux effets, puis dit si vous avez assez de secteurs pour en faire un instrument (chapitre 9). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-exposition>
+<label for="ex-donnees">Vos données, une ligne par région et par secteur</label>
+<textarea id="ex-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="ex-aide"></textarea>
+<p class="note" id="ex-aide">La première ligne donne les titres : region, secteur, avant, apres. Une ligne absente compte pour zéro. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="ex-region">Région à étudier<input id="ex-region" type="text" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Séparer</button><button type="button" class="bouton second" data-exemple="angem">Exemple : le microcrédit en Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base.</p>
+<pre tabindex="0" aria-label="Programme R de la décomposition"><code>d &lt;- read.csv("donnees.csv"); region &lt;- "Béjaïa"
+A &lt;- tapply(d$avant, list(d$region, d$secteur), sum); A[is.na(A)] &lt;- 0
+B &lt;- tapply(d$apres, list(d$region, d$secteur), sum); B[is.na(B)] &lt;- 0
+
+N &lt;- sum(B) / sum(A) - 1                       # croissance de l'ensemble
+g &lt;- colSums(B) / colSums(A) - 1               # choc de chaque secteur
+P &lt;- A / rowSums(A)                            # parts de chaque région
+y &lt;- rowSums(B) / rowSums(A) - 1               # croissance de chaque région
+z &lt;- as.vector(P %*% g)                        # exposition (9.1)
+
+T &lt;- 100 * data.frame(croissance = y, structure = z - N, local = y - z)
+round(T[region, ], 1)
+round(T[order(-T$local), ], 1)
+
+# Les chocs calculés sans la région
+G &lt;- t(sapply(seq_len(nrow(A)), function(i) colSums(B[-i, ]) / colSums(A[-i, ]) - 1))
+sans &lt;- rowSums(P * G)
+c(avec = unname(coef(lm(y ~ z))[2]), sans = unname(coef(lm(y ~ sans))[2]))
+
+s &lt;- colSums(A) / sum(A)
+c(secteurs = length(s), utiles = 1 / sum(s^2)) # (9.8)</code></pre>
+</details>
+<p class="note">Exemple : microcrédits de l'ANGEM par wilaya et par secteur, en total cumulé, fin 2013 et fin 2014. Source : bulletins d'information statistique de la PME n° 24 et 26.</p>
+<script src="../../commun/web/js/exposition.js"></script>
