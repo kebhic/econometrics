@@ -1188,6 +1188,22 @@
       trace();
     },
 
+    /* deuxsources : deux sources, leur combinaison et le test J (D-EST, chapitre 5) */
+    deuxsources(fig) {
+      const W = 560, H = 240, svg = cadre(fig, W, H, "Intervalles de deux sources et de leur combinaison"), px = v => 130 + (v - 2) / 24 * (W - 156), N = ["source A", "source B", "combinaison"], R = N.map((t, i) => { const y = 36 + 56 * i; txt(svg, 116, y + 5, t, { "text-anchor": "end" }); return [el("line", { y1: y, y2: y, class: i < 2 ? "droite" : "accepte" }, svg), el("circle", { cy: y, r: 6, class: "cible" }, svg)]; }), V = el("line", { y1: 14, y2: 180, class: "reference" }, svg); el("line", { x1: 130, x2: W - 26, y1: 186, y2: 186, class: "axe" }, svg); [5, 10, 15, 20, 25].forEach(v => txt(svg, px(v), 210, fr(v, 0), { "text-anchor": "middle" }));
+      let b = 13, s = 2; const d = commandes(fig); curseur(d, "Valeur de la source B", 8, 18, 0.5, b, 1, v => { b = v; trace(); }); curseur(d, "Écart-type de la source B", 0.5, 4, 0.5, s, 1, v => { s = v; trace(); }); const o = sortie(d);
+      function trace() { const w = s * s / (1 + s * s), m = 10 * w + b * (1 - w), e = Math.sqrt(1 / (1 + 1 / s / s)), J = (b - 10) ** 2 / (1 + s * s); [[10, 1], [b, s], [m, e]].forEach((v, i) => { R[i][0].setAttribute("x1", px(v[0] - 1.96 * v[1])); R[i][0].setAttribute("x2", px(v[0] + 1.96 * v[1])); R[i][1].setAttribute("cx", px(v[0])); }); V.setAttribute("x1", px(m)); V.setAttribute("x2", px(m)); o.textContent = `Source A : 10, écart-type 1. Elle pèse ${fr(100 * w, 0)} %. Combinaison : ${fr(m, 1)}, écart-type ${fr(e, 2)}. J = ${fr(J, 2)}. ` + (J > 3.8415 ? "J dépasse 3,84 : les sources se contredisent. Il ne faut pas les combiner." : "J ne dépasse pas 3,84 : les sources sont compatibles."); }
+      trace();
+    },
+
+    /* poidsgmm : variance d'une combinaison selon le poids de la première condition */
+    poidsgmm(fig) {
+      const W = 560, H = 270, svg = cadre(fig, W, H, "Écart-type de la combinaison selon le poids de la source A"), px = v => 50 + v * (W - 90), py = v => 214 - Math.min(v, 4) / 4 * 180; el("line", { x1: 50, x2: W - 40, y1: 214, y2: 214, class: "axe" }, svg); [0, 0.25, 0.5, 0.75, 1].forEach(v => txt(svg, px(v), 236, fr(100 * v, 0) + "\u00a0%", { "text-anchor": "middle" })); txt(svg, W / 2, 262, "poids de la source A", { "text-anchor": "middle" }); [1, 2, 3, 4].forEach(v => txt(svg, 40, py(v) + 5, fr(v, 0), { "text-anchor": "end" })); el("line", { x1: 50, x2: W - 40, y1: py(1), y2: py(1), class: "reference" }, svg); const C = el("path", { class: "courbe" }, svg), B = el("line", { y2: 214, class: "trajet" }, svg), P = el("circle", { r: 7, class: "cible" }, svg);
+      let w = 50, s = 2; const d = commandes(fig); curseur(d, "Poids de la source A, en %", 0, 100, 5, w, 0, v => { w = v; trace(); }); curseur(d, "Écart-type de la source B (celui de A vaut 1)", 0.5, 4, 0.5, s, 1, v => { s = v; trace(); }); const o = sortie(d);
+      function trace() { const e = v => Math.sqrt(v * v + (1 - v) ** 2 * s * s), b = s * s / (1 + s * s), a = w / 100; C.setAttribute("d", chemin(Array.from({ length: 101 }, (_, i) => [px(i / 100), py(e(i / 100))]))); B.setAttribute("x1", px(b)); B.setAttribute("x2", px(b)); B.setAttribute("y1", py(e(b))); P.setAttribute("cx", px(a)); P.setAttribute("cy", py(e(a))); o.textContent = `Votre combinaison a un écart-type de ${fr(e(a), 2)}. Le meilleur poids est ${fr(100 * b, 0)} %, avec un écart-type de ${fr(e(b), 2)}. ` + (Math.abs(a - b) < 0.026 ? "Vous y êtes." : e(a) > Math.min(1, s) + 1e-9 ? "Vous faites moins bien que la meilleure source seule." : "Vous faites mieux qu'une source seule, mais il reste de la marge."); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

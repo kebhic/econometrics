@@ -1,0 +1,25 @@
+<!-- titre : Vos sources sont-elles d'accord ? -->
+<p>Plusieurs enquêtes, études ou méthodes donnent le même nombre, avec des précisions différentes. La page les combine avec les meilleurs poids, teste si elles sont compatibles, et dit laquelle pèse le plus (chapitre 5). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-sources>
+<label for="so-donnees">Vos sources, une par ligne</label>
+<textarea id="so-donnees" rows="6" spellcheck="false" autocomplete="off" aria-describedby="so-aide"></textarea>
+<p class="note" id="so-aide">Trois colonnes : nom, valeur, écart-type. Les colonnes sont séparées par un point-virgule, une tabulation ou une virgule. Une ligne de titres est possible.</p>
+<div class="champs"><label for="so-lien">Corrélation entre les sources (0 si elles sont indépendantes)<input id="so-lien" type="text" inputmode="decimal" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Combiner</button><button type="button" class="bouton second" data-exemple>Exemple : trois enquêtes sur le chômage</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base.</p>
+<pre tabindex="0" aria-label="Programme R de la combinaison"><code>v &lt;- c(10, 13, 9.5); s &lt;- c(1, 2, 1.5); r &lt;- 0          # valeurs, écarts-types, corrélation
+n &lt;- length(v); S &lt;- outer(s, s) * (r + (1 - r) * diag(n))
+P &lt;- solve(S); w &lt;- rowSums(P) / sum(P)                 # poids optimaux (5.5)
+m &lt;- sum(w * v)
+c(combinaison = m, ecart_type = sqrt(1 / sum(P)),
+  simple = mean(v), ecart_simple = sqrt(sum(S)) / n)
+round(100 * w)                                          # poids, en %
+J &lt;- drop(t(v - m) %*% P %*% (v - m))                   # test (5.6)
+c(J = J, degres = n - 1, p = pchisq(J, n - 1, lower.tail = FALSE))</code></pre>
+</details>
+<p class="note">Exemple inventé pour montrer le calcul. Des sources d'accord peuvent se tromper ensemble.</p>
+<script src="../../commun/web/js/sources.js"></script>

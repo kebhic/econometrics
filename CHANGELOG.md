@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.63.0, 27 décembre 2026
+
+- D-EST, chapitre 5, « Méthode des moments généralisés » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Conditions de moment, poids optimaux, deux étapes, test J, doubles moindres carrés comme cas particulier, équation d'Euler, simulation.
+- Données : consommation, population, prix et taux d'intérêt des États-Unis, 1959-2009 (FRED, domaine public).
+- Figures interactives « Deux sources sont-elles d'accord ? » et « Trouver le meilleur poids ».
+- Site : outil « Vos sources sont-elles d'accord ? » dans le volume D-EST. Il combine plusieurs estimations et teste leur accord.
+
 ## 0.62.0, 27 décembre 2026
 
 - D-EST, chapitre 4, « Quasi-vraisemblance et mauvaise spécification » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Pseudo-vraie valeur, famille exponentielle linéaire, dispersion, sandwich, correction du rapport de vraisemblance, test de la loi exponentielle.

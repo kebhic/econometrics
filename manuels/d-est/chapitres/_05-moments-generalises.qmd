@@ -1,0 +1,399 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- estimer un modèle à partir de conditions sur des moyennes, sans choisir de loi ;
+- reconnaître les moindres carrés, les instruments et la vraisemblance comme des cas particuliers ;
+- donner à chaque condition le bon poids ;
+- calculer l'estimation, son écart-type et le test $J$ à la main ;
+- estimer un modèle de consommation, et voir la théorie échouer ;
+- reconnaître quand la méthode est trop optimiste.
+:::
+
+## Le problème économique {#sec-05-probleme}
+
+La théorie économique donne rarement une loi. **Elle donne des moyennes.** Un exemple : un ménage prévoyant répartit bien sa consommation dans le temps. Alors son erreur de prévision est nulle **en moyenne**. La théorie ne dit rien d'autre sur cette erreur : ni sa forme, ni sa variance.
+
+Peut-on estimer avec si peu ? Oui. @hansen1982 a montré comment. C'est la **méthode des moments généralisés** (*generalized method of moments*, GMM).
+
+**L'image à garder.** Deux témoins racontent le même accident. L'un était tout près, l'autre était loin. On écoute les deux, mais on croit davantage le premier. **Et s'ils se contredisent trop, l'un des deux se trompe.** La méthode fait exactement cela :
+
+- elle **combine** plusieurs conditions ;
+- elle donne **plus de poids** aux conditions précises ;
+- elle **teste** si les conditions sont d'accord.
+
+## Le modèle {#sec-05-modele}
+
+Le modèle donne $L$ conditions sur $p$ paramètres :
+
+$$
+E\big[h(w_i, \theta_0)\big] = 0 .
+\tag{5.1}
+$$
+
+Dans les données, on remplace l'espérance par une moyenne :
+
+$$
+\bar h(\theta) = \frac1n\sum_{i=1}^nh(w_i, \theta) .
+\tag{5.2}
+$$
+
+**Beaucoup de méthodes connues ont cette forme.**
+
+| Méthode | Condition $h(w, \theta)$ |
+|:------|:------|
+| moyenne | $y - \theta$ |
+| moindres carrés | $x\,(y - x'\theta)$ |
+| variables instrumentales | $z\,(y - x'\theta)$ |
+| maximum de vraisemblance | le score $s(y, \theta)$ |
+| quasi-vraisemblance, chapitre 4 | $\frac{\partial\mu}{\partial\theta}\frac{y - \mu}{V(\mu)}$ |
+
+: Une seule écriture {tbl-colwidths="[46,54]"}
+
+**Trois cas** :
+
+- $L < p$ : il manque de l'information, on ne peut pas estimer ;
+- $L = p$ : on résout $\bar h(\hat\theta) = 0$ exactement ;
+- $L > p$ : **trop de conditions**. On ne peut pas les satisfaire toutes. C'est le cas intéressant.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $L,\ p$ | nombre de conditions ; nombre de paramètres |
+| $W$ | poids donnés aux conditions |
+| $G$ | dérivées moyennes : $E[\partial h/\partial\theta']$ |
+| $S$ | variance des conditions : $E[h\,h']$ |
+| $J$ | test d'accord entre les conditions |
+| $\beta,\ \gamma$ | patience du ménage ; aversion au risque |
+| $R$ | rendement réel d'une épargne, sur un trimestre |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-05-hypotheses}
+
+1. **Les conditions sont vraies** : $E[h(w, \theta_0)] = 0$. C'est l'hypothèse économique.
+2. **Une seule valeur de $\theta$ les satisfait** : l'identification.
+3. **$G$ est de rang $p$** : chaque paramètre fait bouger au moins une condition.
+4. **Les observations sont indépendantes**, ou les $h$ sont sans lien dans le temps.
+5. **$S$ est inversible** : aucune condition ne répète les autres.
+
+## La méthode {#sec-05-methode}
+
+### Rendre les conditions presque vraies
+
+On ne peut pas annuler $L$ moyennes avec $p$ paramètres. On les rend **toutes petites ensemble** :
+
+$$
+\hat\theta = \arg\min_\theta\ \bar h(\theta)'\,W\,\bar h(\theta) .
+\tag{5.3}
+$$
+
+$W$ est une matrice de poids, symétrique et positive.
+
+::: {#prp-gmm}
+## Loi de l'estimateur
+
+Quand $n$ grandit, $\hat\theta$ converge vers $\theta_0$ pour tout $W$, et $\sqrt n(\hat\theta - \theta_0)$ tend vers une loi normale centrée, de variance
+
+$$
+V = C\,S\,C' , \qquad C = (G'WG)^{-1}G'W .
+\tag{5.4}
+$$
+:::
+
+::: {.proof}
+Au minimum, $\hat G'W\bar h(\hat\theta) = 0$. On développe : $\bar h(\hat\theta) \approx \bar h(\theta_0) + G(\hat\theta - \theta_0)$. Donc $\hat\theta - \theta_0 \approx -C\,\bar h(\theta_0)$. Le théorème central limite donne $\sqrt n\,\bar h(\theta_0) \to N(0, S)$.
+:::
+
+**Tous les poids donnent une bonne réponse à la longue.** Mais certains sont plus précis.
+
+### Les meilleurs poids
+
+::: {#prp-poids}
+## Poids optimaux
+
+La variance la plus petite est obtenue avec
+
+$$
+W = S^{-1} , \qquad\text{et alors}\qquad V = (G'S^{-1}G)^{-1} .
+\tag{5.5}
+$$
+:::
+
+::: {.proof}
+Soit $C$ une matrice de la forme (5.4), et $C_0 = (G'S^{-1}G)^{-1}G'S^{-1}$. On a $CG = C_0G = I$. Donc $(C - C_0)\,S\,C_0' = (C - C_0)\,G\,(G'S^{-1}G)^{-1} = 0$. Ainsi $CSC' = C_0SC_0' + (C - C_0)S(C - C_0)'$. Le dernier terme est positif. Et $C_0SC_0' = (G'S^{-1}G)^{-1}$.
+:::
+
+**Lecture.** Une condition qui varie beaucoup reçoit peu de poids. C'est le témoin qui était loin.
+
+**Le problème** : $S$ dépend de $\theta_0$, que l'on ne connaît pas. On procède en **deux étapes** :
+
+1. on prend des poids simples, et on estime une première fois ;
+2. on calcule $\hat S$ avec cette estimation, puis on recommence avec $W = \hat S^{-1}$.
+
+On peut répéter jusqu'à ce que rien ne bouge : c'est la version **itérée**.
+
+### Les conditions sont-elles d'accord ?
+
+::: {#prp-j}
+## Le test J
+
+Avec $W = \hat S^{-1}$, si les $L$ conditions sont vraies,
+
+$$
+J = n\,\bar h(\hat\theta)'\,\hat S^{-1}\,\bar h(\hat\theta) \xrightarrow{\ d\ } \chi^2(L - p) .
+\tag{5.6}
+$$
+:::
+
+::: {.proof}
+Notons $e = S^{-1/2}\sqrt n\,\bar h(\theta_0)$, qui tend vers $N(0, I_L)$, et $D = S^{-1/2}G$. L'étape précédente donne $S^{-1/2}\sqrt n\,\bar h(\hat\theta) \approx Me$, avec $M = I - D(D'D)^{-1}D'$. $M$ est une projection de rang $L - p$. Donc $J \approx e'Me$ suit un $\chi^2(L - p)$.
+:::
+
+**Lecture.** On a utilisé $p$ conditions pour estimer. Les $L - p$ autres servent à vérifier. Pour les instruments, c'est la version robuste du test de @sargan1958, vu dans D-END, chapitre 5.
+
+**Attention.** Si $J$ est grand, au moins une condition est fausse. **On ne sait pas laquelle.** Si $J$ est petit, les conditions sont d'accord. Elles peuvent se tromper ensemble.
+
+### Les doubles moindres carrés sont un cas particulier
+
+Avec $h = z(y - x'\theta)$ et les poids
+
+$$
+W = \Big(\frac1n\sum_iz_iz_i'\Big)^{-1} ,
+\tag{5.7}
+$$
+
+le minimum de (5.3) est l'estimateur des doubles moindres carrés. Ces poids sont les meilleurs si la variance de l'erreur est constante. **Sinon, la seconde étape fait mieux.**
+
+### Un modèle de consommation
+
+Un ménage choisit sa consommation $c_t$. Son bonheur est $\sum_t\beta^t\,c_t^{1 - \gamma}/(1 - \gamma)$. Il peut épargner une unité, qui rapporte $R_{t+1}$.
+
+**Au meilleur choix, il ne gagne rien à déplacer une unité.** Le bonheur perdu aujourd'hui est égal au bonheur attendu demain : $c_t^{-\gamma} = \beta\,E_t[c_{t+1}^{-\gamma}R_{t+1}]$. On divise par $c_t^{-\gamma}$. L'erreur de prévision est nulle en moyenne, **quelle que soit l'information $z_t$ connue aujourd'hui** :
+
+$$
+E\left[\Big(\beta\Big(\frac{c_{t+1}}{c_t}\Big)^{-\gamma}R_{t+1} - 1\Big)z_t\right] = 0 .
+\tag{5.8}
+$$
+
+C'est l'équation d'Euler. **Tout ce que le ménage sait déjà devient un instrument.** @hansensingleton1982 ont lancé cette façon d'estimer. On n'a besoin ni d'une loi, ni de résoudre le modèle.
+
+## Le calcul à la main {#sec-05-main}
+
+**Deux enquêtes** (nombres inventés) mesurent le même taux de chômage $\theta$. La première donne **10 %**, avec un écart-type de 1 point. La seconde donne **13 %**, avec un écart-type de 2 points. Elles sont indépendantes.
+
+**Deux conditions, un paramètre** : $10 - \theta$ et $13 - \theta$ devraient être nuls en moyenne.
+
+**Les poids** : l'inverse des variances, soit $1/1 = 1$ et $1/4 = 0{,}25$.
+
+**L'estimation** :
+
+$$
+\hat\theta = \frac{1 \times 10 + 0{,}25 \times 13}{1 + 0{,}25} = \frac{13{,}25}{1{,}25} = 10{,}6 .
+$$
+
+**La précision** : la variance est $1/1{,}25 = 0{,}8$, et l'écart-type 0,89.
+
+| Choix | Estimation | Écart-type |
+|:-----|--:|--:|
+| première enquête seule | 10,0 | 1,00 |
+| moyenne simple | 11,5 | 1,12 |
+| **poids optimaux** | **10,6** | **0,89** |
+
+: Trois façons d'utiliser deux enquêtes {tbl-colwidths="[50,25,25]"}
+
+**La moyenne simple fait moins bien que la première enquête seule.** Une mauvaise information, mal pesée, abîme une bonne.
+
+**Le test** : $J = \frac{(10 - 10{,}6)^2}{1} + \frac{(13 - 10{,}6)^2}{4} = 0{,}36 + 1{,}44 = 1{,}80$. Il y a $2 - 1 = 1$ degré. Le seuil est 3,84. **Les deux enquêtes sont compatibles.**
+
+## La vérification dans trois langages {#sec-05-codes}
+
+Le programme refait ce calcul. Il estime ensuite une loi gamma par les moments, puis l'équation d'Euler. Il finit par une simulation.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="moments.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="moments.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="moments.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-05-interpretation}
+
+### Les ménages américains sont-ils prévoyants ?
+
+On prend la consommation par habitant des États-Unis, de 1959 à 2009, par trimestre. Elle augmente de 0,57 % par trimestre. L'épargne est un bon du Trésor à trois mois, corrigé des prix : il rapporte 0,33 % par trimestre.
+
+On cherche la patience $\beta$ et l'aversion au risque $\gamma$. Les instruments sont une constante, la croissance passée de la consommation et le rendement passé.
+
+**D'abord, un instrument à la fois.** On a deux conditions pour deux paramètres.
+
+| Instruments | $\beta$, patience | $\gamma$, aversion au risque |
+|:------|--:|--:|
+| constante et croissance passée | 0,996 (0,002) | **$-0{,}18$** (0,28) |
+| constante et rendement passé | 1,009 (0,005) | **2,20** (0,90) |
+
+: Deux instruments, deux réponses (écarts-types) {tbl-colwidths="[46,27,27]"}
+
+**Les deux témoins se contredisent.** Le premier dit que le ménage ne craint pas le risque. Le second dit le contraire. La théorie affirme pourtant que les deux conditions sont vraies.
+
+**Ensuite, tous ensemble.** Nous montrons tous les choix d'instruments essayés.
+
+| Instruments | $\beta$, patience | $\gamma$, risque | $J$, test | Degrés | Probabilité critique |
+|:------|--:|--:|--:|--:|--:|
+| un trimestre avant | 1,002 | 0,79 (0,28) | **11,9** | 1 | 0,0006 |
+| deux trimestres avant | 1,001 | 0,82 (0,36) | **8,2** | 1 | 0,004 |
+| les deux | 1,001 | 0,71 (0,24) | **21,1** | 3 | 0,0001 |
+
+: Version itérée, 1959-2009 {tbl-colwidths="[24,16,18,13,12,17]"}
+
+**À première vue, tout va bien** : $\gamma \approx 0{,}8$, avec un petit écart-type. **Mais le test $J$ rejette le modèle trois fois sur trois.** L'estimation est un compromis entre deux réponses incompatibles. Elle ne décrit rien.
+
+**Un second signe d'alarme** : $\beta$ dépasse 1. Le ménage préférerait demain à aujourd'hui. Pourquoi ? La consommation augmente, alors que l'épargne sûre rapporte peu. Avec $\gamma > 0$, seule une patience extrême peut l'expliquer. @weil1989 parle de l'**énigme du taux sans risque**.
+
+![À gauche : trois conditions pour l'équation d'Euler ; elles ne se coupent pas au même point. À droite : deux enquêtes et leur combinaison.](../../commun/figures/moments){#fig-moments fig-alt="À gauche, une droite qui monte donne la patience pour chaque aversion au risque. Deux lignes verticales, à moins 0,18 et à 2,20, donnent les réponses des deux instruments. L'estimation, à 0,79, est entre les deux, près de la droite. À droite, trois intervalles : 10 plus ou moins 1,96, 13 plus ou moins 3,92, et la combinaison à 10,6, plus étroite que les deux autres." width=100%}
+
+**Que faut-il en conclure ?** Une des hypothèses est fausse. Mais laquelle ? Il y a des candidats :
+
+- un seul ménage ne représente pas tout un pays ;
+- beaucoup de ménages ne peuvent pas emprunter ;
+- le bonheur dépend peut-être des habitudes, ou du loisir ;
+- la consommation trimestrielle est une moyenne, pas une photo à une date.
+
+**C'est la force de la méthode** : elle dit que la théorie ne tient pas, sans inventer une loi. Une estimation sans test nous aurait trompés.
+
+### Une loi gamma par les moments
+
+Pour les 48 wilayas, la loi gamma donne trois conditions : sur la moyenne, sur le carré et sur le logarithme. Il y a deux paramètres.
+
+| Méthode | Forme $k$ | Moyenne $m$ | $J$, statistique |
+|:-----|--:|--:|--:|
+| vraisemblance, chapitre 2 | 4,46 (0,88) | 0,774 (0,053) | sans objet |
+| moments généralisés | 6,43 (1,07) | 0,720 (0,045) | 1,41 |
+
+: Créations pour 1 000 habitants (écarts-types) {tbl-colwidths="[36,22,24,18]"}
+
+**Le test ne rejette pas la loi gamma.** Mais regardons la moyenne : 0,720, alors que la moyenne observée est 0,774. **La méthode a sacrifié la condition la plus simple.** Le taux de Tipaza rend la moyenne et le carré très variables, et leur poids baisse. Avec 48 observations, les poids sont mal estimés. Ici, la vraisemblance est préférable.
+
+### Une simulation
+
+On tire 2 000 échantillons. L'effet vrai est 1. La variance de l'erreur n'est pas constante. On compare les doubles moindres carrés (DMC) et les moments généralisés en deux étapes (GMM). La force totale des instruments est la même partout.
+
+| Instruments et $n$ | Moyenne DMC | Moyenne GMM | Erreur DMC | Erreur GMM |
+|:-----|--:|--:|--:|--:|
+| 2 instruments, 100 | 1,01 | 0,99 | 0,396 | **0,320** |
+| 2 instruments, 500 | 1,00 | 0,99 | 0,182 | **0,142** |
+| 10 instruments, 100 | 1,15 | 1,11 | 0,292 | **0,216** |
+| 10 instruments, 500 | 1,04 | 1,03 | 0,129 | **0,108** |
+
+: Estimation et erreur quadratique moyenne {tbl-colwidths="[32,17,17,17,17]"}
+
+**Les poids optimaux réduisent l'erreur de 16 à 26 %.** Regardons maintenant les intervalles à 95 % et le test $J$.
+
+| Instruments et $n$ | Couverture DMC | Couverture GMM | Rejets de $J$ |
+|:-----|--:|--:|--:|
+| 2 instruments, 100 | 94,4 % | 94,5 % | 5,0 % |
+| 2 instruments, 500 | 95,7 % | 95,1 % | 4,4 % |
+| 10 instruments, 100 | 87,3 % | **79,8 %** | 2,9 % |
+| 10 instruments, 500 | 93,2 % | 92,0 % | 3,9 % |
+
+: On veut 95 %, 95 % et 5 % {tbl-colwidths="[34,22,22,22]"}
+
+**Trois leçons.**
+
+1. **Avec peu de conditions et assez de données, la méthode tient ses promesses.**
+2. **Avec 10 instruments et 100 observations, elle est trop optimiste.** L'intervalle ne contient la vérité que 80 fois sur 100. L'écart-type fait comme si les poids étaient connus. @windmeijer2005 propose une correction.
+3. **Trop d'instruments ramènent vers les moindres carrés**, qui sont biaisés : 1,15 au lieu de 1.
+
+@hansen1996 étudient plusieurs versions de la méthode dans de petits échantillons.
+
+### Que faire en pratique ?
+
+1. **Écrire d'abord les conditions**, et dire d'où elles viennent.
+2. **Garder peu de conditions**, les plus solides.
+3. **Montrer l'estimation condition par condition**, avant de tout combiner.
+4. **Donner les deux étapes**, avec des poids simples puis optimaux.
+5. **Toujours montrer $J$**, et ses degrés.
+6. **Si $J$ rejette, ne pas interpréter l'estimation.** Chercher quelle hypothèse ne tient pas.
+
+## Les limites {#sec-05-limites}
+
+1. **Des conditions fausses donnent une réponse fausse**, même avec beaucoup de données.
+2. **$J$ ne voit pas une erreur commune.** Si tous les instruments se trompent dans le même sens, ils sont d'accord.
+3. **Des instruments faibles** rendent tout fragile : estimation, écart-type et test. Voir D-END, chapitre 4.
+4. **Les données de consommation** sont révisées et lissées. Notre série s'arrête en 2009.
+5. **Si les $h$ sont liés dans le temps**, $S$ doit en tenir compte, comme dans D-DIA, chapitre 3.
+6. **On perd en précision** si la vraie loi est connue : la vraisemblance fait alors mieux.
+
+Pour les démonstrations complètes, voir @hansen1982 et @newey1994.
+
+## Exercices {#sec-05-exercices}
+
+::: {#exr-prix}
+## Application : deux mesures d'un prix
+
+Deux relevés donnent un prix moyen de 200 dinars (écart-type 4) et de 212 dinars (écart-type 3). Combiner les deux avec les poids optimaux. Donner l'écart-type et $J$. Que conclure ?
+:::
+
+::: {#exr-comptes}
+## Application : compter les conditions
+
+Un modèle a 3 paramètres. On utilise une constante et 5 instruments, pour une seule équation. Combien de degrés a le test $J$ ? Le seuil est 7,81 pour 3 degrés et 9,49 pour 4. On trouve $J = 8{,}5$. Que conclure ?
+:::
+
+::: {#exr-exponentielle}
+## Application : deux conditions pour une moyenne
+
+Une loi exponentielle de moyenne $\theta$ vérifie $E[y] = \theta$ et $E[y^2] = 2\theta^2$. On observe 1, 2 et 6. Quelle estimation donne chaque condition ? Que dirait un test $J$ avec beaucoup de données et un tel écart ?
+:::
+
+::: {#exr-juste}
+## Avancé : quand les poids ne comptent pas
+
+Montrer que si $L = p$ et si $G$ est inversible, l'estimation ne dépend pas de $W$, et que $J = 0$. Vérifier que (5.4) devient $G^{-1}S\,(G^{-1})'$. Quelle formule des chapitres précédents reconnaît-on ?
+:::
+
+::: {#exr-lineaire}
+## Avancé : la formule des instruments
+
+Avec $h = z(y - x'\theta)$, notons $A = \frac1n\sum z_ix_i'$ et $c = \frac1n\sum z_iy_i$. Montrer que $\hat\theta = (A'WA)^{-1}A'Wc$. Que devient cette formule avec les poids (5.7) ?
+:::
+
+## Corrigés {#sec-05-corriges}
+
+**@Exr-prix.** Les poids sont $1/16 = 0{,}0625$ et $1/9 = 0{,}1111$. L'estimation est $\frac{0{,}0625 \times 200 + 0{,}1111 \times 212}{0{,}1736} = 207{,}7$. L'écart-type est $1/\sqrt{0{,}1736} = 2{,}4$. $J = \frac{(212 - 200)^2}{16 + 9} = \frac{144}{25} = 5{,}76$, au-dessus de 3,84. **Les relevés ne sont pas d'accord.** Il faut chercher pourquoi avant de les combiner : un autre produit, une autre ville, une autre date ?
+
+**@Exr-comptes.** Il y a $L = 6$ conditions et $p = 3$ paramètres, donc 3 degrés. $J = 8{,}5$ dépasse 7,81 : on rejette. Avec 4 degrés, on n'aurait pas rejeté : **il faut bien compter la constante et les paramètres.**
+
+**@Exr-exponentielle.** La première condition donne $\hat\theta = 9/3 = 3$. La seconde donne $2\hat\theta^2 = (1 + 4 + 36)/3 = 13{,}67$, donc $\hat\theta = 2{,}61$. L'écart peut être le hasard avec trois observations. Avec beaucoup de données, il serait significatif, et $J$ rejetterait la loi exponentielle. C'est l'idée du test (4.9).
+
+**@Exr-juste.** Avec $L = p$, on peut en général résoudre $\bar h(\hat\theta) = 0$. Le critère (5.3) vaut alors zéro, son minimum, pour tout $W$. Donc $J = 0$ : il ne reste aucune condition pour vérifier. $C = (G'WG)^{-1}G'W = G^{-1}W^{-1}(G')^{-1}G'W = G^{-1}$. Donc $V = G^{-1}S\,(G^{-1})'$. **C'est le sandwich** du chapitre 1, avec $G = -A$ et $S = B$.
+
+**@Exr-lineaire.** $\bar h = c - A\theta$. La dérivée de $\bar h'W\bar h$ est $-2A'W(c - A\theta)$. Elle est nulle pour $\hat\theta = (A'WA)^{-1}A'Wc$. Avec $W = (Z'Z/n)^{-1}$, on trouve $\big(X'Z(Z'Z)^{-1}Z'X\big)^{-1}X'Z(Z'Z)^{-1}Z'y$ : les doubles moindres carrés.
+
+## Synthèse {#sec-05-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Conditions | $E[h] = 0$ (5.1) | la théorie, sans loi |
+| Critère | $\bar h'W\bar h$ (5.3) | rendre tout petit ensemble |
+| Poids optimaux | $W = S^{-1}$ (5.5) | croire les conditions précises |
+| Test $J$ | $\chi^2(L - p)$ (5.6) | sont-elles d'accord ? |
+| Instruments | (5.7) | un cas particulier |
+| Équation d'Euler | (5.8) | l'information d'hier sert d'instrument |
+
+: Ce qu'il faut retenir {tbl-colwidths="[28,32,40]"}
+
+L'équation d'Euler n'est pas une droite : $\gamma$ est dans une puissance. Il a fallu chercher le minimum pas à pas. Que se passe-t-il quand la relation elle-même est une courbe ? C'est le sujet du chapitre 6, **« Moindres carrés non linéaires »**.
