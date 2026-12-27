@@ -1,0 +1,70 @@
+---
+title: "M-estimation : cadre commun"
+subtitle: "[Trois principes d'estimation : vraisemblance, moments, quantiles](index.qmd), chapitre 1 sur 8. Première version, en attente de relecture."
+description: "Moyenne, médiane, régression, logit : peut-on tout calculer avec une seule recette ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-EST-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-EST-BEA-01-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-EST-BEA-01-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-est/carnets/01-m-estimation-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-est/carnets/01-m-estimation-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-est/carnets/01-m-estimation-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-01">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../d-reg/04-multiple.html">Régression multiple et théorème de Frisch-Waugh-Lovell</a> <span>(D-REG, chapitre 4)</span></li><li><a href="../g-bin/02-logit-probit.html">Logit et probit</a> <span>(G-BIN, chapitre 2)</span></li></ul></div>
+```
+
+{{< include ../../manuels/d-est/chapitres/_01-m-estimation.qmd >}}
+
+## Vérifiez vos acquis {#sec-01-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Les revenus sont très inégaux. On veut le revenu total du pays à partir d'un échantillon. Que faut-il prendre ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>La médiane</span></label><label><input type="radio" name="quiz-1" value="2"> <span>La moyenne</span></label><label><input type="radio" name="quiz-1" value="3"> <span>L'estimation de Huber</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Le modèle est faux. Que devient la valeur cherchée ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Elle existe encore : c'est le minimum de la perte moyenne</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Elle n'existe plus</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Elle est toujours égale à zéro</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Dans l'écart-type sandwich, que mesure la courbure A ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Le nombre d'observations</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Le bruit du score</span></label><label><input type="radio" name="quiz-3" value="3"> <span>La profondeur du bol autour du minimum</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Le score de Huber ne dépasse jamais c. Quelle est la conséquence ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>L'estimation est toujours sans biais</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Une seule observation ne peut pas tout déplacer</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Le calcul finit en un seul pas</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>La moyenne.</strong> <span class="pourquoi">Le total est la moyenne multipliée par la population. La médiane et Huber répondent à une autre question.</span></li><li><strong>Elle existe encore : c'est le minimum de la perte moyenne.</strong> <span class="pourquoi">La cible est définie par la perte. Elle garde un sens, par exemple la meilleure droite, mais ce n'est plus la vérité.</span></li><li><strong>La profondeur du bol autour du minimum.</strong> <span class="pourquoi">Un bol très courbé montre bien son minimum : l'estimation est précise.</span></li><li><strong>Une seule observation ne peut pas tout déplacer.</strong> <span class="pourquoi">Le poids d'une observation est proportionnel à son score. S'il est borné, son influence l'est aussi.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-01-figure}
+
+### Cinq nombres, trois réponses
+
+```{=html}
+<figure class="demo" id="demo-pertes" data-demo="pertes"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Quatre nombres sont fixes : 1, 2, 3 et 4. Déplacez le cinquième. Quelle réponse le suit partout ? Laquelle s'arrête ?</figcaption></figure>
+```
+
+### Les pas de Newton
+
+```{=html}
+<figure class="demo" id="demo-newtonpas" data-demo="newtonpas"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Le minimum est en 0. Partez de 1, puis de 1,2. Que se passe-t-il ? Réduisez ensuite la longueur du pas.</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). M-estimation : cadre commun. Dans <cite>Trois principes d&#x27;estimation : vraisemblance, moments, quantiles</cite> (D-EST, chapitre 1, version 0.1.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-est/01-m-estimation.html">https://kebhic.github.io/econometrics/lecture/d-est/01-m-estimation.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dest_01,
+  author    = {Kebieche, Hicham},
+  title     = {M-estimation : cadre commun},
+  booktitle = {Trois principes d'estimation : vraisemblance, moments, quantiles},
+  chapter   = {1},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.1.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-est/01-m-estimation.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+```

@@ -1,0 +1,41 @@
+<!-- titre : Quelle moyenne pour vos données ? -->
+<p>Une moyenne, une médiane ou autre chose ? Collez vos données : la page donne trois ou quatre réponses, avec la question que chacune pose, leur écart-type, et les lignes qui pèsent le plus (chapitre 1). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-moyennes>
+<label for="mo-donnees">Vos données, une valeur par ligne</label>
+<textarea id="mo-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="mo-aide"></textarea>
+<p class="note" id="mo-aide">La première ligne donne les titres : valeur. Vous pouvez ajouter nom, et taille, par exemple la population quand la valeur est un taux. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="mo-limite">Limite c de Huber, vide pour un calcul automatique<input id="mo-limite" type="text" inputmode="decimal" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Calculer</button><button type="button" class="bouton second" data-exemple="wilayas">Exemple : les entreprises des 48 wilayas</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. L'écart-type de la médiane demande une densité : il est dans le programme du chapitre.</p>
+<pre tabindex="0" aria-label="Programme R des moyennes"><code>d &lt;- read.csv("donnees.csv")
+y &lt;- d$valeur; n &lt;- length(y)
+s &lt;- if (is.null(d$taille)) rep(1, n) else d$taille
+
+sandwich &lt;- function(psi, A) sqrt(mean(psi^2) / n) / A      # (1.8)
+largeur &lt;- median(abs(y - median(y))) / 0.6745
+c &lt;- 1.345 * largeur
+
+h &lt;- median(y)                                              # Huber, par Newton (1.9)
+for (k in 1:200) {
+  psi &lt;- pmin(pmax(y - h, -c), c); A &lt;- mean(abs(y - h) &lt; c)
+  h &lt;- h + mean(psi) / A
+  if (abs(mean(psi)) &lt; 1e-12) break
+}
+psi &lt;- pmin(pmax(y - h, -c), c)
+p &lt;- sum(s * y) / sum(s)                                    # moyenne pondérée
+
+rbind(moyenne = c(mean(y), sandwich(y - mean(y), 1)),
+      mediane = c(median(y), NA),
+      huber = c(h, sandwich(psi, mean(abs(y - h) &lt; c))),
+      ponderee = c(p, sandwich(s * (y - p), mean(s))))
+
+retrait &lt;- -(y - mean(y)) / (n - 1)                         # effet d'un retrait (1.10)
+i &lt;- order(-abs(retrait))[1:5]
+data.frame(ligne = i, valeur = y[i], moyenne = retrait[i])</code></pre>
+</details>
+<p class="note">Exemple : entreprises créées en 2021 pour 1 000 habitants de 2008, d'après les bulletins de la PME et le recensement.</p>
+<script src="../../commun/web/js/moyennes.js"></script>

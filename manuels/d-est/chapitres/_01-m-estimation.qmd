@@ -1,0 +1,399 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire la moyenne, la médiane et la régression comme un seul problème ;
+- dire à quelle question répond chaque perte ;
+- calculer une estimation avec la méthode de Newton ;
+- calculer un écart-type qui reste juste quand le modèle est faux ;
+- mesurer le poids d'une observation dans un résultat.
+:::
+
+## Le problème économique {#sec-01-probleme}
+
+Combien d'entreprises crée-t-on en Algérie, pour 1 000 habitants ? On a les 48 wilayas, en 2021. **Trois personnes sérieuses donnent trois réponses.**
+
+- La première fait la moyenne des 48 wilayas : 0,77.
+- La deuxième prend la wilaya du milieu, la médiane : 0,65.
+- La troisième divise toutes les créations du pays par toute la population : 0,81.
+
+**Personne ne se trompe.** Chacune répond à une autre question. Mais laquelle ?
+
+Dans les volumes précédents, chaque méthode avait sa formule : les moindres carrés, le logit, Poisson. Ce chapitre montre qu'elles suivent **une seule recette**. On choisit une **perte**, c'est-à-dire le prix d'une erreur. On cherche ensuite le nombre qui rend cette perte la plus petite possible. C'est la **M-estimation** (*M-estimation*, M comme *minimum* ou *maximum*).
+
+L'avantage est grand : **une seule théorie, un seul programme et un seul écart-type** servent pour tout le volume.
+
+## Le modèle {#sec-01-modele}
+
+On observe $w_1, \dots, w_n$. On choisit une perte $\rho(w, \theta)$. L'estimateur est
+
+$$
+\hat\theta = \arg\min_\theta\ Q_n(\theta) , \qquad Q_n(\theta) = \frac1n\sum_{i=1}^n\rho(w_i, \theta) .
+\tag{1.1}
+$$
+
+**Que cherche-t-on à connaître ?** Le même nombre, dans la population entière :
+
+$$
+\theta_0 = \arg\min_\theta\ Q(\theta) , \qquad Q(\theta) = E[\rho(w, \theta)] .
+\tag{1.2}
+$$
+
+**C'est le point important du chapitre.** $\theta_0$ existe même si aucun modèle n'est vrai. Mais il **dépend de la perte**. Changer de perte, c'est changer de question.
+
+Quand la perte est lisse, sa dérivée est nulle au minimum. On note $\psi = -\partial\rho/\partial\theta$, le **score**. Alors
+
+$$
+\frac1n\sum_{i=1}^n\psi(w_i, \hat\theta) = 0 .
+\tag{1.3}
+$$
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Perte $\rho$ | Score $\psi$ | Ce que l'on trouve |
+|:------|:------|:-----|
+| $\frac12(y - \theta)^2$ | $y - \theta$ | moyenne |
+| $\lvert y - \theta\rvert$ | signe de $y - \theta$ | médiane |
+| $\frac12(y - x'\theta)^2$ | $x(y - x'\theta)$ | moindres carrés |
+| $-y\ln p - (1 - y)\ln(1 - p)$ | $x(y - p)$ | logit |
+| $e^{x'\theta} - y\,x'\theta$ | $x(y - e^{x'\theta})$ | Poisson |
+
+: Des méthodes connues, une seule recette ; $p$ est la probabilité du logit {tbl-colwidths="[38,32,30]"}
+
+**Une perte entre les deux.** La moyenne écoute trop les valeurs extrêmes. La médiane oublie les distances. @huber1964 propose un mélange. Pour un écart $u = y - \theta$ et une limite $c$,
+
+$$
+\rho_c(u) = \begin{cases}\frac12u^2 & \text{si } \lvert u\rvert \le c\\[2pt] c\,\lvert u\rvert - \frac12c^2 & \text{sinon}\end{cases}
+\qquad\qquad \psi_c(u) = \max\big(-c,\ \min(u, c)\big) .
+\tag{1.4}
+$$
+
+Près du centre, c'est la moyenne. Loin du centre, l'écart est **coupé** à $c$.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $w_i$ | observation : $y_i$, et parfois $x_i$ |
+| $\rho,\ \psi$ | perte ; score, égal à $-\partial\rho/\partial\theta$ |
+| $\hat\theta,\ \theta_0$ | estimation ; valeur dans la population |
+| $Q_n,\ Q$ | perte moyenne, dans l'échantillon et dans la population |
+| $A$ | courbure moyenne de la perte |
+| $B$ | variance du score |
+| $c$ | limite de la perte de Huber |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-01-hypotheses}
+
+1. **Les observations sont indépendantes et de même loi.** Pour des séries ou des groupes, il faut changer $B$ (voir D-DIA).
+2. **Un seul minimum.** $Q$ a un seul point le plus bas, $\theta_0$. C'est l'**identification**.
+3. **L'échantillon ressemble à la population pour tous les $\theta$ à la fois** :
+
+$$
+\sup_{\theta \in \Theta}\big\lvert Q_n(\theta) - Q(\theta)\big\rvert \xrightarrow{\ p\ } 0 .
+\tag{1.5}
+$$
+
+4. **La perte est lisse**, $\theta_0$ n'est pas au bord, et la courbure $A$ est inversible.
+
+**On ne suppose pas que le modèle est vrai.** Si la vraie relation est une courbe, les moindres carrés estiment la meilleure droite. $\theta_0$ garde un sens, mais ce n'est plus la vérité.
+
+## La méthode {#sec-01-methode}
+
+### Rappels : quatre outils
+
+Ce volume utilise des résultats d'optimisation et de théorie asymptotique. Voici l'essentiel. Les volumes A-OPT et B-ASY les démontreront.
+
+- **Convexité.** Une fonction en forme de bol n'a pas de faux minimum. La moyenne, Huber, le logit et Poisson ont des pertes convexes.
+- **Loi des grands nombres.** Une moyenne d'observations s'approche de son espérance.
+- **Théorème central limite.** Si $\psi_i$ a une espérance nulle et une variance $B$, alors $\sqrt n\,\bar\psi$ suit presque une loi normale $N(0, B)$.
+- **Lemme de Slutsky.** Si $A_n$ s'approche de $A$ et si $Z_n$ suit presque une loi, alors $A_n^{-1}Z_n$ se comporte comme $A^{-1}Z$.
+
+### L'estimation s'approche de la cible
+
+::: {#prp-convergence}
+## Convergence
+
+Soit $\Theta$ fermé et borné, et $Q$ continue avec un seul minimum $\theta_0$. Sous (1.5), $\hat\theta$ converge en probabilité vers $\theta_0$.
+:::
+
+::: {.proof}
+On prend une petite distance $\varepsilon$. Hors de la boule de rayon $\varepsilon$ autour de $\theta_0$, la perte $Q$ dépasse $Q(\theta_0)$ d'au moins un nombre $\eta > 0$, car $Q$ est continue et $\Theta$ est fermé et borné. Supposons que l'écart (1.5) est plus petit que $\eta/3$. Alors
+$$
+Q(\hat\theta) \le Q_n(\hat\theta) + \frac\eta3 \le Q_n(\theta_0) + \frac\eta3 \le Q(\theta_0) + \frac{2\eta}3 < Q(\theta_0) + \eta .
+$$
+L'inégalité du milieu vient de ce que $\hat\theta$ minimise $Q_n$. Donc $\hat\theta$ est dans la boule. Or la probabilité que l'écart (1.5) soit plus petit que $\eta/3$ tend vers 1.
+:::
+
+**Si la perte est convexe**, la condition (1.5) et les bords de $\Theta$ ne sont plus un souci : la loi des grands nombres en chaque point suffit [@newey1994].
+
+### La loi de l'estimation
+
+::: {#prp-normalite}
+## Normalité asymptotique
+
+Sous les hypothèses 1 à 4,
+
+$$
+\sqrt n\,(\hat\theta - \theta_0) \xrightarrow{\ d\ } N\big(0,\ A^{-1}BA^{-1}\big) ,
+\tag{1.6}
+$$
+
+$$
+A = -E\left[\frac{\partial\psi(w, \theta_0)}{\partial\theta'}\right] , \qquad B = E\big[\psi(w, \theta_0)\,\psi(w, \theta_0)'\big] .
+\tag{1.7}
+$$
+:::
+
+::: {.proof}
+On développe (1.3) autour de $\theta_0$ : $0 = \bar\psi(\hat\theta) = \bar\psi(\theta_0) - \bar A\,(\hat\theta - \theta_0)$, où $\bar A$ est la courbure moyenne en un point entre $\hat\theta$ et $\theta_0$, pour chaque ligne. Donc $\sqrt n(\hat\theta - \theta_0) = \bar A^{-1}\sqrt n\,\bar\psi(\theta_0)$. Comme $\hat\theta$ s'approche de $\theta_0$, $\bar A$ s'approche de $A$. En $\theta_0$, la dérivée de $Q$ est nulle, donc $E[\psi] = 0$. Le théorème central limite donne $\sqrt n\,\bar\psi(\theta_0) \to N(0, B)$. Slutsky termine : la variance est $A^{-1}BA^{-1}$, car $A$ est symétrique.
+:::
+
+**Lecture.** $B$ mesure le **bruit** du score. $A$ mesure la **courbure** : un bol profond montre bien son fond, un bol plat le montre mal.
+
+En pratique, on remplace les espérances par des moyennes, prises en $\hat\theta$ :
+
+$$
+\widehat{\operatorname{Var}}(\hat\theta) = \frac1n\,\hat A^{-1}\hat B\,\hat A^{-1} .
+\tag{1.8}
+$$
+
+C'est l'**écart-type sandwich** [@huber1967]. Pour les moindres carrés, $\hat A = \frac1n\sum x_ix_i'$ et $\hat B = \frac1n\sum x_ix_i'\hat u_i^2$ : on retrouve la formule de @white1980, vue dans D-DIA.
+
+### Trouver le minimum : la méthode de Newton
+
+Souvent, (1.3) n'a pas de solution écrite. On avance pas à pas. Au point $\theta_k$, on remplace la perte par une parabole, et on saute au fond de cette parabole :
+
+$$
+\theta_{k+1} = \theta_k + \hat A(\theta_k)^{-1}\,\bar\psi(\theta_k) .
+\tag{1.9}
+$$
+
+On s'arrête quand le pas devient minuscule. **Près du minimum, c'est très rapide. Loin du minimum, cela peut partir dans le mauvais sens.** Un remède simple est de faire des pas plus petits tant que la perte ne baisse pas.
+
+### Le poids d'une observation
+
+::: {#prp-influence}
+## Influence
+
+Si l'on retire l'observation $i$, l'estimation change d'environ
+
+$$
+\hat\theta_{(-i)} - \hat\theta \approx -\frac{1}{n - 1}\,\hat A^{-1}\,\psi(w_i, \hat\theta) .
+\tag{1.10}
+$$
+:::
+
+::: {.proof}
+Sans l'observation $i$, la nouvelle estimation annule $\sum_{j \ne i}\psi(w_j, \theta)$. On développe autour de $\hat\theta$. Comme la somme complète est nulle en $\hat\theta$, il reste $-\psi(w_i, \hat\theta) - (n - 1)\hat A\,(\hat\theta_{(-i)} - \hat\theta) \approx 0$.
+:::
+
+**C'est le score qui décide.** Pour la moyenne, $\psi = y - \theta$ n'a pas de limite : une seule valeur énorme peut tout déplacer. Pour Huber, $\lvert\psi\rvert \le c$ : aucune observation ne peut peser plus. @hampel1974 a fait de cette idée la base des méthodes **robustes**.
+
+### Plusieurs questions à la fois
+
+$\theta$ peut contenir plusieurs nombres. On **empile** alors les équations. Par exemple, la moyenne $m$ et l'écart-type $s$ ont ensemble le score
+
+$$
+\psi = \begin{pmatrix} y - m \\ (y - m)^2 - s^2 \end{pmatrix} .
+$$
+
+(1.8) donne alors l'écart-type **de $s$**, sans nouvelle formule. @stefanski2002 montrent beaucoup d'exemples. Un **rapport** se traite aussi : $\psi = y - \theta x$ donne $\hat\theta = \bar y/\bar x$. C'est la réponse de la troisième personne.
+
+## Le calcul à la main {#sec-01-main}
+
+**Cinq nombres** : 1, 2, 3, 4 et 20.
+
+- **Moyenne** : $30/5 = 6$. Quatre nombres sur cinq sont plus petits !
+- **Médiane** : 3.
+- **Huber, avec $c = 3$.** On part de la médiane. Les écarts sont $-2, -1, 0, 1, 17$. Le dernier est coupé à 3. Le score moyen est $\frac{-2 - 1 + 0 + 1 + 3}5 = \frac15$. Quatre écarts sur cinq ne sont pas coupés, donc $\hat A = \frac45$. Le pas de Newton est $\frac15 \div \frac45 = 0{,}25$. On arrive à **3,25**.
+- **On vérifie** : les nouveaux écarts sont $-2{,}25$ ; $-1{,}25$ ; $-0{,}25$ ; $0{,}75$ ; et 3 après la coupe. Leur somme est nulle. C'est fini, en un seul pas.
+
+**L'écart-type sandwich** de Huber : $\hat B = \frac{5{,}0625 + 1{,}5625 + 0{,}0625 + 0{,}5625 + 9}5 = 3{,}25$. Donc $\frac15 \times \frac{3{,}25}{0{,}8^2} = 1{,}016$, et l'écart-type vaut **1,01**. Pour la moyenne, il vaut $\sqrt{50/5} = 3{,}16$.
+
+**Quand Newton se perd.** On cherche le minimum de $\ln\cosh\theta$, qui est en 0. Le pas (1.9) devient $\theta - \frac12\operatorname{sh}(2\theta)$.
+
+| Départ | Pas 1 | Pas 2 | Pas 3 |
+|--:|--:|--:|--:|
+| 1 | $-0{,}81$ | 0,41 | $-0{,}05$ |
+| 1,2 | $-1{,}53$ | 3,82 | $-517$ |
+
+: Le même calcul, deux départs {tbl-colwidths="[25,25,25,25]"}
+
+**Un départ un peu plus loin, et tout explose.** Pourtant la fonction est convexe.
+
+## La vérification dans trois langages {#sec-01-codes}
+
+**Une seule fonction, `m_estimer`, fait tout le travail.** On lui donne un score et une courbure. Elle sert ici pour la moyenne, Huber, un rapport, la régression et le logit.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="pertes.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="pertes.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="pertes.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-01-interpretation}
+
+### Quatre réponses pour 48 wilayas
+
+| Réponse | Valeur | Écart-type | Question |
+|:-----|--:|--:|:------|
+| moyenne | 0,77 | 0,06 | quel est le taux moyen d'une wilaya ? |
+| médiane | 0,65 | 0,05 | quel est le taux de la wilaya du milieu ? |
+| Huber | 0,69 | 0,04 | quel est le taux ordinaire, sans les extrêmes ? |
+| rapport | 0,81 | 0,06 | combien pour 1 000 Algériens ? |
+
+: Entreprises créées en 2021 pour 1 000 habitants de 2008 {tbl-colwidths="[17,13,16,54]"}
+
+**Le rapport est le plus grand**, car des wilayas très peuplées, comme Alger, créent beaucoup d'entreprises. Dans la moyenne, Illizi compte autant qu'Alger.
+
+**Une wilaya pèse lourd : Tipaza**, avec 2,90. Sans elle, la moyenne perd 0,045, et Huber seulement 0,009. (1.10) annonce $-0{,}045$ et $-0{,}010$ : l'approximation est bonne, sans rien recalculer.
+
+**Quelle réponse choisir ?** Pour le ministère, qui compte les entreprises du pays : le rapport. Pour comparer sa wilaya aux autres : la médiane ou Huber.
+
+![À gauche : le prix d'une erreur, pour trois pertes. À droite : les 48 wilayas, avec quatre réponses à la question « combien d'entreprises créées pour 1 000 habitants ? ».](../../commun/figures/pertes){#fig-pertes fig-alt="À gauche, trois courbes en forme de bol : la perte carrée monte très vite, la perte absolue monte en ligne droite, la perte de Huber suit la première près de zéro puis devient droite. À droite, 48 points sur une ligne, presque tous entre 0,3 et 1,4, et un point isolé à 2,9 ; quatre traits verticaux marquent la médiane 0,65, Huber 0,69, la moyenne 0,77 et le rapport 0,81." width=100%}
+
+### Le patrimoine de 9 275 ménages
+
+On reprend l'enquête américaine de 1991 (volume H-CAU, chapitre 3). Les montants sont en milliers de dollars.
+
+| Perte | Valeur | Écart-type |
+|:-----|--:|--:|
+| médiane | 2,0 | 0,10 |
+| Huber, $c = 1$ | 2,1 | 0,13 |
+| Huber, $c = 10$ | 5,0 | 0,12 |
+| Huber, $c = 100$ | 14,9 | 0,33 |
+| Huber, $c = 1\,000$ | 18,9 | 0,63 |
+| moyenne | 19,1 | 0,66 |
+
+: Un seul patrimoine « typique » ? {tbl-colwidths="[40,30,30]"}
+
+**De 2 000 à 19 000 dollars.** La moyenne est presque dix fois la médiane, car quelques ménages sont très riches. La limite $c$ fait passer de l'une à l'autre. **Quand la distribution est penchée, Huber ne mesure pas la moyenne « en mieux ». Il mesure autre chose.** C'est l'erreur la plus fréquente avec les méthodes robustes.
+
+### L'effet d'un plan d'épargne
+
+À revenu, âge et famille semblables, combien possèdent en plus les ménages qui ont droit au plan ?
+
+| Méthode | Écart | Écart-type |
+|:-----|--:|--:|
+| moindres carrés | 9,4 | 1,4 |
+| régression de Huber, $c = 21{,}8$ | 6,4 | 0,4 |
+
+: En milliers de dollars {tbl-colwidths="[48,26,26]"}
+
+**La régression de Huber est trois fois plus précise.** Faut-il la préférer ? Cela dépend. Les moindres carrés disent combien l'épargne **totale** augmente. Huber décrit un ménage ordinaire, et coupe l'effet chez les plus riches. **Un petit écart-type autour d'une autre question n'est pas un progrès.**
+
+Le même programme donne aussi un logit : la chance d'avoir un patrimoine positif augmente, avec un coefficient de 0,72 (0,05).
+
+### Une simulation
+
+La vraie valeur est 0. On tire 2 000 échantillons. Dans le second cas, une observation sur dix est cinq fois plus dispersée.
+
+| Loi | $n$, observations | Moyenne | Médiane | Huber | Couverture, Huber |
+|:-----|--:|--:|--:|--:|--:|
+| normale | 25 | 0,99 | 1,23 | 1,01 | 93,6 % |
+| normale | 400 | 1,00 | 1,25 | 1,03 | 94,6 % |
+| mélange | 25 | **1,81** | 1,35 | **1,17** | 93,4 % |
+| mélange | 400 | **1,92** | 1,40 | **1,21** | 94,8 % |
+
+: Écart-type de l'estimation, multiplié par $\sqrt n$ {tbl-colwidths="[16,20,16,15,13,20]"}
+
+**Trois leçons.**
+
+1. **La théorie marche.** L'écart-type multiplié par $\sqrt n$ ne bouge presque pas. L'intervalle sandwich contient la vraie valeur presque 95 fois sur 100.
+2. **Avec une loi normale, Huber perd 3 %.** C'est une assurance bon marché.
+3. **Avec quelques observations bruyantes, il gagne plus d'un tiers.** Ici, la loi est symétrique : les trois pertes ont donc **la même cible**. La comparaison est juste.
+
+### Que faire en pratique ?
+
+1. **Écrire la question** avant de choisir la perte.
+2. **Comparer la moyenne et la médiane.** Si elles sont loin, montrer les deux.
+3. **Toujours donner l'écart-type sandwich.**
+4. **Regarder les observations qui pèsent**, avec (1.10). Ne pas les supprimer sans raison.
+5. **Vérifier que le calcul a fini** : le score moyen doit être nul. Essayer un autre départ.
+
+## Les limites {#sec-01-limites}
+
+1. **Tout est asymptotique.** Avec 20 observations, (1.8) est un peu trop petit.
+2. **La médiane n'est pas lisse.** Sa perte a une pointe. La formule existe, mais elle demande la densité de $y$ (exercice 4 et chapitre 7).
+3. **Une perte non convexe** peut avoir plusieurs minimums. On essaie plusieurs départs.
+4. **La limite $c$ est un choix.** Nous l'avons calculée avec les données : $1{,}345$ fois un écart-type robuste. L'écart-type (1.8) ne compte pas cette étape.
+5. **Une estimation en deux étapes**, où la première nourrit la seconde, demande d'empiler les équations.
+6. **Les 48 wilayas sont tout le pays.** L'écart-type a un sens seulement si l'on voit 2021 comme une année parmi d'autres possibles. La population est celle de 2008, la dernière que nous avons par wilaya.
+
+Pour les conditions exactes, voir @newey1994 et @vaart1998.
+
+## Exercices {#sec-01-exercices}
+
+::: {#exr-huber-main}
+## Application : Huber à la main
+
+On a quatre nombres : 0, 1, 2 et 9. Calculer la moyenne, la médiane et l'estimation de Huber avec $c = 2$. Vérifier que le score est nul.
+:::
+
+::: {#exr-stock}
+## Application : quelle perte pour un commerçant ?
+
+Un commerçant prépare un stock $\theta$. Un article manquant lui coûte 3 dinars. Un article en trop lui coûte 1 dinar. Écrire sa perte. Quel point de la distribution de la demande doit-il choisir ?
+:::
+
+::: {#exr-rapport}
+## Application : l'écart-type d'un rapport
+
+On observe $x = (1, 2, 3)$ et $y = (2, 3, 7)$. Calculer $\hat\theta = \bar y/\bar x$ et son écart-type avec (1.8).
+:::
+
+::: {#exr-mediane}
+## Avancé : la médiane
+
+Pour $\rho = \lvert y - \theta\rvert$, montrer que $B = 1$ et $A = 2f(\theta_0)$, où $f$ est la densité de $y$. En déduire l'écart-type de la médiane pour une loi normale. Comparer avec la simulation.
+:::
+
+::: {#exr-newton}
+## Avancé : Newton et les moindres carrés
+
+Montrer que, pour les moindres carrés, Newton arrive au minimum en un seul pas, quel que soit le départ.
+:::
+
+## Corrigés {#sec-01-corriges}
+
+**@Exr-huber-main.** Moyenne : 3. Médiane : 1,5. Pour Huber, on suppose que seul 9 est coupé : $(0 + 1 + 2) - 3\theta + 2 = 0$, donc $\theta = 5/3 = 1{,}67$. Les écarts sont $-1{,}67$ ; $-0{,}67$ ; $0{,}33$ et $7{,}33$. Seul le dernier dépasse 2 : la supposition est juste. Le score est $-1{,}67 - 0{,}67 + 0{,}33 + 2 = 0$, aux arrondis près.
+
+**@Exr-stock.** La perte est $3(y - \theta)$ si $y > \theta$, et $\theta - y$ sinon. Le score vaut 3 si $y > \theta$, et $-1$ sinon. Son espérance est nulle quand $3P(y > \theta) = P(y \le \theta)$, donc $P(y \le \theta) = 0{,}75$. Il doit choisir le **troisième quartile** de la demande, pas la moyenne. C'est l'idée de la régression quantile (chapitre 7).
+
+**@Exr-rapport.** $\hat\theta = 4/2 = 2$. Les scores $y - 2x$ sont $0, -1, 1$. Donc $\hat B = 2/3$ et $\hat A = \bar x = 2$. La variance est $\frac13 \times \frac{2/3}{4} = 0{,}056$, et l'écart-type 0,24.
+
+**@Exr-mediane.** Le score est le signe de $y - \theta$ : son carré vaut 1, donc $B = 1$. Son espérance est $P(y > \theta) - P(y < \theta) = 1 - 2F(\theta)$. Sa dérivée est $-2f(\theta)$, donc $A = 2f(\theta_0)$. La variance est $\frac{1}{4nf(\theta_0)^2}$. Pour une loi normale, $f(\theta_0) = \frac{1}{\sigma\sqrt{2\pi}}$, et l'écart-type vaut $\sqrt{\pi/2}\,\sigma/\sqrt n = 1{,}25\,\sigma/\sqrt n$. La simulation donne 1,25 pour $n = 400$.
+
+**@Exr-newton.** $\hat A = \frac1nX'X$ ne dépend pas de $\theta$, et $\bar\psi(\theta_k) = \frac1nX'(y - X\theta_k)$. Donc $\theta_{k+1} = \theta_k + (X'X)^{-1}X'y - \theta_k = (X'X)^{-1}X'y$. La perte est déjà une parabole : l'approximation est exacte.
+
+## Synthèse {#sec-01-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Estimer | $\min \sum\rho$ (1.1) | une perte, une question |
+| Cible | $\theta_0$ (1.2) | elle existe même si le modèle est faux |
+| Loi | $A^{-1}BA^{-1}$ (1.6) | bruit et courbure |
+| Écart-type sandwich | (1.8) | le même pour toutes les méthodes |
+| Newton | (1.9) | rapide près du but, risqué loin |
+| Influence | (1.10) | un score borné protège |
+
+: Ce qu'il faut retenir {tbl-colwidths="[28,30,42]"}
+
+Il reste une question : **d'où vient une bonne perte ?** Si l'on connaît la loi des données, il y a une réponse naturelle : choisir le paramètre qui rend les données les plus vraisemblables. C'est le sujet du chapitre 2, **« Maximum de vraisemblance »**.

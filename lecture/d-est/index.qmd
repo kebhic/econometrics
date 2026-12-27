@@ -1,0 +1,75 @@
+---
+pagetitle: "Trois principes d'estimation : vraisemblance, moments, quantiles | ECONOMETRICS"
+toc: false
+sidebar: false
+body-classes: volume
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<nav class="fil" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a href="../../sections/econometrie.html">Économétrie</a> › D-EST</nav><titre-page>Trois principes d&#x27;estimation : vraisemblance, moments, quantiles</titre-page><p class="chapeau">1 chapitre rédigé sur 8, en première version. Chaque chapitre part d'une question économique, démontre, calcule à la main, puis vérifie sur des données réelles.</p><div class="avancement" role="img" aria-label="1 chapitre rédigé sur 8"><i class="fait"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><div class="actions"><a class="bouton" href="01-m-estimation.html">Commencer la lecture <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="bouton second" href="../../telechargements/D-EST-MAN.pdf">Manuel PDF</a><a class="bouton second" href="revision.html">Fiches de révision</a><a class="bouton second" href="quiz.html">Quiz du volume</a></div>
+```
+
+## Quel chapitre pour votre problème ?
+
+{{< include ../../manuels/d-est/_guide.qmd >}}
+
+## Quelle moyenne pour vos données ?
+
+```{=html}
+<!-- titre : Quelle moyenne pour vos données ? -->
+<p>Une moyenne, une médiane ou autre chose ? Collez vos données : la page donne trois ou quatre réponses, avec la question que chacune pose, leur écart-type, et les lignes qui pèsent le plus (chapitre 1). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-moyennes>
+<label for="mo-donnees">Vos données, une valeur par ligne</label>
+<textarea id="mo-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="mo-aide"></textarea>
+<p class="note" id="mo-aide">La première ligne donne les titres : valeur. Vous pouvez ajouter nom, et taille, par exemple la population quand la valeur est un taux. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="mo-limite">Limite c de Huber, vide pour un calcul automatique<input id="mo-limite" type="text" inputmode="decimal" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Calculer</button><button type="button" class="bouton second" data-exemple="wilayas">Exemple : les entreprises des 48 wilayas</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. L'écart-type de la médiane demande une densité : il est dans le programme du chapitre.</p>
+<pre tabindex="0" aria-label="Programme R des moyennes"><code>d &lt;- read.csv("donnees.csv")
+y &lt;- d$valeur; n &lt;- length(y)
+s &lt;- if (is.null(d$taille)) rep(1, n) else d$taille
+sandwich &lt;- function(psi, A) sqrt(mean(psi^2) / n) / A      # (1.8)
+largeur &lt;- median(abs(y - median(y))) / 0.6745
+c &lt;- 1.345 * largeur
+h &lt;- median(y)                                              # Huber, par Newton (1.9)
+for (k in 1:200) {
+  psi &lt;- pmin(pmax(y - h, -c), c); A &lt;- mean(abs(y - h) &lt; c)
+  h &lt;- h + mean(psi) / A
+  if (abs(mean(psi)) &lt; 1e-12) break
+}
+psi &lt;- pmin(pmax(y - h, -c), c)
+p &lt;- sum(s * y) / sum(s)                                    # moyenne pondérée
+rbind(moyenne = c(mean(y), sandwich(y - mean(y), 1)),
+      mediane = c(median(y), NA),
+      huber = c(h, sandwich(psi, mean(abs(y - h) &lt; c))),
+      ponderee = c(p, sandwich(s * (y - p), mean(s))))
+retrait &lt;- -(y - mean(y)) / (n - 1)                         # effet d'un retrait (1.10)
+i &lt;- order(-abs(retrait))[1:5]
+data.frame(ligne = i, valeur = y[i], moyenne = retrait[i])</code></pre>
+</details>
+<p class="note">Exemple : entreprises créées en 2021 pour 1 000 habitants de 2008, d'après les bulletins de la PME et le recensement.</p>
+<script src="../../commun/web/js/moyennes.js"></script>
+<script src="../../commun/web/js/lecture.js"></script>
+```
+
+## Les chapitres
+
+```{=html}
+<ol class="sommaire"><li class="ecrit"><h3><a href="../../lecture/d-est/01-m-estimation.html">M-estimation : cadre commun</a></h3><p>Moyenne, médiane, régression, logit : peut-on tout calculer avec une seule recette ?</p></li><li><h3>Maximum de vraisemblance</h3><p>Prévu.</p></li><li><h3>Tests de Wald, du score et du rapport de vraisemblance</h3><p>Prévu.</p></li><li><h3>Quasi-vraisemblance et mauvaise spécification</h3><p>Prévu.</p></li><li><h3>Méthode des moments généralisés</h3><p>Prévu.</p></li><li><h3>Moindres carrés non linéaires</h3><p>Prévu.</p></li><li><h3>Régression quantile</h3><p>Prévu.</p></li><li><h3>Comparaison des principes</h3><p>Prévu.</p></li></ol>
+```
+
+## Avant de commencer
+
+Ce volume demande : [D-END, Endogénéité et variables instrumentales](../../bibliotheques/d.html#d-end), [B-ASY, Théorie asymptotique](../../bibliotheques/b.html#b-asy), [A-OPT, Optimisation statique et dynamique](../../bibliotheques/a.html#a-opt).
+
+## Présentations, codes et carnets
+
+```{=html}
+<ul class="recents"><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3h20" /> <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /> <path d="m7 21 5-5 5 5" /></svg>Beamer</span><span><a href="../../fiches/d-est-bea-01.html">M-estimation : cadre commun</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-27">27/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></svg>Fiche</span><span><a href="../../fiches/d-est-fic-01.html">Fiches de révision</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-27">27/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6" /> <path d="m8 6-6 6 6 6" /></svg>Code</span><span><a href="../../fiches/d-est-cod-01.html">Une seule fonction pour la moyenne, Huber, un rapport, la régression et le logit</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-27">27/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></svg>Carnet</span><span><a href="../../fiches/d-est-car-01.html">M-estimation : cadre commun</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-27">27/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg>Interactif</span><span><a href="../../fiches/d-est-int-01.html">Cinq nombres, trois réponses</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-27">27/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg>Interactif</span><span><a href="../../fiches/d-est-int-02.html">Les pas de Newton</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-27">27/12/2026</time></span></li></ul>
+```

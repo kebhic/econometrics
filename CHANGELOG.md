@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.59.0, 27 décembre 2026
+
+- **Ouverture du volume D-EST, « Trois principes d'estimation : vraisemblance, moments, quantiles ».**
+- D-EST, chapitre 1, « M-estimation : cadre commun » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Perte et question, convergence, normalité, écart-type sandwich, méthode de Newton, influence.
+- Figures interactives « Cinq nombres, trois réponses » et « Les pas de Newton ».
+- Site : outil « Quelle moyenne pour vos données ? » dans le volume D-EST. Il donne la moyenne, la médiane, Huber et la moyenne pondérée, avec la question de chacune et les lignes qui pèsent le plus.
+
 ## 0.58.0, 27 décembre 2026
 
 - H-CAU, chapitre 10, « Analyse de sensibilité » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Valeur de robustesse, comparaison avec une variable connue, pente et R², valeur E, tirage truqué. **Le volume H-CAU est complet, en première version.**
