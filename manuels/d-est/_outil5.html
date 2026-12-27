@@ -1,0 +1,28 @@
+<!-- titre : Votre résultat survit-il si la loi est fausse ? -->
+<p>Votre réponse est positive : un nombre d'entreprises, un revenu, une dépense. La page estime la même moyenne avec trois lois, compare les effets, et montre l'écart-type de la loi à côté du sandwich (chapitre 4). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-survit>
+<label for="su-donnees">Vos données, avec une ligne de titres</label>
+<textarea id="su-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="su-aide"></textarea>
+<p class="note" id="su-aide">La réponse vient en premier, puis une à huit variables en nombres. Une colonne « nom » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="actions"><button type="submit" class="bouton">Vérifier</button><button type="button" class="bouton second" data-exemple>Exemple : les entreprises des 48 wilayas</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. La réponse est la première colonne, sans colonne « nom ».</p>
+<pre tabindex="0" aria-label="Programme R de la quasi-vraisemblance"><code>d &lt;- read.csv("donnees.csv"); names(d)[1] &lt;- "y"
+
+m &lt;- glm(y ~ ., data = d, family = quasipoisson)           # même moyenne que Poisson
+X &lt;- model.matrix(m); mu &lt;- fitted(m)
+I &lt;- solve(crossprod(X, X * mu))                           # courbure
+S &lt;- I %*% crossprod(X * (d$y - mu)) %*% I                 # sandwich (4.2)
+cbind(coefficient = coef(m), loi = sqrt(diag(I)), sandwich = sqrt(diag(S)))
+mean((d$y - mu)^2 / mu)                                    # dispersion (4.5)
+
+b &lt;- coef(m)                                               # les deux autres lois
+cbind(poisson = b,
+      normale = coef(glm(y ~ ., data = d, family = gaussian("log"), start = b)),
+      exponentielle = coef(glm(y ~ ., data = d, family = quasi("log", "mu^2"), start = b)))</code></pre>
+</details>
+<p class="note">Le sandwich corrige la précision. Il ne répare pas une mauvaise formule de la moyenne.</p>
+<script src="../../commun/web/js/survit.js"></script>

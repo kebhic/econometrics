@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.62.0, 27 décembre 2026
+
+- D-EST, chapitre 4, « Quasi-vraisemblance et mauvaise spécification » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Pseudo-vraie valeur, famille exponentielle linéaire, dispersion, sandwich, correction du rapport de vraisemblance, test de la loi exponentielle.
+- Figures interactives « Ce que la loi croit, ce qui est vrai » et « La moyenne survit, ou pas ».
+- Site : outil « Votre résultat survit-il si la loi est fausse ? » dans le volume D-EST. Il estime une moyenne avec trois lois, et compare les écarts-types.
+
 ## 0.61.0, 27 décembre 2026
 
 - D-EST, chapitre 3, « Tests de Wald, du score et du rapport de vraisemblance » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Trois tests sur la même vraisemblance, invariance, intervalle par la vraisemblance, test de Vuong, lemme de Neyman-Pearson, simulation des seuils.

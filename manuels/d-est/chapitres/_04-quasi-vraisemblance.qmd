@@ -1,0 +1,413 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- dire ce que l'on estime quand la loi choisie est fausse ;
+- reconnaître les lois qui gardent une moyenne juste ;
+- calculer l'écart-type quand la loi est fausse, à la main ;
+- corriger un rapport de vraisemblance trop optimiste ;
+- tester si une loi est la bonne ;
+- séparer ce qui survit et ce qui ne survit pas à une fausse loi.
+:::
+
+## Le problème économique {#sec-04-probleme}
+
+Les chapitres 2 et 3 supposent que la loi est la bonne. **Or une loi est presque toujours fausse.** Personne ne croit que le revenu d'un ménage suit exactement une loi normale, ou une loi de Poisson.
+
+Faut-il tout jeter ? Non. Certaines conclusions tiennent encore. D'autres s'écroulent. **Le but de ce chapitre est de les trier.**
+
+**L'image à garder.** On prend une photo avec un appareil qui déforme les couleurs. Les formes restent justes. Les couleurs sont fausses. Il faut savoir ce que l'on peut lire sur la photo.
+
+@white1982 a donné la théorie générale. @wedderburn1974, puis @gourieroux1984a, ont montré le résultat le plus utile : avec une bonne famille de lois, **la moyenne reste juste, même si la loi est fausse**. On parle alors de **quasi-vraisemblance** (*quasi-likelihood*), ou de pseudo-vraisemblance.
+
+Le volume G-BIN, chapitre 7, a utilisé ce résultat pour des comptages et pour le commerce. Ici, on le démontre, et on l'étend à d'autres lois.
+
+## Le modèle {#sec-04-modele}
+
+La vraie loi des données est $g(y)$. On ne la connaît pas. On choisit une famille $f(y; \theta)$, qui ne contient peut-être pas $g$. On calcule quand même le maximum de vraisemblance $\hat\theta$.
+
+**Que cherche-t-il ?** Il cherche la **pseudo-vraie valeur** :
+
+$$
+\theta^* = \arg\max_\theta\ E_g\big[\ln f(y; \theta)\big] .
+\tag{4.1}
+$$
+
+L'espérance est prise avec la **vraie** loi. Le chapitre 2 a montré que cela revient à minimiser la divergence de Kullback-Leibler. **$\theta^*$ donne la loi de la famille la plus proche de la vérité.** Si la famille contient la vraie loi, $\theta^* = \theta_0$.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $g,\ f$ | vraie loi ; loi choisie |
+| $\theta^*$ | pseudo-vraie valeur |
+| $A,\ B$ | courbure ; bruit, en $\theta^*$ |
+| $\mu(x, \theta)$ | moyenne de $y$ sachant $x$ |
+| $V(\mu)$ | variance que la loi suppose |
+| $\phi$ | dispersion : variance réelle, divisée par $V(\mu)$ |
+| $T$ | statistique du test de la loi exponentielle |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-04-hypotheses}
+
+1. **Les observations sont indépendantes**, de même loi $g$.
+2. **$\theta^*$ est unique**, et n'est pas au bord.
+3. **La log-vraisemblance est lisse**, comme au chapitre 1.
+4. Pour la moyenne : **la formule de la moyenne est la bonne**. C'est la seule chose que l'on demande à la loi.
+
+**On ne suppose plus** que la loi est la bonne.
+
+## La méthode {#sec-04-methode}
+
+### Ce que l'on estime vraiment
+
+::: {#prp-white}
+## Le maximum de vraisemblance avec une fausse loi
+
+Quand $n$ grandit, $\hat\theta$ converge vers $\theta^*$, et
+
+$$
+\sqrt n\,(\hat\theta - \theta^*) \xrightarrow{\ d\ } N\big(0,\ A^{-1}BA^{-1}\big) .
+\tag{4.2}
+$$
+
+Ici, $A = -E_g[\partial^2\ln f/\partial\theta\,\partial\theta']$ et $B = E_g[s\,s']$, en $\theta^*$.
+:::
+
+::: {.proof}
+C'est une M-estimation, avec la perte $\rho = -\ln f$. Les propositions du chapitre 1 ne demandent pas que $f$ soit la vraie loi. Elles donnent le résultat.
+:::
+
+**Lecture.** Le chapitre 2 avait $A = B$, et la formule devenait $A^{-1}$. La preuve de cette égalité utilisait la vraie loi. **Quand la loi est fausse, $A \ne B$ en général**, et il faut garder le sandwich.
+
+### Les lois qui gardent la moyenne
+
+Une loi est de la **famille exponentielle linéaire** si elle s'écrit
+
+$$
+\ln f(y; \mu) = a(\mu) + b(y) + y\,c(\mu) ,
+\tag{4.3}
+$$
+
+où $\mu$ est la moyenne.
+
+| Loi | $c(\mu)$, facteur de $y$ | $V(\mu)$, variance supposée |
+|:-----|:-----|:-----|
+| normale, variance fixe | $\mu/\sigma^2$ | $\sigma^2$ |
+| Poisson | $\ln\mu$ | $\mu$ |
+| exponentielle | $-1/\mu$ | $\mu^2$ |
+| oui ou non (Bernoulli) | $\ln\frac{\mu}{1 - \mu}$ | $\mu(1 - \mu)$ |
+
+: Quatre lois de la famille {tbl-colwidths="[34,33,33]"}
+
+::: {#prp-moyenne}
+## La moyenne survit
+
+Supposons que la vraie moyenne soit $\mu_0$, et que $f$ soit de la forme (4.3), avec $c$ croissante. Alors $E_g[\ln f(y; \mu)]$ est maximum en $\mu = \mu_0$, **quelle que soit la vraie loi**. Avec des variables $x$, le score est
+
+$$
+s = \frac{\partial\mu}{\partial\theta}\cdot\frac{y - \mu(x, \theta)}{V(\mu)} .
+\tag{4.4}
+$$
+:::
+
+::: {.proof}
+Pour tout $\mu$, $\int f\,dy = 1$. On dérive par rapport à $\mu$ : $a'(\mu) + \mu\,c'(\mu) = 0$. Donc $a'(\mu) = -\mu\,c'(\mu)$, et la dérivée de $\ln f$ est $c'(\mu)(y - \mu)$.
+
+Prenons l'espérance avec la vraie loi : $c'(\mu)(\mu_0 - \mu)$. Comme $c' > 0$, elle est positive avant $\mu_0$ et négative après. Le maximum est donc en $\mu_0$.
+
+Il reste $c' = 1/V$. Si $f$ est la vraie loi, le bruit $E[c'^2(y - \mu)^2] = c'^2V$ est égal à la courbure $c'$. Donc $c' = 1/V$.
+:::
+
+**C'est le résultat central.** On n'utilise que la moyenne. La forme de la loi, les zéros, la dispersion : tout peut être faux.
+
+**Ce n'est pas vrai pour toutes les lois.** Prenons des données exponentielles, de moyenne 1. On leur donne une loi lognormale. L'exercice 4 montre que la moyenne estimée tend vers **1,28**. Une erreur de 28 %, même avec un million d'observations.
+
+### La quasi-vraisemblance
+
+@wedderburn1974 va plus loin. On ne choisit plus de loi. On dit seulement que la variance est $\phi\,V(\mu)$, et on utilise le score (4.4). La **dispersion** s'estime par
+
+$$
+\hat\phi = \frac1n\sum_{i=1}^n\frac{(y_i - \hat\mu_i)^2}{V(\hat\mu_i)} .
+\tag{4.5}
+$$
+
+On multiplie alors les écarts-types de la loi par $\sqrt{\hat\phi}$. C'est simple. Mais il faut que la variance soit vraiment proportionnelle à $V(\mu)$. **Le sandwich ne le demande pas.**
+
+### Les tests
+
+::: {#prp-rapport-faux}
+## Le rapport de vraisemblance perd son seuil
+
+On teste un seul paramètre, $\theta^* = \theta_0$, avec une loi peut-être fausse. Si l'hypothèse est vraie,
+
+$$
+LR \xrightarrow{\ d\ } \frac BA\ \chi^2(1) .
+\tag{4.6}
+$$
+:::
+
+::: {.proof}
+Le chapitre 3 donne $LR \approx A z^2$, avec $z = \sqrt n(\hat\theta - \theta_0)$. Ce calcul utilise seulement la courbure. Mais maintenant, $z$ a pour variance $B/A^2$. Donc $LR \approx A \times \frac{B}{A^2}\chi^2(1)$.
+:::
+
+Si $B/A = 4$, une statistique de 10 vaut en fait 2,5. Avec plusieurs paramètres, la limite est une somme de $\chi^2(1)$ avec des poids différents. **Deux remèdes** :
+
+- diviser $LR$ par $\hat B/\hat A$, pour un seul paramètre ;
+- utiliser **Wald avec le sandwich** :
+
+$$
+W = \frac{(\hat\theta - \theta_0)^2}{\frac1n\hat A^{-1}\hat B\hat A^{-1}} .
+\tag{4.7}
+$$
+
+### Tester la loi elle-même
+
+@white1982 propose de comparer $\hat A$ et $\hat B$. S'ils sont très différents, la loi est fausse. Prenons la loi exponentielle. Sa variance est $\mu^2$, donc $E[y^2] = 2\mu^2$. On regarde le rapport
+
+$$
+r = \frac{\frac1n\sum y_i^2}{\bar y^2} , \qquad\text{proche de 2 si la loi est exponentielle.}
+\tag{4.8}
+$$
+
+::: {#prp-information-test}
+## Un test de la loi exponentielle
+
+Si les données suivent une loi exponentielle,
+
+$$
+T = \frac{n\,(r - 2)^2}{4} \xrightarrow{\ d\ } \chi^2(1) .
+\tag{4.9}
+$$
+:::
+
+::: {.proof}
+Le rapport $r$ ne change pas si l'on change d'unité : on prend $\mu = 1$. On développe : $r - 2 \approx \big(\overline{y^2} - 2\big) - 4\,(\bar y - 1)$. Pour une loi exponentielle de moyenne 1, $E[y^k] = k!$. Donc $\operatorname{Var}(y^2) = 24 - 4 = 20$, $\operatorname{Cov}(y^2, y) = 6 - 2 = 4$ et $\operatorname{Var}(y) = 1$. La variance de $y^2 - 4y$ est $20 - 2 \times 4 \times 4 + 16 = 4$.
+:::
+
+## Le calcul à la main {#sec-04-main}
+
+### Quatre comptages trop dispersés
+
+Une entreprise note ses accidents sur quatre ans : **0, 1, 2 et 9**. On prend une loi de Poisson.
+
+**La moyenne** : $\hat\mu = 12/4 = 3$. Elle est juste, même si la loi est fausse.
+
+**L'écart-type de la loi.** Poisson suppose une variance de 3. Donc $\sqrt{3/4} = 0{,}87$.
+
+**La vraie dispersion.** Les écarts sont $-3, -2, -1$ et 6. Leurs carrés font $9 + 4 + 1 + 36 = 50$. La variance observée est $50/4 = 12{,}5$, quatre fois plus que 3.
+
+**Le sandwich.** $\hat A = 1/\hat\mu = 0{,}333$. $\hat B = 12{,}5/9 = 1{,}389$. Donc $\frac14 \times \frac{1{,}389}{0{,}333^2} = 3{,}125$, et l'écart-type vaut **1,77**. C'est le double.
+
+**Le test.** L'entreprise dit : « un accident par an en moyenne ».
+
+| Test de $\mu = 1$ | Statistique | Décision au seuil 3,84 |
+|:------|--:|:---|
+| Wald, loi de Poisson | 5,33 | on rejette |
+| rapport de vraisemblance | 10,37 | on rejette |
+| Wald, sandwich | **1,28** | on ne rejette pas |
+| rapport, divisé par $\hat B/\hat A = 4{,}17$ | **2,49** | on ne rejette pas |
+
+: La loi donnait une fausse certitude {tbl-colwidths="[46,22,32]"}
+
+**La conclusion change.** Une seule mauvaise année fait la moyenne. La loi de Poisson ne le voit pas. *Avec quatre années, ces nombres servent seulement à comprendre la formule.*
+
+### La loi exponentielle et les 48 wilayas
+
+Pour les créations d'entreprises, $\bar y = 0{,}774$ et $r = 1{,}3256$. Donc $T = \frac{48 \times (1{,}3256 - 2)^2}{4} = 5{,}46$. Le seuil est 3,84. **La loi exponentielle est rejetée**, comme au chapitre 3.
+
+## La vérification dans trois langages {#sec-04-codes}
+
+Le programme refait ces calculs. Il estime ensuite le revenu moyen de 9 275 ménages avec trois lois, toutes fausses. Il finit par une simulation.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="quasi.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="quasi.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="quasi.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-04-interpretation}
+
+### Une fausse loi : ce qui tient, ce qui tombe
+
+On sait que la loi exponentielle est fausse pour les 48 wilayas. On l'estime quand même.
+
+| Question | Données | Loi exponentielle | Verdict |
+|:------|--:|--:|:--|
+| taux moyen | 0,774 | 0,774 | **juste** |
+| écart-type de la moyenne | 0,064 | 0,112 | faux |
+| wilayas au-dessus de 1 | 20,8 % | 27,5 % | faux |
+| wilayas sous 0,3 | 2,1 % | 32,1 % | très faux |
+
+: Une fausse loi répond bien à une seule question {tbl-colwidths="[36,20,24,20]"}
+
+**Dans la colonne « Données », l'écart-type est le sandwich.** Ici, la loi est trop prudente : elle croit les données plus dispersées qu'elles ne le sont. **Une fausse loi peut tromper dans les deux sens.**
+
+![À gauche : les 48 wilayas et la loi exponentielle, qui a la bonne moyenne et la mauvaise forme. À droite : l'effet du couple sur le revenu, avec trois lois et deux intervalles.](../../commun/figures/quasi){#fig-quasi fig-alt="À gauche, un histogramme en forme de bosse, et une courbe exponentielle qui descend depuis zéro : elle ne suit pas les barres, mais sa moyenne est la même, 0,77. À droite, trois estimations presque égales, autour de 0,58. Les intervalles de la loi ont des largeurs très différentes ; les intervalles sandwich ont presque la même largeur." width=100%}
+
+### Le revenu de 9 275 ménages
+
+L'enquête américaine de 1991 donne le revenu des ménages [@abadie2003]. On suppose que le revenu moyen est $e^{x'\beta}$. Les variables sont l'âge, son carré, le couple, la taille du ménage, et le plan d'épargne proposé par l'employeur.
+
+On prend trois lois. **Les trois sont fausses.** La loi de Poisson est même absurde : un revenu n'est pas un comptage.
+
+| Loi choisie | Couple | Taille | Plan |
+|:-----|--:|--:|--:|
+| normale | 0,578 | $-0{,}061$ | 0,265 |
+| Poisson | 0,583 | $-0{,}066$ | 0,264 |
+| exponentielle | 0,586 | $-0{,}070$ | 0,263 |
+
+: Trois fausses lois, presque les mêmes coefficients {tbl-colwidths="[34,22,22,22]"}
+
+**Les coefficients se ressemblent beaucoup.** La proposition 2 l'annonçait : si la formule de la moyenne est bonne, chaque loi trouve la même chose. **Une réserve pour la taille** : de la première à la dernière loi, l'écart est de 0,009, soit deux écarts-types. Notre formule est donc sans doute un peu fausse : l'effet d'une personne de plus n'est peut-être pas constant. À âge, taille et plan égaux, un couple gagne en moyenne 79 % de plus qu'une personne seule ($e^{0{,}583} = 1{,}79$). C'est normal : il peut avoir deux salaires.
+
+**Regardons maintenant les écarts-types**, pour le couple.
+
+| Loi choisie | Écart-type de la loi | Dispersion (4.5) | Sandwich |
+|:-----|--:|--:|--:|
+| normale | 0,0163 | 0,0163 | **0,0153** |
+| Poisson | 0,0045 | 0,0148 | **0,0142** |
+| exponentielle | 0,0264 | 0,0140 | **0,0138** |
+
+: Le même effet, et sa précision {tbl-colwidths="[28,26,24,22]"}
+
+**La première colonne n'a pas de sens.** Elle varie de 1 à 6, selon une loi que personne ne croit. La dernière colonne raconte trois fois la même histoire : environ 0,014.
+
+**Un test simple le montre.** On compte le revenu en dollars, et non plus en milliers de dollars. Rien ne change dans l'économie. L'écart-type de la loi de Poisson passe de 0,0045 à **0,00014**. Le sandwich reste à 0,0142.
+
+**Et le logarithme ?** Beaucoup d'économistes font des moindres carrés sur $\ln y$. Pour le plan, on trouve 0,289 au lieu de 0,264, soit $+33$ % au lieu de $+30$ %. Ce n'est pas une erreur : **la question est différente**. Le logarithme compare des revenus « typiques », la quasi-vraisemblance compare des revenus **moyens**.
+
+**Ces effets ne sont pas causaux.** Les employeurs qui proposent un plan paient peut-être mieux. Et l'enquête garde seulement les revenus entre 10 000 et 200 000 dollars : on décrit ces ménages-là.
+
+### Une simulation
+
+La vraie moyenne est $e^{0{,}5 + x}$ : la pente vaut 1. On tire 2 000 échantillons de 400 observations, dans deux mondes.
+
+- **Monde 1** : le hasard multiplie la moyenne, avec la même force partout.
+- **Monde 2** : le hasard est plus fort quand $x$ est grand.
+
+Aucune des trois lois n'est vraie. On regarde la pente, et la part des intervalles à 95 % qui la contiennent.
+
+| Monde et loi | Pente moyenne | Intervalle de la loi | Intervalle sandwich |
+|:------|--:|--:|--:|
+| 1, normale | 1,01 | 94,1 % | 95,1 % |
+| 1, Poisson | 1,01 | 90,3 % | 94,8 % |
+| 1, exponentielle | 1,01 | 99,7 % | 94,8 % |
+| 1, logarithme | 1,01 | non calculé | non calculé |
+| 2, normale | 1,02 | 90,6 % | 92,5 % |
+| 2, Poisson | 1,00 | **77,0 %** | 93,2 % |
+| 2, exponentielle | 0,99 | 97,7 % | 93,5 % |
+| 2, logarithme | **0,50** | non calculé | non calculé |
+
+: La pente vraie vaut 1 {tbl-colwidths="[31,21,24,24]"}
+
+**Trois leçons.**
+
+1. **La pente est juste avec les trois fausses lois.** L'intervalle de la loi ne l'est pas. Le sandwich est proche de 95 %, un peu en dessous.
+2. **Le logarithme se trompe de moitié** dans le monde 2, même avec beaucoup de données. C'est l'argument de @santossilva2006 pour le commerce.
+3. **La loi normale est fragile** ici. Avec 100 observations, sa pente moyenne monte à 1,35 dans le monde 2. Quelques valeurs énormes la font dérailler.
+
+**Et les tests ?** Une variable $z$ n'a aucun effet. On devrait la déclarer utile dans 5 % des cas.
+
+| Test, avec la loi de Poisson | Monde 1 | Monde 2 |
+|:------|--:|--:|
+| rapport de vraisemblance | 11,8 % | **24,5 %** |
+| rapport, divisé par $\hat B/\hat A$ | 5,9 % | 6,2 % |
+| Wald avec le sandwich | 5,9 % | 6,1 % |
+
+: Fausses découvertes, 400 observations, seuil de 5 % {tbl-colwidths="[50,25,25]"}
+
+Dans le monde 2, le rapport de vraisemblance ordinaire invente un effet **une fois sur quatre**.
+
+### Que faire en pratique ?
+
+1. **Dire ce que l'on veut** : une moyenne, ou toute la distribution ?
+2. **Pour une moyenne** : une loi de la famille (4.3), et le sandwich.
+3. **Pour une probabilité ou un quantile** : il faut une bonne loi. Le sandwich n'y change rien.
+4. **Comparer deux ou trois lois.** Des coefficients très différents annoncent une mauvaise formule de la moyenne.
+5. **Regarder l'écart entre les écarts-types.** @king2015 conseillent d'y voir une alarme, pas un simple détail à corriger.
+6. **Écrire les tests** avec Wald et le sandwich.
+
+## Les limites {#sec-04-limites}
+
+1. **Le sandwich ne répare pas la moyenne.** Si la formule de la moyenne est fausse, il donne la bonne précision d'un mauvais nombre. @freedman2006 insiste sur ce point.
+2. **Notre programme calcule $\hat A$ avec sa valeur attendue**, qui suppose la moyenne juste. Avec la courbure observée, les écarts-types du revenu changent de moins de 2 %.
+3. **Il faut assez de données.** Avec 100 observations, dans le monde 2, le sandwich couvre 89 % au lieu de 95 %.
+4. **L'indépendance reste nécessaire.** Pour des ménages d'un même village, il faut des grappes : voir D-DIA, chapitre 5.
+5. **On perd en précision.** Si l'on connaissait la vraie loi, le maximum de vraisemblance ferait mieux.
+6. **Le test (4.9) dit que la loi est fausse, pas laquelle prendre.** Et avec beaucoup de données, il rejette toutes les lois.
+
+Pour aller plus loin, voir @white1982, @gourieroux1984a et @cameron2013.
+
+## Exercices {#sec-04-exercices}
+
+::: {#exr-sous}
+## Application : moins de hasard que prévu
+
+Une machine a 2, 2, 3 et 1 pannes en quatre mois. Calculer la moyenne, son écart-type avec la loi de Poisson, puis avec le sandwich. Que remarquez-vous ?
+:::
+
+::: {#exr-dispersion}
+## Application : corriger un tableau
+
+Un modèle de Poisson donne un coefficient de 0,20 avec un écart-type de 0,04. Le rapport de vraisemblance de cette variable est 25. La dispersion est $\hat\phi = 9$. Corriger l'écart-type et le test. Que conclure ?
+:::
+
+::: {#exr-unites}
+## Application : changer d'unité
+
+On multiplie $y$ par 1 000 dans un modèle de Poisson de moyenne $e^{x'\beta}$. Que deviennent la pente, son écart-type selon la loi, $\hat\phi$, et l'écart-type corrigé par la dispersion ?
+:::
+
+::: {#exr-lognormale}
+## Avancé : une loi qui perd la moyenne
+
+Les données suivent une loi exponentielle de moyenne 1. On admet que $E[\ln y] = -0{,}577$ et $\operatorname{Var}(\ln y) = \pi^2/6 = 1{,}645$. On estime une loi lognormale. Vers quoi tendent $\hat\mu$, $\hat\sigma^2$ et la moyenne $e^{\hat\mu + \hat\sigma^2/2}$ ?
+:::
+
+::: {#exr-logit}
+## Avancé : pourquoi le logit est à part
+
+La réponse $y$ vaut 0 ou 1, et sa probabilité est bien $p(x, \theta)$. Montrer que $A = B$. À quoi sert alors le sandwich pour un logit ?
+:::
+
+## Corrigés {#sec-04-corriges}
+
+**@Exr-sous.** La moyenne est $8/4 = 2$. Avec Poisson, l'écart-type est $\sqrt{2/4} = 0{,}71$. Les écarts sont 0, 0, 1 et $-1$ : la variance est $2/4 = 0{,}5$. Le sandwich donne $\sqrt{0{,}5/4} = 0{,}35$. **La loi est ici trop prudente** : les pannes sont plus régulières que le hasard de Poisson.
+
+**@Exr-dispersion.** L'écart-type devient $0{,}04 \times \sqrt9 = 0{,}12$. Le rapport $t$ passe de 5 à 1,67. Le test devient $25/9 = 2{,}8$, sous 3,84. **L'effet n'est plus établi.** Il faut que la variance soit proportionnelle à la moyenne ; sinon, on prend le sandwich.
+
+**@Exr-unites.** La moyenne est multipliée par 1 000 : la constante augmente de $\ln1000$, et la pente ne change pas. La courbure est multipliée par 1 000, donc l'écart-type de la loi est divisé par $\sqrt{1000} = 31{,}6$. $\hat\phi$ compare un carré à une moyenne : il est multiplié par $1000^2/1000 = 1000$. L'écart-type corrigé est donc **inchangé**.
+
+**@Exr-lognormale.** Pour une loi lognormale, le maximum de vraisemblance est la moyenne et la variance de $\ln y$. Donc $\hat\mu \to -0{,}577$ et $\hat\sigma^2 \to 1{,}645$. La moyenne estimée tend vers $e^{-0{,}577 + 0{,}822} = 1{,}28$. La vraie moyenne est 1. **La loi lognormale n'est pas de la forme (4.3)** : elle ne protège pas la moyenne.
+
+**@Exr-logit.** Une variable qui vaut 0 ou 1 a une seule loi possible quand on connaît sa moyenne. Si $p$ est juste, la loi est juste, et le chapitre 2 donne $A = B$. Pour un logit, un grand écart entre les deux écarts-types signale donc une mauvaise formule de $p$, ou des observations qui dépendent les unes des autres. Dans le second cas, il faut des grappes.
+
+## Synthèse {#sec-04-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Pseudo-vraie valeur | $\theta^*$ (4.1) | la loi la plus proche |
+| Précision | $A^{-1}BA^{-1}$ (4.2) | toujours juste pour $\theta^*$ |
+| Bonne famille | (4.3) | la moyenne survit |
+| Dispersion | $\hat\phi$ (4.5) | corriger d'un seul facteur |
+| Rapport de vraisemblance | $\frac BA\chi^2$ (4.6) | le seuil 3,84 est faux |
+| Test de la loi | (4.9) | comparer courbure et bruit |
+
+: Ce qu'il faut retenir {tbl-colwidths="[32,28,40]"}
+
+Le score (4.4) dit seulement ceci : l'écart $y - \mu$ est nul en moyenne, pour chaque valeur de $x$. **On n'a donc pas besoin d'une loi : une condition sur les moyennes suffit.** Et si l'on a plus de conditions que de paramètres ? C'est le sujet du chapitre 5, **« Méthode des moments généralisés »**.
