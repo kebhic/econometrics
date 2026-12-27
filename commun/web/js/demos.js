@@ -1106,6 +1106,22 @@
       trace();
     },
 
+    /* valeure : liens nécessaires pour expliquer un rapport de risques (10.9) */
+    valeure(fig) {
+      const W = 560, H = 320, M = 30, lg = v => Math.log(v) / Math.log(M), px = v => 50 + lg(v) * (W - 74), py = v => H - 46 - lg(v) * (H - 80), svg = cadre(fig, W, H, "Liens qu'une cause cachée devrait avoir pour expliquer tout le risque"); el("line", { x1: 50, x2: W - 24, y1: py(1), y2: py(1), class: "axe" }, svg); el("line", { x1: 50, x2: 50, y1: 30, y2: py(1), class: "axe" }, svg); [1, 2, 5, 10, 30].forEach(v => { txt(svg, px(v), H - 28, fr(v, 0), { "text-anchor": "middle" }); txt(svg, 44, py(v) + 5, fr(v, 0), { "text-anchor": "end" }); }); txt(svg, W - 24, H - 8, "lien avec l'exposition (fois)", { "text-anchor": "end" }); txt(svg, 50, 20, "lien avec le risque (fois)"); const C = el("path", { class: "courbe" }, svg), E = el("circle", { r: 5, class: "points" }, el("g", { class: "points" }, svg)), P = el("circle", { r: 6, class: "cible" }, svg);
+      let r = 9, a = 4, b = 4; const d = commandes(fig); curseur(d, "Rapport de risques observé", 1.2, 12, 0.2, r, 1, v => { r = v; trace(); }); curseur(d, "Lien de la cause cachée avec l'exposition", 1, 30, 0.5, a, 1, v => { a = v; trace(); }); curseur(d, "Lien de la cause cachée avec le risque", 1, 30, 0.5, b, 1, v => { b = v; trace(); }); const o = sortie(d);
+      function trace() { const L = []; for (let i = 0; i <= 200; i++) { const x = M ** (i / 200), y = r * (x - 1) / (x - r); if (x > r && y <= M && y >= 1) L.push([px(x), py(y)]); } C.setAttribute("d", chemin(L)); const e = r + Math.sqrt(r * (r - 1)), m = a * b / (a + b - 1); E.setAttribute("cx", px(e)); E.setAttribute("cy", py(e)); P.setAttribute("cx", px(a)); P.setAttribute("cy", py(b)); o.textContent = `Valeur E : ${fr(e, 1)}. Votre cause cachée peut créer, au plus, un rapport de ${fr(m, 1)}. ` + (m >= r ? `C'est assez pour expliquer les ${fr(r, 1)} observés.` : `Il en faut ${fr(r, 1)} : elle ne suffit pas.`); }
+      trace();
+    },
+
+    /* truquees : n paires, tirage truqué de cote Gamma (10.10) */
+    truquees(fig) {
+      const W = 560, H = 278, svg = cadre(fig, W, H, "Nombre de paires favorables sans effet, dans le pire des cas"), G = el("g", {}, svg); el("line", { x1: 30, x2: W - 14, y1: 220, y2: 220, class: "axe" }, svg); const t0 = txt(svg, 30, 242, "0", { "text-anchor": "middle" }), t1 = txt(svg, 0, 242, "", { "text-anchor": "middle" }), t2 = txt(svg, 0, 242, "", { "text-anchor": "middle" }); txt(svg, W - 14, 264, "paires où la traitée fait mieux", { "text-anchor": "end" });
+      const loi = (n, q) => { const L = [(1 - q) ** n]; for (let i = 1; i <= n; i++) L.push(L[i - 1] * (n - i + 1) / i * q / (1 - q)); return L; }, queue = (n, m, g) => loi(n, g / (1 + g)).slice(m).reduce((s, v) => s + v, 0); let n = 10, q = 90, g = 1; const d = commandes(fig); curseur(d, "Nombre de paires", 10, 100, 10, n, 0, v => { n = v; trace(); }); curseur(d, "Part des paires favorables, en %", 50, 100, 5, q, 0, v => { q = v; trace(); }); curseur(d, "Tirage truqué, Γ", 1, 6, 0.1, g, 1, v => { g = v; trace(); }); const o = sortie(d);
+      function trace() { const m = Math.round(n * q / 100), L = loi(n, g / (1 + g)), h = Math.max(...L), w = (W - 60) / (n + 1); G.replaceChildren(); L.forEach((v, i) => { const y = v / h * 190; if (y > 0.3) el("rect", { x: 34 + i * w, y: 220 - y, width: Math.max(1, w - 1.5), height: y, class: i >= m ? "barres b1" : "barres" }, G); }); const c = i => 34 + (i + 0.5) * w; t0.setAttribute("x", c(0)); t1.setAttribute("x", c(m)); t1.textContent = fr(m, 0); t2.setAttribute("x", c(n)); t2.textContent = n - m > n / 12 ? fr(n, 0) : ""; const p = queue(n, m, g); let a = 1, z = 200; if (queue(n, m, 1) < 0.05) for (let i = 0; i < 60; i++) { const k = (a + z) / 2; if (queue(n, m, k) < 0.05) a = k; else z = k; } o.textContent = `La traitée fait mieux dans ${fr(m, 0)} paires sur ${fr(n, 0)}. Dans le pire des cas, p = ${p < 0.001 ? "moins de 0,001" : fr(p, 3)}. ` + (queue(n, m, 1) >= 0.05 ? "Même avec un tirage honnête, le hasard suffit." : `La conclusion tient jusqu'à Γ = ${fr(a, 2)}.` + (p >= 0.05 ? " Ici, elle est tombée." : "")); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
