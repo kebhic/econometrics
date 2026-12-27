@@ -1086,6 +1086,26 @@
       trace();
     },
 
+    /* exposer : deux régions, deux secteurs ; exposition (9.1) */
+    exposer(fig) {
+      const W = 560, H = 250, svg = cadre(fig, W, H, "Exposition de deux régions au même choc"), x0 = 96, px = v => x0 + v / 20 * (W - x0 - 60), R = [["Région A", 34], ["Région B", 134]].map(([n, y]) => { txt(svg, 8, y + 34, n); const a = el("rect", { x: x0, y, height: 52, class: "barres" }, svg), b = el("rect", { y, height: 52, class: "barres b1" }, svg), t = txt(svg, 0, y + 32, ""); return [a, b, t]; }); el("line", { x1: x0, x2: x0, y1: 20, y2: 200, class: "axe" }, svg); [0, 5, 10, 15, 20].forEach(v => txt(svg, px(v), 226, fr(v, 0), { "text-anchor": "middle" })); let a = 60, b = 20, g = 10, h = 2; const d = commandes(fig); curseur(d, "Part du textile en A, en %", 0, 100, 10, a, 0, v => { a = v; trace(); }); curseur(d, "Part du textile en B, en %", 0, 100, 10, b, 0, v => { b = v; trace(); }); curseur(d, "Choc du textile", 0, 20, 1, g, 0, v => { g = v; trace(); }); curseur(d, "Choc des machines", 0, 20, 1, h, 0, v => { h = v; trace(); }); const o = sortie(d);
+      function trace() { const z = [a, b].map((s, i) => { const u = s * g / 100, v = (100 - s) * h / 100, [p, q, t] = R[i]; p.setAttribute("width", px(u) - x0); q.setAttribute("x", px(u)); q.setAttribute("width", px(u + v) - px(u)); t.setAttribute("x", px(u + v) + 6); t.textContent = fr(u + v, 1); return u + v; }), e = z[0] - z[1]; o.textContent = `Exposition de A : ${fr(z[0], 1)}. Exposition de B : ${fr(z[1], 1)}. ` + (Math.abs(e) < 0.05 ? (a === b ? "Les régions ont la même structure : l'instrument ne les distingue pas." : "Les deux chocs sont égaux : l'instrument ne distingue plus les régions.") : `Écart : ${fr(Math.abs(e), 1)}. Il vient de deux choses : des parts différentes, et des chocs différents.`); }
+      trace();
+    },
+
+    /* fauxchocs : aucun effet, erreurs communes par secteur ; test habituel et test par secteur (9.7) */
+    fauxchocs(fig) {
+      const W = 560, H = 250, svg = cadre(fig, W, H, "Part des faux effets trouvés par deux tests"), py = v => 196 - v * 170, B = [["test habituel", 150, "barres b1"], ["test par secteur", 370, "barres"]].map(([n, x, c]) => { txt(svg, x + 45, 222, n, { "text-anchor": "middle" }); return [el("rect", { x, width: 90, class: c }, svg), txt(svg, x + 45, 0, "", { "text-anchor": "middle" })]; }); el("line", { x1: 50, x2: W - 14, y1: 196, y2: 196, class: "axe" }, svg); el("line", { x1: 50, x2: W - 14, y1: py(0.05), y2: py(0.05), class: "reference" }, svg); txt(svg, 44, py(0.05) + 5, "5 %", { "text-anchor": "end" });
+      let K = 10, q = 80; const d = commandes(fig); curseur(d, "Nombre de secteurs", 5, 150, 5, K, 0, v => { K = v; trace(); }); curseur(d, "Erreur commune aux mêmes secteurs, en %", 0, 100, 10, q, 0, v => { q = v; trace(); }); const o = sortie(d);
+      function trace() {
+        let s = 20270409; const u = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return (s + 0.5) / 4294967296; }, nr = () => { const a = u(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * u()); }, n = 100, N = 300, k = Math.sqrt(K), P = Array.from({ length: n }, () => { const l = Array.from({ length: K }, () => { const a = -Math.log(u()); return u() < 0.5 ? a : 1e-9; }), t = l.reduce((a, b) => a + b, 0); return l.map(v => v / t * k); }), m = P[0].map((_, j) => P.reduce((a, l) => a + l[j], 0)), M = m.reduce((a, b) => a + b, 0), c = v => { const a = v.reduce((x, y) => x + y, 0) / n; return v.map(x => x - a); }, f = [0, 0], a1 = Math.sqrt(q / 100), a2 = Math.sqrt(1 - q / 100);
+        for (let b = 0; b < N; b++) { const g = Array.from({ length: K }, nr), e = Array.from({ length: K }, nr), z = c(P.map(l => l.reduce((t, v, j) => t + v * g[j], 0))), y = c(P.map(l => a1 * l.reduce((t, v, j) => t + v * e[j], 0) + a2 * nr())), D = z.reduce((t, v) => t + v * v, 0), h = z.reduce((t, v, i) => t + v * y[i], 0) / D, r = y.map((v, i) => v - h * z[i]), mg = g.reduce((t, v, j) => t + v * m[j], 0) / M; let A = 0, C = 0; z.forEach((v, i) => { A += (v * r[i]) ** 2; }); g.forEach((v, j) => { let t = 0; for (let i = 0; i < n; i++) t += P[i][j] * r[i]; C += ((v - mg) * t) ** 2; }); [A * n / (n - 2), C].forEach((v, i) => { if (Math.abs(h) * D > 1.96 * Math.sqrt(v)) f[i]++; }); }
+        const p = f.map(v => v / N); B.forEach(([b, t], i) => { b.setAttribute("y", py(p[i])); b.setAttribute("height", 196 - py(p[i])); t.setAttribute("y", py(p[i]) - 8); t.textContent = fr(100 * p[i], 0) + "\u00a0%"; });
+        o.textContent = `Le choc n'a aucun effet, mais le test habituel en trouve un ${fr(100 * p[0], 0)} fois sur 100. ` + (q === 0 ? "Sans erreur commune, le test habituel fait à peu près ce qu'il promet. " + (p[1] > 0.12 ? "Mais le test par secteur se trompe : il y a trop peu de secteurs." : "") : p[1] > 0.12 ? "Le test par secteur se trompe trop aussi : il y a trop peu de secteurs." : p[0] > 0.12 ? "Le test par secteur est bien plus proche des 5 % promis." : "Avec beaucoup de secteurs, l'écart entre les deux tests devient petit.");
+      }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
