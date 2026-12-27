@@ -1,0 +1,35 @@
+<!-- titre : Un VAR pour vos séries -->
+<p>Le pétrole, la monnaie, les prix : plusieurs séries qui se parlent. Collez-les : la page choisit le nombre de retards, vérifie la stabilité, suit une surprise d'une série à l'autre, contrôle les résidus et prévoit huit dates (chapitre 1). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-var>
+<label for="va-donnees">Vos séries, une ligne par date</label>
+<textarea id="va-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="va-aide"></textarea>
+<p class="note" id="va-aide">Une ligne de titres, puis deux à cinq séries, dans l'ordre du temps et sans trou. Une colonne « date » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="va-forme">Les séries sont prises<select id="va-forme"><option value="hausse">en hausse, en %</option><option value="tel">telles quelles</option></select></label><label for="va-saison">Saison<select id="va-saison"><option value="0">aucune</option><option value="4">quatre trimestres</option><option value="12">douze mois</option></select></label><label for="va-ordre">Nombre de retards, vide pour l'AIC<input id="va-ordre" type="text" inputmode="numeric" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Étudier les séries</button><button type="button" class="bouton second" data-exemple>Exemple : pétrole, monnaie et prix en Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. Changez l'ordre et la saison dans le programme.</p>
+<pre tabindex="0" aria-label="Programme R du VAR"><code>d &lt;- read.csv("donnees.csv"); d &lt;- d[sapply(d, is.numeric)]                    # une ligne par date, sans trou
+Y &lt;- diff(100 * log(as.matrix(d))); n &lt;- nrow(Y); k &lt;- ncol(Y)                 # hausses en % ; sinon : Y &lt;- as.matrix(d)
+s &lt;- 4                                                                         # saison : 4, 12, ou 1 si aucune
+X &lt;- if (s &gt; 1) sapply(1:(s - 1), function(j) (0:(n - 1)) %% s == j) - 1 / s else NULL
+
+modele &lt;- function(p, debut = p) {                                             # une régression par équation
+  t &lt;- (debut + 1):n; Z &lt;- cbind(1, X[t, ])
+  for (i in seq_len(p)) Z &lt;- cbind(Z, Y[t - i, ])
+  B &lt;- qr.solve(Z, Y[t, ]); U &lt;- Y[t, ] - Z %*% B
+  list(B = B, S = crossprod(U) / length(t), T = length(t), q = length(B))
+}
+P &lt;- 4; m &lt;- lapply(0:P, modele, debut = P)
+cbind(ordre = 0:P, AIC = sapply(m, function(e) log(det(e$S)) + 2 * e$q / e$T),
+      BIC = sapply(m, function(e) log(det(e$S)) + log(e$T) * e$q / e$T))
+
+p &lt;- 2; B &lt;- modele(p)$B; A &lt;- t(B[-(1:(max(s, 1))), ])                        # A = [A1 A2 ...]
+C &lt;- rbind(A, cbind(diag(k * (p - 1)), matrix(0, k * (p - 1), k)))             # matrice compagne (1.3), pour p &gt; 1
+max(Mod(eigen(C)$values))                                                      # stable si moins de 1
+round(A, 3)</code></pre>
+</details>
+<p class="note">Un VAR dit ce qui aide à prévoir. Il ne dit pas ce qui est la cause.</p>
+<script src="../../commun/web/js/multivar.js"></script>

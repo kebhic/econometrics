@@ -1,0 +1,440 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- décrire plusieurs séries qui agissent les unes sur les autres ;
+- faire avancer un petit système à la main, date par date ;
+- dire si un système est stable ;
+- estimer un VAR, et choisir son ordre ;
+- prévoir plusieurs séries à la fois ;
+- dire ce qu'un VAR ne prouve pas.
+:::
+
+## Le problème économique {#sec-01-probleme}
+
+L'Algérie vend du pétrole et du gaz. Quand le prix du baril monte, des dollars entrent. La Banque d'Algérie les échange contre des dinars. La monnaie peut alors augmenter. Puis, peut-être, les prix. Et les prix, à leur tour, peuvent agir sur la monnaie.
+
+**Quelle série explique quelle série ?** Avec une régression, il faut choisir d'avance : une variable à gauche, les autres à droite. Ici, ce choix est difficile à défendre. @sims1980 propose une autre voie : **traiter toutes les séries de la même façon**. Chacune dépend de son passé et du passé des autres. C'est le modèle **VAR** (*vector autoregression*, autorégression vectorielle).
+
+**L'image à garder.** Trois voisins se parlent chaque soir. Demain, l'humeur de chacun dépendra de son humeur d'aujourd'hui, et de celle des deux autres. Pour prévoir l'humeur d'un voisin, il faut écouter toute la maison.
+
+## Le modèle {#sec-01-modele}
+
+On range les $k$ séries de la date $t$ dans un vecteur $y_t$. Le modèle d'ordre $p$, noté VAR($p$), est
+
+$$
+y_t = c + A_1\,y_{t-1} + A_2\,y_{t-2} + \dots + A_p\,y_{t-p} + u_t , \qquad E[u_t\,u_t'] = \Sigma .
+\tag{1.1}
+$$
+
+$A_1, \dots, A_p$ sont des tableaux de $k$ lignes et $k$ colonnes. Le vecteur $u_t$ contient les **surprises** : ce que le passé n'annonçait pas. Avec deux séries $x$ et $z$ et un seul retard, on écrit tout :
+
+$$
+\begin{pmatrix} x_t \\ z_t \end{pmatrix} = \begin{pmatrix} c_1 \\ c_2 \end{pmatrix} + \begin{pmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{pmatrix}\begin{pmatrix} x_{t-1} \\ z_{t-1} \end{pmatrix} + \begin{pmatrix} u_{1t} \\ u_{2t} \end{pmatrix} .
+\tag{1.2}
+$$
+
+La première ligne se lit : $x_t = c_1 + a_{11}\,x_{t-1} + a_{12}\,z_{t-1} + u_{1t}$. **Le nombre $a_{12}$ dit combien le passé de $z$ compte pour $x$.** S'il est nul, $x$ n'écoute pas $z$.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $y_t$ | les $k$ séries à la date $t$ |
+| $A_i$ | effet du passé, $i$ dates plus tôt : ligne = série expliquée, colonne = série qui agit |
+| $u_t,\ \Sigma$ | surprises ; leurs variances et covariances |
+| $F$ | matrice compagne, qui résume tous les retards |
+| $\Psi_h$ | effet d'une surprise, $h$ dates plus tard |
+| $T$ | nombre de dates utilisées |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-01-hypotheses}
+
+1. **Les séries sont stationnaires** (F-UNI, chapitre 1). Ici, on prend donc les **hausses en %**, et pas les niveaux.
+2. **Le système est stable** : une surprise finit par s'effacer.
+3. **Les surprises n'ont pas de mémoire** : $u_t$ n'est pas liée au passé.
+4. **Les coefficients ne changent pas** pendant la période.
+
+**Les surprises d'une même date peuvent être liées entre elles.** C'est permis : $\Sigma$ n'est pas diagonale. Le chapitre 3 dira ce que cela change.
+
+## La méthode {#sec-01-methode}
+
+### Un seul retard suffit
+
+Tout VAR($p$) s'écrit comme un VAR(1) plus grand. On empile les dates. Pour $p = 2$ :
+
+$$
+\begin{pmatrix} y_t \\ y_{t-1} \end{pmatrix} = \begin{pmatrix} c \\ 0 \end{pmatrix} + F\begin{pmatrix} y_{t-1} \\ y_{t-2} \end{pmatrix} + \begin{pmatrix} u_t \\ 0 \end{pmatrix} , \qquad F = \begin{pmatrix} A_1 & A_2 \\ I & 0 \end{pmatrix} .
+\tag{1.3}
+$$
+
+La seconde ligne dit seulement $y_{t-1} = y_{t-1}$. $F$ est la **matrice compagne**.
+
+### Le système est-il stable ?
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+::: {#prp-stable}
+## Stabilité
+
+Une surprise s'efface avec le temps si toutes les valeurs propres de $F$ vérifient
+
+$$
+\lvert\lambda\rvert < 1 .
+\tag{1.4}
+$$
+:::
+
+::: {.proof}
+Une surprise $u$ d'aujourd'hui vaut $F^h u$ après $h$ dates. Supposons que $F$ se décompose en $F = Q\Lambda Q^{-1}$, avec les valeurs propres dans $\Lambda$. Alors $F^h = Q\Lambda^hQ^{-1}$. Chaque $\lambda^h$ tend vers 0 si $\lvert\lambda\rvert < 1$. Si $F$ ne se décompose pas ainsi, des termes comme $h\lambda^h$ apparaissent ; ils tendent aussi vers 0.
+:::
+
+**Regarder la diagonale ne suffit pas.** Prenons $a_{11} = a_{22} = 0{,}9$ et $a_{12} = a_{21} = 0{,}2$. Seule, chaque série serait stable. Ensemble, une valeur propre vaut 1,1 : le système explose. Chacun pousse l'autre.
+
+Si le système est stable, la moyenne des séries est
+
+$$
+\mu = (I - A_1 - \dots - A_p)^{-1}c .
+\tag{1.5}
+$$
+
+### Suivre une surprise
+
+On note $\Psi_h$ l'effet d'une surprise après $h$ dates. On le calcule pas à pas, à partir de $\Psi_0 = I$ :
+
+$$
+\Psi_h = A_1\Psi_{h-1} + A_2\Psi_{h-2} + \dots + A_p\Psi_{h-p} , \qquad \Psi_h = 0 \ \text{ si } h < 0 .
+\tag{1.6}
+$$
+
+La ligne $i$, colonne $j$ de $\Psi_h$ est la réponse de la série $i$ à une surprise sur la série $j$.
+
+### Estimer
+
+On écrit une ligne par date. La ligne de $Z$ contient la constante et le passé : $z_t' = (1,\ y_{t-1}',\ \dots,\ y_{t-p}')$. Les coefficients d'une équation sont dans une **colonne** de $B$ :
+
+$$
+\underset{T \times k}{Y} = \underset{T \times m}{Z}\ \underset{m \times k}{B} + \underset{T \times k}{U} , \qquad m = 1 + kp .
+\tag{1.7}
+$$
+
+::: {#prp-mco}
+## Une régression par équation
+
+Les moindres carrés, faits équation par équation, donnent
+
+$$
+\hat B = (Z'Z)^{-1}Z'Y .
+\tag{1.8}
+$$
+
+Tenir compte des liens entre les surprises, avec les moindres carrés généralisés, donne **exactement la même réponse**.
+:::
+
+::: {.proof}
+On empile les colonnes de $Y$ dans un long vecteur $\mathbf y$. Le modèle devient $\mathbf y = (I \otimes Z)\beta + \mathbf u$, où $\mathbf u$ a pour variance $\Sigma \otimes I$. Les moindres carrés généralisés donnent
+$$
+\hat\beta = \big(\Sigma^{-1} \otimes Z'Z\big)^{-1}\big(\Sigma^{-1} \otimes Z'\big)\mathbf y = \big(I \otimes (Z'Z)^{-1}Z'\big)\mathbf y .
+$$
+La matrice $\Sigma$ disparaît. Chaque équation est donc estimée seule. C'est vrai parce que toutes les équations ont les **mêmes** variables à droite [@zellner1962].
+:::
+
+Les écarts-types viennent de
+
+$$
+\widehat{\operatorname{Var}}(\hat\beta) = \hat\Sigma \otimes (Z'Z)^{-1} , \qquad \hat\Sigma = \frac{\hat U'\hat U}{T - m} .
+\tag{1.9}
+$$
+
+### Choisir l'ordre
+
+Chaque retard ajoute $k^2$ coefficients. Avec trois séries, un retard coûte neuf coefficients. On met donc un prix sur chacun, comme dans F-UNI :
+
+$$
+\text{AIC} = \ln\lvert\tilde\Sigma\rvert + \frac{2\,km}{T} , \qquad \text{BIC} = \ln\lvert\tilde\Sigma\rvert + \frac{\ln(T)\,km}{T} , \qquad \tilde\Sigma = \frac{\hat U'\hat U}{T} .
+\tag{1.10}
+$$
+
+On garde l'ordre qui a le plus petit critère. **Tous les ordres doivent être comparés sur les mêmes dates.**
+
+### Vérifier
+
+S'il reste de la mémoire dans les résidus, l'ordre est trop petit. Le test de @hosking1980 regarde les $H$ premières autocorrélations de toutes les séries à la fois. Avec $C_h = \frac1T\sum_t\hat u_t\,\hat u_{t-h}'$,
+
+$$
+Q_H = T^2\sum_{h=1}^H\frac{1}{T - h}\operatorname{tr}\big(C_h'\,C_0^{-1}\,C_h\,C_0^{-1}\big) .
+\tag{1.11}
+$$
+
+On compare $Q_H$ à une loi du $\chi^2$ à $k^2(H - p)$ degrés de liberté.
+
+### Prévoir
+
+On avance d'une date, puis on se sert de cette prévision pour avancer encore :
+
+$$
+\hat y_{T+h} = c + A_1\,\hat y_{T+h-1} + \dots + A_p\,\hat y_{T+h-p} , \qquad \hat y_{T+j} = y_{T+j} \ \text{ si } j \le 0 .
+\tag{1.12}
+$$
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+::: {#prp-prevision}
+## L'erreur de prévision
+
+L'erreur à $h$ dates est $u_{T+h} + \Psi_1u_{T+h-1} + \dots + \Psi_{h-1}u_{T+1}$. Sa variance est
+
+$$
+\Sigma(h) = \sum_{i=0}^{h-1}\Psi_i\,\Sigma\,\Psi_i' .
+\tag{1.13}
+$$
+:::
+
+::: {.proof}
+La prévision remplace toutes les surprises futures par zéro. L'erreur est donc la somme de leurs effets. La surprise de la date $T + h - i$ a eu $i$ dates pour agir : son effet est $\Psi_i\,u_{T+h-i}$. Les surprises de dates différentes ne sont pas liées. Les variances s'ajoutent.
+:::
+
+La formule (1.13) suppose les coefficients connus. L'erreur réelle est un peu plus grande.
+
+## Le calcul à la main {#sec-01-main}
+
+**Deux séries, un retard, pas de constante** :
+
+$$
+A = \begin{pmatrix} 0{,}5 & 0{,}2 \\ 0{,}1 & 0{,}4 \end{pmatrix} , \qquad \begin{pmatrix} x_0 \\ z_0 \end{pmatrix} = \begin{pmatrix} 1 \\ 0 \end{pmatrix} .
+$$
+
+Seule la première série reçoit une surprise de 1.
+
+**Date 1.** $x_1 = 0{,}5 \times 1 + 0{,}2 \times 0 = 0{,}5$ et $z_1 = 0{,}1 \times 1 + 0{,}4 \times 0 = 0{,}1$. **La seconde série bouge aussi.**
+
+**Date 2.** $x_2 = 0{,}5 \times 0{,}5 + 0{,}2 \times 0{,}1 = 0{,}27$ et $z_2 = 0{,}1 \times 0{,}5 + 0{,}4 \times 0{,}1 = 0{,}09$.
+
+| Date | Première série, $x$ | Seconde série, $z$ |
+|--:|--:|--:|
+| 0 | 1 | 0 |
+| 1 | 0,5 | 0,1 |
+| 2 | 0,27 | 0,09 |
+| 3 | 0,153 | 0,063 |
+| total, toutes les dates | **2,14** | **0,36** |
+
+: Une surprise fait le tour de la maison {tbl-colwidths="[36,32,32]"}
+
+**Est-ce stable ?** Pour deux séries, les valeurs propres vérifient $\lambda^2 - (a_{11} + a_{22})\lambda + (a_{11}a_{22} - a_{12}a_{21}) = 0$. Ici, $\lambda^2 - 0{,}9\lambda + 0{,}18 = 0$. Les solutions sont **0,6** et **0,3**. Elles sont plus petites que 1 : oui.
+
+**Le total** est la première colonne de $(I - A)^{-1}$. Le déterminant de $I - A$ est $0{,}5 \times 0{,}6 - 0{,}2 \times 0{,}1 = 0{,}28$. Le total est donc $0{,}6/0{,}28 = 2{,}14$ pour $x$, et $0{,}1/0{,}28 = 0{,}36$ pour $z$.
+
+## La vérification dans trois langages {#sec-01-codes}
+
+Le programme refait ces dates. Il estime ensuite un VAR pour l'Algérie, choisit son ordre, le vérifie et prévoit. Il finit par une simulation.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="var.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="var.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="var.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-01-interpretation}
+
+### Trois séries algériennes
+
+On prend 91 trimestres, de 2002 à 2024. Le pétrole est le Brent, en moyenne du trimestre. La monnaie est M2, en fin de trimestre. Les prix sont ceux d'Alger, en moyenne du trimestre. On calcule la hausse en %, avec 100 fois la différence des logarithmes.
+
+| Hausse trimestrielle, en % | Moyenne | Écart-type |
+|:------|--:|--:|
+| pétrole | 1,4 | 16,5 |
+| monnaie | 2,5 | 2,3 |
+| prix | 1,1 | 1,0 |
+
+: Le pétrole bouge beaucoup plus que le reste {tbl-colwidths="[52,24,24]"}
+
+Le modèle contient aussi trois variables de saison : la monnaie et les prix ont un calendrier (F-UNI, chapitre 4).
+
+### Quel ordre ? Deux critères, deux réponses
+
+| Ordre $p$ | Coefficients | AIC | BIC |
+|--:|--:|--:|--:|
+| 0 | 12 | 7,28 | **7,62** |
+| 1 | 21 | 7,30 | 7,89 |
+| 2 | 30 | **7,16** | 8,01 |
+| 3 | 39 | 7,25 | 8,35 |
+| 4 | 48 | 7,41 | 8,77 |
+
+: Le plus petit critère gagne {tbl-colwidths="[22,26,26,26]"}
+
+L'AIC choisit deux retards. **Le BIC n'en veut aucun** : pour lui, les séries ne se parlent pas. Qui croire ?
+
+**On peut tester le juge.** On fabrique 500 histoires avec notre VAR(2). La vraie réponse est donc $p = 2$. Que répondent les critères ?
+
+| Nombre de trimestres | AIC trouve 2 | BIC trouve 2 | BIC trouve 0 |
+|--:|--:|--:|--:|
+| 91 | 80 % | **7 %** | **87 %** |
+| 400 | 92 % | 100 % | 0 % |
+
+: Même vérité, plus ou moins de données {tbl-colwidths="[34,22,22,22]"}
+
+**Avec 91 trimestres, le BIC répond « zéro » même quand la vérité est deux.** Il lui faut un siècle de données. On garde donc $p = 2$, et on le dit : **c'est un choix, pas une évidence.**
+
+Le système estimé est stable : la plus grande valeur propre vaut 0,69. Le test (1.11) donne $Q_8 = 41{,}8$, sous le seuil de 72,2 pour 54 degrés de liberté : on ne voit pas de mémoire oubliée.
+
+### Le pétrole parle à la monnaie
+
+| Ce qui agit | Un trimestre avant | Deux trimestres avant |
+|:------|--:|--:|
+| pétrole | **0,037** (0,013) | 0,022 (0,013) |
+| monnaie | $-0{,}035$ (0,100) | **0,416** (0,094) |
+| prix | $-0{,}337$ (0,212) | 0,101 (0,206) |
+
+: Équation de la monnaie, écarts-types entre parenthèses {tbl-colwidths="[36,32,32]"}
+
+**Quand le pétrole monte de 10 %, la monnaie augmente de 0,37 % de plus le trimestre suivant.** Cette équation explique 37 % des variations de la monnaie.
+
+**Les deux autres équations sont faibles.** Le passé et la saison expliquent 10 % des variations du pétrole, et 7 % de celles des prix. Pour le pétrole, c'est normal : son prix se fait sur le marché mondial. Pour les prix d'Alger, aucun coefficient ne se distingue du hasard.
+
+**Ce résultat est-il solide ?** On refait le calcul sur d'autres périodes.
+
+| Période | Trimestres | Effet du pétrole | Écart-type |
+|:------|--:|--:|--:|
+| toute la période | 89 | 0,037 | 0,013 |
+| sans la crise, fin 2008 à mi-2009 | 85 | 0,033 | 0,015 |
+| avant mi-2014 | 47 | 0,026 | 0,021 |
+| depuis mi-2014 | 42 | 0,040 | 0,016 |
+
+: Effet du pétrole sur la monnaie, un trimestre plus tard {tbl-colwidths="[44,18,20,18]"}
+
+Le signe ne change jamais. Mais avant 2014, seul, il ne se distingue pas nettement du hasard.
+
+### Suivre une surprise de 10 %
+
+Le pétrole monte de 10 % de plus que prévu. Que devient la monnaie, ensuite ? On ajoute les réponses (1.6), trimestre après trimestre.
+
+| Après | Pétrole | Monnaie | Prix |
+|:--|--:|--:|--:|
+| 1 trimestre | $+11{,}9$ % | $+0{,}4$ % | $+0{,}1$ % |
+| 2 trimestres | $+11{,}4$ % | $+0{,}6$ % | $+0{,}1$ % |
+| 1 an | $+11{,}9$ % | $+0{,}9$ % | $+0{,}1$ % |
+| 2 ans | $+12{,}3$ % | $+1{,}1$ % | $+0{,}1$ % |
+
+: Effet cumulé sur les niveaux {tbl-colwidths="[25,25,25,25]"}
+
+**L'effet sur la monnaie prend environ deux ans.** Il n'arrive pas d'un coup : la monnaie garde la mémoire de sa propre hausse. Sur les prix, l'effet estimé est minuscule, et très incertain.
+
+**Peut-on dire que le pétrole est la cause ?** Pas encore. Une surprise sur le pétrole peut arriver en même temps qu'autre chose, comme une crise mondiale. Il faut une hypothèse de plus. C'est l'objet du chapitre 3.
+
+![À gauche : la hausse du pétrole et, un trimestre plus tard, celle de la monnaie. À droite : effet cumulé d'une surprise de 10 % sur le pétrole.](../../commun/figures/var){#fig-var fig-alt="À gauche, 90 points : quand le pétrole a monté, la monnaie augmente un peu plus le trimestre suivant ; la pente est faible et le nuage est large. À droite, la courbe de la monnaie monte de 0 à 1,1 % en huit trimestres puis reste plate ; celle des prix reste près de 0,1 %." width=100%}
+
+### Prévoir trois séries à la fois
+
+Pour chaque date depuis 2014, on réestime le modèle avec le passé seul, puis on prévoit.
+
+| Erreur typique, un trimestre avant | Pétrole | Monnaie | Prix |
+|:------|--:|--:|--:|
+| VAR(2) | 19,9 | **1,90** | 1,08 |
+| chaque série toute seule | 19,4 | 2,02 | **1,07** |
+| moyenne et saison | **18,0** | 2,13 | 1,09 |
+
+: Racine de l'erreur quadratique moyenne, en points de %, 44 prévisions {tbl-colwidths="[43,19,19,19]"}
+
+- **Pour la monnaie, écouter le pétrole aide** : l'erreur baisse de 6 % par rapport à la monnaie seule. Le gain est réel, mais petit.
+- **Pour le pétrole, le VAR est pire que la moyenne.** Personne ne prévoit bien le prix du baril, et surtout pas la monnaie algérienne.
+- **Pour les prix, les trois méthodes se valent.**
+- **À un an, l'avantage disparaît** : 2,08 pour le VAR, 2,06 pour la monnaie seule.
+
+**Un modèle avec beaucoup de coefficients n'est pas toujours un meilleur devin.** Trente coefficients, 89 dates : une partie des coefficients décrit du hasard. Le chapitre 9 montrera un remède.
+
+### Que faire en pratique ?
+
+1. **Rendre les séries stationnaires**, puis retirer la saison.
+2. **Prendre peu de séries** : trois ou quatre, choisies par la théorie.
+3. **Regarder les deux critères**, et dire lequel on suit.
+4. **Vérifier la stabilité et les résidus.**
+5. **Ne pas commenter chaque coefficient.** Suivre plutôt une surprise.
+6. **Comparer les prévisions** avec celles d'une méthode simple.
+
+## Les limites {#sec-01-limites}
+
+1. **Un VAR décrit, il n'explique pas.** « La monnaie suit le pétrole » n'est pas « le pétrole cause la monnaie ».
+2. **Beaucoup de coefficients, peu de dates.** Avec six séries et quatre retards, il y a déjà 150 coefficients.
+3. **Une série oubliée change tout.** Le budget de l'État et le taux de change manquent ici.
+4. **Les hausses en % oublient les niveaux.** Si les séries ont une tendance commune, on perd une information. Voir le chapitre 5.
+5. **Le Ramadan n'est pas dans ce modèle.** Il compte pour les prix d'Alger (F-UNI, chapitre 4).
+6. **Les coefficients peuvent changer.** La politique monétaire de 2002 n'est pas celle de 2024.
+
+Pour aller plus loin, @stock2001 donnent une introduction très claire. Les livres de @lutkepohl2005 et de @kilian2017 contiennent toutes les démonstrations.
+
+## Exercices {#sec-01-exercices}
+
+::: {#exr-avancer}
+## Application : deux dates
+
+Soit $A = \begin{pmatrix} 0{,}6 & 0{,}3 \\ 0 & 0{,}5 \end{pmatrix}$. Partir de $(0, 1)$ et calculer deux dates. La première série peut-elle agir sur la seconde ?
+:::
+
+::: {#exr-stabilite}
+## Application : stable ou pas ?
+
+Calculer les valeurs propres de $\begin{pmatrix} 0{,}6 & 0{,}5 \\ 0{,}4 & 0{,}5 \end{pmatrix}$. Que devient une surprise ?
+:::
+
+::: {#exr-compter}
+## Application : compter les coefficients
+
+On étudie six séries avec quatre retards et une constante. Combien de coefficients faut-il estimer ? Avec 100 trimestres, combien de dates reste-t-il par coefficient, dans chaque équation ?
+:::
+
+::: {#exr-erreur}
+## Avancé : l'erreur à deux dates
+
+Avec la matrice $A$ du calcul à la main et $\Sigma = I$, calculer la variance de l'erreur à une date, puis à deux dates. Les deux erreurs sont-elles liées à deux dates ?
+:::
+
+::: {#exr-arma}
+## Avancé : une série seule dans un VAR
+
+Montrer que, dans un VAR(1) à deux séries sans constante, $x_t$ vérifie $x_t - (a_{11} + a_{22})\,x_{t-1} + (a_{11}a_{22} - a_{12}a_{21})\,x_{t-2} = u_{1t} - a_{22}\,u_{1,t-1} + a_{12}\,u_{2,t-1}$. Quel modèle de F-UNI reconnaît-on ?
+:::
+
+## Corrigés {#sec-01-corriges}
+
+**@Exr-avancer.** Date 1 : $(0{,}3 \times 1,\ 0{,}5 \times 1) = (0{,}3 ;\ 0{,}5)$. Date 2 : $(0{,}6 \times 0{,}3 + 0{,}3 \times 0{,}5,\ 0{,}5 \times 0{,}5) = (0{,}33 ;\ 0{,}25)$. La seconde ligne a un zéro à gauche : la première série n'agit **jamais** sur la seconde. L'inverse est faux.
+
+**@Exr-stabilite.** La somme est 1,1 et le déterminant est $0{,}30 - 0{,}20 = 0{,}10$. L'équation $\lambda^2 - 1{,}1\lambda + 0{,}1 = 0$ donne **1** et **0,1**. Avec une valeur égale à 1, la surprise ne s'efface jamais complètement. Le système n'est pas stable. C'est le cas du chapitre 5, la **cointégration**.
+
+**@Exr-compter.** Chaque équation a $1 + 6 \times 4 = 25$ coefficients. Il y a six équations, donc **150**. Quatre dates servent de départ : il en reste 96, soit moins de quatre dates par coefficient. C'est trop peu.
+
+**@Exr-erreur.** À une date : $\Sigma(1) = I$, la variance est 1 pour chaque série. À deux dates : $\Sigma(2) = I + AA'$. Or $AA' = \begin{pmatrix} 0{,}29 & 0{,}13 \\ 0{,}13 & 0{,}17 \end{pmatrix}$. Les variances sont **1,29** et **1,17**. La covariance est 0,13 : oui, les erreurs deviennent liées, car les deux séries écoutent les mêmes surprises.
+
+**@Exr-arma.** La première équation donne $a_{12}\,z_{t-1} = x_t - a_{11}\,x_{t-1} - u_{1t}$. Une date plus tôt, $a_{12}\,z_{t-2} = x_{t-1} - a_{11}\,x_{t-2} - u_{1,t-1}$. La seconde équation, multipliée par $a_{12}$, donne $a_{12}\,z_{t-1} = a_{12}a_{21}\,x_{t-2} + a_{22}\,a_{12}\,z_{t-2} + a_{12}\,u_{2,t-1}$. On remplace, et on trouve l'égalité. À gauche, il y a deux retards de $x$. À droite, le bruit a une mémoire d'une seule date. **C'est un ARMA(2,1).** Une série qui vit dans un petit système peut donc être étudiée seule, mais avec un modèle plus long.
+
+## Synthèse {#sec-01-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| VAR | $y_t = c + A_1y_{t-1} + \dots + u_t$ (1.1) | chacun écoute le passé de tous |
+| Stabilité | $\lvert\lambda\rvert < 1$ (1.4) | une surprise s'efface |
+| Suivre une surprise | $\Psi_h$ (1.6) | plus parlant que les coefficients |
+| Estimation | $(Z'Z)^{-1}Z'Y$ (1.8) | une régression par équation |
+| Ordre | AIC, BIC (1.10) | le BIC est sévère quand il y a peu de dates |
+| Prévision | (1.12), (1.13) | à comparer avec une méthode simple |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,38,38]"}
+
+Le passé du pétrole aide à prévoir la monnaie. Mais comment **tester** cette phrase, avec tous les retards à la fois ? Et que veut dire « cause », ici ? C'est le sujet du chapitre 2, **« Causalité au sens de Granger »**.

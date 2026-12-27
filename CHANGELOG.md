@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.67.0, 28 décembre 2026
+
+- **Ouverture du volume F-MUL, « Séries multivariées et cointégration ».**
+- F-MUL, chapitre 1, « Modèles VAR » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Matrice compagne, stabilité, estimation, choix de l'ordre, test de Hosking, réponses à une surprise, prévisions comparées.
+- Données : prix du pétrole Brent (EIA), avec la monnaie et les prix en Algérie, de 2002 à 2024.
+- Figures interactives « Deux séries qui se répondent » et « Une surprise en Algérie ».
+- Site : outil « Un VAR pour vos séries » dans le volume F-MUL. Il choisit l'ordre, vérifie la stabilité, suit une surprise et prévoit huit dates.
+
 ## 0.66.0, 27 décembre 2026
 
 - D-EST, chapitre 8, « Comparaison des principes » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Cinq méthodes pour une élasticité, test de l'écart par les parts de chaque observation, cas de Hausman, quatre mondes simulés, piège de la méthode qui arrange. **Le volume D-EST est complet, en première version.**

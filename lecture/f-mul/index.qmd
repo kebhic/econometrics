@@ -1,0 +1,71 @@
+---
+pagetitle: "Séries multivariées et cointégration | ECONOMETRICS"
+toc: false
+sidebar: false
+body-classes: volume
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<nav class="fil" aria-label="Fil d'Ariane"><a href="../../index.html">Accueil</a> › <a href="../../sections/econometrie.html">Économétrie</a> › F-MUL</nav><titre-page>Séries multivariées et cointégration</titre-page><p class="chapeau">1 chapitre rédigé sur 9, en première version. Chaque chapitre part d'une question économique, démontre, calcule à la main, puis vérifie sur des données réelles.</p><div class="avancement" role="img" aria-label="1 chapitre rédigé sur 9"><i class="fait"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><div class="actions"><a class="bouton" href="01-modeles-var.html">Commencer la lecture <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></a><a class="bouton second" href="../../telechargements/F-MUL-MAN.pdf">Manuel PDF</a><a class="bouton second" href="revision.html">Fiches de révision</a><a class="bouton second" href="quiz.html">Quiz du volume</a></div>
+```
+
+## Quel chapitre pour votre problème ?
+
+{{< include ../../manuels/f-mul/_guide.qmd >}}
+
+## Un VAR pour vos séries
+
+```{=html}
+<!-- titre : Un VAR pour vos séries -->
+<p>Le pétrole, la monnaie, les prix : plusieurs séries qui se parlent. Collez-les : la page choisit le nombre de retards, vérifie la stabilité, suit une surprise d'une série à l'autre, contrôle les résidus et prévoit huit dates (chapitre 1). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-var>
+<label for="va-donnees">Vos séries, une ligne par date</label>
+<textarea id="va-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="va-aide"></textarea>
+<p class="note" id="va-aide">Une ligne de titres, puis deux à cinq séries, dans l'ordre du temps et sans trou. Une colonne « date » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="va-forme">Les séries sont prises<select id="va-forme"><option value="hausse">en hausse, en %</option><option value="tel">telles quelles</option></select></label><label for="va-saison">Saison<select id="va-saison"><option value="0">aucune</option><option value="4">quatre trimestres</option><option value="12">douze mois</option></select></label><label for="va-ordre">Nombre de retards, vide pour l'AIC<input id="va-ordre" type="text" inputmode="numeric" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Étudier les séries</button><button type="button" class="bouton second" data-exemple>Exemple : pétrole, monnaie et prix en Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. Changez l'ordre et la saison dans le programme.</p>
+<pre tabindex="0" aria-label="Programme R du VAR"><code>d &lt;- read.csv("donnees.csv"); d &lt;- d[sapply(d, is.numeric)]                    # une ligne par date, sans trou
+Y &lt;- diff(100 * log(as.matrix(d))); n &lt;- nrow(Y); k &lt;- ncol(Y)                 # hausses en % ; sinon : Y &lt;- as.matrix(d)
+s &lt;- 4                                                                         # saison : 4, 12, ou 1 si aucune
+X &lt;- if (s &gt; 1) sapply(1:(s - 1), function(j) (0:(n - 1)) %% s == j) - 1 / s else NULL
+modele &lt;- function(p, debut = p) {                                             # une régression par équation
+  t &lt;- (debut + 1):n; Z &lt;- cbind(1, X[t, ])
+  for (i in seq_len(p)) Z &lt;- cbind(Z, Y[t - i, ])
+  B &lt;- qr.solve(Z, Y[t, ]); U &lt;- Y[t, ] - Z %*% B
+  list(B = B, S = crossprod(U) / length(t), T = length(t), q = length(B))
+}
+P &lt;- 4; m &lt;- lapply(0:P, modele, debut = P)
+cbind(ordre = 0:P, AIC = sapply(m, function(e) log(det(e$S)) + 2 * e$q / e$T),
+      BIC = sapply(m, function(e) log(det(e$S)) + log(e$T) * e$q / e$T))
+p &lt;- 2; B &lt;- modele(p)$B; A &lt;- t(B[-(1:(max(s, 1))), ])                        # A = [A1 A2 ...]
+C &lt;- rbind(A, cbind(diag(k * (p - 1)), matrix(0, k * (p - 1), k)))             # matrice compagne (1.3), pour p &gt; 1
+max(Mod(eigen(C)$values))                                                      # stable si moins de 1
+round(A, 3)</code></pre>
+</details>
+<p class="note">Un VAR dit ce qui aide à prévoir. Il ne dit pas ce qui est la cause.</p>
+<script src="../../commun/web/js/multivar.js"></script>
+<script src="../../commun/web/js/lecture.js"></script>
+```
+
+## Les chapitres
+
+```{=html}
+<ol class="sommaire"><li class="ecrit"><h3><a href="../../lecture/f-mul/01-modeles-var.html">Modèles VAR</a></h3><p>Le pétrole, la monnaie et les prix bougent ensemble. Comment les étudier sans décider d&#x27;avance qui agit sur qui ?</p></li><li><h3>Causalité au sens de Granger</h3><p>Prévu.</p></li><li><h3>VAR structurels et identification</h3><p>Prévu.</p></li><li><h3>Projections locales</h3><p>Prévu.</p></li><li><h3>Cointégration : Engle-Granger</h3><p>Prévu.</p></li><li><h3>Johansen et modèles VECM</h3><p>Prévu.</p></li><li><h3>ARDL et test des bornes</h3><p>Prévu.</p></li><li><h3>NARDL et asymétries</h3><p>Prévu.</p></li><li><h3>VAR bayésiens et de grande taille</h3><p>Prévu.</p></li></ol>
+```
+
+## Avant de commencer
+
+Ce volume demande : [F-UNI, Séries temporelles univariées](../../bibliotheques/f.html#f-uni), [D-EST, Trois principes d'estimation : vraisemblance, moments, quantiles](../../bibliotheques/d.html#d-est).
+
+## Présentations, codes et carnets
+
+```{=html}
+<ul class="recents"><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3h20" /> <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /> <path d="m7 21 5-5 5 5" /></svg>Beamer</span><span><a href="../../fiches/f-mul-bea-01.html">Modèles VAR</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-28">28/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></svg>Fiche</span><span><a href="../../fiches/f-mul-fic-01.html">Fiches de révision</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-28">28/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6" /> <path d="m8 6-6 6 6 6" /></svg>Code</span><span><a href="../../fiches/f-mul-cod-01.html">Un VAR complet : ordre, stabilité, réponses, vérification, prévisions et simulation</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-28">28/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></svg>Carnet</span><span><a href="../../fiches/f-mul-car-01.html">Modèles VAR</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-28">28/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg>Interactif</span><span><a href="../../fiches/f-mul-int-01.html">Deux séries qui se répondent</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-28">28/12/2026</time></span></li><li><span class="genre"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></svg>Interactif</span><span><a href="../../fiches/f-mul-int-02.html">Une surprise en Algérie</a></span><span class="quand">version 0.1.0, <time datetime="2026-12-28">28/12/2026</time></span></li></ul>
+```
