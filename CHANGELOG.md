@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.65.0, 27 décembre 2026
+
+- D-EST, chapitre 7, « Régression quantile » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Perte à deux prix, solution exacte, écart-type, comparaison de deux quantiles, éventail, bootstrap, erreur de lecture à éviter.
+- Figures interactives « Deux prix pour une erreur » et « L'éventail d'Engel ».
+- Site : outil « L'effet est-il le même en bas et en haut ? » dans le volume D-EST. Il estime cinq effets, teste l'écart entre le bas et le haut et propose une phrase correcte.
+
 ## 0.64.0, 27 décembre 2026
 
 - D-EST, chapitre 6, « Moindres carrés non linéaires » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Gauss-Newton, Levenberg-Marquardt, test F, fonction CES normalisée, concentration, faux minimums, erreur ajoutée ou multipliée.

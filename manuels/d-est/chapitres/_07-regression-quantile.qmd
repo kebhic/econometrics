@@ -1,0 +1,431 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- viser le bas, le milieu ou le haut d'une distribution, et pas seulement la moyenne ;
+- trouver une droite médiane à la main ;
+- calculer un écart-type, et comparer deux quantiles ;
+- lire un effet qui change du bas vers le haut ;
+- éviter l'erreur de lecture la plus fréquente ;
+- dire quand la médiane bat la moyenne, et quand elle perd.
+:::
+
+## Le problème économique {#sec-07-probleme}
+
+Un plan d'épargne augmente le patrimoine de 9 400 dollars **en moyenne**. Est-ce une bonne politique ? Cela dépend. Peut-être que chaque ménage gagne 9 400 dollars. Peut-être que les petits patrimoines gagnent 2 000 dollars, et les grands beaucoup plus. **La moyenne est la même. La politique n'est pas la même.**
+
+Il faut donc regarder l'effet **en bas**, **au milieu** et **en haut**. C'est l'idée de @koenkerbassett1978.
+
+**L'image à garder.** Une classe passe un examen. Le professeur change sa méthode. La moyenne monte d'un point. Mais qui a progressé : les derniers, l'élève du milieu, ou les premiers ? Pour le savoir, on compare les derniers avec les derniers, le milieu avec le milieu, les premiers avec les premiers.
+
+## Le modèle {#sec-07-modele}
+
+Le **quantile** d'ordre $\tau$ est la valeur qui laisse une part $\tau$ des observations en dessous. Pour $\tau = 0{,}5$, c'est la médiane. Pour $\tau = 0{,}9$, 90 % sont en dessous. Ici, on le calcule parmi les personnes qui ont **le même $x$** :
+
+$$
+P\big(y \le Q_\tau(y \mid x) \mid x\big) = \tau .
+\tag{7.1}
+$$
+
+On suppose que ce quantile est une droite :
+
+$$
+Q_\tau(y_i \mid x_i) = x_i'\beta(\tau) .
+\tag{7.2}
+$$
+
+**Le coefficient dépend de $\tau$.** On a une droite pour le bas, une pour le milieu, une pour le haut.
+
+### Le prix d'une erreur
+
+Au chapitre 1, la médiane venait de la perte $\lvert u\rvert$. Pour un autre quantile, on fait payer les deux côtés **différemment** :
+
+$$
+\rho_\tau(u) = u\,\big(\tau - 1[u < 0]\big) = \begin{cases}\tau\,u & \text{si } u \ge 0\\ (1 - \tau)\,\lvert u\rvert & \text{si } u < 0 .\end{cases}
+\tag{7.3}
+$$
+
+Avec $\tau = 0{,}9$, un point au-dessus de la droite coûte 0,9 par unité. Un point en dessous coûte 0,1. **La droite monte donc jusqu'à avoir 90 % des points sous elle.** On estime :
+
+$$
+\hat\beta(\tau) = \arg\min_b\ \sum_{i=1}^n\rho_\tau(y_i - x_i'b) .
+\tag{7.4}
+$$
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $\tau$ | la part visée, entre 0 et 1 |
+| $Q_\tau(y \mid x)$ | quantile de $y$ parmi ceux qui ont le même $x$ |
+| $\beta(\tau)$ | coefficients de la droite d'ordre $\tau$ |
+| $\rho_\tau$ | perte à deux prix |
+| $f_i$ | densité de $y$ sur la droite : les points y sont-ils serrés ? |
+| $J,\ D$ | $\sum x_ix_i'$ ; la même somme, avec les poids $f_i$ |
+| $h$ | petite distance entre deux quantiles voisins |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-07-hypotheses}
+
+1. **La forme (7.2) est bonne** pour le $\tau$ étudié. Pour chaque $\tau$, c'est une hypothèse de plus.
+2. **Les observations sont indépendantes.** Elles n'ont pas besoin d'avoir la même dispersion.
+3. **Il y a des points près de la droite** : $f_i > 0$. Sans voisins, on ne peut pas la placer.
+4. **Les colonnes de $X$ ne se répètent pas.**
+
+**On ne suppose ni loi normale, ni variance constante.** La moyenne peut même ne pas exister.
+
+## La méthode {#sec-07-methode}
+
+### Pourquoi cette perte donne un quantile
+
+::: {#prp-perte}
+## La perte à deux prix
+
+Si $y$ a une densité positive autour de son quantile d'ordre $\tau$, ce quantile rend $E[\rho_\tau(y - \theta)]$ minimale.
+:::
+
+::: {.proof}
+On augmente $\theta$ d'un peu. Les points au-dessous s'éloignent : chacun coûte $1 - \tau$ de plus. Ils sont une part $F(\theta)$. Les points au-dessus se rapprochent : chacun coûte $\tau$ de moins. La pente est donc $(1 - \tau)F(\theta) - \tau\big(1 - F(\theta)\big) = F(\theta) - \tau$. Elle est négative avant le quantile, nulle au quantile, positive après.
+:::
+
+::: {#prp-compte}
+## Le bon nombre de points
+
+Avec une constante dans $x$, soit $N_-$ le nombre de points sous la droite estimée, et $N_0$ le nombre de points sur la droite. Alors
+
+$$
+N_- \le n\tau \le N_- + N_0 .
+\tag{7.5}
+$$
+:::
+
+::: {.proof}
+On monte la droite d'un peu. Les $N_- + N_0$ points au-dessous ou sur la droite coûtent $1 - \tau$ de plus, les autres $\tau$ de moins. Au minimum, le total ne baisse pas : $(1 - \tau)(N_- + N_0) \ge \tau(n - N_- - N_0)$, donc $N_- + N_0 \ge n\tau$. On descend la droite, et on trouve de même $N_- \le n\tau$.
+:::
+
+### Seul le côté compte
+
+::: {#prp-cote}
+## Une valeur extrême ne déplace pas la droite
+
+On éloigne un point de la droite estimée, à la verticale, sans le faire changer de côté. La droite reste une solution.
+:::
+
+::: {.proof}
+La perte est convexe : une droite est une solution si aucun petit mouvement ne fait baisser le total. La pente de la perte dépend de $x_i$ et du signe du résidu, mais pas de sa taille. Le signe n'a pas changé. Donc aucune pente n'a changé.
+:::
+
+**Attention : cela vaut pour $y$, pas pour $x$.** Un point très loin à droite garde un grand pouvoir.
+
+### Trouver la droite
+
+La perte est faite de morceaux droits. Son minimum est dans un **coin**. Avec $p$ coefficients, une solution passe **exactement par $p$ points**. Notre programme part de $p$ points, regarde si changer l'un d'eux fait baisser la perte, et s'arrête quand rien ne baisse. **Le résultat est exact, et il n'y a pas de faux minimum**, car la perte est convexe. Mais plusieurs droites peuvent être aussi bonnes, surtout avec peu de données.
+
+### La précision
+
+::: {#prp-variance}
+## Écart-type d'une régression quantile
+
+Sous les hypothèses, la variance de $\hat\beta(\tau)$ est approchée par
+
+$$
+\hat V(\tau) = \tau(1 - \tau)\,D^{-1}J\,D^{-1} , \qquad J = \sum_i x_ix_i' , \quad D = \sum_i f_i\,x_ix_i' .
+\tag{7.6}
+$$
+:::
+
+::: {.proof}
+Idée de la preuve. C'est une M-estimation (chapitre 1), avec le score $\psi = x\,(\tau - 1[u < 0])$. Au bon $\beta(\tau)$, l'indicatrice vaut 1 avec une probabilité $\tau$ : sa variance est $\tau(1 - \tau)$, donc $B = \tau(1 - \tau)E[xx']$. Le score saute, mais son **espérance** est lisse. Sa pente est $A = E[f\,xx']$, car $f$ dit combien de points changent de côté quand la droite bouge. Le sandwich $A^{-1}BA^{-1}$ donne (7.6). La preuve complète remplace la dérivée du score par celle de son espérance [@koenkerbassett1978 ; @newey1994].
+:::
+
+**Lecture.** Si les points sont serrés autour de la droite ($f_i$ grand), l'écart-type est petit. Dans le haut d'une distribution, les points sont rares : **les quantiles extrêmes sont mal connus.**
+
+**Comment trouver $f_i$ ?** @hendricks1992 proposent une idée simple. On estime deux quantiles voisins, à $\tau - h$ et $\tau + h$. S'ils sont proches, les points sont serrés :
+
+$$
+\hat f_i = \frac{2h}{x_i'\big(\hat\beta(\tau + h) - \hat\beta(\tau - h)\big)} .
+\tag{7.7}
+$$
+
+La distance $h$ suit la règle de @hallsheather1988. Elle diminue avec $n$.
+
+### Comparer le bas et le haut
+
+L'effet est-il le même en $s$ et en $\tau$, avec $s < \tau$ ? Les deux droites utilisent les mêmes données. Elles ne sont donc pas indépendantes :
+
+$$
+\widehat{\operatorname{Cov}}\big(\hat\beta(s), \hat\beta(\tau)\big) = (s - s\tau)\,D_s^{-1}J\,D_\tau^{-1} .
+\tag{7.8}
+$$
+
+On divise l'écart des coefficients par son écart-type, et on compare à 1,96.
+
+### Changer d'unité sans danger
+
+::: {#prp-croissante}
+## Fonctions croissantes
+
+Si $h$ est continue et strictement croissante, alors
+
+$$
+Q_\tau\big(h(y) \mid x\big) = h\big(Q_\tau(y \mid x)\big) .
+\tag{7.9}
+$$
+:::
+
+::: {.proof}
+$h(y) \le h(q)$ exactement quand $y \le q$. Les deux événements ont donc la même probabilité, $\tau$.
+:::
+
+**La médiane du logarithme est le logarithme de la médiane.** C'est faux pour la moyenne.
+
+### L'éventail
+
+::: {#prp-eventail}
+## Quand la dispersion change avec x
+
+Soit $y = x'\beta + (x'\gamma)\,e$, avec $x'\gamma > 0$ et $e$ indépendant de $x$. Alors
+
+$$
+\beta(\tau) = \beta + \gamma\,Q_\tau(e) .
+\tag{7.10}
+$$
+:::
+
+::: {.proof}
+À $x$ donné, $y$ est une fonction croissante de $e$. On applique (7.9) : $Q_\tau(y \mid x) = x'\beta + (x'\gamma)\,Q_\tau(e)$.
+:::
+
+Si la dispersion ne change pas ($\gamma$ ne touche que la constante), les droites sont **parallèles**. Si elle augmente avec $x$, elles s'ouvrent en **éventail**. **L'éventail est donc un signe d'hétéroscédasticité**, vue dans D-DIA.
+
+## Le calcul à la main {#sec-07-main}
+
+**Cinq nombres** : 1, 2, 3, 4 et 20. On essaie quatre valeurs.
+
+| Valeur essayée | Perte, $\tau = 0{,}5$ | Perte, $\tau = 0{,}75$ |
+|--:|--:|--:|
+| 2 | 11 | 16 |
+| 3 | **10,5** | 14,25 |
+| 4 | 11 | **13,5** |
+| 20 | 35 | 17,5 |
+
+: Le prix change, la réponse aussi {tbl-colwidths="[34,33,33]"}
+
+Par exemple, pour 4 et $\tau = 0{,}75$ : les nombres au-dessous coûtent $0{,}25 \times (3 + 2 + 1) = 1{,}5$, et 20 coûte $0{,}75 \times 16 = 12$. Le total est 13,5.
+
+**Quatre points** : $(1, 1)$, $(2, 2)$, $(3, 6)$ et $(4, 4)$. On cherche la droite médiane. Une solution passe par deux points : on essaie les six paires.
+
+```{=latex}
+\needspace{11\baselineskip}
+```
+
+| Droite par les points | Pente | Perte, $\tau = 0{,}5$ |
+|:--|--:|--:|
+| 1 et 2, ou 1 et 4, ou 2 et 4 | 1 | **1,5** |
+| 1 et 3 | 2,5 | 3 |
+| 2 et 3 | 4 | 4,5 |
+| 3 et 4 | $-2$ | 7,5 |
+
+: Six paires, quatre droites {tbl-colwidths="[50,20,30]"}
+
+**La droite médiane est $y = x$.** Trois points sont dessus. Le point $(3, 6)$ est trois unités au-dessus et coûte $0{,}5 \times 3 = 1{,}5$. S'il montait à 60, la droite ne bougerait pas. Les moindres carrés donnent une pente de 1,3 : ils sont attirés par ce point.
+
+**Et pour $\tau = 0{,}75$ ?** La meilleure droite passe par les points 1 et 3 : $y = -1{,}5 + 2{,}5x$. Les deux autres points sont dessous, à 1,5 et 4,5. La perte est $0{,}25 \times 6 = 1{,}5$.
+
+## La vérification dans trois langages {#sec-07-codes}
+
+Le programme refait ces calculs avec la méthode exacte. Il étudie ensuite l'alimentation, l'épargne et les wilayas. Il finit par une simulation.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="quantiles.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="quantiles.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="quantiles.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-07-interpretation}
+
+### Cinq droites pour l'alimentation
+
+On reprend les 235 ménages d'Engel, avec une droite : dépense $= a + b \times$ revenu, en francs belges par an.
+
+| $\tau$, part visée | $b$, pente | Écart-type | Dépense pour un revenu de 500 | pour 2 000 |
+|--:|--:|--:|--:|--:|
+| 0,10 | 0,40 | 0,040 | 311 | 914 |
+| 0,25 | 0,47 | 0,029 | 333 | 1 044 |
+| 0,50 | 0,56 | 0,028 | 362 | 1 202 |
+| 0,75 | 0,64 | 0,023 | 384 | 1 350 |
+| 0,90 | 0,69 | 0,028 | 411 | 1 440 |
+| moyenne | 0,49 | | | |
+
+: Les droites s'ouvrent en éventail {tbl-colwidths="[18,16,18,26,22]"}
+
+**À 500 francs, les ménages se ressemblent** : 80 % dépensent entre 311 et 411. **À 2 000 francs, ils diffèrent beaucoup** : entre 914 et 1 440. Un ménage pauvre n'a pas le choix. Un ménage plus riche peut choisir de bien manger, ou pas.
+
+**L'écart entre 0,10 et 0,90 est net** : 0,28, soit 6,1 écarts-types. Un **bootstrap** le confirme. On tire des ménages au hasard, avec remise, et on recommence 400 fois : l'écart-type de cet écart est 0,051. Mais pour la médiane, le bootstrap donne 0,037 au lieu de 0,028. Avec 235 ménages, la formule (7.6) peut être un peu optimiste.
+
+**En logarithme, l'éventail se ferme presque** : l'élasticité va de 0,80 à 0,92. La dispersion est donc à peu près proportionnelle au niveau, comme au chapitre 6.
+
+### L'erreur de lecture à éviter
+
+**Le quantile 0,90 n'est pas « les riches ».** C'est le ménage qui dépense **beaucoup pour son revenu**. Il peut être pauvre. Le revenu est dans $x$. Le quantile compare des ménages de **même revenu**.
+
+| On peut écrire | On ne peut pas écrire |
+|:------|:------|
+| parmi les ménages de même revenu, ceux qui dépensent le plus ont une pente de 0,69 | les riches ont une pente de 0,69 |
+| le haut de la distribution monte de 11 900 dollars | les ménages d'en haut ont gagné 11 900 dollars chacun |
+
+: Deux phrases justes, deux phrases fausses {tbl-colwidths="[50,50]"}
+
+La seconde ligne est plus fine. On compare **deux distributions**, pas les mêmes personnes. Un ménage peut changer de place grâce au plan. On ne peut suivre une personne que si les rangs ne changent pas, et cela ne se vérifie pas.
+
+### Qui profite du plan d'épargne ?
+
+On reprend les 9 275 ménages américains de 1991, déjà vus au chapitre 1. On compare les ménages qui ont droit au plan aux autres, à revenu, âge et famille semblables. Les montants sont en milliers de dollars.
+
+| $\tau$, part visée | Effet sur le patrimoine | Écart-type |
+|--:|--:|--:|
+| 0,10 | 2,2 | 0,3 |
+| 0,25 | 2,0 | 0,2 |
+| 0,50 | 3,6 | 0,3 |
+| 0,75 | 8,0 | 0,7 |
+| 0,90 | **11,9** | 1,1 |
+| moyenne | 9,4 | |
+
+: L'effet du plan, du bas vers le haut {tbl-colwidths="[34,36,30]"}
+
+**Le ménage du milieu ne ressemble pas à la moyenne.** L'effet médian est de 3 600 dollars, contre 9 400 en moyenne. Du bas au milieu, l'effet est petit. En haut, il est cinq fois plus grand qu'en bas. L'écart entre 0,90 et 0,50 vaut 7,9 écarts-types.
+
+**Pour une politique, cela change la conclusion.** Le plan augmente surtout les patrimoines déjà grands pour leur revenu et leur âge. Si le but est d'aider ceux qui n'ont presque rien, il est peu efficace. **Attention à la cause** : le droit au plan dépend de l'employeur. Voir H-CAU, chapitre 3.
+
+![À gauche : 235 ménages, avec les droites d'ordre 0,10, 0,50 et 0,90 (le ménage le plus riche, à 4 958 francs, est hors du dessin). À droite : l'effet du plan d'épargne selon la part visée, avec son intervalle, et l'effet moyen en tirets.](../../commun/figures/quantiles){#fig-quantiles fig-alt="À gauche, un nuage de points s'ouvre vers la droite, et trois droites s'écartent comme un éventail. À droite, cinq points avec des barres : 2,2, 2,0, 3,6, 8,0 et 11,9 milliers de dollars ; une ligne en tirets marque la moyenne à 9,4." width=100%}
+
+### Une valeur fausse, deux méthodes
+
+On explique les entreprises créées en 2021, pour 1 000 habitants, dans 48 wilayas. Les variables sont l'analphabétisme, le littoral et le Sud. **Quel est l'écart du littoral ?**
+
+| Données | Moindres carrés | Droite médiane |
+|:------|--:|--:|
+| telles quelles | 0,25 | 0,04 à 0,05 |
+| sans Tipaza | 0,11 | 0,04 à 0,05 |
+| avec une erreur de frappe : $+10$ pour Tipaza | 0,95 | 0,04 à 0,05 |
+
+: L'écart du littoral, en entreprises pour 1 000 habitants {tbl-colwidths="[50,24,26]"}
+
+**Une seule wilaya fait bouger les moindres carrés de 0,11 à 0,95. La médiane ne bouge pas.** C'est la proposition sur le côté des points : Tipaza était au-dessus de la droite, elle y reste.
+
+**Pourquoi « 0,04 à 0,05 » ?** Avec 48 wilayas, plusieurs droites ont exactement la même perte. Le programme donne les deux bouts. Un logiciel n'en montre souvent qu'une.
+
+**Mais on ne conclut rien sur le littoral** : l'écart-type est de 0,17. Pour l'analphabétisme, le signe est net : un point de plus va avec 0,027 entreprise de moins (0,010).
+
+### Une simulation
+
+La vraie pente moyenne et la vraie pente médiane valent 1. Dans le premier monde, la dispersion augmente avec $x$ : la pente d'ordre 0,90 vaut alors 1,64. Dans le second, une erreur sur dix est cinq fois plus grande. On tire 1 000 échantillons.
+
+| Monde et $n$ | Erreur, moyenne | Erreur, médiane | Erreur, $\tau = 0{,}90$ | Couverture, médiane | Couverture, 0,90 |
+|:-----|--:|--:|--:|--:|--:|
+| éventail, 50 | **0,27** | 0,31 | 0,42 | 95,1 % | 93,4 % |
+| éventail, 200 | **0,13** | 0,15 | 0,21 | 96,6 % | 94,3 % |
+| extrêmes, 50 | 0,46 | **0,35** | 0,79 | 95,7 % | 95,7 % |
+| extrêmes, 200 | 0,22 | **0,16** | 0,31 | 96,1 % | 98,1 % |
+
+: Erreur quadratique moyenne sur la pente, et couverture des intervalles à 95 % {tbl-colwidths="[22,15,15,16,16,16]"}
+
+**Trois leçons.**
+
+1. **Sans valeurs extrêmes, la moyenne gagne un peu.** Avec elles, la médiane gagne nettement.
+2. **Le haut est toujours plus difficile** : l'erreur à 0,90 est la plus grande partout.
+3. **Les intervalles tiennent.** Ils sont un peu trop larges dans le dernier cas.
+
+Dans l'éventail, la moyenne dit « la pente est 1 ». Elle a raison. Mais elle ne dit pas que la pente est 1,64 en haut et 0,36 en bas.
+
+### Que faire en pratique ?
+
+1. **Donner la moyenne et cinq quantiles** : 0,10, 0,25, 0,50, 0,75 et 0,90.
+2. **Dessiner les coefficients** selon $\tau$, avec leurs intervalles.
+3. **Tester l'écart** entre le bas et le haut, avec (7.8) ou un bootstrap.
+4. **Vérifier la phrase écrite** : le quantile est « à $x$ égal ».
+5. **Ne pas aller trop loin** : avec 50 observations, un quantile de 0,95 repose sur deux ou trois points.
+
+## Les limites {#sec-07-limites}
+
+1. **Un quantile à $x$ égal n'est pas un quantile de toute la population.** Pour savoir comment le plan change le dixième le plus pauvre du pays, il faut une autre méthode, comme celle de @firpo2009.
+2. **Les droites peuvent se croiser.** La droite 0,90 passerait alors sous la droite 0,75, ce qui est impossible. Cela arrive au bord des données. @chernozhukov2010 proposent de remettre les valeurs dans l'ordre.
+3. **On compare des distributions, pas des personnes.**
+4. **Une corrélation reste une corrélation.** Un quantile ne corrige pas une variable oubliée.
+5. **Un point extrême en $x$ garde son pouvoir.**
+6. **L'écart-type dépend de $h$.** Un autre choix donne un autre nombre. Les logiciels ne font pas tous le même.
+
+Pour aller plus loin, lire @koenker2001, très clair. @buchinsky1994 étudie ainsi les salaires américains de 1963 à 1987.
+
+## Exercices {#sec-07-exercices}
+
+::: {#exr-troisnombres}
+## Application : trois nombres
+
+On observe 1, 4 et 10. Calculer la perte pour $\tau = 0{,}75$ aux valeurs 1, 4 et 10. Quel est le quantile estimé ?
+:::
+
+::: {#exr-deuxgroupes}
+## Application : deux groupes
+
+Trois entreprises sans aide gagnent 1, 3 et 8. Trois entreprises aidées gagnent 2, 7 et 9. Calculer l'effet de l'aide sur la moyenne, puis sur la médiane. Que conclure ?
+:::
+
+::: {#exr-ecart}
+## Application : le bas et le haut
+
+La pente vaut 0,40 (écart-type 0,04) en 0,10, et 0,69 (0,03) en 0,90. Tester l'égalité comme si les deux estimations étaient indépendantes. Une covariance positive rend-elle le test plus fort ou plus faible ?
+:::
+
+::: {#exr-eventail}
+## Avancé : trois pentes et un croisement
+
+Soit $y = 2 + 3x + (1 + x)\,e$, avec $e$ de loi normale $N(0, 1)$ et $x > -1$. Donner les pentes d'ordre 0,10, 0,50 et 0,90. Où les trois droites se croisent-elles ?
+:::
+
+::: {#exr-indicatrice}
+## Avancé : une variable 0 ou 1
+
+Le modèle contient une constante et une variable $d$ égale à 0 ou 1. Montrer que $\hat\beta_1(\tau)$ est la différence entre les quantiles des deux groupes.
+:::
+
+## Corrigés {#sec-07-corriges}
+
+**@Exr-troisnombres.** En 1 : $0{,}75 \times (3 + 9) = 9$. En 4 : $0{,}25 \times 3 + 0{,}75 \times 6 = 5{,}25$. En 10 : $0{,}25 \times (9 + 6) = 3{,}75$. Le quantile estimé est **10**. On vérifie avec (7.5) : deux points dessous, un point dessus, et $2 \le 2{,}25 \le 3$.
+
+**@Exr-deuxgroupes.** Les moyennes sont 4 et 6 : l'effet est 2. Les médianes sont 3 et 7 : l'effet est **4**. L'entreprise du milieu gagne plus que la moyenne ne le dit. Avec six entreprises, ce n'est qu'un exemple de calcul.
+
+**@Exr-ecart.** L'écart est 0,29. Son écart-type est $\sqrt{0{,}04^2 + 0{,}03^2} = 0{,}05$. Le rapport est 5,8 : on rejette l'égalité. Une covariance positive **diminue** l'écart-type de la différence. Le test devient plus fort.
+
+**@Exr-eventail.** D'après (7.10), la pente est $3 + Q_\tau(e)$, avec $Q_{0{,}10} = -1{,}28$, $Q_{0{,}50} = 0$ et $Q_{0{,}90} = 1{,}28$. Les pentes sont **1,72**, **3** et **4,28**. Les droites se croisent là où $1 + x = 0$, donc en $x = -1$, juste au bord des données.
+
+**@Exr-indicatrice.** Pour $d = 0$, la droite vaut $b_0$. Pour $d = 1$, elle vaut $c = b_0 + b_1$. La perte totale est la somme de deux parties : l'une dépend seulement de $b_0$, l'autre seulement de $c$. On les rend minimales séparément. Donc $\hat b_0$ est le quantile du premier groupe et $\hat c$ celui du second. Leur différence est $\hat\beta_1(\tau)$.
+
+## Synthèse {#sec-07-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Quantile à $x$ égal | $x'\beta(\tau)$ (7.2) | une droite pour chaque part |
+| Perte | $\rho_\tau$ (7.3) | deux prix, un pour chaque côté |
+| Compte | (7.5) | la bonne part des points est dessous |
+| Précision | $\tau(1 - \tau)D^{-1}JD^{-1}$ (7.6) | des points serrés, une droite sûre |
+| Fonction croissante | (7.9) | le logarithme passe à travers |
+| Éventail | $\beta + \gamma\,Q_\tau(e)$ (7.10) | la dispersion change avec $x$ |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,36,38]"}
+
+Le volume a maintenant présenté plusieurs façons d'estimer : vraisemblance, moments, moindres carrés, quantiles. Sur les mêmes données, donnent-elles la même réponse ? Laquelle choisir ? C'est le sujet du chapitre 8, **« Comparaison des principes »**.

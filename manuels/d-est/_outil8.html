@@ -1,0 +1,32 @@
+<!-- titre : L'effet est-il le même en bas et en haut ? -->
+<p>Une moyenne peut cacher deux effets très différents. La page estime l'effet d'une variable pour cinq parts : 0,10, 0,25, 0,50, 0,75 et 0,90. Elle teste l'écart entre le bas et le haut, le dessine, et propose une phrase correcte (chapitre 7). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-bashaut>
+<label for="bh-donnees">Vos données, avec une ligne de titres</label>
+<textarea id="bh-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="bh-aide"></textarea>
+<p class="note" id="bh-aide">La réponse vient en premier, puis la variable étudiée, puis jusqu'à cinq autres variables. Une colonne « nom » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="actions"><button type="submit" class="bouton">Comparer</button><button type="button" class="bouton second" data-exemple>Exemple : l'alimentation de 235 ménages</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base, sans colonne « nom ». Les pentes sont presque les mêmes que dans la page ; les écarts-types viennent d'un bootstrap, et diffèrent un peu. Le package <code>quantreg</code> fait ce calcul de façon exacte.</p>
+<pre tabindex="0" aria-label="Programme R des quantiles"><code>d &lt;- read.csv("donnees.csv"); y &lt;- d[[1]]; X &lt;- cbind(1, as.matrix(d[-1])); n &lt;- length(y); p &lt;- ncol(X)
+
+droite &lt;- function(tau) {                       # moindres carrés répétés, avec des poids (approché)
+  b &lt;- qr.solve(X, y); s &lt;- 1e-7 * sd(y)
+  for (i in 1:2000) {
+    u &lt;- drop(y - X %*% b); w &lt;- ifelse(u &lt; 0, 1 - tau, tau) / pmax(abs(u), s)
+    n_ &lt;- solve(crossprod(X, X * w), crossprod(X, w * y)); if (max(abs(n_ - b)) &lt; 1e-10 * max(abs(b))) break; b &lt;- n_
+  }
+  drop(b)
+}
+parts &lt;- c(0.10, 0.25, 0.50, 0.75, 0.90)
+B &lt;- sapply(parts, droite); colnames(B) &lt;- parts; B
+
+set.seed(1); X0 &lt;- X; y0 &lt;- y                   # écarts-types : bootstrap
+R &lt;- replicate(200, { i &lt;- sample(n, n, TRUE); X &lt;&lt;- X0[i, ]; y &lt;&lt;- y0[i]; sapply(parts, droite)[2, ] })
+X &lt;- X0; y &lt;- y0; apply(R, 1, sd)
+sd(R[5, ] - R[1, ])                             # écart-type de l'écart entre 0,90 et 0,10</code></pre>
+</details>
+<p class="note">Le quantile 0,90 ne désigne pas « les riches ». Il désigne ceux qui ont beaucoup, à situation égale.</p>
+<script src="../../commun/web/js/bashaut.js"></script>
