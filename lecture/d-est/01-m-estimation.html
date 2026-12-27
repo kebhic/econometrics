@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Moyenne, médiane, régression, logit&nbsp;: peut-on tout calculer avec une seule recette ?">
+
+<title>M-estimation&nbsp;: cadre commun – ECONOMETRICS</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../commun/web/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0d5bc7a8fc50e7518ed3f77cdd591cb4.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-80bc7aa50f9a9832c0a9cbc0a61f9fa5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4a932a713c854f4b4fd5744af71ed155.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-acc220ce0b042b83afa186200297ee54.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<script>
+/* MathJax n'est chargé que si la page contient une formule. Il est hébergé avec le site ; Quarto donne le chemin de la racine. */
+window.MathJax={tex:{tags:"none"},svg:{fontCache:"global"},options:{enableMenu:true}};
+document.addEventListener("DOMContentLoaded",function(){
+  if(document.querySelector("span.math")){var m=document.querySelector('meta[name="quarto:offset"]'),s=document.createElement("script");
+    s.src=(m?m.content:"./")+"commun/web/mathjax/tex-svg-full.js";s.async=true;document.head.appendChild(s)}
+  /* un tableau plus large que l'écran défile, et devient atteignable au clavier */
+  document.querySelectorAll(".defile").forEach(function(d){if(d.scrollWidth>d.clientWidth+1){d.tabIndex=0;d.setAttribute("role","region");
+    var c=d.querySelector("caption");d.setAttribute("aria-label","Tableau à faire défiler"+(c?" : "+c.textContent.trim():""))}});
+  /* libellés anglais posés par les bibliothèques : on les traduit pour les lecteurs d'écran */
+  var fr={Anchor:"Lien vers cette section",Search:"Rechercher",Submit:"Lancer la recherche",Clear:"Effacer",Close:"Fermer",Cancel:"Annuler"};
+  function traduis(){document.querySelectorAll("[aria-label],[title],[placeholder]").forEach(function(e){["aria-label","title","placeholder"].forEach(function(a){var v=e.getAttribute(a);if(v&&fr[v])e.setAttribute(a,fr[v])})})}
+  traduis();window.addEventListener("load",function(){traduis();setTimeout(traduis,600)});
+  document.addEventListener("click",function(e){if(e.target.closest("#quarto-search"))setTimeout(traduis,50)});
+  document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches('a[role="button"]:not([href])')){e.preventDefault();e.target.click()}});
+});
+</script>
+
+  
+  
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../commun/web/css/jetons.css">
+<link rel="stylesheet" href="../../commun/web/css/base.css">
+<link rel="stylesheet" href="../../commun/web/css/navigation.css">
+<link rel="stylesheet" href="../../commun/web/css/composants.css">
+<link rel="stylesheet" href="../../commun/web/css/pages.css">
+<link rel="stylesheet" href="../../commun/web/css/lecture.css">
+</head>
+
+<body class="nav-fixed lecture quarto-light">
+<a class="evitement" href="#quarto-document-content">Aller au contenu</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav aria-label="Menu principal" class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo" aria-hidden="true" tabindex="-1">
+    <img src="../../commun/web/marque-clair.svg" alt="" class="navbar-logo light-content">
+    <img src="../../commun/web/marque-sombre.svg" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ECONOMETRICS</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../lecture/index.html"> 
+<span class="menu-text">Lire</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-domaines" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Domaines</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-domaines">    
+        <li>
+    <a class="dropdown-item" href="../../sections/index.html">
+ <span class="dropdown-text">Tous les domaines</span></a>
+  </li>  
+        <li class="dropdown-header">Fondements</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/mathematiques.html">
+ <span class="dropdown-text">Mathématiques</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/statistique.html">
+ <span class="dropdown-text">Probabilités et statistique</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/theorie-economique.html">
+ <span class="dropdown-text">Théorie économique</span></a>
+  </li>  
+        <li class="dropdown-header">Méthodes</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/econometrie.html">
+ <span class="dropdown-text">Économétrie</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/apprentissage.html">
+ <span class="dropdown-text">Machine Learning et IA</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../sections/programmation.html">
+ <span class="dropdown-text">Programmation</span></a>
+  </li>  
+        <li class="dropdown-header">Usages</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/applications.html">
+ <span class="dropdown-text">Économétrie appliquée</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sections/recherche.html"> 
+<span class="menu-text">Recherche</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-ressources" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Ressources</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-ressources">    
+        <li>
+    <a class="dropdown-item" href="../../methodes.html">
+ <span class="dropdown-text">Trouver une méthode</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../exercices.html">
+ <span class="dropdown-text">Exercices</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../catalogue.html">
+ <span class="dropdown-text">Catalogue</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../ressources.html">
+ <span class="dropdown-text">Manuels, présentations, code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../donnees.html">
+ <span class="dropdown-text">Données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../algerie.html">
+ <span class="dropdown-text">L’Algérie en données</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../comparer.html">
+ <span class="dropdown-text">Comparer des pays</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../mediatheque.html">
+ <span class="dropdown-text">Médiathèque</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../bibliotheques/index.html">
+ <span class="dropdown-text">Bibliothèques et volumes</span></a>
+  </li>  
+        <li class="dropdown-header">Savoirs</li>
+        <li>
+    <a class="dropdown-item" href="../../sections/histoire.html">
+ <span class="dropdown-text">Histoire et savoirs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../glossaire.html">
+ <span class="dropdown-text">Glossaire</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../references.html">
+ <span class="dropdown-text">Références</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-le-projet" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Le projet</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-le-projet">    
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/index.html">
+ <span class="dropdown-text">Présentation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/suivi.html">
+ <span class="dropdown-text">Suivi</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/feuille-de-route.html">
+ <span class="dropdown-text">Feuille de route</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/design.html">
+ <span class="dropdown-text">Identité visuelle</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../gouvernance/guide.html">
+ <span class="dropdown-text">Ajouter un contenu</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-01-probleme" id="toc-sec-01-probleme" class="nav-link active" data-scroll-target="#sec-01-probleme">Le problème économique</a></li>
+  <li><a href="#sec-01-modele" id="toc-sec-01-modele" class="nav-link" data-scroll-target="#sec-01-modele">Le modèle</a></li>
+  <li><a href="#sec-01-hypotheses" id="toc-sec-01-hypotheses" class="nav-link" data-scroll-target="#sec-01-hypotheses">Les hypothèses</a></li>
+  <li><a href="#sec-01-methode" id="toc-sec-01-methode" class="nav-link" data-scroll-target="#sec-01-methode">La méthode</a>
+  <ul class="collapse">
+  <li><a href="#rappels-quatre-outils" id="toc-rappels-quatre-outils" class="nav-link" data-scroll-target="#rappels-quatre-outils">Rappels&nbsp;: quatre outils</a></li>
+  <li><a href="#lestimation-sapproche-de-la-cible" id="toc-lestimation-sapproche-de-la-cible" class="nav-link" data-scroll-target="#lestimation-sapproche-de-la-cible">L’estimation s’approche de la cible</a></li>
+  <li><a href="#la-loi-de-lestimation" id="toc-la-loi-de-lestimation" class="nav-link" data-scroll-target="#la-loi-de-lestimation">La loi de l’estimation</a></li>
+  <li><a href="#trouver-le-minimum-la-méthode-de-newton" id="toc-trouver-le-minimum-la-méthode-de-newton" class="nav-link" data-scroll-target="#trouver-le-minimum-la-méthode-de-newton">Trouver le minimum&nbsp;: la méthode de Newton</a></li>
+  <li><a href="#le-poids-dune-observation" id="toc-le-poids-dune-observation" class="nav-link" data-scroll-target="#le-poids-dune-observation">Le poids d’une observation</a></li>
+  <li><a href="#plusieurs-questions-à-la-fois" id="toc-plusieurs-questions-à-la-fois" class="nav-link" data-scroll-target="#plusieurs-questions-à-la-fois">Plusieurs questions à la fois</a></li>
+  </ul></li>
+  <li><a href="#sec-01-main" id="toc-sec-01-main" class="nav-link" data-scroll-target="#sec-01-main">Le calcul à la main</a></li>
+  <li><a href="#sec-01-codes" id="toc-sec-01-codes" class="nav-link" data-scroll-target="#sec-01-codes">La vérification dans trois langages</a></li>
+  <li><a href="#sec-01-interpretation" id="toc-sec-01-interpretation" class="nav-link" data-scroll-target="#sec-01-interpretation">L’interprétation économique</a>
+  <ul class="collapse">
+  <li><a href="#quatre-réponses-pour-48-wilayas" id="toc-quatre-réponses-pour-48-wilayas" class="nav-link" data-scroll-target="#quatre-réponses-pour-48-wilayas">Quatre réponses pour 48 wilayas</a></li>
+  <li><a href="#le-patrimoine-de-9-275-ménages" id="toc-le-patrimoine-de-9-275-ménages" class="nav-link" data-scroll-target="#le-patrimoine-de-9-275-ménages">Le patrimoine de 9&nbsp;275 ménages</a></li>
+  <li><a href="#leffet-dun-plan-dépargne" id="toc-leffet-dun-plan-dépargne" class="nav-link" data-scroll-target="#leffet-dun-plan-dépargne">L’effet d’un plan d’épargne</a></li>
+  <li><a href="#une-simulation" id="toc-une-simulation" class="nav-link" data-scroll-target="#une-simulation">Une simulation</a></li>
+  <li><a href="#que-faire-en-pratique" id="toc-que-faire-en-pratique" class="nav-link" data-scroll-target="#que-faire-en-pratique">Que faire en pratique ?</a></li>
+  </ul></li>
+  <li><a href="#sec-01-limites" id="toc-sec-01-limites" class="nav-link" data-scroll-target="#sec-01-limites">Les limites</a></li>
+  <li><a href="#sec-01-exercices" id="toc-sec-01-exercices" class="nav-link" data-scroll-target="#sec-01-exercices">Exercices</a></li>
+  <li><a href="#sec-01-corriges" id="toc-sec-01-corriges" class="nav-link" data-scroll-target="#sec-01-corriges">Corrigés</a></li>
+  <li><a href="#sec-01-synthese" id="toc-sec-01-synthese" class="nav-link" data-scroll-target="#sec-01-synthese">Synthèse</a></li>
+  <li><a href="#sec-01-quiz" id="toc-sec-01-quiz" class="nav-link" data-scroll-target="#sec-01-quiz">Vérifiez vos acquis</a></li>
+  <li><a href="#sec-01-figure" id="toc-sec-01-figure" class="nav-link" data-scroll-target="#sec-01-figure">À manipuler</a>
+  <ul class="collapse">
+  <li><a href="#cinq-nombres-trois-réponses" id="toc-cinq-nombres-trois-réponses" class="nav-link" data-scroll-target="#cinq-nombres-trois-réponses">Cinq nombres, trois réponses</a></li>
+  <li><a href="#les-pas-de-newton" id="toc-les-pas-de-newton" class="nav-link" data-scroll-target="#les-pas-de-newton">Les pas de Newton</a></li>
+  </ul></li>
+  <li><a href="#citer-ce-chapitre" id="toc-citer-ce-chapitre" class="nav-link" data-scroll-target="#citer-ce-chapitre">Citer ce chapitre</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">M-estimation&nbsp;: cadre commun</h1>
+<p class="subtitle lead"><a href="../../lecture/d-est/index.html">Trois principes d’estimation&nbsp;: vraisemblance, moments, quantiles</a>, chapitre 1 sur 8. Première version, en attente de relecture.</p>
+</div>
+
+<div>
+  <div class="description">
+    Moyenne, médiane, régression, logit&nbsp;: peut-on tout calculer avec une seule recette ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-EST-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-EST-BEA-01-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-EST-BEA-01-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-est/carnets/01-m-estimation-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-est/carnets/01-m-estimation-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-est/carnets/01-m-estimation-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-01">fiche de révision</a></li></ul></div>
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../d-reg/04-multiple.html">Régression multiple et théorème de Frisch-Waugh-Lovell</a> <span>(D-REG, chapitre 4)</span></li><li><a href="../g-bin/02-logit-probit.html">Logit et probit</a> <span>(G-BIN, chapitre 2)</span></li></ul></div>
+<div class="objectifs">
+<p><strong>À la fin de ce chapitre, vous saurez</strong></p>
+<ul>
+<li>écrire la moyenne, la médiane et la régression comme un seul problème ;</li>
+<li>dire à quelle question répond chaque perte ;</li>
+<li>calculer une estimation avec la méthode de Newton ;</li>
+<li>calculer un écart-type qui reste juste quand le modèle est faux ;</li>
+<li>mesurer le poids d’une observation dans un résultat.</li>
+</ul>
+</div>
+<section id="sec-01-probleme" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-probleme">Le problème économique</h2>
+<p>Combien d’entreprises crée-t-on en Algérie, pour 1&nbsp;000 habitants ? On a les 48 wilayas, en 2021. <strong>Trois personnes sérieuses donnent trois réponses.</strong></p>
+<ul>
+<li>La première fait la moyenne des 48 wilayas&nbsp;: 0,77.</li>
+<li>La deuxième prend la wilaya du milieu, la médiane&nbsp;: 0,65.</li>
+<li>La troisième divise toutes les créations du pays par toute la population&nbsp;: 0,81.</li>
+</ul>
+<p><strong>Personne ne se trompe.</strong> Chacune répond à une autre question. Mais laquelle ?</p>
+<p>Dans les volumes précédents, chaque méthode avait sa formule&nbsp;: les moindres carrés, le logit, Poisson. Ce chapitre montre qu’elles suivent <strong>une seule recette</strong>. On choisit une <strong>perte</strong>, c’est-à-dire le prix d’une erreur. On cherche ensuite le nombre qui rend cette perte la plus petite possible. C’est la <strong>M-estimation</strong> (<em>M-estimation</em>, M comme <em>minimum</em> ou <em>maximum</em>).</p>
+<p>L’avantage est grand&nbsp;: <strong>une seule théorie, un seul programme et un seul écart-type</strong> servent pour tout le volume.</p>
+</section>
+<section id="sec-01-modele" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-modele">Le modèle</h2>
+<p>On observe <span class="insecable"><span class="math inline">\(w_1, \dots, w_n\)</span>.</span> On choisit une perte <span class="insecable"><span class="math inline">\(\rho(w, \theta)\)</span>.</span> L’estimateur est</p>
+<p><span class="math display">\[
+\hat\theta = \arg\min_\theta\ Q_n(\theta) , \qquad Q_n(\theta) = \frac1n\sum_{i=1}^n\rho(w_i, \theta) .
+\tag{1.1}
+\]</span></p>
+<p><strong>Que cherche-t-on à connaître ?</strong> Le même nombre, dans la population entière&nbsp;:</p>
+<p><span class="math display">\[
+\theta_0 = \arg\min_\theta\ Q(\theta) , \qquad Q(\theta) = E[\rho(w, \theta)] .
+\tag{1.2}
+\]</span></p>
+<p><strong>C’est le point important du chapitre.</strong> <span class="math inline">\(\theta_0\)</span> existe même si aucun modèle n’est vrai. Mais il <strong>dépend de la perte</strong>. Changer de perte, c’est changer de question.</p>
+<p>Quand la perte est lisse, sa dérivée est nulle au minimum. On note <span class="insecable"><span class="math inline">\(\psi = -\partial\rho/\partial\theta\)</span>,</span> le <strong>score</strong>. Alors</p>
+<p><span class="math display">\[
+\frac1n\sum_{i=1}^n\psi(w_i, \hat\theta) = 0 .
+\tag{1.3}
+\]</span></p>
+<div class="defile"><table class="caption-top table">
+<caption>Des méthodes connues, une seule recette ; <span class="math inline">\(p\)</span> est la probabilité du logit</caption>
+<colgroup>
+<col style="width: 38%">
+<col style="width: 32%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Perte <span class="math inline">\(\rho\)</span></th>
+<th style="text-align: left;">Score <span class="math inline">\(\psi\)</span></th>
+<th style="text-align: left;">Ce que l’on trouve</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\frac12(y - \theta)^2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(y - \theta\)</span></td>
+<td style="text-align: left;">moyenne</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\lvert y - \theta\rvert\)</span></td>
+<td style="text-align: left;">signe de <span class="math inline">\(y - \theta\)</span></td>
+<td style="text-align: left;">médiane</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\frac12(y - x'\theta)^2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(x(y - x'\theta)\)</span></td>
+<td style="text-align: left;">moindres carrés</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(-y\ln p - (1 - y)\ln(1 - p)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(x(y - p)\)</span></td>
+<td style="text-align: left;">logit</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(e^{x'\theta} - y\,x'\theta\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(x(y - e^{x'\theta})\)</span></td>
+<td style="text-align: left;">Poisson</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Une perte entre les deux.</strong> La moyenne écoute trop les valeurs extrêmes. La médiane oublie les distances. <span class="citation" data-cites="huber1964">Huber (<a href="#ref-huber1964" role="doc-biblioref">1964</a>)</span> propose un mélange. Pour un écart <span class="math inline">\(u = y - \theta\)</span> et une limite <span class="insecable"><span class="math inline">\(c\)</span>,</span></p>
+<p><span class="math display">\[
+\rho_c(u) = \begin{cases}\frac12u^2 &amp; \text{si } \lvert u\rvert \le c\\[2pt] c\,\lvert u\rvert - \frac12c^2 &amp; \text{sinon}\end{cases}
+\qquad\qquad \psi_c(u) = \max\big(-c,\ \min(u, c)\big) .
+\tag{1.4}
+\]</span></p>
+<p>Près du centre, c’est la moyenne. Loin du centre, l’écart est <strong>coupé</strong> à <span class="insecable"><span class="math inline">\(c\)</span>.</span></p>
+<div class="defile"><table class="caption-top table">
+<caption>Symboles du chapitre</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 82%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbole</th>
+<th style="text-align: left;">Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(w_i\)</span></td>
+<td style="text-align: left;">observation&nbsp;: <span class="insecable"><span class="math inline">\(y_i\)</span>,</span> et parfois <span class="math inline">\(x_i\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\rho,\ \psi\)</span></td>
+<td style="text-align: left;">perte ; score, égal à <span class="math inline">\(-\partial\rho/\partial\theta\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\hat\theta,\ \theta_0\)</span></td>
+<td style="text-align: left;">estimation ; valeur dans la population</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(Q_n,\ Q\)</span></td>
+<td style="text-align: left;">perte moyenne, dans l’échantillon et dans la population</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(A\)</span></td>
+<td style="text-align: left;">courbure moyenne de la perte</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(B\)</span></td>
+<td style="text-align: left;">variance du score</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(c\)</span></td>
+<td style="text-align: left;">limite de la perte de Huber</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sec-01-hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-hypotheses">Les hypothèses</h2>
+<ol type="1">
+<li><strong>Les observations sont indépendantes et de même loi.</strong> Pour des séries ou des groupes, il faut changer <span class="math inline">\(B\)</span> (voir D-DIA).</li>
+<li><strong>Un seul minimum.</strong> <span class="math inline">\(Q\)</span> a un seul point le plus bas, <span class="insecable"><span class="math inline">\(\theta_0\)</span>.</span> C’est l’<strong>identification</strong>.</li>
+<li><strong>L’échantillon ressemble à la population pour tous les <span class="math inline">\(\theta\)</span> à la fois</strong>&nbsp;:</li>
+</ol>
+<p><span class="math display">\[
+\sup_{\theta \in \Theta}\big\lvert Q_n(\theta) - Q(\theta)\big\rvert \xrightarrow{\ p\ } 0 .
+\tag{1.5}
+\]</span></p>
+<ol start="4" type="1">
+<li><strong>La perte est lisse</strong>, <span class="math inline">\(\theta_0\)</span> n’est pas au bord, et la courbure <span class="math inline">\(A\)</span> est inversible.</li>
+</ol>
+<p><strong>On ne suppose pas que le modèle est vrai.</strong> Si la vraie relation est une courbe, les moindres carrés estiment la meilleure droite. <span class="math inline">\(\theta_0\)</span> garde un sens, mais ce n’est plus la vérité.</p>
+</section>
+<section id="sec-01-methode" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-methode">La méthode</h2>
+<section id="rappels-quatre-outils" class="level3">
+<h3 class="anchored" data-anchor-id="rappels-quatre-outils">Rappels&nbsp;: quatre outils</h3>
+<p>Ce volume utilise des résultats d’optimisation et de théorie asymptotique. Voici l’essentiel. Les volumes A-OPT et B-ASY les démontreront.</p>
+<ul>
+<li><strong>Convexité.</strong> Une fonction en forme de bol n’a pas de faux minimum. La moyenne, Huber, le logit et Poisson ont des pertes convexes.</li>
+<li><strong>Loi des grands nombres.</strong> Une moyenne d’observations s’approche de son espérance.</li>
+<li><strong>Théorème central limite.</strong> Si <span class="math inline">\(\psi_i\)</span> a une espérance nulle et une variance <span class="insecable"><span class="math inline">\(B\)</span>,</span> alors <span class="math inline">\(\sqrt n\,\bar\psi\)</span> suit presque une loi normale <span class="insecable"><span class="math inline">\(N(0, B)\)</span>.</span></li>
+<li><strong>Lemme de Slutsky.</strong> Si <span class="math inline">\(A_n\)</span> s’approche de <span class="math inline">\(A\)</span> et si <span class="math inline">\(Z_n\)</span> suit presque une loi, alors <span class="math inline">\(A_n^{-1}Z_n\)</span> se comporte comme <span class="insecable"><span class="math inline">\(A^{-1}Z\)</span>.</span></li>
+</ul>
+</section>
+<section id="lestimation-sapproche-de-la-cible" class="level3">
+<h3 class="anchored" data-anchor-id="lestimation-sapproche-de-la-cible">L’estimation s’approche de la cible</h3>
+<div id="prp-convergence" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Convergence)</strong></span> Soit <span class="math inline">\(\Theta\)</span> fermé et borné, et <span class="math inline">\(Q\)</span> continue avec un seul minimum <span class="insecable"><span class="math inline">\(\theta_0\)</span>.</span> Sous (1.5), <span class="math inline">\(\hat\theta\)</span> converge en probabilité vers <span class="insecable"><span class="math inline">\(\theta_0\)</span>.</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>On prend une petite distance <span class="insecable"><span class="math inline">\(\varepsilon\)</span>.</span> Hors de la boule de rayon <span class="math inline">\(\varepsilon\)</span> autour de <span class="insecable"><span class="math inline">\(\theta_0\)</span>,</span> la perte <span class="math inline">\(Q\)</span> dépasse <span class="math inline">\(Q(\theta_0)\)</span> d’au moins un nombre <span class="insecable"><span class="math inline">\(\eta &gt; 0\)</span>,</span> car <span class="math inline">\(Q\)</span> est continue et <span class="math inline">\(\Theta\)</span> est fermé et borné. Supposons que l’écart (1.5) est plus petit que <span class="insecable"><span class="math inline">\(\eta/3\)</span>.</span> Alors <span class="math display">\[
+Q(\hat\theta) \le Q_n(\hat\theta) + \frac\eta3 \le Q_n(\theta_0) + \frac\eta3 \le Q(\theta_0) + \frac{2\eta}3 &lt; Q(\theta_0) + \eta .
+\]</span> L’inégalité du milieu vient de ce que <span class="math inline">\(\hat\theta\)</span> minimise <span class="insecable"><span class="math inline">\(Q_n\)</span>.</span> Donc <span class="math inline">\(\hat\theta\)</span> est dans la boule. Or la probabilité que l’écart (1.5) soit plus petit que <span class="math inline">\(\eta/3\)</span> tend vers 1.</p>
+</div>
+<p><strong>Si la perte est convexe</strong>, la condition (1.5) et les bords de <span class="math inline">\(\Theta\)</span> ne sont plus un souci&nbsp;: la loi des grands nombres en chaque point suffit <span class="citation" data-cites="newey1994">(<a href="#ref-newey1994" role="doc-biblioref">Newey &amp; McFadden, 1994</a>)</span>.</p>
+</section>
+<section id="la-loi-de-lestimation" class="level3">
+<h3 class="anchored" data-anchor-id="la-loi-de-lestimation">La loi de l’estimation</h3>
+<div id="prp-normalite" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Normalité asymptotique)</strong></span> Sous les hypothèses 1 à 4,</p>
+<p><span class="math display">\[
+\sqrt n\,(\hat\theta - \theta_0) \xrightarrow{\ d\ } N\big(0,\ A^{-1}BA^{-1}\big) ,
+\tag{1.6}
+\]</span></p>
+<p><span class="math display">\[
+A = -E\left[\frac{\partial\psi(w, \theta_0)}{\partial\theta'}\right] , \qquad B = E\big[\psi(w, \theta_0)\,\psi(w, \theta_0)'\big] .
+\tag{1.7}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>On développe (1.3) autour de <span class="insecable"><span class="math inline">\(\theta_0\)</span>&nbsp;:</span> <span class="insecable"><span class="math inline">\(0 = \bar\psi(\hat\theta) = \bar\psi(\theta_0) - \bar A\,(\hat\theta - \theta_0)\)</span>,</span> où <span class="math inline">\(\bar A\)</span> est la courbure moyenne en un point entre <span class="math inline">\(\hat\theta\)</span> et <span class="insecable"><span class="math inline">\(\theta_0\)</span>,</span> pour chaque ligne. Donc <span class="insecable"><span class="math inline">\(\sqrt n(\hat\theta - \theta_0) = \bar A^{-1}\sqrt n\,\bar\psi(\theta_0)\)</span>.</span> Comme <span class="math inline">\(\hat\theta\)</span> s’approche de <span class="insecable"><span class="math inline">\(\theta_0\)</span>,</span> <span class="math inline">\(\bar A\)</span> s’approche de <span class="insecable"><span class="math inline">\(A\)</span>.</span> En <span class="insecable"><span class="math inline">\(\theta_0\)</span>,</span> la dérivée de <span class="math inline">\(Q\)</span> est nulle, donc <span class="insecable"><span class="math inline">\(E[\psi] = 0\)</span>.</span> Le théorème central limite donne <span class="insecable"><span class="math inline">\(\sqrt n\,\bar\psi(\theta_0) \to N(0, B)\)</span>.</span> Slutsky termine&nbsp;: la variance est <span class="insecable"><span class="math inline">\(A^{-1}BA^{-1}\)</span>,</span> car <span class="math inline">\(A\)</span> est symétrique.</p>
+</div>
+<p><strong>Lecture.</strong> <span class="math inline">\(B\)</span> mesure le <strong>bruit</strong> du score. <span class="math inline">\(A\)</span> mesure la <strong>courbure</strong>&nbsp;: un bol profond montre bien son fond, un bol plat le montre mal.</p>
+<p>En pratique, on remplace les espérances par des moyennes, prises en <span class="insecable"><span class="math inline">\(\hat\theta\)</span>&nbsp;:</span></p>
+<p><span class="math display">\[
+\widehat{\operatorname{Var}}(\hat\theta) = \frac1n\,\hat A^{-1}\hat B\,\hat A^{-1} .
+\tag{1.8}
+\]</span></p>
+<p>C’est l’<strong>écart-type sandwich</strong> <span class="citation" data-cites="huber1967">(<a href="#ref-huber1967" role="doc-biblioref">Huber, 1967</a>)</span>. Pour les moindres carrés, <span class="math inline">\(\hat A = \frac1n\sum x_ix_i'\)</span> et <span class="insecable"><span class="math inline">\(\hat B = \frac1n\sum x_ix_i'\hat u_i^2\)</span>&nbsp;:</span> on retrouve la formule de <span class="citation" data-cites="white1980">White (<a href="#ref-white1980" role="doc-biblioref">1980</a>)</span>, vue dans D-DIA.</p>
+</section>
+<section id="trouver-le-minimum-la-méthode-de-newton" class="level3">
+<h3 class="anchored" data-anchor-id="trouver-le-minimum-la-méthode-de-newton">Trouver le minimum&nbsp;: la méthode de Newton</h3>
+<p>Souvent, (1.3) n’a pas de solution écrite. On avance pas à pas. Au point <span class="insecable"><span class="math inline">\(\theta_k\)</span>,</span> on remplace la perte par une parabole, et on saute au fond de cette parabole&nbsp;:</p>
+<p><span class="math display">\[
+\theta_{k+1} = \theta_k + \hat A(\theta_k)^{-1}\,\bar\psi(\theta_k) .
+\tag{1.9}
+\]</span></p>
+<p>On s’arrête quand le pas devient minuscule. <strong>Près du minimum, c’est très rapide. Loin du minimum, cela peut partir dans le mauvais sens.</strong> Un remède simple est de faire des pas plus petits tant que la perte ne baisse pas.</p>
+</section>
+<section id="le-poids-dune-observation" class="level3">
+<h3 class="anchored" data-anchor-id="le-poids-dune-observation">Le poids d’une observation</h3>
+<div id="prp-influence" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Influence)</strong></span> Si l’on retire l’observation <span class="insecable"><span class="math inline">\(i\)</span>,</span> l’estimation change d’environ</p>
+<p><span class="math display">\[
+\hat\theta_{(-i)} - \hat\theta \approx -\frac{1}{n - 1}\,\hat A^{-1}\,\psi(w_i, \hat\theta) .
+\tag{1.10}
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Démonstration</em>. </span>Sans l’observation <span class="insecable"><span class="math inline">\(i\)</span>,</span> la nouvelle estimation annule <span class="insecable"><span class="math inline">\(\sum_{j \ne i}\psi(w_j, \theta)\)</span>.</span> On développe autour de <span class="insecable"><span class="math inline">\(\hat\theta\)</span>.</span> Comme la somme complète est nulle en <span class="insecable"><span class="math inline">\(\hat\theta\)</span>,</span> il reste <span class="insecable"><span class="math inline">\(-\psi(w_i, \hat\theta) - (n - 1)\hat A\,(\hat\theta_{(-i)} - \hat\theta) \approx 0\)</span>.</span></p>
+</div>
+<p><strong>C’est le score qui décide.</strong> Pour la moyenne, <span class="math inline">\(\psi = y - \theta\)</span> n’a pas de limite&nbsp;: une seule valeur énorme peut tout déplacer. Pour Huber, <span class="insecable"><span class="math inline">\(\lvert\psi\rvert \le c\)</span>&nbsp;:</span> aucune observation ne peut peser plus. <span class="citation" data-cites="hampel1974">Hampel (<a href="#ref-hampel1974" role="doc-biblioref">1974</a>)</span> a fait de cette idée la base des méthodes <strong>robustes</strong>.</p>
+</section>
+<section id="plusieurs-questions-à-la-fois" class="level3">
+<h3 class="anchored" data-anchor-id="plusieurs-questions-à-la-fois">Plusieurs questions à la fois</h3>
+<p><span class="math inline">\(\theta\)</span> peut contenir plusieurs nombres. On <strong>empile</strong> alors les équations. Par exemple, la moyenne <span class="math inline">\(m\)</span> et l’écart-type <span class="math inline">\(s\)</span> ont ensemble le score</p>
+<p><span class="math display">\[
+\psi = \begin{pmatrix} y - m \\ (y - m)^2 - s^2 \end{pmatrix} .
+\]</span></p>
+<p>(1.8) donne alors l’écart-type <strong>de <span class="math inline">\(s\)</span></strong>, sans nouvelle formule. <span class="citation" data-cites="stefanski2002">Stefanski &amp; Boos (<a href="#ref-stefanski2002" role="doc-biblioref">2002</a>)</span> montrent beaucoup d’exemples. Un <strong>rapport</strong> se traite aussi&nbsp;: <span class="math inline">\(\psi = y - \theta x\)</span> donne <span class="insecable"><span class="math inline">\(\hat\theta = \bar y/\bar x\)</span>.</span> C’est la réponse de la troisième personne.</p>
+</section>
+</section>
+<section id="sec-01-main" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-main">Le calcul à la main</h2>
+<p><strong>Cinq nombres</strong>&nbsp;: 1, 2, 3, 4 et 20.</p>
+<ul>
+<li><strong>Moyenne</strong>&nbsp;: <span class="insecable"><span class="math inline">\(30/5 = 6\)</span>.</span> Quatre nombres sur cinq sont plus petits !</li>
+<li><strong>Médiane</strong>&nbsp;: 3.</li>
+<li><strong>Huber, avec <span class="insecable"><span class="math inline">\(c = 3\)</span>.</span></strong> On part de la médiane. Les écarts sont <span class="insecable"><span class="math inline">\(-2, -1, 0, 1, 17\)</span>.</span> Le dernier est coupé à 3. Le score moyen est <span class="insecable"><span class="math inline">\(\frac{-2 - 1 + 0 + 1 + 3}5 = \frac15\)</span>.</span> Quatre écarts sur cinq ne sont pas coupés, donc <span class="insecable"><span class="math inline">\(\hat A = \frac45\)</span>.</span> Le pas de Newton est <span class="insecable"><span class="math inline">\(\frac15 \div \frac45 = 0{,}25\)</span>.</span> On arrive à <strong>3,25</strong>.</li>
+<li><strong>On vérifie</strong>&nbsp;: les nouveaux écarts sont <span class="insecable"><span class="math inline">\(-2{,}25\)</span> ;</span> <span class="insecable"><span class="math inline">\(-1{,}25\)</span> ;</span> <span class="insecable"><span class="math inline">\(-0{,}25\)</span> ;</span> <span class="insecable"><span class="math inline">\(0{,}75\)</span> ;</span> et 3 après la coupe. Leur somme est nulle. C’est fini, en un seul pas.</li>
+</ul>
+<p><strong>L’écart-type sandwich</strong> de Huber&nbsp;: <span class="insecable"><span class="math inline">\(\hat B = \frac{5{,}0625 + 1{,}5625 + 0{,}0625 + 0{,}5625 + 9}5 = 3{,}25\)</span>.</span> Donc <span class="insecable"><span class="math inline">\(\frac15 \times \frac{3{,}25}{0{,}8^2} = 1{,}016\)</span>,</span> et l’écart-type vaut <strong>1,01</strong>. Pour la moyenne, il vaut <span class="insecable"><span class="math inline">\(\sqrt{50/5} = 3{,}16\)</span>.</span></p>
+<p><strong>Quand Newton se perd.</strong> On cherche le minimum de <span class="insecable"><span class="math inline">\(\ln\cosh\theta\)</span>,</span> qui est en 0. Le pas (1.9) devient <span class="insecable"><span class="math inline">\(\theta - \frac12\operatorname{sh}(2\theta)\)</span>.</span></p>
+<div class="defile"><table class="caption-top table">
+<caption>Le même calcul, deux départs</caption>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Départ</th>
+<th style="text-align: right;">Pas 1</th>
+<th style="text-align: right;">Pas 2</th>
+<th style="text-align: right;">Pas 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}81\)</span></td>
+<td style="text-align: right;">0,41</td>
+<td style="text-align: right;"><span class="math inline">\(-0{,}05\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,2</td>
+<td style="text-align: right;"><span class="math inline">\(-1{,}53\)</span></td>
+<td style="text-align: right;">3,82</td>
+<td style="text-align: right;"><span class="math inline">\(-517\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Un départ un peu plus loin, et tout explose.</strong> Pourtant la fonction est convexe.</p>
+</section>
+<section id="sec-01-codes" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-codes">La vérification dans trois langages</h2>
+<p><strong>Une seule fonction, <code>m_estimer</code>, fait tout le travail.</strong> On lui donne un score et une courbure. Elle sert ici pour la moyenne, Huber, un rapport, la régression et le logit.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Julia</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">R : pertes.R</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># M-estimation, équations (1.1) à (1.10) : cinq nombres, Newton, 48 wilayas, plan d'épargne, influence et simulation, R de base</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>g0 <span class="ot">&lt;-</span> <span class="dv">20270411</span>; u01 <span class="ot">&lt;-</span> <span class="cf">function</span>() { g0 <span class="ot">&lt;&lt;-</span> (g0 <span class="sc">*</span> <span class="dv">1664525</span> <span class="sc">+</span> <span class="dv">1013904223</span>) <span class="sc">%%</span> <span class="dv">4294967296</span>; (g0 <span class="sc">+</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">4294967296</span> }; normale <span class="ot">&lt;-</span> <span class="cf">function</span>() { a <span class="ot">&lt;-</span> <span class="fu">u01</span>(); <span class="fu">sqrt</span>(<span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">log</span>(a)) <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fu">u01</span>()) }</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>m_estimer <span class="ot">&lt;-</span> <span class="cf">function</span>(score, t) {                                    <span class="co"># score(t) donne psi, une ligne par observation, et la courbure A</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>) { s <span class="ot">&lt;-</span> <span class="fu">score</span>(t); pas <span class="ot">&lt;-</span> <span class="fu">solve</span>(s<span class="sc">$</span>A, <span class="fu">colMeans</span>(s<span class="sc">$</span>psi)); t <span class="ot">&lt;-</span> t <span class="sc">+</span> pas; <span class="cf">if</span> (<span class="fu">max</span>(<span class="fu">abs</span>(pas)) <span class="sc">&lt;</span> <span class="fl">1e-12</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">+</span> <span class="fu">max</span>(<span class="fu">abs</span>(t)))) <span class="cf">break</span> }      <span class="co"># (1.9) : méthode de Newton</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">score</span>(t); I <span class="ot">&lt;-</span> <span class="fu">solve</span>(s<span class="sc">$</span>A); n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(s<span class="sc">$</span>psi); V <span class="ot">&lt;-</span> I <span class="sc">%*%</span> (<span class="fu">crossprod</span>(s<span class="sc">$</span>psi) <span class="sc">/</span> n) <span class="sc">%*%</span> <span class="fu">t</span>(I) <span class="sc">/</span> n; <span class="fu">list</span>(<span class="at">t =</span> <span class="fu">as.vector</span>(t), <span class="at">se =</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(V)))      <span class="co"># (1.8) : écart-type sandwich</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>lineaire <span class="ot">&lt;-</span> <span class="cf">function</span>(y, X) <span class="cf">function</span>(t) <span class="fu">list</span>(<span class="at">psi =</span> X <span class="sc">*</span> <span class="fu">as.vector</span>(y <span class="sc">-</span> X <span class="sc">%*%</span> t), <span class="at">A =</span> <span class="fu">crossprod</span>(X) <span class="sc">/</span> <span class="fu">length</span>(y))                          <span class="co"># moindres carrés</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>huber <span class="ot">&lt;-</span> <span class="cf">function</span>(y, X, c) <span class="cf">function</span>(t) { u <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(y <span class="sc">-</span> X <span class="sc">%*%</span> t); <span class="fu">list</span>(<span class="at">psi =</span> X <span class="sc">*</span> <span class="fu">pmin</span>(<span class="fu">pmax</span>(u, <span class="sc">-</span>c), c), <span class="at">A =</span> <span class="fu">crossprod</span>(X, X <span class="sc">*</span> (<span class="fu">abs</span>(u) <span class="sc">&lt;</span> c)) <span class="sc">/</span> <span class="fu">length</span>(y)) }      <span class="co"># (1.4)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>logit <span class="ot">&lt;-</span> <span class="cf">function</span>(y, X) <span class="cf">function</span>(t) { p <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(<span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> <span class="fu">exp</span>(<span class="sc">-</span>X <span class="sc">%*%</span> t))); <span class="fu">list</span>(<span class="at">psi =</span> X <span class="sc">*</span> (y <span class="sc">-</span> p), <span class="at">A =</span> <span class="fu">crossprod</span>(X, X <span class="sc">*</span> (p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p))) <span class="sc">/</span> <span class="fu">length</span>(y)) }</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>rapport <span class="ot">&lt;-</span> <span class="cf">function</span>(y, x) <span class="cf">function</span>(t) <span class="fu">list</span>(<span class="at">psi =</span> <span class="fu">cbind</span>(y <span class="sc">-</span> t[<span class="dv">1</span>] <span class="sc">*</span> x), <span class="at">A =</span> <span class="fu">matrix</span>(<span class="fu">mean</span>(x)))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>disperse <span class="ot">&lt;-</span> <span class="cf">function</span>(y) <span class="cf">function</span>(t) <span class="fu">list</span>(<span class="at">psi =</span> <span class="fu">cbind</span>(y <span class="sc">-</span> t[<span class="dv">1</span>], (y <span class="sc">-</span> t[<span class="dv">1</span>])<span class="sc">^</span><span class="dv">2</span> <span class="sc">-</span> t[<span class="dv">2</span>]<span class="sc">^</span><span class="dv">2</span>), <span class="at">A =</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">2</span> <span class="sc">*</span> <span class="fu">mean</span>(y <span class="sc">-</span> t[<span class="dv">1</span>]), <span class="dv">2</span> <span class="sc">*</span> t[<span class="dv">2</span>])))      <span class="co"># moyenne et écart-type ensemble</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>ecart <span class="ot">&lt;-</span> <span class="cf">function</span>(y) <span class="fu">sqrt</span>(<span class="fu">mean</span>((y <span class="sc">-</span> <span class="fu">mean</span>(y))<span class="sc">^</span><span class="dv">2</span>)); largeur <span class="ot">&lt;-</span> <span class="cf">function</span>(u) <span class="fu">median</span>(<span class="fu">abs</span>(u <span class="sc">-</span> <span class="fu">median</span>(u))) <span class="sc">/</span> <span class="fl">0.6745</span>                       <span class="co"># écart-type résistant aux valeurs extrêmes</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>mediane <span class="ot">&lt;-</span> <span class="cf">function</span>(y) { m <span class="ot">&lt;-</span> <span class="fu">median</span>(y); h <span class="ot">&lt;-</span> <span class="fl">0.9</span> <span class="sc">*</span> <span class="fu">min</span>(<span class="fu">ecart</span>(y), <span class="fu">largeur</span>(y)) <span class="sc">*</span> <span class="fu">length</span>(y)<span class="sc">^-</span><span class="fl">0.2</span>; f <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.5</span> <span class="sc">*</span> ((y <span class="sc">-</span> m) <span class="sc">/</span> h)<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">/</span> (h <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="dv">2</span> <span class="sc">*</span> pi)); <span class="fu">c</span>(m, <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> f <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="fu">length</span>(y)))) }</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>sortir <span class="ot">&lt;-</span> <span class="cf">function</span>(nom, t) <span class="cf">for</span> (c <span class="cf">in</span> <span class="fu">names</span>(t)) <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-34s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">paste0</span>(nom, <span class="st">"_"</span>, c), t[[c]]))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">20</span>); un <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span>, <span class="dv">5</span>); a <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">lineaire</span>(y, un), <span class="dv">0</span>); h <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(y, un, <span class="dv">3</span>), <span class="dv">3</span>); <span class="fu">sortir</span>(<span class="st">"main"</span>, <span class="fu">c</span>(<span class="at">moyenne =</span> a<span class="sc">$</span>t, <span class="at">ecart_moyenne =</span> a<span class="sc">$</span>se, <span class="at">mediane =</span> <span class="fu">median</span>(y), <span class="at">huber =</span> h<span class="sc">$</span>t, <span class="at">ecart_huber =</span> h<span class="sc">$</span>se))      <span class="co"># cinq nombres</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (d <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">1.2</span>)) { t <span class="ot">&lt;-</span> d; <span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) { t <span class="ot">&lt;-</span> t <span class="sc">-</span> <span class="fu">sinh</span>(<span class="dv">2</span> <span class="sc">*</span> t) <span class="sc">/</span> <span class="dv">2</span>; <span class="fu">sortir</span>(<span class="fu">sprintf</span>(<span class="st">"newton_%g"</span>, d), <span class="fu">setNames</span>(t, <span class="fu">paste0</span>(<span class="st">"etape_"</span>, k))) } }      <span class="co"># Newton sur la perte log cosh : le départ compte</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/wilayas.csv"</span>); y <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="sc">*</span> d<span class="sc">$</span>creations <span class="sc">/</span> d<span class="sc">$</span>population; n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); un <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span>, n); c0 <span class="ot">&lt;-</span> <span class="fl">1.345</span> <span class="sc">*</span> <span class="fu">largeur</span>(y)      <span class="co"># entreprises créées en 2021 pour 1 000 habitants</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">lineaire</span>(y, un), <span class="dv">0</span>); h <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(y, un, c0), <span class="fu">median</span>(y)); r <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">rapport</span>(<span class="dv">1000</span> <span class="sc">*</span> d<span class="sc">$</span>creations, d<span class="sc">$</span>population), <span class="dv">0</span>); q <span class="ot">&lt;-</span> <span class="fu">mediane</span>(y); e <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">disperse</span>(y), <span class="fu">c</span>(<span class="fl">0.7</span>, <span class="fl">0.4</span>))</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"wilayas"</span>, <span class="fu">c</span>(<span class="at">moyenne =</span> a<span class="sc">$</span>t, <span class="at">ecart_moyenne =</span> a<span class="sc">$</span>se, <span class="at">mediane =</span> q[<span class="dv">1</span>], <span class="at">ecart_mediane =</span> q[<span class="dv">2</span>], <span class="at">c =</span> c0, <span class="at">huber =</span> h<span class="sc">$</span>t, <span class="at">ecart_huber =</span> h<span class="sc">$</span>se, <span class="at">coupees =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(y <span class="sc">-</span> h<span class="sc">$</span>t) <span class="sc">&gt;=</span> c0), <span class="at">pays =</span> r<span class="sc">$</span>t, <span class="at">ecart_pays =</span> r<span class="sc">$</span>se, <span class="at">dispersion =</span> e<span class="sc">$</span>t[<span class="dv">2</span>], <span class="at">ecart_dispersion =</span> e<span class="sc">$</span>se[<span class="dv">2</span>]))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>i <span class="ot">&lt;-</span> <span class="fu">which.max</span>(y); z <span class="ot">&lt;-</span> y[<span class="sc">-</span>i]; s <span class="ot">&lt;-</span> <span class="fu">huber</span>(y, un, c0)(h<span class="sc">$</span>t)            <span class="co"># (1.10) : retirer la wilaya la plus haute</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(<span class="st">"sans_max"</span>, <span class="fu">c</span>(<span class="at">valeur =</span> y[i], <span class="at">moyenne =</span> <span class="fu">mean</span>(z), <span class="at">mediane =</span> <span class="fu">median</span>(z), <span class="at">huber =</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(z, un[<span class="sc">-</span><span class="dv">1</span>, , <span class="at">drop =</span> <span class="cn">FALSE</span>], c0), <span class="fu">median</span>(z))<span class="sc">$</span>t, <span class="at">influence_moyenne =</span> <span class="sc">-</span>(y[i] <span class="sc">-</span> a<span class="sc">$</span>t) <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>), <span class="at">influence_huber =</span> <span class="sc">-</span>s<span class="sc">$</span>psi[i, <span class="dv">1</span>] <span class="sc">/</span> s<span class="sc">$</span>A[<span class="dv">1</span>, <span class="dv">1</span>] <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>)))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../donnees/epargne.csv"</span>); y <span class="ot">&lt;-</span> d<span class="sc">$</span>patrimoine; n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); un <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span>, n); a <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">lineaire</span>(y, un), <span class="dv">0</span>); q <span class="ot">&lt;-</span> <span class="fu">mediane</span>(y); <span class="fu">sortir</span>(<span class="st">"epargne"</span>, <span class="fu">c</span>(<span class="at">moyenne =</span> a<span class="sc">$</span>t, <span class="at">ecart_moyenne =</span> a<span class="sc">$</span>se, <span class="at">mediane =</span> q[<span class="dv">1</span>], <span class="at">ecart_mediane =</span> q[<span class="dv">2</span>], <span class="at">nuls =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(y <span class="sc">==</span> <span class="dv">0</span>)))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (c <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>)) { h <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(y, un, c), q[<span class="dv">1</span>]); <span class="fu">sortir</span>(<span class="fu">sprintf</span>(<span class="st">"epargne_huber_%d"</span>, <span class="fu">as.integer</span>(c)), <span class="fu">c</span>(<span class="at">valeur =</span> h<span class="sc">$</span>t, <span class="at">ecart_type =</span> h<span class="sc">$</span>se)) }</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, d<span class="sc">$</span>eligible, d<span class="sc">$</span>revenu <span class="sc">/</span> <span class="dv">10</span>, d<span class="sc">$</span>revenu<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="dv">1000</span>, d<span class="sc">$</span>age <span class="sc">/</span> <span class="dv">10</span>, d<span class="sc">$</span>age<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="dv">100</span>, d<span class="sc">$</span>marie, d<span class="sc">$</span>taille); a <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">lineaire</span>(y, X), <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">8</span>)); c0 <span class="ot">&lt;-</span> <span class="fl">1.345</span> <span class="sc">*</span> <span class="fu">largeur</span>(<span class="fu">as.vector</span>(y <span class="sc">-</span> X <span class="sc">%*%</span> a<span class="sc">$</span>t)); h <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(y, X, c0), a<span class="sc">$</span>t)      <span class="co"># à revenu, âge et famille donnés</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>l <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">logit</span>(<span class="dv">1</span> <span class="sc">*</span> (y <span class="sc">&gt;</span> <span class="dv">0</span>), X), <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">8</span>)); <span class="fu">sortir</span>(<span class="st">"eligible"</span>, <span class="fu">c</span>(<span class="at">moindres_carres =</span> a<span class="sc">$</span>t[<span class="dv">2</span>], <span class="at">ecart_carres =</span> a<span class="sc">$</span>se[<span class="dv">2</span>], <span class="at">c =</span> c0, <span class="at">huber =</span> h<span class="sc">$</span>t[<span class="dv">2</span>], <span class="at">ecart_huber =</span> h<span class="sc">$</span>se[<span class="dv">2</span>], <span class="at">logit =</span> l<span class="sc">$</span>t[<span class="dv">2</span>], <span class="at">ecart_logit =</span> l<span class="sc">$</span>se[<span class="dv">2</span>]))</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (nom <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"normale"</span>, <span class="st">"melange"</span>)) <span class="cf">for</span> (n <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">100</span>, <span class="dv">400</span>)) {    <span class="co"># simulation : loi normale, puis une observation sur dix cinq fois plus dispersée</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  part <span class="ot">&lt;-</span> <span class="cf">if</span> (nom <span class="sc">==</span> <span class="st">"normale"</span>) <span class="dv">0</span> <span class="cf">else</span> <span class="fl">0.1</span>; un <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span>, n)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  T <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">2000</span>, { y <span class="ot">&lt;-</span> <span class="fu">replicate</span>(n, { k <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">u01</span>() <span class="sc">&lt;</span> part) <span class="dv">5</span> <span class="cf">else</span> <span class="dv">1</span>; k <span class="sc">*</span> <span class="fu">normale</span>() }); h <span class="ot">&lt;-</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(y, un, <span class="fl">1.345</span>), <span class="fu">median</span>(y)); m <span class="ot">&lt;-</span> <span class="fu">mean</span>(y); <span class="fu">c</span>(m, <span class="fu">median</span>(y), h<span class="sc">$</span>t, <span class="fu">abs</span>(m) <span class="sc">&lt;</span> <span class="fl">1.96</span> <span class="sc">*</span> <span class="fu">ecart</span>(y) <span class="sc">/</span> <span class="fu">sqrt</span>(n), <span class="fu">abs</span>(h<span class="sc">$</span>t) <span class="sc">&lt;</span> <span class="fl">1.96</span> <span class="sc">*</span> h<span class="sc">$</span>se) })</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sortir</span>(<span class="fu">paste0</span>(<span class="st">"sim_"</span>, nom, <span class="st">"_"</span>, n), <span class="fu">c</span>(<span class="at">moyenne =</span> <span class="fu">sqrt</span>(n <span class="sc">*</span> <span class="fu">mean</span>(T[<span class="dv">1</span>, ]<span class="sc">^</span><span class="dv">2</span>)), <span class="at">mediane =</span> <span class="fu">sqrt</span>(n <span class="sc">*</span> <span class="fu">mean</span>(T[<span class="dv">2</span>, ]<span class="sc">^</span><span class="dv">2</span>)), <span class="at">huber =</span> <span class="fu">sqrt</span>(n <span class="sc">*</span> <span class="fu">mean</span>(T[<span class="dv">3</span>, ]<span class="sc">^</span><span class="dv">2</span>)), <span class="at">couverture_moyenne =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(T[<span class="dv">4</span>, ]), <span class="at">couverture_huber =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(T[<span class="dv">5</span>, ])))</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie R (79 lignes)</summary>
+<pre class="sortie"><code>main_moyenne                       6
+main_ecart_moyenne                 3.16227766
+main_mediane                       3
+main_huber                         3.25
+main_ecart_huber                   1.007782219
+newton_1_etape_1                   -0.8134302039
+newton_1_etape_2                   0.4094023166
+newton_1_etape_3                   -0.04730491646
+newton_1.2_etape_1                 -1.533114607
+newton_1.2_etape_2                 3.820442691
+newton_1.2_etape_3                 -516.5759372
+wilayas_moyenne                    0.7736584543
+wilayas_ecart_moyenne              0.06371483625
+wilayas_mediane                    0.6453724362
+wilayas_ecart_mediane              0.05070854992
+wilayas_c                          0.3448221173
+wilayas_huber                      0.6926624738
+wilayas_ecart_huber                0.04338170728
+wilayas_coupees                    11
+wilayas_pays                       0.8052516386
+wilayas_ecart_pays                 0.06389339821
+wilayas_dispersion                 0.4414293343
+wilayas_ecart_dispersion           0.1061095178
+sans_max_valeur                    2.903504171
+sans_max_moyenne                   0.728342588
+sans_max_mediane                   0.6361800234
+sans_max_huber                     0.6832300616
+sans_max_influence_moyenne         -0.04531586631
+sans_max_influence_huber           -0.009517804272
+epargne_moyenne                    19.07167687
+epargne_ecart_moyenne              0.6641319491
+epargne_mediane                    2
+epargne_ecart_mediane              0.0999201711
+epargne_nuls                       6.080862534
+epargne_huber_1_valeur             2.084730201
+epargne_huber_1_ecart_type         0.1258272684
+epargne_huber_10_valeur            4.977219206
+epargne_huber_10_ecart_type        0.1228119921
+epargne_huber_100_valeur           14.86276504
+epargne_huber_100_ecart_type       0.3312809415
+epargne_huber_1000_valeur          18.87625086
+epargne_huber_1000_ecart_type      0.6259736918
+eligible_moindres_carres           9.396818244
+eligible_ecart_carres              1.368230755
+eligible_c                         21.76185277
+eligible_huber                     6.431336689
+eligible_ecart_huber               0.4055954884
+eligible_logit                     0.7186509974
+eligible_ecart_logit               0.05219011066
+sim_normale_25_moyenne             0.9910503291
+sim_normale_25_mediane             1.227501679
+sim_normale_25_huber               1.012261727
+sim_normale_25_couverture_moyenne  93.75
+sim_normale_25_couverture_huber    93.55
+sim_normale_100_moyenne            1.02145918
+sim_normale_100_mediane            1.26074452
+sim_normale_100_huber              1.041746244
+sim_normale_100_couverture_moyenne 94.25
+sim_normale_100_couverture_huber   93.95
+sim_normale_400_moyenne            1.001790088
+sim_normale_400_mediane            1.248854724
+sim_normale_400_huber              1.031256065
+sim_normale_400_couverture_moyenne 95.05
+sim_normale_400_couverture_huber   94.6
+sim_melange_25_moyenne             1.806955478
+sim_melange_25_mediane             1.349781191
+sim_melange_25_huber               1.167429883
+sim_melange_25_couverture_moyenne  94.85
+sim_melange_25_couverture_huber    93.4
+sim_melange_100_moyenne            1.826038522
+sim_melange_100_mediane            1.356466021
+sim_melange_100_huber              1.156258459
+sim_melange_100_couverture_moyenne 95.5
+sim_melange_100_couverture_huber   95.45
+sim_melange_400_moyenne            1.917948281
+sim_melange_400_mediane            1.3959961
+sim_melange_400_huber              1.20845273
+sim_melange_400_couverture_moyenne 93.9
+sim_melange_400_couverture_huber   94.8</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Python : pertes.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># M-estimation, équations (1.1) à (1.10) : cinq nombres, Newton, 48 wilayas, plan d'épargne, influence et simulation, NumPy</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>g0 <span class="op">=</span> <span class="dv">20270411</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> u01():</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">global</span> g0</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    g0 <span class="op">=</span> (g0 <span class="op">*</span> <span class="dv">1664525</span> <span class="op">+</span> <span class="dv">1013904223</span>) <span class="op">%</span> <span class="dv">4294967296</span><span class="op">;</span> <span class="cf">return</span> (g0 <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="dv">4294967296</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> normale(): <span class="cf">return</span> math.sqrt(<span class="op">-</span><span class="dv">2</span> <span class="op">*</span> math.log(u01())) <span class="op">*</span> math.cos(<span class="dv">2</span> <span class="op">*</span> math.pi <span class="op">*</span> u01())</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> m_estimer(score, t):                                             <span class="co"># score(t) donne psi, une ligne par observation, et la courbure A</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">200</span>):                                             <span class="co"># (1.9) : méthode de Newton</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        psi, A <span class="op">=</span> score(t)<span class="op">;</span> pas <span class="op">=</span> np.linalg.solve(A, psi.mean(axis<span class="op">=</span><span class="dv">0</span>))<span class="op">;</span> t <span class="op">=</span> t <span class="op">+</span> pas</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">abs</span>(pas).<span class="bu">max</span>() <span class="op">&lt;</span> <span class="fl">1e-12</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> <span class="bu">abs</span>(t).<span class="bu">max</span>()): <span class="cf">break</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    psi, A <span class="op">=</span> score(t)<span class="op">;</span> I <span class="op">=</span> np.linalg.inv(A)<span class="op">;</span> V <span class="op">=</span> I <span class="op">@</span> (psi.T <span class="op">@</span> psi <span class="op">/</span> <span class="bu">len</span>(psi)) <span class="op">@</span> I.T <span class="op">/</span> <span class="bu">len</span>(psi)<span class="op">;</span> <span class="cf">return</span> t, np.sqrt(np.diag(V))     <span class="co"># (1.8) : écart-type sandwich</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lineaire(y, X): <span class="cf">return</span> <span class="kw">lambda</span> t: (X <span class="op">*</span> (y <span class="op">-</span> X <span class="op">@</span> t)[:, <span class="va">None</span>], X.T <span class="op">@</span> X <span class="op">/</span> <span class="bu">len</span>(y))                                                  <span class="co"># moindres carrés</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> huber(y, X, c): <span class="cf">return</span> <span class="kw">lambda</span> t: (X <span class="op">*</span> np.clip(y <span class="op">-</span> X <span class="op">@</span> t, <span class="op">-</span>c, c)[:, <span class="va">None</span>], X.T <span class="op">@</span> (X <span class="op">*</span> (<span class="bu">abs</span>(y <span class="op">-</span> X <span class="op">@</span> t) <span class="op">&lt;</span> c)[:, <span class="va">None</span>]) <span class="op">/</span> <span class="bu">len</span>(y))      <span class="co"># (1.4)</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> logit(y, X): <span class="cf">return</span> <span class="kw">lambda</span> t: ((<span class="kw">lambda</span> p: (X <span class="op">*</span> (y <span class="op">-</span> p)[:, <span class="va">None</span>], X.T <span class="op">@</span> (X <span class="op">*</span> (p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p))[:, <span class="va">None</span>]) <span class="op">/</span> <span class="bu">len</span>(y)))(<span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>X <span class="op">@</span> t))))</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rapport(y, x): <span class="cf">return</span> <span class="kw">lambda</span> t: ((y <span class="op">-</span> t[<span class="dv">0</span>] <span class="op">*</span> x)[:, <span class="va">None</span>], np.array([[x.mean()]]))</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> disperse(y): <span class="cf">return</span> <span class="kw">lambda</span> t: (np.column_stack([y <span class="op">-</span> t[<span class="dv">0</span>], (y <span class="op">-</span> t[<span class="dv">0</span>])<span class="op">**</span><span class="dv">2</span> <span class="op">-</span> t[<span class="dv">1</span>]<span class="op">**</span><span class="dv">2</span>]), np.array([[<span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">2</span> <span class="op">*</span> (y <span class="op">-</span> t[<span class="dv">0</span>]).mean(), <span class="dv">2</span> <span class="op">*</span> t[<span class="dv">1</span>]]]))      <span class="co"># moyenne et écart-type ensemble</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> largeur(u): <span class="cf">return</span> np.median(<span class="bu">abs</span>(u <span class="op">-</span> np.median(u))) <span class="op">/</span> <span class="fl">0.6745</span>     <span class="co"># écart-type résistant aux valeurs extrêmes</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mediane(y): m <span class="op">=</span> np.median(y)<span class="op">;</span> h <span class="op">=</span> <span class="fl">0.9</span> <span class="op">*</span> <span class="bu">min</span>(y.std(), largeur(y)) <span class="op">*</span> <span class="bu">len</span>(y)<span class="op">**-</span><span class="fl">0.2</span><span class="op">;</span> f <span class="op">=</span> np.exp(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> ((y <span class="op">-</span> m) <span class="op">/</span> h)<span class="op">**</span><span class="dv">2</span>).mean() <span class="op">/</span> (h <span class="op">*</span> math.sqrt(<span class="dv">2</span> <span class="op">*</span> math.pi))<span class="op">;</span> <span class="cf">return</span> m, <span class="dv">1</span> <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> f <span class="op">*</span> math.sqrt(<span class="bu">len</span>(y)))</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sortir(nom, t):</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c, val <span class="kw">in</span> t.items(): <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom <span class="op">+</span> <span class="st">'_'</span> <span class="op">+</span> c<span class="sc">:&lt;34s}</span><span class="ss"> </span><span class="sc">{</span>val<span class="sc">:.10g}</span><span class="ss">"</span>)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.array([<span class="fl">1.</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">20</span>])<span class="op">;</span> un <span class="op">=</span> np.ones((<span class="dv">5</span>, <span class="dv">1</span>))<span class="op">;</span> a, sa <span class="op">=</span> m_estimer(lineaire(y, un), np.zeros(<span class="dv">1</span>))<span class="op">;</span> h, sh <span class="op">=</span> m_estimer(huber(y, un, <span class="dv">3</span>), np.array([<span class="fl">3.</span>]))      <span class="co"># cinq nombres</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>sortir(<span class="st">"main"</span>, <span class="bu">dict</span>(moyenne<span class="op">=</span>a[<span class="dv">0</span>], ecart_moyenne<span class="op">=</span>sa[<span class="dv">0</span>], mediane<span class="op">=</span>np.median(y), huber<span class="op">=</span>h[<span class="dv">0</span>], ecart_huber<span class="op">=</span>sh[<span class="dv">0</span>]))</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> d <span class="kw">in</span> (<span class="fl">1.0</span>, <span class="fl">1.2</span>):                                                 <span class="co"># Newton sur la perte log cosh : le départ compte</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> d</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">4</span>): t <span class="op">-=</span> math.sinh(<span class="dv">2</span> <span class="op">*</span> t) <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> sortir(<span class="ss">f"newton_</span><span class="sc">{</span>d<span class="sc">:g}</span><span class="ss">"</span>, {<span class="ss">f"etape_</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">"</span>: t})</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/wilayas.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>, usecols<span class="op">=</span><span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">7</span>))<span class="op">;</span> y <span class="op">=</span> <span class="dv">1000</span> <span class="op">*</span> d[<span class="st">"creations"</span>] <span class="op">/</span> d[<span class="st">"population"</span>]<span class="op">;</span> n <span class="op">=</span> <span class="bu">len</span>(y)<span class="op">;</span> un <span class="op">=</span> np.ones((n, <span class="dv">1</span>))<span class="op">;</span> c <span class="op">=</span> <span class="fl">1.345</span> <span class="op">*</span> largeur(y)      <span class="co"># entreprises créées en 2021 pour 1 000 habitants</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>a, sa <span class="op">=</span> m_estimer(lineaire(y, un), np.zeros(<span class="dv">1</span>))<span class="op">;</span> h, sh <span class="op">=</span> m_estimer(huber(y, un, c), np.array([np.median(y)]))<span class="op">;</span> r, sr <span class="op">=</span> m_estimer(rapport(<span class="dv">1000</span> <span class="op">*</span> d[<span class="st">"creations"</span>], d[<span class="st">"population"</span>]), np.zeros(<span class="dv">1</span>))<span class="op">;</span> q, sq <span class="op">=</span> mediane(y)<span class="op">;</span> e, se <span class="op">=</span> m_estimer(disperse(y), np.array([<span class="fl">0.7</span>, <span class="fl">0.4</span>]))</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>sortir(<span class="st">"wilayas"</span>, <span class="bu">dict</span>(moyenne<span class="op">=</span>a[<span class="dv">0</span>], ecart_moyenne<span class="op">=</span>sa[<span class="dv">0</span>], mediane<span class="op">=</span>q, ecart_mediane<span class="op">=</span>sq, c<span class="op">=</span>c, huber<span class="op">=</span>h[<span class="dv">0</span>], ecart_huber<span class="op">=</span>sh[<span class="dv">0</span>], coupees<span class="op">=</span>(<span class="bu">abs</span>(y <span class="op">-</span> h[<span class="dv">0</span>]) <span class="op">&gt;=</span> c).<span class="bu">sum</span>(), pays<span class="op">=</span>r[<span class="dv">0</span>], ecart_pays<span class="op">=</span>sr[<span class="dv">0</span>], dispersion<span class="op">=</span>e[<span class="dv">1</span>], ecart_dispersion<span class="op">=</span>se[<span class="dv">1</span>]))</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>i <span class="op">=</span> y.argmax()<span class="op">;</span> z <span class="op">=</span> np.delete(y, i)<span class="op">;</span> psi, A <span class="op">=</span> huber(y, un, c)(h)     <span class="co"># (1.10) : retirer la wilaya la plus haute</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>sortir(<span class="st">"sans_max"</span>, <span class="bu">dict</span>(valeur<span class="op">=</span>y[i], moyenne<span class="op">=</span>z.mean(), mediane<span class="op">=</span>np.median(z), huber<span class="op">=</span>m_estimer(huber(z, un[<span class="dv">1</span>:], c), np.array([np.median(z)]))[<span class="dv">0</span>][<span class="dv">0</span>], influence_moyenne<span class="op">=-</span>(y[i] <span class="op">-</span> a[<span class="dv">0</span>]) <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>), influence_huber<span class="op">=-</span>psi[i, <span class="dv">0</span>] <span class="op">/</span> A[<span class="dv">0</span>, <span class="dv">0</span>] <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>)))</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> np.genfromtxt(<span class="st">"../donnees/epargne.csv"</span>, delimiter<span class="op">=</span><span class="st">","</span>, names<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> y <span class="op">=</span> d[<span class="st">"patrimoine"</span>]<span class="op">;</span> n <span class="op">=</span> <span class="bu">len</span>(y)<span class="op">;</span> un <span class="op">=</span> np.ones((n, <span class="dv">1</span>))<span class="op">;</span> a, sa <span class="op">=</span> m_estimer(lineaire(y, un), np.zeros(<span class="dv">1</span>))<span class="op">;</span> q, sq <span class="op">=</span> mediane(y)<span class="op">;</span> sortir(<span class="st">"epargne"</span>, <span class="bu">dict</span>(moyenne<span class="op">=</span>a[<span class="dv">0</span>], ecart_moyenne<span class="op">=</span>sa[<span class="dv">0</span>], mediane<span class="op">=</span>q, ecart_mediane<span class="op">=</span>sq, nuls<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> (y <span class="op">==</span> <span class="dv">0</span>).mean()))</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>): h, sh <span class="op">=</span> m_estimer(huber(y, un, c), np.array([q]))<span class="op">;</span> sortir(<span class="ss">f"epargne_huber_</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">"</span>, <span class="bu">dict</span>(valeur<span class="op">=</span>h[<span class="dv">0</span>], ecart_type<span class="op">=</span>sh[<span class="dv">0</span>]))</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.column_stack([un, d[<span class="st">"eligible"</span>], d[<span class="st">"revenu"</span>] <span class="op">/</span> <span class="dv">10</span>, d[<span class="st">"revenu"</span>]<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">1000</span>, d[<span class="st">"age"</span>] <span class="op">/</span> <span class="dv">10</span>, d[<span class="st">"age"</span>]<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">100</span>, d[<span class="st">"marie"</span>], d[<span class="st">"taille"</span>]])<span class="op">;</span> a, sa <span class="op">=</span> m_estimer(lineaire(y, X), np.zeros(<span class="dv">8</span>))<span class="op">;</span> c <span class="op">=</span> <span class="fl">1.345</span> <span class="op">*</span> largeur(y <span class="op">-</span> X <span class="op">@</span> a)<span class="op">;</span> h, sh <span class="op">=</span> m_estimer(huber(y, X, c), a)      <span class="co"># à revenu, âge et famille donnés</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>l, sl <span class="op">=</span> m_estimer(logit((y <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">*</span> <span class="fl">1.0</span>, X), np.zeros(<span class="dv">8</span>))<span class="op">;</span> sortir(<span class="st">"eligible"</span>, <span class="bu">dict</span>(moindres_carres<span class="op">=</span>a[<span class="dv">1</span>], ecart_carres<span class="op">=</span>sa[<span class="dv">1</span>], c<span class="op">=</span>c, huber<span class="op">=</span>h[<span class="dv">1</span>], ecart_huber<span class="op">=</span>sh[<span class="dv">1</span>], logit<span class="op">=</span>l[<span class="dv">1</span>], ecart_logit<span class="op">=</span>sl[<span class="dv">1</span>]))</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> <span class="dv">2000</span>                                                             <span class="co"># simulation : loi normale, puis une observation sur dix cinq fois plus dispersée</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, part <span class="kw">in</span> ((<span class="st">"normale"</span>, <span class="dv">0</span>), (<span class="st">"melange"</span>, <span class="fl">0.1</span>)):</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> (<span class="dv">25</span>, <span class="dv">100</span>, <span class="dv">400</span>):</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>        T <span class="op">=</span> np.zeros((S, <span class="dv">3</span>))<span class="op">;</span> C <span class="op">=</span> np.zeros((S, <span class="dv">2</span>))<span class="op">;</span> un <span class="op">=</span> np.ones((n, <span class="dv">1</span>))</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(S):</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>            y <span class="op">=</span> np.array([(<span class="dv">5</span> <span class="cf">if</span> u01() <span class="op">&lt;</span> part <span class="cf">else</span> <span class="dv">1</span>) <span class="op">*</span> normale() <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n)])<span class="op">;</span> h, sh <span class="op">=</span> m_estimer(huber(y, un, <span class="fl">1.345</span>), np.array([np.median(y)]))<span class="op">;</span> m <span class="op">=</span> y.mean()<span class="op">;</span> T[s] <span class="op">=</span> m, np.median(y), h[<span class="dv">0</span>]<span class="op">;</span> C[s] <span class="op">=</span> <span class="bu">abs</span>(m) <span class="op">&lt;</span> <span class="fl">1.96</span> <span class="op">*</span> y.std() <span class="op">/</span> math.sqrt(n), <span class="bu">abs</span>(h[<span class="dv">0</span>]) <span class="op">&lt;</span> <span class="fl">1.96</span> <span class="op">*</span> sh[<span class="dv">0</span>]</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>        sortir(<span class="ss">f"sim_</span><span class="sc">{</span>nom<span class="sc">}</span><span class="ss">_</span><span class="sc">{</span>n<span class="sc">}</span><span class="ss">"</span>, <span class="bu">dict</span>(moyenne<span class="op">=</span>math.sqrt(n <span class="op">*</span> (T[:, <span class="dv">0</span>]<span class="op">**</span><span class="dv">2</span>).mean()), mediane<span class="op">=</span>math.sqrt(n <span class="op">*</span> (T[:, <span class="dv">1</span>]<span class="op">**</span><span class="dv">2</span>).mean()), huber<span class="op">=</span>math.sqrt(n <span class="op">*</span> (T[:, <span class="dv">2</span>]<span class="op">**</span><span class="dv">2</span>).mean()), couverture_moyenne<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> C[:, <span class="dv">0</span>].mean(), couverture_huber<span class="op">=</span><span class="dv">100</span> <span class="op">*</span> C[:, <span class="dv">1</span>].mean()))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Python (79 lignes)</summary>
+<pre class="sortie"><code>main_moyenne                       6
+main_ecart_moyenne                 3.16227766
+main_mediane                       3
+main_huber                         3.25
+main_ecart_huber                   1.007782219
+newton_1_etape_1                   -0.8134302039
+newton_1_etape_2                   0.4094023166
+newton_1_etape_3                   -0.04730491646
+newton_1.2_etape_1                 -1.533114607
+newton_1.2_etape_2                 3.820442691
+newton_1.2_etape_3                 -516.5759372
+wilayas_moyenne                    0.7736584543
+wilayas_ecart_moyenne              0.06371483625
+wilayas_mediane                    0.6453724362
+wilayas_ecart_mediane              0.05070854992
+wilayas_c                          0.3448221173
+wilayas_huber                      0.6926624738
+wilayas_ecart_huber                0.04338170728
+wilayas_coupees                    11
+wilayas_pays                       0.8052516386
+wilayas_ecart_pays                 0.06389339821
+wilayas_dispersion                 0.4414293343
+wilayas_ecart_dispersion           0.1061095178
+sans_max_valeur                    2.903504171
+sans_max_moyenne                   0.728342588
+sans_max_mediane                   0.6361800234
+sans_max_huber                     0.6832300616
+sans_max_influence_moyenne         -0.04531586631
+sans_max_influence_huber           -0.009517804272
+epargne_moyenne                    19.07167687
+epargne_ecart_moyenne              0.6641319491
+epargne_mediane                    2
+epargne_ecart_mediane              0.0999201711
+epargne_nuls                       6.080862534
+epargne_huber_1_valeur             2.084730201
+epargne_huber_1_ecart_type         0.1258272684
+epargne_huber_10_valeur            4.977219206
+epargne_huber_10_ecart_type        0.1228119921
+epargne_huber_100_valeur           14.86276504
+epargne_huber_100_ecart_type       0.3312809415
+epargne_huber_1000_valeur          18.87625086
+epargne_huber_1000_ecart_type      0.6259736918
+eligible_moindres_carres           9.396818244
+eligible_ecart_carres              1.368230755
+eligible_c                         21.76185277
+eligible_huber                     6.431336689
+eligible_ecart_huber               0.4055954884
+eligible_logit                     0.7186509974
+eligible_ecart_logit               0.05219011066
+sim_normale_25_moyenne             0.9910503291
+sim_normale_25_mediane             1.227501679
+sim_normale_25_huber               1.012261727
+sim_normale_25_couverture_moyenne  93.75
+sim_normale_25_couverture_huber    93.55
+sim_normale_100_moyenne            1.02145918
+sim_normale_100_mediane            1.26074452
+sim_normale_100_huber              1.041746244
+sim_normale_100_couverture_moyenne 94.25
+sim_normale_100_couverture_huber   93.95
+sim_normale_400_moyenne            1.001790088
+sim_normale_400_mediane            1.248854724
+sim_normale_400_huber              1.031256065
+sim_normale_400_couverture_moyenne 95.05
+sim_normale_400_couverture_huber   94.6
+sim_melange_25_moyenne             1.806955478
+sim_melange_25_mediane             1.349781191
+sim_melange_25_huber               1.167429883
+sim_melange_25_couverture_moyenne  94.85
+sim_melange_25_couverture_huber    93.4
+sim_melange_100_moyenne            1.826038522
+sim_melange_100_mediane            1.356466021
+sim_melange_100_huber              1.156258459
+sim_melange_100_couverture_moyenne 95.5
+sim_melange_100_couverture_huber   95.45
+sim_melange_400_moyenne            1.917948281
+sim_melange_400_mediane            1.3959961
+sim_melange_400_huber              1.20845273
+sim_melange_400_couverture_moyenne 93.9
+sim_melange_400_couverture_huber   94.8</code></pre>
+</details>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cadre-code">
+<details class="repli" open=""><summary class="etiquette">Julia : pertes.jl</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># M-estimation, équations (1.1) à (1.10) : cinq nombres, Newton, 48 wilayas, plan d'épargne, influence et simulation, bibliothèque standard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">DelimitedFiles</span>, <span class="bu">LinearAlgebra</span>, <span class="bu">Printf</span>, <span class="bu">Statistics</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> etat <span class="op">=</span> <span class="fu">Ref</span>(<span class="fl">20270411</span>); <span class="fu">u01</span>() <span class="op">=</span> (etat[] <span class="op">=</span> <span class="fu">mod</span>(etat[] <span class="op">*</span> <span class="fl">1664525</span> <span class="op">+</span> <span class="fl">1013904223</span>, <span class="fl">4294967296</span>); (etat[] <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> <span class="fl">4294967296</span>); <span class="fu">normale</span>() <span class="op">=</span> (a <span class="op">=</span> <span class="fu">u01</span>(); <span class="fu">sqrt</span>(<span class="op">-</span><span class="fl">2</span> <span class="op">*</span> <span class="fu">log</span>(a)) <span class="op">*</span> <span class="fu">cos</span>(<span class="fl">2</span> <span class="op">*</span> <span class="cn">pi</span> <span class="op">*</span> <span class="fu">u01</span>()))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">m_estimer</span>(score, t)                                         <span class="co"># score(t) donne psi, une ligne par observation, et la courbure A</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">200</span>                                                   <span class="co"># (1.9) : méthode de Newton</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        psi, A <span class="op">=</span> <span class="fu">score</span>(t); pas <span class="op">=</span> A <span class="op">\</span> <span class="fu">vec</span>(<span class="fu">mean</span>(psi, dims <span class="op">=</span> <span class="fl">1</span>)); t <span class="op">=</span> t <span class="op">+</span> pas; <span class="fu">maximum</span>(abs, pas) <span class="op">&lt;</span> <span class="fl">1e-12</span> <span class="op">*</span> (<span class="fl">1</span> <span class="op">+</span> <span class="fu">maximum</span>(abs, t)) <span class="op">&amp;&amp;</span> <span class="cf">break</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    psi, A <span class="op">=</span> <span class="fu">score</span>(t); I <span class="op">=</span> <span class="fu">inv</span>(A); n <span class="op">=</span> <span class="fu">size</span>(psi, <span class="fl">1</span>); V <span class="op">=</span> I <span class="op">*</span> (psi<span class="op">'</span> <span class="op">*</span> psi <span class="op">/</span> n) <span class="op">*</span> I<span class="op">'</span> <span class="op">/</span> n; (t, <span class="fu">sqrt</span>.(<span class="fu">diag</span>(V)))                          <span class="co"># (1.8) : écart-type sandwich</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">lineaire</span>(y, X) <span class="op">=</span> t <span class="op">-&gt;</span> (X <span class="op">.*</span> (y <span class="op">-</span> X <span class="op">*</span> t), X<span class="op">'</span> <span class="op">*</span> X <span class="op">/</span> <span class="fu">length</span>(y))         <span class="co"># moindres carrés</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="fu">huber</span>(y, X, c) <span class="op">=</span> t <span class="op">-&gt;</span> (u <span class="op">=</span> y <span class="op">-</span> X <span class="op">*</span> t; (X <span class="op">.*</span> <span class="fu">clamp</span>.(u, <span class="op">-</span>c, c), X<span class="op">'</span> <span class="op">*</span> (X <span class="op">.*</span> (<span class="fu">abs</span>.(u) <span class="op">.&lt;</span> c)) <span class="op">/</span> <span class="fu">length</span>(y)))                               <span class="co"># (1.4)</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">logit</span>(y, X) <span class="op">=</span> t <span class="op">-&gt;</span> (p <span class="op">=</span> <span class="fl">1</span> <span class="op">./</span> (<span class="fl">1</span> <span class="op">.+</span> <span class="fu">exp</span>.(<span class="op">-</span>X <span class="op">*</span> t)); (X <span class="op">.*</span> (y <span class="op">-</span> p), X<span class="op">'</span> <span class="op">*</span> (X <span class="op">.*</span> (p <span class="op">.*</span> (<span class="fl">1</span> <span class="op">.-</span> p))) <span class="op">/</span> <span class="fu">length</span>(y)))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="fu">rapport</span>(y, x) <span class="op">=</span> t <span class="op">-&gt;</span> (<span class="fu">reshape</span>(y <span class="op">-</span> t[<span class="fl">1</span>] <span class="op">*</span> x, <span class="op">:</span>, <span class="fl">1</span>), <span class="fu">fill</span>(<span class="fu">mean</span>(x), <span class="fl">1</span>, <span class="fl">1</span>))</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="fu">disperse</span>(y) <span class="op">=</span> t <span class="op">-&gt;</span> ([y <span class="op">.-</span> t[<span class="fl">1</span>] (y <span class="op">.-</span> t[<span class="fl">1</span>]) <span class="op">.^</span> <span class="fl">2</span> <span class="op">.-</span> t[<span class="fl">2</span>]<span class="op">^</span><span class="fl">2</span>], [<span class="fl">1</span> <span class="fl">0</span>; <span class="fl">2</span><span class="fu">*mean</span>(y <span class="op">.-</span> t[<span class="fl">1</span>]) <span class="fl">2</span><span class="op">*</span>t[<span class="fl">2</span>]])                                         <span class="co"># moyenne et écart-type ensemble</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="fu">ecart</span>(y) <span class="op">=</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((y <span class="op">.-</span> <span class="fu">mean</span>(y)) <span class="op">.^</span> <span class="fl">2</span>)); <span class="fu">largeur</span>(u) <span class="op">=</span> <span class="fu">median</span>(<span class="fu">abs</span>.(u <span class="op">.-</span> <span class="fu">median</span>(u))) <span class="op">/</span> <span class="fl">0.6745</span>                                      <span class="co"># écart-type résistant aux valeurs extrêmes</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="fu">mediane</span>(y) <span class="op">=</span> (m <span class="op">=</span> <span class="fu">median</span>(y); h <span class="op">=</span> <span class="fl">0.9</span> <span class="op">*</span> <span class="fu">min</span>(<span class="fu">ecart</span>(y), <span class="fu">largeur</span>(y)) <span class="op">*</span> <span class="fu">length</span>(y)<span class="op">^-</span><span class="fl">0.2</span>; f <span class="op">=</span> <span class="fu">mean</span>(<span class="fu">exp</span>.(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> ((y <span class="op">.-</span> m) <span class="op">/</span> h) <span class="op">.^</span> <span class="fl">2</span>)) <span class="op">/</span> (h <span class="op">*</span> <span class="fu">sqrt</span>(<span class="fl">2</span> <span class="op">*</span> <span class="cn">pi</span>)); (m, <span class="fl">1</span> <span class="op">/</span> (<span class="fl">2</span> <span class="op">*</span> f <span class="op">*</span> <span class="fu">sqrt</span>(<span class="fu">length</span>(y)))))</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="fu">sortir</span>(nom, t) <span class="op">=</span> <span class="cf">for</span> (c, val) <span class="kw">in</span> t; <span class="pp">@printf</span>(<span class="st">"%-34s %.10g</span><span class="sc">\n</span><span class="st">"</span>, <span class="st">"</span><span class="sc">$</span>(nom)<span class="st">_</span><span class="sc">$</span>c<span class="st">"</span>, val); <span class="cf">end</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="fu">lire</span>(f, c) <span class="op">=</span> (M <span class="op">=</span> <span class="fu">readdlm</span>(f, <span class="ch">','</span>, header <span class="op">=</span> <span class="cn">true</span>); n <span class="op">=</span> <span class="fu">vec</span>(M[<span class="fl">2</span>]); [<span class="fu">Float64</span>.(M[<span class="fl">1</span>][<span class="op">:</span>, <span class="fu">findfirst</span>(<span class="op">==</span>(k), n)]) for k <span class="kw">in</span> c])</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">exemples</span>()                                                  <span class="co"># cinq nombres, puis Newton sur la perte log cosh : le départ compte</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> [<span class="fl">1.0</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">20</span>]; un <span class="op">=</span> <span class="fu">ones</span>(<span class="fl">5</span>, <span class="fl">1</span>); a, sa <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">lineaire</span>(y, un), <span class="fu">zeros</span>(<span class="fl">1</span>)); h, sh <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(y, un, <span class="fl">3</span>), [<span class="fl">3.0</span>]); <span class="fu">sortir</span>(<span class="st">"main"</span>, [<span class="st">"moyenne"</span> <span class="op">=&gt;</span> a[<span class="fl">1</span>], <span class="st">"ecart_moyenne"</span> <span class="op">=&gt;</span> sa[<span class="fl">1</span>], <span class="st">"mediane"</span> <span class="op">=&gt;</span> <span class="fu">median</span>(y), <span class="st">"huber"</span> <span class="op">=&gt;</span> h[<span class="fl">1</span>], <span class="st">"ecart_huber"</span> <span class="op">=&gt;</span> sh[<span class="fl">1</span>]])</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> d <span class="kw">in</span> (<span class="fl">1.0</span>, <span class="fl">1.2</span>); t <span class="op">=</span> d; <span class="cf">for</span> k <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>; t <span class="op">-=</span> <span class="fu">sinh</span>(<span class="fl">2</span> <span class="op">*</span> t) <span class="op">/</span> <span class="fl">2</span>; <span class="fu">sortir</span>(<span class="pp">@sprintf</span>(<span class="st">"newton_%g"</span>, d), [<span class="st">"etape_</span><span class="sc">$</span>k<span class="st">"</span> <span class="op">=&gt;</span> t]); <span class="cf">end</span>; <span class="cf">end</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="fu">exemples</span>()</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">wilayas</span>()                                                   <span class="co"># entreprises créées en 2021 pour 1 000 habitants</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    pop, cre <span class="op">=</span> <span class="fu">lire</span>(<span class="st">"../donnees/wilayas.csv"</span>, (<span class="st">"population"</span>, <span class="st">"creations"</span>)); y <span class="op">=</span> <span class="fl">1000</span> <span class="op">*</span> cre <span class="op">./</span> pop; n <span class="op">=</span> <span class="fu">length</span>(y); un <span class="op">=</span> <span class="fu">ones</span>(n, <span class="fl">1</span>); c <span class="op">=</span> <span class="fl">1.345</span> <span class="op">*</span> <span class="fu">largeur</span>(y)</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    a, sa <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">lineaire</span>(y, un), <span class="fu">zeros</span>(<span class="fl">1</span>)); h, sh <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(y, un, c), [<span class="fu">median</span>(y)]); r, sr <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">rapport</span>(<span class="fl">1000</span> <span class="op">*</span> cre, pop), <span class="fu">zeros</span>(<span class="fl">1</span>)); q, sq <span class="op">=</span> <span class="fu">mediane</span>(y); <span class="cn">e</span>, se <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">disperse</span>(y), [<span class="fl">0.7</span>, <span class="fl">0.4</span>])</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sortir</span>(<span class="st">"wilayas"</span>, [<span class="st">"moyenne"</span> <span class="op">=&gt;</span> a[<span class="fl">1</span>], <span class="st">"ecart_moyenne"</span> <span class="op">=&gt;</span> sa[<span class="fl">1</span>], <span class="st">"mediane"</span> <span class="op">=&gt;</span> q, <span class="st">"ecart_mediane"</span> <span class="op">=&gt;</span> sq, <span class="st">"c"</span> <span class="op">=&gt;</span> c, <span class="st">"huber"</span> <span class="op">=&gt;</span> h[<span class="fl">1</span>], <span class="st">"ecart_huber"</span> <span class="op">=&gt;</span> sh[<span class="fl">1</span>], <span class="st">"coupees"</span> <span class="op">=&gt;</span> <span class="fu">sum</span>(<span class="fu">abs</span>.(y <span class="op">.-</span> h[<span class="fl">1</span>]) <span class="op">.&gt;=</span> c), <span class="st">"pays"</span> <span class="op">=&gt;</span> r[<span class="fl">1</span>], <span class="st">"ecart_pays"</span> <span class="op">=&gt;</span> sr[<span class="fl">1</span>], <span class="st">"dispersion"</span> <span class="op">=&gt;</span> <span class="cn">e</span>[<span class="fl">2</span>], <span class="st">"ecart_dispersion"</span> <span class="op">=&gt;</span> se[<span class="fl">2</span>]])</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    i <span class="op">=</span> <span class="fu">argmax</span>(y); z <span class="op">=</span> y[<span class="fu">setdiff</span>(<span class="fl">1</span><span class="op">:</span>n, i)]; psi, A <span class="op">=</span> <span class="fu">huber</span>(y, un, c)(h)                                                               <span class="co"># (1.10) : retirer la wilaya la plus haute</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sortir</span>(<span class="st">"sans_max"</span>, [<span class="st">"valeur"</span> <span class="op">=&gt;</span> y[i], <span class="st">"moyenne"</span> <span class="op">=&gt;</span> <span class="fu">mean</span>(z), <span class="st">"mediane"</span> <span class="op">=&gt;</span> <span class="fu">median</span>(z), <span class="st">"huber"</span> <span class="op">=&gt;</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(z, un[<span class="fl">2</span><span class="op">:</span><span class="kw">end</span>, <span class="op">:</span>], c), [<span class="fu">median</span>(z)])[<span class="fl">1</span>][<span class="fl">1</span>], <span class="st">"influence_moyenne"</span> <span class="op">=&gt;</span> <span class="fu">-</span>(y[i] <span class="op">-</span> a[<span class="fl">1</span>]) <span class="op">/</span> (n <span class="op">-</span> <span class="fl">1</span>), <span class="st">"influence_huber"</span> <span class="op">=&gt;</span> <span class="op">-</span>psi[i, <span class="fl">1</span>] <span class="op">/</span> A[<span class="fl">1</span>, <span class="fl">1</span>] <span class="op">/</span> (n <span class="op">-</span> <span class="fl">1</span>)])</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="fu">wilayas</span>()</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">epargne</span>()</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    y, <span class="cn">e</span>, q, g, m, s <span class="op">=</span> <span class="fu">lire</span>(<span class="st">"../donnees/epargne.csv"</span>, (<span class="st">"patrimoine"</span>, <span class="st">"eligible"</span>, <span class="st">"revenu"</span>, <span class="st">"age"</span>, <span class="st">"marie"</span>, <span class="st">"taille"</span>)); n <span class="op">=</span> <span class="fu">length</span>(y); un <span class="op">=</span> <span class="fu">ones</span>(n, <span class="fl">1</span>); a, sa <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">lineaire</span>(y, un), <span class="fu">zeros</span>(<span class="fl">1</span>)); d, sd <span class="op">=</span> <span class="fu">mediane</span>(y)</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sortir</span>(<span class="st">"epargne"</span>, [<span class="st">"moyenne"</span> <span class="op">=&gt;</span> a[<span class="fl">1</span>], <span class="st">"ecart_moyenne"</span> <span class="op">=&gt;</span> sa[<span class="fl">1</span>], <span class="st">"mediane"</span> <span class="op">=&gt;</span> d, <span class="st">"ecart_mediane"</span> <span class="op">=&gt;</span> sd, <span class="st">"nuls"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu">mean</span>(y <span class="op">.==</span> <span class="fl">0</span>)])</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c <span class="kw">in</span> (<span class="fl">1</span>, <span class="fl">10</span>, <span class="fl">100</span>, <span class="fl">1000</span>); h, sh <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(y, un, c), [d]); <span class="fu">sortir</span>(<span class="st">"epargne_huber_</span><span class="sc">$</span>c<span class="st">"</span>, [<span class="st">"valeur"</span> <span class="op">=&gt;</span> h[<span class="fl">1</span>], <span class="st">"ecart_type"</span> <span class="op">=&gt;</span> sh[<span class="fl">1</span>]]); <span class="cf">end</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> [un <span class="cn">e</span> q <span class="op">/</span> <span class="fl">10</span> q <span class="op">.^</span> <span class="fl">2</span> <span class="op">/</span> <span class="fl">1000</span> g <span class="op">/</span> <span class="fl">10</span> g <span class="op">.^</span> <span class="fl">2</span> <span class="op">/</span> <span class="fl">100</span> m s]; a, sa <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">lineaire</span>(y, X), <span class="fu">zeros</span>(<span class="fl">8</span>)); c <span class="op">=</span> <span class="fl">1.345</span> <span class="op">*</span> <span class="fu">largeur</span>(y <span class="op">-</span> X <span class="op">*</span> a); h, sh <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(y, X, c), a); l, sl <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">logit</span>(<span class="fl">1.0</span> <span class="op">*</span> (y <span class="op">.&gt;</span> <span class="fl">0</span>), X), <span class="fu">zeros</span>(<span class="fl">8</span>))      <span class="co"># à revenu, âge et famille donnés</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sortir</span>(<span class="st">"eligible"</span>, [<span class="st">"moindres_carres"</span> <span class="op">=&gt;</span> a[<span class="fl">2</span>], <span class="st">"ecart_carres"</span> <span class="op">=&gt;</span> sa[<span class="fl">2</span>], <span class="st">"c"</span> <span class="op">=&gt;</span> c, <span class="st">"huber"</span> <span class="op">=&gt;</span> h[<span class="fl">2</span>], <span class="st">"ecart_huber"</span> <span class="op">=&gt;</span> sh[<span class="fl">2</span>], <span class="st">"logit"</span> <span class="op">=&gt;</span> l[<span class="fl">2</span>], <span class="st">"ecart_logit"</span> <span class="op">=&gt;</span> sl[<span class="fl">2</span>]])</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="fu">epargne</span>()</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">simuler</span>(nom, part, S <span class="op">=</span> <span class="fl">2000</span>)                                <span class="co"># loi normale, puis une observation sur dix cinq fois plus dispersée</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> (<span class="fl">25</span>, <span class="fl">100</span>, <span class="fl">400</span>)</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>        T <span class="op">=</span> <span class="fu">zeros</span>(<span class="fl">3</span>); C <span class="op">=</span> <span class="fu">zeros</span>(<span class="fl">2</span>); un <span class="op">=</span> <span class="fu">ones</span>(n, <span class="fl">1</span>)</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>S</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>            y <span class="op">=</span> [(<span class="fu">u01</span>() <span class="op">&lt;</span> part ? <span class="fl">5</span> <span class="op">:</span> <span class="fl">1</span>) <span class="op">*</span> <span class="fu">normale</span>() for _ <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span>n]; h, sh <span class="op">=</span> <span class="fu">m_estimer</span>(<span class="fu">huber</span>(y, un, <span class="fl">1.345</span>), [<span class="fu">median</span>(y)]); m <span class="op">=</span> <span class="fu">mean</span>(y); T <span class="op">+=</span> [m, <span class="fu">median</span>(y), h[<span class="fl">1</span>]] <span class="op">.^</span> <span class="fl">2</span>; C <span class="op">+=</span> [<span class="fu">abs</span>(m) <span class="op">&lt;</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="fu">ecart</span>(y) <span class="op">/</span> <span class="fu">sqrt</span>(n), <span class="fu">abs</span>(h[<span class="fl">1</span>]) <span class="op">&lt;</span> <span class="fl">1.96</span> <span class="op">*</span> sh[<span class="fl">1</span>]]</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>        <span class="cf">end</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> <span class="fu">sqrt</span>.(n <span class="op">*</span> T <span class="op">/</span> S); <span class="fu">sortir</span>(<span class="st">"sim_</span><span class="sc">$</span>(nom)<span class="st">_</span><span class="sc">$</span>n<span class="st">"</span>, [<span class="st">"moyenne"</span> <span class="op">=&gt;</span> t[<span class="fl">1</span>], <span class="st">"mediane"</span> <span class="op">=&gt;</span> t[<span class="fl">2</span>], <span class="st">"huber"</span> <span class="op">=&gt;</span> t[<span class="fl">3</span>], <span class="st">"couverture_moyenne"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> C[<span class="fl">1</span>] <span class="op">/</span> S, <span class="st">"couverture_huber"</span> <span class="op">=&gt;</span> <span class="fl">100</span> <span class="op">*</span> C[<span class="fl">2</span>] <span class="op">/</span> S])</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="fu">simuler</span>(<span class="st">"normale"</span>, <span class="fl">0</span>); <span class="fu">simuler</span>(<span class="st">"melange"</span>, <span class="fl">0.1</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<details class="repli"><summary class="etiquette etq-sortie">Sortie Julia (79 lignes)</summary>
+<pre class="sortie"><code>main_moyenne                       6
+main_ecart_moyenne                 3.16227766
+main_mediane                       3
+main_huber                         3.25
+main_ecart_huber                   1.007782219
+newton_1_etape_1                   -0.8134302039
+newton_1_etape_2                   0.4094023166
+newton_1_etape_3                   -0.04730491646
+newton_1.2_etape_1                 -1.533114607
+newton_1.2_etape_2                 3.820442691
+newton_1.2_etape_3                 -516.5759372
+wilayas_moyenne                    0.7736584543
+wilayas_ecart_moyenne              0.06371483625
+wilayas_mediane                    0.6453724362
+wilayas_ecart_mediane              0.05070854992
+wilayas_c                          0.3448221173
+wilayas_huber                      0.6926624738
+wilayas_ecart_huber                0.04338170728
+wilayas_coupees                    11
+wilayas_pays                       0.8052516386
+wilayas_ecart_pays                 0.06389339821
+wilayas_dispersion                 0.4414293343
+wilayas_ecart_dispersion           0.1061095178
+sans_max_valeur                    2.903504171
+sans_max_moyenne                   0.728342588
+sans_max_mediane                   0.6361800234
+sans_max_huber                     0.6832300616
+sans_max_influence_moyenne         -0.04531586631
+sans_max_influence_huber           -0.009517804272
+epargne_moyenne                    19.07167687
+epargne_ecart_moyenne              0.6641319491
+epargne_mediane                    2
+epargne_ecart_mediane              0.0999201711
+epargne_nuls                       6.080862534
+epargne_huber_1_valeur             2.084730201
+epargne_huber_1_ecart_type         0.1258272684
+epargne_huber_10_valeur            4.977219206
+epargne_huber_10_ecart_type        0.1228119921
+epargne_huber_100_valeur           14.86276504
+epargne_huber_100_ecart_type       0.3312809415
+epargne_huber_1000_valeur          18.87625086
+epargne_huber_1000_ecart_type      0.6259736918
+eligible_moindres_carres           9.396818244
+eligible_ecart_carres              1.368230755
+eligible_c                         21.76185277
+eligible_huber                     6.431336689
+eligible_ecart_huber               0.4055954884
+eligible_logit                     0.7186509974
+eligible_ecart_logit               0.05219011066
+sim_normale_25_moyenne             0.9910503291
+sim_normale_25_mediane             1.227501679
+sim_normale_25_huber               1.012261727
+sim_normale_25_couverture_moyenne  93.75
+sim_normale_25_couverture_huber    93.55
+sim_normale_100_moyenne            1.02145918
+sim_normale_100_mediane            1.26074452
+sim_normale_100_huber              1.041746244
+sim_normale_100_couverture_moyenne 94.25
+sim_normale_100_couverture_huber   93.95
+sim_normale_400_moyenne            1.001790088
+sim_normale_400_mediane            1.248854724
+sim_normale_400_huber              1.031256065
+sim_normale_400_couverture_moyenne 95.05
+sim_normale_400_couverture_huber   94.6
+sim_melange_25_moyenne             1.806955478
+sim_melange_25_mediane             1.349781191
+sim_melange_25_huber               1.167429883
+sim_melange_25_couverture_moyenne  94.85
+sim_melange_25_couverture_huber    93.4
+sim_melange_100_moyenne            1.826038522
+sim_melange_100_mediane            1.356466021
+sim_melange_100_huber              1.156258459
+sim_melange_100_couverture_moyenne 95.5
+sim_melange_100_couverture_huber   95.45
+sim_melange_400_moyenne            1.917948281
+sim_melange_400_mediane            1.3959961
+sim_melange_400_huber              1.20845273
+sim_melange_400_couverture_moyenne 93.9
+sim_melange_400_couverture_huber   94.8</code></pre>
+</details>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-01-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-interpretation">L’interprétation économique</h2>
+<section id="quatre-réponses-pour-48-wilayas" class="level3">
+<h3 class="anchored" data-anchor-id="quatre-réponses-pour-48-wilayas">Quatre réponses pour 48 wilayas</h3>
+<div class="defile"><table class="caption-top table">
+<caption>Entreprises créées en 2021 pour 1&nbsp;000 habitants de 2008</caption>
+<colgroup>
+<col style="width: 17%">
+<col style="width: 13%">
+<col style="width: 16%">
+<col style="width: 54%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Réponse</th>
+<th style="text-align: right;">Valeur</th>
+<th style="text-align: right;">Écart-type</th>
+<th style="text-align: left;">Question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">moyenne</td>
+<td style="text-align: right;">0,77</td>
+<td style="text-align: right;">0,06</td>
+<td style="text-align: left;">quel est le taux moyen d’une wilaya ?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">médiane</td>
+<td style="text-align: right;">0,65</td>
+<td style="text-align: right;">0,05</td>
+<td style="text-align: left;">quel est le taux de la wilaya du milieu ?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Huber</td>
+<td style="text-align: right;">0,69</td>
+<td style="text-align: right;">0,04</td>
+<td style="text-align: left;">quel est le taux ordinaire, sans les extrêmes ?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rapport</td>
+<td style="text-align: right;">0,81</td>
+<td style="text-align: right;">0,06</td>
+<td style="text-align: left;">combien pour 1&nbsp;000 Algériens ?</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Le rapport est le plus grand</strong>, car des wilayas très peuplées, comme Alger, créent beaucoup d’entreprises. Dans la moyenne, Illizi compte autant qu’Alger.</p>
+<p><strong>Une wilaya pèse lourd&nbsp;: Tipaza</strong>, avec 2,90. Sans elle, la moyenne perd 0,045, et Huber seulement 0,009. (1.10) annonce <span class="math inline">\(-0{,}045\)</span> et <span class="insecable"><span class="math inline">\(-0{,}010\)</span>&nbsp;:</span> l’approximation est bonne, sans rien recalculer.</p>
+<p><strong>Quelle réponse choisir ?</strong> Pour le ministère, qui compte les entreprises du pays&nbsp;: le rapport. Pour comparer sa wilaya aux autres&nbsp;: la médiane ou Huber.</p>
+<div id="fig-pertes" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, trois courbes en forme de bol : la perte carrée monte très vite, la perte absolue monte en ligne droite, la perte de Huber suit la première près de zéro puis devient droite. À droite, 48 points sur une ligne, presque tous entre 0,3 et 1,4, et un point isolé à 2,9 ; quatre traits verticaux marquent la médiane 0,65, Huber 0,69, la moyenne 0,77 et le rapport 0,81.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pertes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../commun/figures/pertes.svg" class="img-fluid figure-img" style="width:100.0%" alt="À gauche, trois courbes en forme de bol : la perte carrée monte très vite, la perte absolue monte en ligne droite, la perte de Huber suit la première près de zéro puis devient droite. À droite, 48 points sur une ligne, presque tous entre 0,3 et 1,4, et un point isolé à 2,9 ; quatre traits verticaux marquent la médiane 0,65, Huber 0,69, la moyenne 0,77 et le rapport 0,81.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pertes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: À gauche&nbsp;: le prix d’une erreur, pour trois pertes. À droite&nbsp;: les 48 wilayas, avec quatre réponses à la question «&nbsp;combien d’entreprises créées pour 1&nbsp;000 habitants ?&nbsp;».
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="le-patrimoine-de-9-275-ménages" class="level3">
+<h3 class="anchored" data-anchor-id="le-patrimoine-de-9-275-ménages">Le patrimoine de 9&nbsp;275 ménages</h3>
+<p>On reprend l’enquête américaine de 1991 (volume H-CAU, chapitre 3). Les montants sont en milliers de dollars.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Un seul patrimoine «&nbsp;typique&nbsp;» ?</caption>
+<colgroup>
+<col style="width: 40%">
+<col style="width: 30%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Perte</th>
+<th style="text-align: right;">Valeur</th>
+<th style="text-align: right;">Écart-type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">médiane</td>
+<td style="text-align: right;">2,0</td>
+<td style="text-align: right;">0,10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Huber, <span class="math inline">\(c = 1\)</span></td>
+<td style="text-align: right;">2,1</td>
+<td style="text-align: right;">0,13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Huber, <span class="math inline">\(c = 10\)</span></td>
+<td style="text-align: right;">5,0</td>
+<td style="text-align: right;">0,12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Huber, <span class="math inline">\(c = 100\)</span></td>
+<td style="text-align: right;">14,9</td>
+<td style="text-align: right;">0,33</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Huber, <span class="math inline">\(c = 1\,000\)</span></td>
+<td style="text-align: right;">18,9</td>
+<td style="text-align: right;">0,63</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">moyenne</td>
+<td style="text-align: right;">19,1</td>
+<td style="text-align: right;">0,66</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>De 2&nbsp;000 à 19&nbsp;000 dollars.</strong> La moyenne est presque dix fois la médiane, car quelques ménages sont très riches. La limite <span class="math inline">\(c\)</span> fait passer de l’une à l’autre. <strong>Quand la distribution est penchée, Huber ne mesure pas la moyenne «&nbsp;en mieux&nbsp;». Il mesure autre chose.</strong> C’est l’erreur la plus fréquente avec les méthodes robustes.</p>
+</section>
+<section id="leffet-dun-plan-dépargne" class="level3">
+<h3 class="anchored" data-anchor-id="leffet-dun-plan-dépargne">L’effet d’un plan d’épargne</h3>
+<p>À revenu, âge et famille semblables, combien possèdent en plus les ménages qui ont droit au plan ?</p>
+<div class="defile"><table class="caption-top table">
+<caption>En milliers de dollars</caption>
+<colgroup>
+<col style="width: 48%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Méthode</th>
+<th style="text-align: right;">Écart</th>
+<th style="text-align: right;">Écart-type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">moindres carrés</td>
+<td style="text-align: right;">9,4</td>
+<td style="text-align: right;">1,4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">régression de Huber, <span class="math inline">\(c = 21{,}8\)</span></td>
+<td style="text-align: right;">6,4</td>
+<td style="text-align: right;">0,4</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>La régression de Huber est trois fois plus précise.</strong> Faut-il la préférer ? Cela dépend. Les moindres carrés disent combien l’épargne <strong>totale</strong> augmente. Huber décrit un ménage ordinaire, et coupe l’effet chez les plus riches. <strong>Un petit écart-type autour d’une autre question n’est pas un progrès.</strong></p>
+<p>Le même programme donne aussi un logit&nbsp;: la chance d’avoir un patrimoine positif augmente, avec un coefficient de 0,72 (0,05).</p>
+</section>
+<section id="une-simulation" class="level3">
+<h3 class="anchored" data-anchor-id="une-simulation">Une simulation</h3>
+<p>La vraie valeur est 0. On tire 2&nbsp;000 échantillons. Dans le second cas, une observation sur dix est cinq fois plus dispersée.</p>
+<div class="defile"><table class="caption-top table">
+<caption>Écart-type de l’estimation, multiplié par <span class="math inline">\(\sqrt n\)</span></caption>
+<colgroup>
+<col style="width: 16%">
+<col style="width: 20%">
+<col style="width: 16%">
+<col style="width: 15%">
+<col style="width: 13%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Loi</th>
+<th style="text-align: right;"><span class="insecable"><span class="math inline">\(n\)</span>,</span> observations</th>
+<th style="text-align: right;">Moyenne</th>
+<th style="text-align: right;">Médiane</th>
+<th style="text-align: right;">Huber</th>
+<th style="text-align: right;">Couverture, Huber</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">normale</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">0,99</td>
+<td style="text-align: right;">1,23</td>
+<td style="text-align: right;">1,01</td>
+<td style="text-align: right;">93,6&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">normale</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">1,00</td>
+<td style="text-align: right;">1,25</td>
+<td style="text-align: right;">1,03</td>
+<td style="text-align: right;">94,6&nbsp;%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">mélange</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;"><strong>1,81</strong></td>
+<td style="text-align: right;">1,35</td>
+<td style="text-align: right;"><strong>1,17</strong></td>
+<td style="text-align: right;">93,4&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mélange</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;"><strong>1,92</strong></td>
+<td style="text-align: right;">1,40</td>
+<td style="text-align: right;"><strong>1,21</strong></td>
+<td style="text-align: right;">94,8&nbsp;%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Trois leçons.</strong></p>
+<ol type="1">
+<li><strong>La théorie marche.</strong> L’écart-type multiplié par <span class="math inline">\(\sqrt n\)</span> ne bouge presque pas. L’intervalle sandwich contient la vraie valeur presque 95 fois sur 100.</li>
+<li><strong>Avec une loi normale, Huber perd 3&nbsp;%.</strong> C’est une assurance bon marché.</li>
+<li><strong>Avec quelques observations bruyantes, il gagne plus d’un tiers.</strong> Ici, la loi est symétrique&nbsp;: les trois pertes ont donc <strong>la même cible</strong>. La comparaison est juste.</li>
+</ol>
+</section>
+<section id="que-faire-en-pratique" class="level3">
+<h3 class="anchored" data-anchor-id="que-faire-en-pratique">Que faire en pratique ?</h3>
+<ol type="1">
+<li><strong>Écrire la question</strong> avant de choisir la perte.</li>
+<li><strong>Comparer la moyenne et la médiane.</strong> Si elles sont loin, montrer les deux.</li>
+<li><strong>Toujours donner l’écart-type sandwich.</strong></li>
+<li><strong>Regarder les observations qui pèsent</strong>, avec (1.10). Ne pas les supprimer sans raison.</li>
+<li><strong>Vérifier que le calcul a fini</strong>&nbsp;: le score moyen doit être nul. Essayer un autre départ.</li>
+</ol>
+</section>
+</section>
+<section id="sec-01-limites" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-limites">Les limites</h2>
+<ol type="1">
+<li><strong>Tout est asymptotique.</strong> Avec 20 observations, (1.8) est un peu trop petit.</li>
+<li><strong>La médiane n’est pas lisse.</strong> Sa perte a une pointe. La formule existe, mais elle demande la densité de <span class="math inline">\(y\)</span> (exercice 4 et chapitre 7).</li>
+<li><strong>Une perte non convexe</strong> peut avoir plusieurs minimums. On essaie plusieurs départs.</li>
+<li><strong>La limite <span class="math inline">\(c\)</span> est un choix.</strong> Nous l’avons calculée avec les données&nbsp;: <span class="math inline">\(1{,}345\)</span> fois un écart-type robuste. L’écart-type (1.8) ne compte pas cette étape.</li>
+<li><strong>Une estimation en deux étapes</strong>, où la première nourrit la seconde, demande d’empiler les équations.</li>
+<li><strong>Les 48 wilayas sont tout le pays.</strong> L’écart-type a un sens seulement si l’on voit 2021 comme une année parmi d’autres possibles. La population est celle de 2008, la dernière que nous avons par wilaya.</li>
+</ol>
+<p>Pour les conditions exactes, voir <span class="citation" data-cites="newey1994">Newey &amp; McFadden (<a href="#ref-newey1994" role="doc-biblioref">1994</a>)</span> et <span class="citation" data-cites="vaart1998">Vaart (<a href="#ref-vaart1998" role="doc-biblioref">1998</a>)</span>.</p>
+</section>
+<section id="sec-01-exercices" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-exercices">Exercices</h2>
+<div id="exr-huber-main" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 1 (Application&nbsp;: Huber à la main)</strong></span> On a quatre nombres&nbsp;: 0, 1, 2 et 9. Calculer la moyenne, la médiane et l’estimation de Huber avec <span class="insecable"><span class="math inline">\(c = 2\)</span>.</span> Vérifier que le score est nul.</p>
+</div>
+<div id="exr-stock" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 2 (Application&nbsp;: quelle perte pour un commerçant ?)</strong></span> Un commerçant prépare un stock <span class="insecable"><span class="math inline">\(\theta\)</span>.</span> Un article manquant lui coûte 3 dinars. Un article en trop lui coûte 1 dinar. Écrire sa perte. Quel point de la distribution de la demande doit-il choisir ?</p>
+</div>
+<div id="exr-rapport" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 3 (Application&nbsp;: l’écart-type d’un rapport)</strong></span> On observe <span class="math inline">\(x = (1, 2, 3)\)</span> et <span class="insecable"><span class="math inline">\(y = (2, 3, 7)\)</span>.</span> Calculer <span class="math inline">\(\hat\theta = \bar y/\bar x\)</span> et son écart-type avec (1.8).</p>
+</div>
+<div id="exr-mediane" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 4 (Avancé&nbsp;: la médiane)</strong></span> Pour <span class="insecable"><span class="math inline">\(\rho = \lvert y - \theta\rvert\)</span>,</span> montrer que <span class="math inline">\(B = 1\)</span> et <span class="insecable"><span class="math inline">\(A = 2f(\theta_0)\)</span>,</span> où <span class="math inline">\(f\)</span> est la densité de <span class="insecable"><span class="math inline">\(y\)</span>.</span> En déduire l’écart-type de la médiane pour une loi normale. Comparer avec la simulation.</p>
+</div>
+<div id="exr-newton" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercice 5 (Avancé&nbsp;: Newton et les moindres carrés)</strong></span> Montrer que, pour les moindres carrés, Newton arrive au minimum en un seul pas, quel que soit le départ.</p>
+</div>
+</section>
+<section id="sec-01-corriges" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-corriges">Corrigés</h2>
+<p><strong><a href="#exr-huber-main" class="quarto-xref">Exercice&nbsp;1</a>.</strong> Moyenne&nbsp;: 3. Médiane&nbsp;: 1,5. Pour Huber, on suppose que seul 9 est coupé&nbsp;: <span class="insecable"><span class="math inline">\((0 + 1 + 2) - 3\theta + 2 = 0\)</span>,</span> donc <span class="insecable"><span class="math inline">\(\theta = 5/3 = 1{,}67\)</span>.</span> Les écarts sont <span class="insecable"><span class="math inline">\(-1{,}67\)</span> ;</span> <span class="insecable"><span class="math inline">\(-0{,}67\)</span> ;</span> <span class="math inline">\(0{,}33\)</span> et <span class="insecable"><span class="math inline">\(7{,}33\)</span>.</span> Seul le dernier dépasse 2&nbsp;: la supposition est juste. Le score est <span class="insecable"><span class="math inline">\(-1{,}67 - 0{,}67 + 0{,}33 + 2 = 0\)</span>,</span> aux arrondis près.</p>
+<p><strong><a href="#exr-stock" class="quarto-xref">Exercice&nbsp;2</a>.</strong> La perte est <span class="math inline">\(3(y - \theta)\)</span> si <span class="insecable"><span class="math inline">\(y &gt; \theta\)</span>,</span> et <span class="math inline">\(\theta - y\)</span> sinon. Le score vaut 3 si <span class="insecable"><span class="math inline">\(y &gt; \theta\)</span>,</span> et <span class="math inline">\(-1\)</span> sinon. Son espérance est nulle quand <span class="insecable"><span class="math inline">\(3P(y &gt; \theta) = P(y \le \theta)\)</span>,</span> donc <span class="insecable"><span class="math inline">\(P(y \le \theta) = 0{,}75\)</span>.</span> Il doit choisir le <strong>troisième quartile</strong> de la demande, pas la moyenne. C’est l’idée de la régression quantile (chapitre 7).</p>
+<p><strong><a href="#exr-rapport" class="quarto-xref">Exercice&nbsp;3</a>.</strong> <span class="insecable"><span class="math inline">\(\hat\theta = 4/2 = 2\)</span>.</span> Les scores <span class="math inline">\(y - 2x\)</span> sont <span class="insecable"><span class="math inline">\(0, -1, 1\)</span>.</span> Donc <span class="math inline">\(\hat B = 2/3\)</span> et <span class="insecable"><span class="math inline">\(\hat A = \bar x = 2\)</span>.</span> La variance est <span class="insecable"><span class="math inline">\(\frac13 \times \frac{2/3}{4} = 0{,}056\)</span>,</span> et l’écart-type 0,24.</p>
+<p><strong><a href="#exr-mediane" class="quarto-xref">Exercice&nbsp;4</a>.</strong> Le score est le signe de <span class="insecable"><span class="math inline">\(y - \theta\)</span>&nbsp;:</span> son carré vaut 1, donc <span class="insecable"><span class="math inline">\(B = 1\)</span>.</span> Son espérance est <span class="insecable"><span class="math inline">\(P(y &gt; \theta) - P(y &lt; \theta) = 1 - 2F(\theta)\)</span>.</span> Sa dérivée est <span class="insecable"><span class="math inline">\(-2f(\theta)\)</span>,</span> donc <span class="insecable"><span class="math inline">\(A = 2f(\theta_0)\)</span>.</span> La variance est <span class="insecable"><span class="math inline">\(\frac{1}{4nf(\theta_0)^2}\)</span>.</span> Pour une loi normale, <span class="insecable"><span class="math inline">\(f(\theta_0) = \frac{1}{\sigma\sqrt{2\pi}}\)</span>,</span> et l’écart-type vaut <span class="insecable"><span class="math inline">\(\sqrt{\pi/2}\,\sigma/\sqrt n = 1{,}25\,\sigma/\sqrt n\)</span>.</span> La simulation donne 1,25 pour <span class="insecable"><span class="math inline">\(n = 400\)</span>.</span></p>
+<p><strong><a href="#exr-newton" class="quarto-xref">Exercice&nbsp;5</a>.</strong> <span class="math inline">\(\hat A = \frac1nX'X\)</span> ne dépend pas de <span class="insecable"><span class="math inline">\(\theta\)</span>,</span> et <span class="insecable"><span class="math inline">\(\bar\psi(\theta_k) = \frac1nX'(y - X\theta_k)\)</span>.</span> Donc <span class="insecable"><span class="math inline">\(\theta_{k+1} = \theta_k + (X'X)^{-1}X'y - \theta_k = (X'X)^{-1}X'y\)</span>.</span> La perte est déjà une parabole&nbsp;: l’approximation est exacte.</p>
+</section>
+<section id="sec-01-synthese" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-synthese">Synthèse</h2>
+<div class="defile"><table class="caption-top table">
+<caption>Ce qu’il faut retenir</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 30%">
+<col style="width: 42%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idée</th>
+<th style="text-align: left;">Écriture</th>
+<th style="text-align: left;">À retenir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Estimer</td>
+<td style="text-align: left;"><span class="math inline">\(\min \sum\rho\)</span> (1.1)</td>
+<td style="text-align: left;">une perte, une question</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cible</td>
+<td style="text-align: left;"><span class="math inline">\(\theta_0\)</span> (1.2)</td>
+<td style="text-align: left;">elle existe même si le modèle est faux</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Loi</td>
+<td style="text-align: left;"><span class="math inline">\(A^{-1}BA^{-1}\)</span> (1.6)</td>
+<td style="text-align: left;">bruit et courbure</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Écart-type sandwich</td>
+<td style="text-align: left;">(1.8)</td>
+<td style="text-align: left;">le même pour toutes les méthodes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Newton</td>
+<td style="text-align: left;">(1.9)</td>
+<td style="text-align: left;">rapide près du but, risqué loin</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Influence</td>
+<td style="text-align: left;">(1.10)</td>
+<td style="text-align: left;">un score borné protège</td>
+</tr>
+</tbody>
+</table></div>
+<p>Il reste une question&nbsp;: <strong>d’où vient une bonne perte ?</strong> Si l’on connaît la loi des données, il y a une réponse naturelle&nbsp;: choisir le paramètre qui rend les données les plus vraisemblables. C’est le sujet du chapitre 2, <strong>«&nbsp;Maximum de vraisemblance&nbsp;»</strong>.</p>
+</section>
+<section id="sec-01-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-quiz">Vérifiez vos acquis</h2>
+<p>Quatre questions, une seule bonne réponse à chaque fois. Rien n’est enregistré ni envoyé.</p>
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Les revenus sont très inégaux. On veut le revenu total du pays à partir d'un échantillon. Que faut-il prendre&nbsp;?</legend><label><input type="radio" name="quiz-1" value="1"> <span>La médiane</span></label><label><input type="radio" name="quiz-1" value="2"> <span>La moyenne</span></label><label><input type="radio" name="quiz-1" value="3"> <span>L'estimation de Huber</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Le modèle est faux. Que devient la valeur cherchée&nbsp;?</legend><label><input type="radio" name="quiz-2" value="1"> <span>Elle existe encore&nbsp;: c'est le minimum de la perte moyenne</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Elle n'existe plus</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Elle est toujours égale à zéro</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>3. Dans l'écart-type sandwich, que mesure la courbure A&nbsp;?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Le nombre d'observations</span></label><label><input type="radio" name="quiz-3" value="2"> <span>Le bruit du score</span></label><label><input type="radio" name="quiz-3" value="3"> <span>La profondeur du bol autour du minimum</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. Le score de Huber ne dépasse jamais c. Quelle est la conséquence&nbsp;?</legend><label><input type="radio" name="quiz-4" value="1"> <span>L'estimation est toujours sans biais</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Une seule observation ne peut pas tout déplacer</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Le calcul finit en un seul pas</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>La moyenne.</strong> <span class="pourquoi">Le total est la moyenne multipliée par la population. La médiane et Huber répondent à une autre question.</span></li><li><strong>Elle existe encore&nbsp;: c'est le minimum de la perte moyenne.</strong> <span class="pourquoi">La cible est définie par la perte. Elle garde un sens, par exemple la meilleure droite, mais ce n'est plus la vérité.</span></li><li><strong>La profondeur du bol autour du minimum.</strong> <span class="pourquoi">Un bol très courbé montre bien son minimum&nbsp;: l'estimation est précise.</span></li><li><strong>Une seule observation ne peut pas tout déplacer.</strong> <span class="pourquoi">Le poids d'une observation est proportionnel à son score. S'il est borné, son influence l'est aussi.</span></li></ol></details></form>
+</section>
+<section id="sec-01-figure" class="level2">
+<h2 class="anchored" data-anchor-id="sec-01-figure">À manipuler</h2>
+<section id="cinq-nombres-trois-réponses" class="level3">
+<h3 class="anchored" data-anchor-id="cinq-nombres-trois-réponses">Cinq nombres, trois réponses</h3>
+<figure class="demo figure" id="demo-pertes" data-demo="pertes"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Quatre nombres sont fixes&nbsp;: 1, 2, 3 et 4. Déplacez le cinquième. Quelle réponse le suit partout&nbsp;? Laquelle s'arrête&nbsp;?</figcaption></figure>
+</section>
+<section id="les-pas-de-newton" class="level3">
+<h3 class="anchored" data-anchor-id="les-pas-de-newton">Les pas de Newton</h3>
+<figure class="demo figure" id="demo-newtonpas" data-demo="newtonpas"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Le minimum est en 0. Partez de 1, puis de 1,2. Que se passe-t-il&nbsp;? Réduisez ensuite la longueur du pas.</figcaption></figure>
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+</section>
+</section>
+<section id="citer-ce-chapitre" class="level2">
+<h2 class="anchored" data-anchor-id="citer-ce-chapitre">Citer ce chapitre</h2>
+<div class="citer"><p>Kebieche, H. (2026). M-estimation : cadre commun. Dans <cite>Trois principes d'estimation : vraisemblance, moments, quantiles</cite> (D-EST, chapitre 1, version 0.1.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-est/01-m-estimation.html">https://kebhic.github.io/econometrics/lecture/d-est/01-m-estimation.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dest_01,
+  author    = {Kebieche, Hicham},
+  title     = {M-estimation : cadre commun},
+  booktitle = {Trois principes d'estimation : vraisemblance, moments, quantiles},
+  chapter   = {1},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.1.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-est/01-m-estimation.html}
+}</code></pre></details></div>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-hampel1974" class="csl-entry" role="listitem">
+Hampel, F. R. (1974). The influence curve and its role in robust estimation. <em>Journal of the American Statistical Association</em>, <em>69</em>(346), 383‑393. <a href="https://doi.org/10.1080/01621459.1974.10482962">https://doi.org/10.1080/01621459.1974.10482962</a>
+</div>
+<div id="ref-huber1964" class="csl-entry" role="listitem">
+Huber, P. J. (1964). Robust estimation of a location parameter. <em>The Annals of Mathematical Statistics</em>, <em>35</em>(1), 73‑101. <a href="https://doi.org/10.1214/aoms/1177703732">https://doi.org/10.1214/aoms/1177703732</a>
+</div>
+<div id="ref-huber1967" class="csl-entry" role="listitem">
+Huber, P. J. (1967). The behavior of maximum likelihood estimates under nonstandard conditions. <em>Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability</em>, <em>1</em>, 221‑233. <a href="https://bibbase.org/network/publication/huber-thebehaviorofmaximumlikelihoodestimatesundernonstandardconditions-1967">https://bibbase.org/network/publication/huber-thebehaviorofmaximumlikelihoodestimatesundernonstandardconditions-1967</a>
+</div>
+<div id="ref-newey1994" class="csl-entry" role="listitem">
+Newey, W. K., &amp; McFadden, D. (1994). Large sample estimation and hypothesis testing. In R. F. Engle &amp; D. L. McFadden (Éds.), <em>Handbook of Econometrics</em> (Vol. 4, p. 2111‑2245). Elsevier. <a href="https://doi.org/10.1016/S1573-4412(05)80005-4">https://doi.org/10.1016/S1573-4412(05)80005-4</a>
+</div>
+<div id="ref-stefanski2002" class="csl-entry" role="listitem">
+Stefanski, L. A., &amp; Boos, D. D. (2002). The calculus of <span>M</span>-estimation. <em>The American Statistician</em>, <em>56</em>(1), 29‑38. <a href="https://doi.org/10.1198/000313002753631330">https://doi.org/10.1198/000313002753631330</a>
+</div>
+<div id="ref-vaart1998" class="csl-entry" role="listitem">
+Vaart, A. W. van der. (1998). <em>Asymptotic statistics</em>. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511802256">https://doi.org/10.1017/CBO9780511802256</a>
+</div>
+<div id="ref-white1980" class="csl-entry" role="listitem">
+White, H. (1980). A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity. <em>Econometrica</em>, <em>48</em>(4), 817‑838. <a href="https://doi.org/10.2307/1912934">https://doi.org/10.2307/1912934</a>
+</div>
+</div>
+<nav class="voisins" aria-label="Chapitres voisins"><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/econometrics\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p><span class="marque">ECONOMETRICS</span></p>
+<p>Bibliothèque scientifique ouverte d’économétrie, de la licence à la recherche.</p>
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.</p>
+</div>
+<div>
+<p><strong>Domaines</strong></p>
+<ul>
+<li><a href="../../sections/mathematiques.html">Mathématiques</a></li>
+<li><a href="../../sections/statistique.html">Statistique</a></li>
+<li><a href="../../sections/theorie-economique.html">Théorie économique</a></li>
+<li><a href="../../sections/econometrie.html">Économétrie</a></li>
+<li><a href="../../sections/apprentissage.html">Machine Learning et IA</a></li>
+<li><a href="../../sections/applications.html">Économétrie appliquée</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Programmer</strong></p>
+<ul>
+<li><a href="../../bibliotheques/j.html#j-rrr">R</a></li>
+<li><a href="../../bibliotheques/j.html#j-pyt">Python</a></li>
+<li><a href="../../bibliotheques/j.html#j-jul">Julia</a></li>
+<li><a href="../../bibliotheques/j.html#j-out">Atelier reproductible</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Chercher</strong></p>
+<ul>
+<li><a href="../../catalogue.html">Catalogue</a></li>
+<li><a href="../../sections/recherche.html">Recherche</a></li>
+<li><a href="../../glossaire.html">Glossaire</a></li>
+<li><a href="../../references.html">Références</a></li>
+<li><a href="../../mediatheque.html">Médiathèque</a></li>
+</ul>
+</div>
+<div>
+<p><strong>Le projet</strong></p>
+<ul>
+<li><a href="../../gouvernance/index.html">Présentation</a></li>
+<li><a href="../../gouvernance/suivi.html">Suivi</a></li>
+<li><a href="../../gouvernance/accessibilite.html">Accessibilité</a></li>
+<li><a href="https://github.com/kebhic/econometrics">Dépôt GitHub</a></li>
+<li><a href="https://github.com/kebhic/econometrics/issues">Signaler une erreur</a></li>
+</ul>
+</div>
+</div>
+<div class="mentions">
+<p>© 2026 Hicham Kebieche. Textes et figures&nbsp;: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT. <a href="https://github.com/kebhic/econometrics/blob/main/LICENSE.md">Détail des licences</a></p>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -1122,6 +1122,22 @@
       trace();
     },
 
+    /* pertes : cinq nombres, trois pertes (D-EST, chapitre 1) */
+    pertes(fig) {
+      const W = 560, H = 260, svg = cadre(fig, W, H, "Cinq nombres, et trois façons de les résumer"), px = v => 30 + (v + 10) / 40 * (W - 60), Y = [1, 2, 3, 4]; el("line", { x1: 24, x2: W - 24, y1: 196, y2: 196, class: "axe" }, svg); [-10, 0, 10, 20, 30].forEach(v => txt(svg, px(v), 220, fr(v, 0), { "text-anchor": "middle" })); const g = el("g", { class: "points" }, svg); Y.forEach(v => el("circle", { cx: px(v), cy: 196, r: 5 }, g)); const P = el("circle", { cy: 196, r: 7, class: "cible" }, svg), M = [["moyenne", 40, "courbe"], ["Huber", 84, "droite"], ["médiane", 128, "reference"]].map(([n, y, c]) => [el("line", { y1: y + 6, y2: 196, class: c }, svg), txt(svg, 0, y, n)]);
+      let a = 20, c = 3; const d = commandes(fig); curseur(d, "Cinquième nombre", -10, 30, 0.5, a, 1, v => { a = v; trace(); }); curseur(d, "Limite c de Huber", 0.5, 30, 0.5, c, 1, v => { c = v; trace(); }); const o = sortie(d);
+      function trace() { const y = [...Y, a], m = y.reduce((s, v) => s + v, 0) / 5, q = [...y].sort((u, v) => u - v)[2]; let lo = -10, hi = 30; for (let i = 0; i < 60; i++) { const t = (lo + hi) / 2; if (y.reduce((s, v) => s + Math.max(-c, Math.min(v - t, c)), 0) > 0) lo = t; else hi = t; } const h = (lo + hi) / 2; [m, h, q].forEach((v, i) => { M[i][0].setAttribute("x1", px(v)); M[i][0].setAttribute("x2", px(v)); const g = i ? v < m : m < h; M[i][1].setAttribute("x", px(v) + (g ? -6 : 6)); M[i][1].setAttribute("text-anchor", g ? "end" : "start"); }); P.setAttribute("cx", px(a)); const k = y.filter(v => Math.abs(v - h) > c + 1e-9).length; o.textContent = `Moyenne : ${fr(m, 2)}. Huber : ${fr(h, 2)}. Médiane : ${fr(q, 2)}. ` + (k ? `Huber coupe ${k === 1 ? "un écart" : k + " écarts"}.` : "Huber ne coupe rien : il donne la moyenne."); }
+      trace();
+    },
+
+    /* newtonpas : Newton sur ln cosh, départ et longueur du pas (1.9) */
+    newtonpas(fig) {
+      const W = 560, H = 270, X = 4, svg = cadre(fig, W, H, "Pas de Newton sur la courbe de la perte"), Q = v => Math.abs(v) + Math.log1p(Math.exp(-2 * Math.abs(v))) - Math.LN2, px = v => W / 2 + v / X * (W / 2 - 24), py = v => 214 - v / 3.6 * 186; el("line", { x1: 24, x2: W - 24, y1: 214, y2: 214, class: "axe" }, svg); [-4, -2, 0, 2, 4].forEach(v => txt(svg, px(v), 238, fr(v, 0), { "text-anchor": "middle" })); el("path", { class: "courbe", d: chemin(Array.from({ length: 161 }, (_, i) => { const v = -X + i / 160 * 2 * X; return [px(v), py(Q(v))]; })) }, svg); const T = el("path", { class: "droite" }, svg), G = el("g", { class: "points" }, svg), D = el("circle", { r: 7, class: "cible" }, svg);
+      let s = 1, p = 1, n = 3; const d = commandes(fig); curseur(d, "Point de départ", -3, 3, 0.1, s, 1, v => { s = v; trace(); }); curseur(d, "Longueur du pas", 0.1, 1, 0.1, p, 1, v => { p = v; trace(); }); curseur(d, "Nombre de pas", 0, 10, 1, n, 0, v => { n = v; trace(); }); const o = sortie(d);
+      function trace() { const L = [s]; let fui = false; for (let i = 0; i < n; i++) { const t = L[L.length - 1], u = t - p * Math.sinh(2 * t) / 2; L.push(u); if (Math.abs(u) > X) { fui = true; break; } } const V = L.filter(v => Math.abs(v) <= X); G.replaceChildren(); V.slice(1).forEach(v => el("circle", { cx: px(v), cy: py(Q(v)), r: 4.5 }, G)); T.setAttribute("d", chemin(V.map(v => [px(v), py(Q(v))]))); D.setAttribute("cx", px(s)); D.setAttribute("cy", py(Q(s))); const z = L[L.length - 1], e = Math.abs(z), g = v => Math.abs(v) >= 1000 ? "plus de 1\u202f000 en taille" : fr(v, 2); o.textContent = "Chemin : " + L.slice(0, 5).map(g).join(" ; ") + (L.length > 5 ? " ; …" : "") + ". " + (fui ? "Newton sort du dessin : il s'éloigne du minimum. Prenez un pas plus court, ou un départ plus proche." : e < 0.005 ? "Newton est arrivé au minimum." : `Distance au minimum : ${fr(e, 2)}.`); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
