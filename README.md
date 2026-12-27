@@ -8,7 +8,7 @@ Une bibliothèque en français, de la première année de licence à la recherch
 - **Dossier fondateur :** [PDF](telechargements/dossier-fondateur.pdf)
 - **État réel du projet :** [suivi](https://kebhic.github.io/econometrics/gouvernance/suivi.html)
 
-Le projet a commencé en décembre 2026. Il contient son dossier fondateur, son registre, un site complet, sept volumes entiers (D-REG, D-DIA, D-END, F-UNI et G-BIN, huit chapitres chacun ; E-STA, sept chapitres ; H-CAU, dix chapitres) et les deux premiers chapitres du volume D-EST, en première version. Aucun contenu n'a encore été relu par un spécialiste.
+Le projet a commencé en décembre 2026. Il contient son dossier fondateur, son registre, un site complet, sept volumes entiers (D-REG, D-DIA, D-END, F-UNI et G-BIN, huit chapitres chacun ; E-STA, sept chapitres ; H-CAU, dix chapitres) et les trois premiers chapitres du volume D-EST, en première version. Aucun contenu n'a encore été relu par un spécialiste.
 
 ## Compiler
 

@@ -51,15 +51,15 @@ def main(volume):
         if dest.exists():
             familles.setdefault(f.stem, {})[f.suffix] = nombres(dest.read_text(encoding="utf-8"))
     for nom, langs in familles.items():
-        ref_l, ref = next(iter(langs.items()))
+        (ref_l, ref), ecart = next(iter(langs.items())), False
         for l, val in langs.items():
             for cle, v in ref.items():
                 w = val.get(cle, math.nan)
                 if not egal(v, w):
                     print(f"  ÉCART    {nom} {cle} : {ref_l}={v} {l}={w}")
-                    echec = True
+                    ecart = echec = True
         print(f"  concordance {nom} : {len(langs)} langages, {len(ref)} quantités, tolérance {TOL:g} ->",
-              "ÉCHEC" if echec else "OK")
+              "ÉCHEC" if ecart else "OK")
     return 1 if echec else 0
 
 

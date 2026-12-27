@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.61.0, 27 décembre 2026
+
+- D-EST, chapitre 3, « Tests de Wald, du score et du rapport de vraisemblance » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Trois tests sur la même vraisemblance, invariance, intervalle par la vraisemblance, test de Vuong, lemme de Neyman-Pearson, simulation des seuils.
+- Figures interactives « Distance, pente, hauteur » et « Une question, trois écritures ».
+- Site : outil « Votre hypothèse passe-t-elle les trois tests ? » dans le volume D-EST, pour une part ou pour deux modèles emboîtés.
+- D-EST, chapitre 2 : la conclusion sur la loi lognormale est nuancée. Son avance sur la loi gamma tient en partie à une seule wilaya, Tipaza.
+- `outils/executer_codes.py` : un écart dans une famille de programmes n'est plus attribué aux familles suivantes.
+
 ## 0.60.0, 27 décembre 2026
 
 - D-EST, chapitre 2, « Maximum de vraisemblance » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Vraisemblance, information de Fisher, borne de Cramér-Rao, invariance, trois écarts-types, données tronquées, AIC.

@@ -1,0 +1,409 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- tester une hypothèse de trois façons, à partir d'une même vraisemblance ;
+- calculer les trois tests à la main ;
+- choisir le test selon le modèle que l'on sait estimer ;
+- tester plusieurs coefficients ensemble ;
+- voir pourquoi le test de Wald change quand on change d'écriture ;
+- comparer deux lois dont aucune ne contient l'autre.
+:::
+
+## Le problème économique {#sec-03-probleme}
+
+Une loi simple a un paramètre : l'exponentielle. Une loi plus riche en a deux : la gamma. La seconde colle toujours mieux aux données. **Est-ce un vrai progrès, ou seulement le hasard ?**
+
+La même question revient partout. Une banque accepte-t-elle un crédit sur deux ? La situation de famille compte-t-elle, une fois connus le revenu et l'âge ? Chaque fois, on oppose un **petit modèle** à un **grand modèle**.
+
+**L'image à garder.** Le chapitre 2 a montré une colline : la vraisemblance. L'hypothèse à tester est un point de la colline. Est-il loin du sommet ? On peut le mesurer de trois façons :
+
+- la **distance** à plat, entre ce point et le sommet : c'est le test de **Wald** ;
+- la **pente** en ce point : c'est le test du **score** ;
+- la **hauteur** perdue : c'est le **rapport de vraisemblance**.
+
+Les trois idées viennent de @wilks1938, @wald1943 et @rao1948. @buse1982 les explique avec un dessin comme le nôtre.
+
+## Le modèle {#sec-03-modele}
+
+L'hypothèse s'écrit $H_0 : g(\theta) = 0$. Elle impose $q$ contraintes. On estime deux fois :
+
+- $\hat\theta$, le maximum **libre**, dans le grand modèle ;
+- $\tilde\theta$, le maximum **sous $H_0$**, dans le petit modèle.
+
+**Un exemple.** Pour la loi gamma, $\theta = (k, m)$ : la forme et la moyenne. La loi exponentielle est le cas $k = 1$. Donc $g(\theta) = k - 1$, et $q = 1$.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $\hat\theta,\ \tilde\theta$ | estimation libre ; estimation sous $H_0$ |
+| $q$ | nombre de contraintes |
+| $G$ | dérivées de $g$, une ligne par contrainte |
+| $\hat V$ | variance estimée de $\hat\theta$ |
+| $S(\theta)$ | score de tout l'échantillon : $\partial\ell/\partial\theta$ |
+| $J(\theta)$ | information de tout l'échantillon : $n\,I(\theta)$ |
+| $W,\ LM,\ LR$ | les trois statistiques de test |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-03-hypotheses}
+
+1. **La loi du grand modèle est la bonne**, et les hypothèses du chapitre 2 sont vraies.
+2. **Le petit modèle est dans le grand** : on parle de modèles **emboîtés**.
+3. **Sous $H_0$, le paramètre n'est pas au bord** des valeurs permises. L'exercice 5 montre ce qui se passe sinon.
+4. **Les contraintes sont différentes les unes des autres** : $G$ est de rang $q$.
+5. **$n$ est assez grand.** Les seuils sont approchés. La simulation dira à partir de quand.
+
+## La méthode {#sec-03-methode}
+
+### Les trois tests
+
+**Le rapport de vraisemblance** compare les deux hauteurs :
+
+$$
+LR = 2\big[\ell(\hat\theta) - \ell(\tilde\theta)\big] .
+\tag{3.1}
+$$
+
+**Le test de Wald** regarde si $g(\hat\theta)$ est loin de zéro, compte tenu de sa précision :
+
+$$
+W = g(\hat\theta)'\,\big[G\,\hat V\,G'\big]^{-1}g(\hat\theta) .
+\tag{3.2}
+$$
+
+Pour un seul coefficient, c'est le carré du rapport $t$ : $\big((\hat\theta - \theta_0)/\text{écart-type}\big)^2$.
+
+**Le test du score**, ou du multiplicateur de Lagrange (*Lagrange multiplier*), regarde si la pente est loin de zéro au point $\tilde\theta$ :
+
+$$
+LM = S(\tilde\theta)'\,J(\tilde\theta)^{-1}\,S(\tilde\theta) .
+\tag{3.3}
+$$
+
+Au sommet, la pente est nulle. Si $H_0$ est vraie, elle est presque nulle en $\tilde\theta$.
+
+| Test | Ce qu'il faut estimer | Quand il est commode |
+|:-----|:-----|:------|
+| Wald | le grand modèle | lire un tableau de résultats |
+| score | le petit modèle | le grand est difficile à estimer |
+| rapport | les deux | presque toujours |
+
+: Trois tests, trois besoins {tbl-colwidths="[18,34,48]"}
+
+### Un même seuil pour les trois
+
+::: {#prp-trinite}
+## Les trois tests ont la même loi limite
+
+Si $H_0$ est vraie, alors quand $n$ grandit,
+
+$$
+W,\ LM,\ LR \xrightarrow{\ d\ } \chi^2(q) ,
+\tag{3.4}
+$$
+
+et l'écart entre deux de ces statistiques tend vers zéro.
+:::
+
+::: {.proof}
+Prenons $H_0 : \theta = \theta_0$, avec $q$ paramètres. Notons $A = I(\theta_0)$ et $z = \sqrt n\,(\hat\theta - \theta_0)$. Le chapitre 2 donne $z \to N(0, A^{-1})$. Donc $z'Az \to \chi^2(q)$. Il reste à montrer que les trois tests valent $z'Az$, à une petite erreur près.
+
+*Wald.* $W = z'\,\hat A\,z$, et $\hat A \to A$.
+
+*Rapport.* On développe $\ell$ autour du sommet, où la pente est nulle :
+
+$$
+\ell(\theta_0) \approx \ell(\hat\theta) - \tfrac12\,z'Az , \qquad\text{donc}\qquad LR \approx z'Az .
+\tag{3.5}
+$$
+
+*Score.* On développe la pente : $S(\theta_0) \approx nA(\hat\theta - \theta_0) = \sqrt n\,Az$. Alors $LM = \frac1nS'A^{-1}S \approx z'A\,A^{-1}Az = z'Az$.
+:::
+
+Si $H_0$ laisse des paramètres libres, le résultat reste vrai : @wilks1938 le montre pour le rapport de vraisemblance. On compte seulement les contraintes.
+
+**Les seuils à 5 %** : 3,84 pour une contrainte, 5,99 pour deux, 7,81 pour trois. Au-dessus du seuil, on rejette $H_0$.
+
+### Changer d'écriture
+
+::: {#prp-ecriture}
+## Le rapport de vraisemblance ne dépend pas de l'écriture
+
+Si l'on change le nom des paramètres, ou si l'on écrit la même hypothèse autrement, $LR$ ne change pas. $W$ peut changer.
+:::
+
+::: {.proof}
+$\ell(\hat\theta)$ et $\ell(\tilde\theta)$ sont les hauteurs de deux points. Changer le nom des points ne change pas leur hauteur. Pour $W$, un exemple suffit : le calcul à la main ci-dessous.
+:::
+
+**C'est important.** Tester $k = 1$, $\ln k = 0$ ou $1/k = 1$, c'est poser la **même question**. Le test de Wald peut donner trois réponses. @gregory1985 ont alerté les économètres sur ce point.
+
+### Un intervalle sans écart-type
+
+On garde toutes les valeurs que le test ne rejette pas :
+
+$$
+\Big\{\theta_0 : 2\big[\ell(\hat\theta) - \ell(\tilde\theta(\theta_0))\big] \le 3{,}84\Big\} .
+\tag{3.6}
+$$
+
+Ici, $\tilde\theta(\theta_0)$ est l'estimation quand on fixe le paramètre étudié à $\theta_0$. Cet intervalle n'est pas forcément symétrique. Il ne sort jamais des valeurs permises.
+
+### Quand aucune loi ne contient l'autre
+
+La loi lognormale n'est pas un cas de la loi gamma, ni l'inverse. Le seuil du $\chi^2$ ne s'applique plus. @vuong1989 compare les deux lois observation par observation, avec $d_i = \ln f_1(y_i; \hat\theta_1) - \ln f_2(y_i; \hat\theta_2)$ :
+
+$$
+V = \sqrt n\ \frac{\bar d}{\hat\sigma_d} \xrightarrow{\ d\ } N(0, 1) .
+\tag{3.7}
+$$
+
+**L'hypothèse testée est** : les deux lois sont aussi proches l'une que l'autre de la vérité. Aucune n'a besoin d'être vraie. On a $\lvert V\rvert > 1{,}96$ si l'une est nettement plus proche.
+
+### Pourquoi la vraisemblance ?
+
+::: {#prp-neyman}
+## Lemme de Neyman-Pearson
+
+On teste une loi connue $L_0$ contre une autre loi connue $L_1$. Parmi tous les tests qui se trompent au plus dans $\alpha$ des cas sous $L_0$, le plus puissant est celui qui rejette quand
+
+$$
+\frac{L_1(y)}{L_0(y)} > c ,
+\tag{3.8}
+$$
+
+avec $c$ choisi pour que l'erreur sous $L_0$ soit exactement $\alpha$.
+:::
+
+::: {.proof}
+Soit $\varphi(y) = 1$ si ce test rejette, 0 sinon. Soit $\varphi'$ un autre test, avec une erreur au plus $\alpha$. Partout, $(\varphi - \varphi')(L_1 - cL_0) \ge 0$ : si $L_1 > cL_0$, alors $\varphi = 1 \ge \varphi'$ ; sinon, $\varphi = 0 \le \varphi'$. On intègre : la différence de puissance est au moins $c$ fois la différence d'erreur, $\alpha - E_0[\varphi'] \ge 0$.
+:::
+
+@neyman1933 donnent ici la raison profonde du rapport de vraisemblance. **Attention** : le lemme parle de deux lois **entièrement connues**. Dans nos exemples, il reste des paramètres à estimer, et aucun test n'est toujours le meilleur.
+
+## Le calcul à la main {#sec-03-main}
+
+### Un crédit sur deux ?
+
+Sur 20 demandes, 6 sont acceptées. L'exercice 1 du chapitre 2 donne $\hat q = 0{,}30$. On teste $H_0 : q = 0{,}5$.
+
+**Wald.** La variance est prise en $\hat q$ : $0{,}3 \times 0{,}7/20 = 0{,}0105$. Donc $W = \frac{(0{,}3 - 0{,}5)^2}{0{,}0105} = \frac{0{,}04}{0{,}0105} = 3{,}81$.
+
+**Score.** La pente en 0,5 est $\frac{6}{0{,}5} - \frac{14}{0{,}5} = -16$. L'information y est $\frac{20}{0{,}5 \times 0{,}5} = 80$. Donc $LM = \frac{(-16)^2}{80} = 3{,}20$.
+
+**Rapport.** $LR = 2\left[6\ln\frac{0{,}3}{0{,}5} + 14\ln\frac{0{,}7}{0{,}5}\right] = 2\,[-3{,}065 + 4{,}711] = 3{,}29$.
+
+| Test | Statistique | Probabilité critique |
+|:-----|--:|--:|
+| Wald | 3,81 | 0,051 |
+| score | 3,20 | 0,074 |
+| rapport | 3,29 | 0,070 |
+| calcul exact, loi binomiale | | 0,115 |
+
+: Trois tests, même décision ici {tbl-colwidths="[44,26,30]"}
+
+**On ne rejette pas**, car 3,84 n'est jamais dépassé. Le calcul exact est plus prudent encore. Avec 20 dossiers, le $\chi^2$ est seulement une approximation.
+
+### La même question, deux réponses
+
+Les trois durées de chômage du chapitre 2 : 2, 3 et 7 mois. On teste une durée moyenne de **8 mois**, avec la loi exponentielle.
+
+**Avec la durée** : $\hat m = 4$, écart-type $4/\sqrt3 = 2{,}31$. Donc $W = \left(\frac{4 - 8}{2{,}31}\right)^2 = 3{,}00$.
+
+**Avec le taux** : $\hat\lambda = 0{,}25$, écart-type 0,144, et $\lambda_0 = 1/8$. Donc $W = \left(\frac{0{,}25 - 0{,}125}{0{,}144}\right)^2 = 0{,}75$.
+
+**Quatre fois moins**, pour les mêmes données et la même question. Le rapport de vraisemblance donne 1,16 dans les deux cas.
+
+### Un test sans estimer le grand modèle
+
+Pour les 48 wilayas, notons $c = \ln\bar y - \overline{\ln y} = 0{,}1164$. Sous $H_0$, la loi est exponentielle. Le test du score demande seulement $c$ :
+
+$$
+LM = \frac{n\,(0{,}5772 - c)^2}{0{,}6449} = \frac{48 \times 0{,}4608^2}{0{,}6449} = 15{,}8 .
+$$
+
+Le nombre 0,5772 est la constante d'Euler : la valeur de $c$ attendue pour une loi exponentielle. Et $0{,}6449 = \pi^2/6 - 1$. **On n'a jamais estimé la loi gamma.**
+
+## La vérification dans trois langages {#sec-03-codes}
+
+Le programme refait ces calculs. Il teste ensuite la forme de la loi pour les wilayas, compare la lognormale et la gamma, puis teste deux coefficients d'un logit. Il finit par une simulation.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="tests.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="tests.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="tests.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-03-interpretation}
+
+### La loi exponentielle suffit-elle ?
+
+On teste $k = 1$ pour les créations d'entreprises des 48 wilayas. L'estimation est $\hat k = 4{,}46$, avec un écart-type de 0,88.
+
+| Test | Écriture de $H_0$ | Statistique |
+|:-----|:-----|--:|
+| Wald | $k = 1$ | 15,5 |
+| score | toutes | 15,8 |
+| rapport de vraisemblance | toutes | **39,1** |
+| Wald | $\ln k = 0$ | 57,6 |
+| Wald | $1/k = 1$ | 307,9 |
+
+: Une seule question, cinq nombres ; le seuil est 3,84 {tbl-colwidths="[40,32,28]"}
+
+**La réponse est non**, avec les cinq nombres. La loi exponentielle est rejetée. Sous cette loi, beaucoup de wilayas auraient un taux presque nul. Ce n'est pas le cas.
+
+**Mais Wald va de 15,5 à 308.** Ici, la décision ne change pas. Dans un cas plus serré, elle changerait. La figure montre pourquoi : la colline n'est pas symétrique, et Wald la remplace par une parabole.
+
+![À gauche : les trois mesures sur la colline du crédit. À droite : le rapport de vraisemblance et le test de Wald, pour chaque valeur testée de la forme.](../../commun/figures/troistests){#fig-troistests fig-alt="À gauche, une colline avec un sommet en 0,3. Entre le sommet et le point 0,5, une flèche horizontale montre le test de Wald, une flèche verticale le rapport de vraisemblance, et une droite tangente le score. À droite, deux courbes en forme de cuvette, nulles en 4,46. Au point 1, le rapport de vraisemblance vaut 39,1 et la parabole de Wald seulement 15,5." width=100%}
+
+**L'intervalle à 95 % pour $k$** : de 2,74 à 6,18 avec Wald ; de **2,96 à 6,41** avec (3.6). Le second suit la colline : il va plus loin vers la droite.
+
+### Lognormale ou gamma ?
+
+Le chapitre 2 donne un plus petit AIC à la loi lognormale. Est-ce sûr ? Le test de Vuong (3.7) répond.
+
+| Données | $\ell_1 - \ell_2$, écart total | $V$, statistique | Probabilité critique |
+|:-----|--:|--:|--:|
+| 48 wilayas | 3,37 | 1,99 | 0,047 |
+| sans Tipaza | 1,17 | 1,56 | 0,119 |
+
+: Loi lognormale contre loi gamma {tbl-colwidths="[28,26,22,24]"}
+
+**De justesse, et grâce à une seule wilaya.** Tipaza apporte 1,50 des 3,37 points d'écart. Sans elle, les données **ne départagent pas** les deux lois. La phrase honnête est : « la loi lognormale semble un peu meilleure, surtout à cause d'une valeur extrême ».
+
+Le test suppose aussi que $n$ est grand. Avec 48 wilayas, il faut le lire avec prudence.
+
+### La famille compte-t-elle ?
+
+L'enquête américaine de 1991 dit si l'employeur propose un plan d'épargne retraite [@abadie2003]. On estime un logit sur 9 275 ménages, avec le revenu, l'âge et leurs carrés. On ajoute le couple et la taille du ménage.
+
+| Variables ajoutées | $q$, contraintes | Wald | Score | Rapport |
+|:-----|--:|--:|--:|--:|
+| couple seul | 1 | 17,0 | 17,0 | 17,1 |
+| taille seule | 1 | 17,7 | 17,7 | 17,9 |
+| **les deux** | 2 | **21,9** | **22,0** | **22,1** |
+
+: Trois modèles essayés, tous montrés {tbl-colwidths="[28,18,18,18,18]"}
+
+**Avec 9 275 ménages, les trois tests donnent presque le même nombre.** C'est la proposition 1 en action. Le choix du test compte surtout pour les petits échantillons.
+
+**Un test commun dit plus que deux tests séparés.** Dans le modèle complet, chaque variable est proche du seuil : 4,2 pour le couple, 5,0 pour la taille. Ensemble, elles donnent 22, loin du seuil de 5,99. Couples et familles nombreuses sont souvent les mêmes ménages. Les données voient bien **un effet de la famille**. Elles séparent mal les deux variables.
+
+**Significatif ne veut pas dire grand.** À revenu et âge égaux, la cote d'avoir un plan est plus basse de 12 % pour un couple, et de 4 % par personne en plus. Ce n'est pas un effet causal. Le revenu est celui du **ménage** : avec deux salaires, chaque emploi peut être moins bien payé. C'est une explication possible, que ces données ne prouvent pas.
+
+### Une simulation
+
+On tire 5 000 échantillons, et on teste la loi exponentielle contre la loi gamma. On compte les rejets.
+
+| Échantillon | Wald, $k = 1$ | Wald, $\ln k = 0$ | Score | Rapport |
+|:------|--:|--:|--:|--:|
+| $H_0$ vraie, $n = 10$ | 3,1 % | 9,4 % | 3,2 % | 7,3 % |
+| $H_0$ vraie, $n = 50$ | 4,2 % | 5,8 % | 4,3 % | 5,1 % |
+| $H_0$ vraie, $n = 200$ | 4,8 % | 5,4 % | 4,8 % | 5,1 % |
+| $H_0$ fausse, $n = 10$ | **2,4 %** | 52,8 % | 3,0 % | 43,0 % |
+| $H_0$ fausse, $n = 50$ | 95,0 % | 98,4 % | 95,0 % | 97,9 % |
+
+: Part des rejets au seuil de 5 % ; on veut 5 %, puis le plus possible {tbl-colwidths="[32,17,17,17,17]"}
+
+**Quatre leçons.**
+
+1. **Avec 50 observations, le rapport de vraisemblance est déjà juste** : 5,1 %.
+2. **Avec 10 observations, aucun test n'est juste.** Le rapport rejette trop, Wald et le score pas assez.
+3. **Wald peut être aveugle.** Avec $n = 10$ et une hypothèse fausse, il rejette 2,4 % du temps. C'est moins que lorsque l'hypothèse est vraie ! Quand $\hat k$ est grand, son écart-type est grand aussi, et les deux se compensent.
+4. **L'écriture change tout pour Wald** : 2,4 % ou 52,8 %. Une partie de ce gain est fausse, car cette écriture rejette aussi trop souvent quand $H_0$ est vraie.
+
+**Un remède simple : simuler le seuil.** Sous $H_0$, on tire des échantillons de taille 10, et on regarde la valeur dépassée dans 5 % des cas. Pour le rapport, on trouve **4,59** au lieu de 3,84. On utilise ce seuil. Cela marche très bien ici, car la loi de $LR$ ne dépend pas de la moyenne inconnue.
+
+### Que faire en pratique ?
+
+1. **Dire l'hypothèse avant de regarder les données.**
+2. **Préférer le rapport de vraisemblance** quand on peut estimer les deux modèles.
+3. **Avec Wald, choisir l'échelle où l'estimation est la plus symétrique** : souvent le logarithme.
+4. **Tester ensemble** les variables qui vont ensemble.
+5. **Avec peu de données, simuler le seuil.**
+6. **Donner la taille de l'effet**, pas seulement le test.
+
+## Les limites {#sec-03-limites}
+
+1. **La loi doit être la bonne.** Sinon, $LR$ ne suit plus un $\chi^2$. Wald peut être corrigé avec le sandwich : c'est le chapitre 4.
+2. **Le bord.** Tester une variance nulle, ou un nombre de groupes, change les seuils.
+3. **Un paramètre qui disparaît sous $H_0$.** Dans un modèle à seuil, le seuil n'a plus de sens si les deux régimes sont égaux. La loi limite change.
+4. **Beaucoup de tests.** Sur vingt hypothèses vraies, on en rejette une en moyenne. Il faut dire combien on en a fait.
+5. **Ne pas rejeter n'est pas prouver.** Avec 6 crédits sur 20, on ne rejette pas 50 %. On ne rejette pas 20 % non plus.
+6. **Les 48 wilayas** ne sont pas un échantillon tiré au sort, et des voisines se ressemblent.
+
+Pour les démonstrations complètes, voir @newey1994 et @vaart1998.
+
+## Exercices {#sec-03-exercices}
+
+::: {#exr-emboites}
+## Application : lire deux modèles
+
+Un logit à 4 paramètres donne $\ell = -512{,}3$. On ajoute 3 variables : $\ell = -507{,}1$. Faut-il les garder ?
+:::
+
+::: {#exr-pannes}
+## Application : trois tests, deux décisions
+
+Une machine a 1, 0, 2 et 5 pannes en quatre mois. On prend une loi de Poisson de moyenne $\lambda$. Tester $\lambda = 1$ avec les trois tests. Que remarquez-vous ?
+:::
+
+::: {#exr-vingt}
+## Application : un intervalle impossible
+
+Une seule demande sur 20 est acceptée. Calculer l'intervalle de Wald à 95 %. Puis tester $q = 0{,}2$ avec Wald et avec le score. Qui croire ?
+:::
+
+::: {#exr-ordre}
+## Avancé : toujours dans le même ordre
+
+Dans la régression linéaire, avec des erreurs normales, notons $R_0$ et $R_1$ les sommes des carrés des résidus sous $H_0$ et sans contrainte. On admet que $W = n\frac{R_0 - R_1}{R_1}$, $LM = n\frac{R_0 - R_1}{R_0}$ et $LR = n\ln\frac{R_0}{R_1}$. Montrer que $W \ge LR \ge LM$. Que peut-il arriver au seuil de 5 % ?
+:::
+
+::: {#exr-bord}
+## Avancé : au bord
+
+On observe une estimation $Z$ de loi $N(\theta, 1)$. On sait que $\theta \ge 0$, comme pour une variance. On teste $\theta = 0$. Trouver $\hat\theta$, puis $LR$. Quel est le vrai seuil à 5 % ?
+:::
+
+## Corrigés {#sec-03-corriges}
+
+**@Exr-emboites.** $LR = 2 \times (-507{,}1 + 512{,}3) = 10{,}4$, avec $q = 3$. Le seuil est 7,81. On rejette le petit modèle : les trois variables apportent quelque chose, ensemble. On ne sait pas encore laquelle.
+
+**@Exr-pannes.** $\hat\lambda = 2$. Wald : $\frac{(2 - 1)^2}{2/4} = 2$. Score : $\frac{(2 - 1)^2}{1/4} = 4$. Rapport : $2\,[8\ln2 - 4 \times (2 - 1)] = 3{,}09$. Seul le score dépasse 3,84. **Avec quatre mois, la décision dépend du test** : il faut le dire, et ne pas choisir celui qui arrange.
+
+**@Exr-vingt.** $\hat q = 0{,}05$, écart-type $\sqrt{0{,}05 \times 0{,}95/20} = 0{,}0487$. L'intervalle va de $-0{,}046$ à 0,146 : une probabilité négative n'existe pas. Pour $q = 0{,}2$ : $W = \frac{0{,}15^2}{0{,}002375} = 9{,}5$, on rejette. $LM = \frac{0{,}15^2}{0{,}2 \times 0{,}8/20} = 2{,}8$, on ne rejette pas. Avec $q = 0{,}2$, la probabilité d'avoir au plus un oui est $0{,}8^{20} + 20 \times 0{,}2 \times 0{,}8^{19} = 0{,}069$ : ce n'est pas si rare. **Le score est plus proche du calcul exact.**
+
+**@Exr-ordre.** Posons $x = R_0/R_1 - 1 \ge 0$. Alors $W = nx$, $LR = n\ln(1 + x)$ et $LM = n\frac{x}{1 + x}$. Or $x \ge \ln(1 + x)$, car les deux sont nuls en 0 et la pente du premier est plus grande. De même, $\ln(1 + x) \ge \frac{x}{1 + x}$. Le seuil peut donc tomber entre deux statistiques : Wald rejette, le score ne rejette pas. @berndt1977 l'ont montré. **Cet ordre n'est pas général** : dans l'exercice 2, il est inversé.
+
+**@Exr-bord.** Si $Z < 0$, le maximum permis est 0. Donc $\hat\theta = \max(0, Z)$, et $LR = Z^2$ si $Z > 0$, 0 sinon. Une fois sur deux, $LR$ est nul. On veut $P(Z > \sqrt c) = 0{,}05$, donc $\sqrt c = 1{,}645$ et $c = 2{,}71$. Avec 3,84, l'erreur est de 2,5 % seulement : le test rejette trop rarement.
+
+## Synthèse {#sec-03-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Rapport | $2[\ell(\hat\theta) - \ell(\tilde\theta)]$ (3.1) | la hauteur perdue |
+| Wald | distance au carré (3.2) | dépend de l'écriture |
+| Score | pente au carré (3.3) | le petit modèle suffit |
+| Seuil commun | $\chi^2(q)$ (3.4) | bon si $n$ est grand |
+| Intervalle | (3.6) | il suit la colline |
+| Vuong | (3.7) | pour deux lois non emboîtées |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,38,38]"}
+
+Tout cela suppose que la loi est la bonne. Or une loi n'est presque jamais exactement vraie. Que reste-t-il alors de l'estimation, de l'écart-type et des tests ? C'est le sujet du chapitre 4, **« Quasi-vraisemblance et mauvaise spécification »**.
