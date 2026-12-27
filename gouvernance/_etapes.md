@@ -11,7 +11,7 @@
 | 6. Volume E-STA | sept chapitres sur sept en première version ; relecture à faire |
 | 7. Volume G-BIN | huit chapitres sur huit en première version ; relecture à faire |
 | 8. Volume H-CAU | dix chapitres sur dix en première version ; relecture à faire |
-| 9. Volume D-EST | sept chapitres sur huit en première version |
+| 9. Volume D-EST | huit chapitres sur huit en première version ; relecture à faire |
 
 : Avancement des étapes {tbl-colwidths="[30,70]"}
 
@@ -19,5 +19,5 @@
 
 1. Sauvegarder les sources des manuels existants dans un dépôt privé.
 2. Faire compiler le dépôt par une personne extérieure, sous Windows.
-3. Relire les volumes D-REG, D-DIA, D-END, F-UNI, E-STA, G-BIN et H-CAU (cinquante-sept chapitres).
-4. Terminer D-EST, chapitre 8 : comparaison des principes.
+3. Relire les volumes D-REG, D-DIA, D-END, F-UNI, E-STA, G-BIN, H-CAU et D-EST (soixante-cinq chapitres).
+4. Choisir le volume suivant.

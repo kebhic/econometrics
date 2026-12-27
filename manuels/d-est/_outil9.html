@@ -1,0 +1,32 @@
+<!-- titre : Vos méthodes sont-elles d'accord ? -->
+<p>Une même question, les mêmes données, cinq méthodes. La page compare leurs réponses, teste si l'écart dépasse le hasard, et cherche la ligne qui pèse le plus dans le désaccord (chapitre 8). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-accord>
+<label for="ac-donnees">Vos données, avec une ligne de titres</label>
+<textarea id="ac-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="ac-aide"></textarea>
+<p class="note" id="ac-aide">La réponse vient en premier : elle est positive ou nulle. Puis la variable étudiée, puis jusqu'à cinq autres variables. Une colonne « nom » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="ac-forme">La variable étudiée est prise<select id="ac-forme"><option value="log">en logarithme : une élasticité</option><option value="tel">telle quelle : un effet en %</option></select></label></div>
+<div class="actions"><button type="submit" class="bouton">Comparer les méthodes</button><button type="button" class="bouton second" data-exemple>Exemple : l'alimentation de 235 ménages</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base, sans colonne « nom ». Quatre méthodes sur cinq : la médiane se calcule avec le programme du chapitre 7. La réponse doit être positive, sans zéro.</p>
+<pre tabindex="0" aria-label="Programme R de la comparaison"><code>d &lt;- read.csv("donnees.csv"); y &lt;- d[[1]]; x &lt;- as.matrix(d[-1]); x[, 1] &lt;- log(x[, 1])      # retirez log() si la variable reste telle quelle
+Z &lt;- cbind(1, x)
+
+moments &lt;- function(lam) {                      # 0 moindres carrés, 1 Poisson, 2 gamma
+  famille &lt;- list(gaussian("log"), quasipoisson(), Gamma("log"))[[lam + 1]]; reglage &lt;- list(maxit = 200, epsilon = 1e-12)
+  b &lt;- coef(glm.fit(Z, y, family = quasipoisson())); b &lt;- coef(glm.fit(Z, y, family = famille, start = b, control = reglage))
+  m &lt;- exp(drop(Z %*% b)); A &lt;- crossprod(Z, Z * (m^(2 - lam) + (lam - 1) * m^(1 - lam) * (y - m)))
+  list(b = b, part = (Z * (m^(1 - lam) * (y - m))) %*% solve(A))
+}
+logarithme &lt;- function() { l &lt;- log(y); b &lt;- qr.solve(Z, l); list(b = b, part = (Z * (l - drop(Z %*% b))) %*% solve(crossprod(Z))) }
+
+E &lt;- list(carres = moments(0), poisson = moments(1), gamma = moments(2), logarithme = logarithme())
+t(sapply(E, function(e) c(effet = e$b[[2]], ecart = sqrt(sum(e$part[, 2]^2)))))
+
+ecart &lt;- function(a, b) (a$b[[2]] - b$b[[2]]) / sqrt(sum((a$part[, 2] - b$part[, 2])^2))                      # test (8.7)
+sapply(E[-2], ecart, b = E$poisson)</code></pre>
+</details>
+<p class="note">Choisissez votre méthode principale avant de regarder les résultats, et montrez les autres.</p>
+<script src="../../commun/web/js/accord.js"></script>

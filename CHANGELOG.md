@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.66.0, 27 décembre 2026
+
+- D-EST, chapitre 8, « Comparaison des principes » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Cinq méthodes pour une élasticité, test de l'écart par les parts de chaque observation, cas de Hausman, quatre mondes simulés, piège de la méthode qui arrange. **Le volume D-EST est complet, en première version.**
+- Figures interactives « Un seul ménage » et « Quatre mondes ».
+- Site : outil « Vos méthodes sont-elles d'accord ? » dans le volume D-EST. Il compare cinq méthodes, teste leur écart et cherche la ligne qui pèse le plus.
+
 ## 0.65.0, 27 décembre 2026
 
 - D-EST, chapitre 7, « Régression quantile » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Perte à deux prix, solution exacte, écart-type, comparaison de deux quantiles, éventail, bootstrap, erreur de lecture à éviter.

@@ -1,0 +1,404 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- appliquer cinq méthodes à la même question, sur les mêmes données ;
+- dire si elles visent la même chose ;
+- tester si leur désaccord est plus grand que le hasard ;
+- trouver d'où vient un désaccord ;
+- choisir une méthode **avant** de voir le résultat ;
+- éviter le piège de la méthode qui arrange.
+:::
+
+## Le problème économique {#sec-08-probleme}
+
+Une étudiante mesure une élasticité : si le revenu augmente de 1 %, de combien augmente la dépense alimentaire ? Elle essaie cinq méthodes de ce volume. Elle trouve 0,79, 0,83, 0,86, 0,86 et 0,88. **Laquelle faut-il écrire dans le mémoire ?**
+
+Il y a une mauvaise réponse : garder celle qui plaît. Il y a une bonne question : **pourquoi diffèrent-elles ?**
+
+**L'image à garder.** Cinq thermomètres donnent cinq températures. S'ils mesurent la même pièce, l'écart vient de leur imprécision. S'ils sont dans des pièces différentes, ils ont peut-être tous raison. **Avant de choisir un thermomètre, on demande dans quelle pièce il est.**
+
+## Le modèle {#sec-08-modele}
+
+Une réponse positive $y$ dépend de $z$, avec une forme exponentielle :
+
+$$
+y_i = e^{z_i'\theta}\,\eta_i , \qquad E[\eta_i \mid z_i] = 1 .
+\tag{8.1}
+$$
+
+Donc $E[y \mid z] = \mu = e^{z'\theta}$. Si $z$ contient $\ln x$, son coefficient est une **élasticité**. Le terme $\eta$ est le hasard. Il multiplie.
+
+**Trois méthodes visent la moyenne de $y$.** Elles ont le même score, avec un poids différent :
+
+$$
+\psi_\lambda = z\,\mu^{1 - \lambda}\,(y - \mu) .
+\tag{8.2}
+$$
+
+- $\lambda = 0$ : moindres carrés non linéaires (chapitre 6) ;
+- $\lambda = 1$ : Poisson (chapitre 4) ;
+- $\lambda = 2$ : loi gamma (chapitre 4).
+
+Plus $\lambda$ est grand, moins les grandes valeurs commandent.
+
+**Deux méthodes visent le logarithme de $y$** : sa moyenne, ou sa médiane (chapitre 7) :
+
+$$
+E[\ln y \mid z] = z'\theta + E[\ln\eta \mid z] ,
+\tag{8.3}
+$$
+
+$$
+Q_{0{,}5}(\ln y \mid z) = z'\theta + Q_{0{,}5}(\ln\eta \mid z) .
+\tag{8.4}
+$$
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $\mu$ | moyenne de $y$ pour un $z$ donné |
+| $\eta$ | hasard qui multiplie, de moyenne 1 |
+| $\lambda$ | numéro de la méthode : 0, 1 ou 2 |
+| $\varphi_i$ | part de l'observation $i$ dans l'erreur d'une estimation |
+| $a,\ b$ | deux estimations du même coefficient |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-08-hypotheses}
+
+1. **La formule $\mu = e^{z'\theta}$ est bonne.** C'est la seule hypothèse des trois premières méthodes.
+2. **Pour le logarithme et la médiane, il en faut une de plus** : la loi de $\eta$ ne dépend pas de $z$.
+3. **$y$ est positif.** Le logarithme de zéro n'existe pas. Poisson accepte les zéros.
+4. **Les observations sont indépendantes.**
+
+## La méthode {#sec-08-methode}
+
+### Première question : visent-elles la même chose ?
+
+::: {#prp-memecible}
+## Même cible, premier groupe
+
+Si $E[y \mid z] = e^{z'\theta_0}$, les trois scores (8.2) ont une espérance nulle en $\theta_0$, quelle que soit la loi de $y$.
+:::
+
+::: {.proof}
+À $z$ donné, $\mu$ est fixe. Donc $E[\psi_\lambda \mid z] = z\,\mu^{1 - \lambda}\,E[y - \mu \mid z] = 0$.
+:::
+
+::: {#prp-ciblelog}
+## Même cible, second groupe
+
+Si la loi de $\eta$ ne dépend pas de $z$, les méthodes (8.3) et (8.4) donnent les mêmes pentes que le premier groupe. Seule la constante change.
+:::
+
+::: {.proof}
+$E[\ln\eta \mid z]$ et $Q_{0{,}5}(\ln\eta \mid z)$ sont alors deux nombres fixes. Ils s'ajoutent à la constante.
+:::
+
+**Si la dispersion de $\eta$ change avec $z$, les pentes changent aussi.** Les méthodes n'ont plus la même cible. @manning2001 l'expliquent pour les dépenses de santé, et @santossilva2006 pour le commerce.
+
+::: {#prp-groupes}
+## Un cas simple
+
+Si $z$ désigne seulement des groupes, les trois méthodes de (8.2) donnent la même réponse : la moyenne de chaque groupe.
+:::
+
+::: {.proof}
+Dans un groupe, $\mu$ est un seul nombre. Le score vaut $\mu^{1 - \lambda}\sum(y_i - \mu)$. Il est nul quand $\mu$ est la moyenne du groupe, pour tout $\lambda$.
+:::
+
+### Deuxième question : l'écart est-il dû au hasard ?
+
+Deux estimations faites sur les mêmes données se ressemblent. On ne peut pas les comparer comme si elles étaient indépendantes. **L'idée : suivre chaque observation.** Au chapitre 1, chaque estimation était, à peu près, la vraie valeur plus une somme de petites parts :
+
+$$
+\hat\theta - \theta_0 \approx \sum_i\varphi_i , \qquad \varphi_i = \Big(-\sum_j\frac{\partial\psi_j}{\partial\theta'}\Big)^{-1}\psi_i .
+\tag{8.5}
+$$
+
+::: {#prp-ecart}
+## La variance d'un écart
+
+Soit $a$ et $b$ deux estimations du même nombre, avec les parts $\varphi^a_i$ et $\varphi^b_i$. Alors
+
+$$
+\widehat{\operatorname{Var}}(a - b) = \sum_i\big(\varphi^a_i - \varphi^b_i\big)^2 .
+\tag{8.6}
+$$
+:::
+
+::: {.proof}
+Si les deux cibles sont égales, $a - b \approx \sum_i(\varphi^a_i - \varphi^b_i)$. C'est une somme de termes indépendants, d'espérance nulle. Sa variance est la somme des variances, que l'on estime par la somme des carrés.
+:::
+
+On calcule ensuite
+
+$$
+T = \frac{a - b}{\sqrt{\widehat{\operatorname{Var}}(a - b)}} ,
+\tag{8.7}
+$$
+
+et on compare $\lvert T\rvert$ à 1,96. **Cette formule marche pour toutes les méthodes du volume**, même la médiane. Pour elle, on remplace la dérivée du score par la densité, comme au chapitre 7.
+
+::: {#prp-hausman}
+## Le cas de Hausman
+
+Si $a$ est la méthode la plus précise possible, et si $b$ est juste aussi, alors, dans un grand échantillon,
+
+$$
+\operatorname{Var}(a - b) = \operatorname{Var}(b) - \operatorname{Var}(a) .
+\tag{8.8}
+$$
+:::
+
+::: {.proof}
+Pour tout nombre $t$, $a + t(b - a)$ est aussi une estimation juste. Sa variance est $\operatorname{Var}(a) + 2t\operatorname{Cov}(a, b - a) + t^2\operatorname{Var}(b - a)$. Elle ne peut pas être plus petite que $\operatorname{Var}(a)$. Or, si la covariance n'était pas nulle, un petit $t$ du bon signe la ferait baisser. Donc $\operatorname{Cov}(a, b - a) = 0$, et $\operatorname{Var}(b) = \operatorname{Var}(a) + \operatorname{Var}(b - a)$.
+:::
+
+C'est la formule de @hausman1978, vue dans D-END. **(8.6) est plus générale** : elle ne demande pas que $a$ soit la meilleure.
+
+### Troisième question : laquelle se trompe le moins ?
+
+On mesure l'erreur totale par
+
+$$
+E\big[(\hat\theta - \theta_0)^2\big] = \text{biais}^2 + \text{variance} .
+\tag{8.9}
+$$
+
+Une méthode sûre d'elle peut viser à côté. Une méthode juste peut être très imprécise. **Il faut regarder les deux.**
+
+## Le calcul à la main {#sec-08-main}
+
+**Deux groupes de trois entreprises.** Sans aide, elles gagnent 1, 2 et 6. Avec l'aide, 2, 6 et 10. Combien de fois plus ?
+
+| Méthode | Sans aide | Avec aide | Rapport |
+|:------|--:|--:|--:|
+| moyenne : moindres carrés, Poisson et gamma | 3 | 6 | **2** |
+| moyenne du logarithme | 2,29 | 4,93 | **2,15** |
+| médiane | 2 | 6 | **3** |
+
+: Six nombres, trois réponses {tbl-colwidths="[46,18,18,18]"}
+
+La deuxième ligne vient de $\sqrt[3]{1 \times 2 \times 6} = 2{,}29$ et $\sqrt[3]{2 \times 6 \times 10} = 4{,}93$. **Personne ne s'est trompé.** Les trois lignes répondent à trois questions.
+
+**L'écart est-il dû au hasard ?** Reprenons les nombres du chapitre 1 : 1, 2, 3, 4 et 20. La moyenne est 6. L'estimation de Huber est 3,25. On calcule la part de chaque nombre : $(y - 6)/5$ pour la moyenne, et le score coupé divisé par 4 pour Huber.
+
+| Nombre | Part, moyenne | Part, Huber | Différence |
+|--:|--:|--:|--:|
+| 1 | $-1{,}00$ | $-0{,}56$ | $-0{,}44$ |
+| 2 | $-0{,}80$ | $-0{,}31$ | $-0{,}49$ |
+| 3 | $-0{,}60$ | $-0{,}06$ | $-0{,}54$ |
+| 4 | $-0{,}40$ | 0,19 | $-0{,}59$ |
+| 20 | 2,80 | 0,75 | **2,05** |
+
+: Presque tout l'écart vient d'un seul nombre {tbl-colwidths="[22,26,26,26]"}
+
+La somme des carrés de la dernière colonne est 5,27. L'écart-type de la différence est $\sqrt{5{,}27} = 2{,}29$. Le test vaut $T = (6 - 3{,}25)/2{,}29 = 1{,}20$. **On ne peut pas dire que les deux cibles diffèrent.** Mais avec cinq nombres, on ne peut pas non plus dire qu'elles sont égales.
+
+## La vérification dans trois langages {#sec-08-codes}
+
+Le programme met les cinq méthodes dans une même liste. Chaque méthode rend son estimation et la part de chaque observation. Le test (8.7) devient une seule ligne.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="principes.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="principes.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="principes.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-08-interpretation}
+
+### Cinq élasticités, un seul ménage
+
+On reprend les 235 ménages d'Engel. La dernière ligne ajoute une condition sur $(\ln x)^2$ aux deux conditions de Poisson, avec les moments généralisés (chapitre 5).
+
+| Méthode | Tous les ménages | Écart-type | Sans le plus riche | Écart-type |
+|:-----|--:|--:|--:|--:|
+| moindres carrés non linéaires | 0,791 | 0,054 | 0,866 | 0,048 |
+| Poisson | 0,833 | 0,038 | 0,867 | 0,032 |
+| gamma | 0,863 | 0,025 | 0,875 | 0,023 |
+| droite sur les logarithmes | 0,856 | 0,026 | 0,869 | 0,024 |
+| médiane du logarithme | 0,877 | 0,030 | 0,883 | 0,030 |
+| moments généralisés | 0,871 | 0,024 | 0,874 | 0,021 |
+
+: Élasticité de la dépense alimentaire {tbl-colwidths="[36,17,15,17,15]"}
+
+**Avec tous les ménages, les réponses vont de 0,79 à 0,88.** Entre les moindres carrés et Poisson, le test (8.7) vaut $-2{,}17$ : l'écart dépasse le hasard.
+
+**Sans un seul ménage, elles vont de 0,87 à 0,88.** Le même test tombe à $-0{,}04$. **Le désaccord ne venait pas des méthodes. Il venait d'une ligne du tableau.** Les moindres carrés écoutent les grandes valeurs, et ce ménage est de loin le plus riche.
+
+**Un écart peut être petit et net.** Entre gamma et le logarithme, il n'y a que 0,007 de différence. Pourtant, le test vaut 2,6. Ces deux méthodes se ressemblent tant que leur écart est très bien mesuré. **Net ne veut pas dire important.**
+
+**Quelle phrase écrire ?** « L'élasticité est proche de 0,87, avec toutes les méthodes. Un ménage très riche la fait baisser jusqu'à 0,79 avec les moindres carrés. » C'est plus utile qu'un seul nombre. Et on **montre** le ménage : on ne le supprime pas en silence.
+
+![À gauche : l'élasticité selon la méthode, avec et sans le ménage le plus riche. À droite : la chance de trouver un effet « significatif » qui n'existe pas, selon le nombre de méthodes essayées.](../../commun/figures/principes){#fig-principes fig-alt="À gauche, six lignes. Les points pleins, avec tous les ménages, vont de 0,79 à 0,88. Les points vides, sans le plus riche, sont presque alignés entre 0,87 et 0,88. À droite, une courbe qui monte de 6,7 % avec une méthode à 12 % avec cinq méthodes, au-dessus d'une ligne en tirets à 5 %." width=100%}
+
+### Des entreprises dans 48 wilayas
+
+On explique le nombre d'entreprises créées en 2021 par la population de 2008 et l'analphabétisme.
+
+| Méthode | Élasticité, population | Écart-type | Effet de 10 points d'analphabétisme |
+|:-----|--:|--:|--:|
+| moindres carrés non linéaires | 0,91 | 0,10 | $-29$ % |
+| Poisson | 0,99 | 0,11 | $-34$ % |
+| gamma | 0,95 | 0,06 | $-41$ % |
+| droite sur les logarithmes | 0,95 | 0,07 | $-38$ % |
+| médiane du logarithme | 1,02 | 0,09 | $-29$ % |
+
+: Créations d'entreprises, 48 wilayas {tbl-colwidths="[36,20,14,30]"}
+
+**Pour la population, tout le monde est d'accord.** L'élasticité est proche de 1 : deux fois plus d'habitants, deux fois plus de créations.
+
+**Pour l'analphabétisme, le signe est sûr, la taille ne l'est pas.** L'effet est négatif partout, et loin de zéro. Mais il va de $-29$ à $-41$ %. Entre Poisson et gamma, le test vaut $-2{,}24$. Or ces deux méthodes ont la même cible **si la formule est bonne**. Le désaccord met donc un doute sur la formule. Peut-être que l'effet n'est pas le même dans les grandes et dans les petites wilayas : Poisson écoute surtout les grandes.
+
+**La conclusion honnête** : « Les wilayas où l'analphabétisme est plus élevé de 10 points créent environ un tiers d'entreprises en moins, entre $-29$ et $-41$ % selon la méthode. » Ce n'est pas une cause : l'école, les routes et les revenus changent ensemble.
+
+### Quatre mondes
+
+La vraie élasticité est 0,8. On fabrique 1 000 échantillons de 200 observations, dans quatre mondes.
+
+1. **Hasard qui multiplie**, avec une dispersion constante.
+2. **Hasard qui s'ajoute.**
+3. **Hasard qui multiplie, et qui grandit avec $x$.**
+4. **Erreurs d'unité** : 5 % des $y$ sont multipliés par 10.
+
+| Monde | Moindres carrés | Poisson | Gamma | Logarithme | Médiane |
+|:-----|--:|--:|--:|--:|--:|
+| 1. multiplie | 0,087 | 0,068 | 0,063 | **0,060** | 0,076 |
+| 2. s'ajoute | **0,012** | 0,013 | 0,016 | 0,020 | 0,017 |
+| 3. grandit avec $x$ | 0,147 | 0,100 | **0,076** | 0,160 | 0,155 |
+| 4. erreurs d'unité | 0,334 | 0,180 | 0,167 | 0,066 | **0,032** |
+
+: Erreur quadratique moyenne sur l'élasticité {tbl-colwidths="[25,17,14,14,16,14]"}
+
+**Chaque méthode gagne dans un monde, sauf Poisson. Aucune ne gagne partout.** Poisson n'est jamais la meilleure, et jamais la pire. C'est souvent un bon point de départ.
+
+**Dans le monde 3, le logarithme vise à côté** : il trouve 0,65 en moyenne, au lieu de 0,80. Plus de données n'y changeraient rien.
+
+**Le test (8.7) voit-il le problème ?** On compare le logarithme et Poisson. Dans le monde 1, les cibles sont égales : le test se trompe dans 6,1 % des cas, près des 5 % voulus. Dans le monde 3, il voit la différence dans 93,5 % des cas.
+
+### Le piège de la méthode qui arrange
+
+Imaginons qu'il n'y ait **aucun effet**. Un chercheur essaie une méthode. S'il ne trouve rien, il en essaie une autre. Il s'arrête dès que le résultat est « significatif ». On simule 2 000 études de 100 observations.
+
+| Méthodes essayées | Études qui trouvent un effet |
+|--:|--:|
+| 1 | 6,7 % |
+| 2 | 9,0 % |
+| 3 | 11,5 % |
+| 4 | 11,9 % |
+| 5 | 12,0 % |
+
+: Des effets qui n'existent pas {tbl-colwidths="[45,55]"}
+
+**Le risque d'erreur double presque.** Et ici, le chercheur ne change que la méthode. S'il change aussi les variables, les dates et l'échantillon, le risque monte bien plus. **Le problème n'est pas d'essayer cinq méthodes. C'est de n'en montrer qu'une.**
+
+@silberzahn2018 ont donné les mêmes données et la même question à beaucoup d'équipes : leurs réponses diffèrent. @steegen2016 proposent un remède : montrer **tous** les choix raisonnables, et tous leurs résultats.
+
+### Quel principe pour quelle question ?
+
+| Votre situation | Un bon départ | Chapitre |
+|:------|:-----|--:|
+| je veux une moyenne, $y \ge 0$ | Poisson, avec le sandwich | 4 |
+| je connais vraiment la loi | maximum de vraisemblance | 2 |
+| la théorie donne des conditions, pas une loi | moments généralisés | 5 |
+| la forme est une courbe, l'erreur s'ajoute | moindres carrés non linéaires | 6 |
+| je crains des valeurs fausses | médiane, ou Huber | 1 et 7 |
+| l'effet change du bas vers le haut | régression quantile | 7 |
+| je veux une probabilité ou un risque | vraisemblance, et vérifier la loi | 2 |
+
+: Un guide pour commencer {tbl-colwidths="[46,38,16]"}
+
+### Que faire en pratique ?
+
+1. **Écrire la question** : une moyenne, une médiane, un quantile ?
+2. **Choisir la méthode principale avant de regarder les résultats.** L'écrire.
+3. **Essayer deux ou trois autres méthodes** qui ont la même cible.
+4. **Tester l'écart** avec (8.7).
+5. **Si elles diffèrent, chercher la cause** : une ligne extrême, une mauvaise formule, une dispersion qui change.
+6. **Tout montrer**, dans un seul tableau.
+
+## Les limites {#sec-08-limites}
+
+1. **L'accord ne prouve rien.** Cinq méthodes peuvent se tromper ensemble, par exemple si une variable est oubliée.
+2. **Ne pas rejeter n'est pas prouver l'égalité.** Avec peu de données, le test (8.7) voit peu de choses.
+3. **Beaucoup de comparaisons, beaucoup de hasard.** Avec cinq méthodes, il y a dix écarts. L'un d'eux peut dépasser 1,96 par chance.
+4. **Le test dit que les méthodes diffèrent, pas laquelle a raison.**
+5. **Avec 48 wilayas**, les écarts-types sont approchés, et souvent un peu trop petits.
+6. **Nos quatre mondes sont inventés.** Le vôtre est peut-être un cinquième.
+
+Pour aller plus loin, voir @manning2001 et @newey1994.
+
+## Exercices {#sec-08-exercices}
+
+::: {#exr-troisrapports}
+## Application : trois rapports
+
+Un groupe donne 1, 4 et 4. Un autre donne 2, 4 et 12. Calculer le rapport des moyennes, des moyennes géométriques et des médianes. On donne $\sqrt[3]{16} = 2{,}52$ et $\sqrt[3]{96} = 4{,}58$.
+:::
+
+::: {#exr-correlees}
+## Application : deux estimations qui se ressemblent
+
+Deux méthodes donnent 0,80 (écart-type 0,05) et 0,90 (0,08). Leur corrélation est 0,6. Tester l'écart. Que trouve-t-on si l'on oublie la corrélation ?
+:::
+
+::: {#exr-hausmanmain}
+## Application : la formule de Hausman
+
+La méthode la plus précise donne un écart-type de 0,03. Une autre, plus prudente, donne 0,05. Les estimations diffèrent de 0,07. Faire le test avec (8.8).
+:::
+
+::: {#exr-biaislog}
+## Avancé : le biais du logarithme
+
+Soit $\eta = e^{s e - s^2/2}$, avec $e$ de loi $N(0, 1)$ et $s^2 = 0{,}1 + 0{,}4\ln x$. La vraie élasticité est 0,8. Vers quelle valeur va la droite sur les logarithmes ? Et Poisson ?
+:::
+
+::: {#exr-combiner}
+## Avancé : combiner deux estimations
+
+Les estimations $a$ et $b$ ont la même cible, les variances $V_a$ et $V_b$, et la covariance $C$. Trouver le poids $t$ qui rend minimale la variance de $a + t(b - a)$. Que vaut $t$ quand $a$ est déjà la meilleure ?
+:::
+
+## Corrigés {#sec-08-corriges}
+
+**@Exr-troisrapports.** Les moyennes sont 3 et 6 : le rapport est **2**. Les moyennes géométriques donnent $4{,}58/2{,}52 =$ **1,82**. Les médianes sont 4 et 4 : le rapport est **1**. Le même tableau permet d'écrire « deux fois plus » ou « aucun effet ». Il faut dire de quoi l'on parle.
+
+**@Exr-correlees.** La variance de l'écart est $0{,}05^2 + 0{,}08^2 - 2 \times 0{,}6 \times 0{,}05 \times 0{,}08 = 0{,}0041$. Son écart-type est 0,064, et $T = 0{,}10/0{,}064 = 1{,}56$. Sans la corrélation, l'écart-type serait 0,094, et $T = 1{,}06$. **Oublier la corrélation rend le test trop prudent.** Ici, la conclusion ne change pas.
+
+**@Exr-hausmanmain.** $\operatorname{Var}(a - b) = 0{,}05^2 - 0{,}03^2 = 0{,}0016$, donc l'écart-type est 0,04. $T = 0{,}07/0{,}04 = 1{,}75$ : on ne rejette pas à 5 %.
+
+**@Exr-biaislog.** $\ln\eta = s e - s^2/2$, donc $E[\ln\eta \mid x] = -s^2/2 = -0{,}05 - 0{,}2\ln x$. D'après (8.3), la pente devient $0{,}8 - 0{,}2 =$ **0,6**. Comme $E[\eta \mid x] = 1$, Poisson va vers **0,8**.
+
+**@Exr-combiner.** La variance est $V_a + 2t(C - V_a) + t^2(V_a + V_b - 2C)$. Sa dérivée est nulle en $t = (V_a - C)/(V_a + V_b - 2C)$. Si $a$ est la meilleure, $\operatorname{Cov}(a, b - a) = C - V_a = 0$, donc $t = 0$ : on garde $a$ seule. C'est le lien avec (8.8).
+
+## Synthèse {#sec-08-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Trois méthodes, une moyenne | $z\,\mu^{1 - \lambda}(y - \mu)$ (8.2) | seul le poids change |
+| Le logarithme | (8.3) | une hypothèse de plus |
+| Part d'une observation | $\varphi_i$ (8.5) | suivre chaque ligne |
+| Écart de deux méthodes | $\sum(\varphi^a_i - \varphi^b_i)^2$ (8.6) | un test pour tout le volume |
+| Hausman | $V_b - V_a$ (8.8) | si l'une est la meilleure |
+| Erreur totale | biais$^2$ + variance (8.9) | aucune méthode ne gagne partout |
+
+: Ce qu'il faut retenir {tbl-colwidths="[30,36,34]"}
+
+**Le volume est terminé.** Il tient en une phrase : estimer, c'est choisir une question, puis le prix d'une erreur. La vraisemblance, les moments, les moindres carrés et les quantiles sont quatre façons de fixer ce prix. **La théorie de leur précision est la même. Le choix de la question reste le vôtre.**

@@ -1238,6 +1238,22 @@
       trace();
     },
 
+    /* unmenage : cinq élasticités selon la dépense d'un seul ménage (D-EST, chapitre 8) */
+    unmenage(fig) {
+      const T = [[0.671, 0.772, 0.842, 0.807, 0.877], [0.692, 0.783, 0.846, 0.822, 0.877], [0.714, 0.795, 0.85, 0.833, 0.877], [0.737, 0.807, 0.854, 0.841, 0.877], [0.76, 0.818, 0.858, 0.848, 0.877], [0.783, 0.829, 0.862, 0.854, 0.877], [0.807, 0.841, 0.866, 0.859, 0.877], [0.832, 0.852, 0.869, 0.864, 0.877], [0.858, 0.863, 0.873, 0.868, 0.877], [0.884, 0.874, 0.877, 0.871, 0.889], [0.91, 0.885, 0.88, 0.875, 0.889], [0.937, 0.896, 0.884, 0.878, 0.889], [0.965, 0.907, 0.887, 0.881, 0.889]], N = ["moindres carrés", "Poisson", "gamma", "logarithme", "médiane"], W = 560, H = 270, svg = cadre(fig, W, H, "Cinq estimations de l'élasticité"), px = v => 150 + (v - 0.65) / 0.35 * (W - 180), G = N.map((n, i) => { const y = 26 + i * 40; txt(svg, 138, y + 5, n, { "text-anchor": "end" }); el("line", { x1: 150, x2: W - 24, y1: y, y2: y, class: "axe", "stroke-opacity": 0.25 }, svg); return el("circle", { cy: y, r: 7, class: "point" }, svg); }); el("line", { x1: 150, x2: W - 24, y1: 216, y2: 216, class: "axe" }, svg); [0.7, 0.8, 0.9, 1].forEach(v => txt(svg, px(v), 238, fr(v, 1), { "text-anchor": "middle" })); txt(svg, W - 24, 262, "élasticité estimée", { "text-anchor": "end" });
+      let v = 1750; const d = commandes(fig); curseur(d, "Dépense du ménage le plus riche", 500, 3500, 250, v, 0, z => { v = z; trace(); }); const o = sortie(d);
+      function trace() { const t = T[(v - 500) / 250]; G.forEach((g, i) => g.setAttribute("cx", px(t[i]))); const a = Math.min(...t), b = Math.max(...t); o.textContent = `De ${fr(a, 2)} à ${fr(b, 2)}. ` + (b - a < 0.025 ? "Les méthodes sont presque d'accord." : "Les moindres carrés bougent le plus. La médiane ne bouge presque pas.") + (v === 1750 ? " La vraie dépense est proche : 1\u202f827 francs." : ""); }
+      trace();
+    },
+
+    /* quatremondes : erreur de cinq méthodes dans quatre mondes simulés */
+    quatremondes(fig) {
+      const T = [[0.0866, 0.0684, 0.0632, 0.0597, 0.07648], [0.0123, 0.0131, 0.0159, 0.0197, 0.0169], [0.1472, 0.0996, 0.0764, 0.1602, 0.1549], [0.3344, 0.1804, 0.1671, 0.0659, 0.0317]], N = ["moindres carrés", "Poisson", "gamma", "logarithme", "médiane"], M = ["Le hasard multiplie, avec une dispersion constante.", "Le hasard s'ajoute.", "Le hasard multiplie, et grandit avec x.", "Une valeur sur vingt est multipliée par 10 par erreur."], W = 560, H = 270, svg = cadre(fig, W, H, "Erreur de cinq méthodes"), B = N.map((n, i) => { const y = 14 + i * 42; txt(svg, 138, y + 20, n, { "text-anchor": "end" }); return [el("rect", { x: 150, y, height: 28, rx: 3, class: "barres" }, svg), txt(svg, 0, y + 20, "")]; }); el("line", { x1: 150, x2: 150, y1: 6, y2: 224, class: "axe" }, svg); txt(svg, W - 24, 254, "erreur quadratique moyenne sur l'élasticité", { "text-anchor": "end" });
+      let k = 1; const d = commandes(fig); curseur(d, "Monde", 1, 4, 1, k, 0, z => { k = z; trace(); }); const o = sortie(d);
+      function trace() { const t = T[k - 1], m = Math.max(...t), b = t.indexOf(Math.min(...t)); B.forEach(([r, x], i) => { const w = t[i] / m * (W - 250); r.setAttribute("width", w); r.setAttribute("fill-opacity", i === b ? 1 : 0.4); x.setAttribute("x", 158 + w); x.textContent = fr(t[i], 3) + (i === b ? " : la meilleure" : ""); }); o.textContent = `${M[k - 1]} La meilleure méthode est « ${N[b]} ». La moins bonne se trompe ${fr(m / t[b], 1)} fois plus.`; }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
