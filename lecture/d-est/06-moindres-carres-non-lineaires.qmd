@@ -1,0 +1,70 @@
+---
+title: "Moindres carrés non linéaires"
+subtitle: "[Trois principes d'estimation : vraisemblance, moments, quantiles](index.qmd), chapitre 6 sur 8. Première version, en attente de relecture."
+description: "La relation est une courbe de forme connue. Comment trouver ses paramètres, sans tomber dans un faux minimum ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/D-EST-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/D-EST-BEA-06-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/D-EST-BEA-06-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-est/carnets/06-moindres-carres-non-lineaires-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-est/carnets/06-moindres-carres-non-lineaires-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/d-est/carnets/06-moindres-carres-non-lineaires-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-06">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 20 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../d-est/01-m-estimation.html">M-estimation : cadre commun</a> <span>(D-EST, chapitre 1)</span></li><li><a href="../d-reg/04-multiple.html">Régression multiple et théorème de Frisch-Waugh-Lovell</a> <span>(D-REG, chapitre 4)</span></li></ul></div>
+```
+
+{{< include ../../manuels/d-est/chapitres/_06-moindres-carres-non-lineaires.qmd >}}
+
+## Vérifiez vos acquis {#sec-06-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Que fait un pas de Gauss-Newton ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Il essaie une valeur au hasard</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Il régresse les résidus sur les dérivées de la courbe</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Il prend le logarithme de y</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>2. Le programme s'arrête sans erreur. Que sait-on ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>C'est le meilleur résultat possible</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Le modèle est vrai</span></label><label><input type="radio" name="quiz-2" value="3"> <span>La pente est nulle à cet endroit</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>3. L'élasticité de substitution est de 0,3. Que faut-il comprendre ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>Machines et travailleurs vont plutôt ensemble</span></label><label><input type="radio" name="quiz-3" value="2"> <span>L'un remplace facilement l'autre</span></label><label><input type="radio" name="quiz-3" value="3"> <span>La fonction est celle de Cobb-Douglas</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>4. La dispersion des résidus grandit avec le niveau de y. Quel choix est souvent meilleur ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Moindres carrés non linéaires en unités</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Une régression sur les logarithmes</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Aucun des deux ne converge</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Il régresse les résidus sur les dérivées de la courbe.</strong> <span class="pourquoi">Près du point actuel, la courbe ressemble à une droite. Le pas est une régression ordinaire.</span></li><li><strong>La pente est nulle à cet endroit.</strong> <span class="pourquoi">Un faux minimum a aussi une pente nulle. Il faut essayer d'autres départs.</span></li><li><strong>Machines et travailleurs vont plutôt ensemble.</strong> <span class="pourquoi">Une substitution faible veut dire que l'on a besoin des deux. Cobb-Douglas correspond à 1.</span></li><li><strong>Une régression sur les logarithmes.</strong> <span class="pourquoi">Le hasard multiplie alors la moyenne. Le logarithme est plus précis dans ce cas.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-06-figure}
+
+### Des machines ou des travailleurs ?
+
+```{=html}
+<figure class="demo" id="demo-courbeces" data-demo="courbeces"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Chaque point est un pays. Changez la forme de la courbe et cherchez la plus petite somme des carrés. Beaucoup de valeurs de la substitution donnent presque le même résultat.</figcaption></figure>
+```
+
+### Six vallées
+
+```{=html}
+<figure class="demo" id="demo-vallees" data-demo="vallees"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Une série de 80 trimestres, avec un cycle caché. Le point vert part, le point rouge arrive. Quels départs trouvent la bonne vallée ?</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Moindres carrés non linéaires. Dans <cite>Trois principes d&#x27;estimation : vraisemblance, moments, quantiles</cite> (D-EST, chapitre 6, version 0.6.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/d-est/06-moindres-carres-non-lineaires.html">https://kebhic.github.io/econometrics/lecture/d-est/06-moindres-carres-non-lineaires.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_dest_06,
+  author    = {Kebieche, Hicham},
+  title     = {Moindres carrés non linéaires},
+  booktitle = {Trois principes d'estimation : vraisemblance, moments, quantiles},
+  chapter   = {6},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.6.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/d-est/06-moindres-carres-non-lineaires.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="05-moments-generalises.html"><span>Chapitre précédent</span>Méthode des moments généralisés</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+```

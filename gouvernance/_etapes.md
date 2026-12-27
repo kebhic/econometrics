@@ -11,7 +11,7 @@
 | 6. Volume E-STA | sept chapitres sur sept en première version ; relecture à faire |
 | 7. Volume G-BIN | huit chapitres sur huit en première version ; relecture à faire |
 | 8. Volume H-CAU | dix chapitres sur dix en première version ; relecture à faire |
-| 9. Volume D-EST | cinq chapitres sur huit en première version |
+| 9. Volume D-EST | six chapitres sur huit en première version |
 
 : Avancement des étapes {tbl-colwidths="[30,70]"}
 
@@ -20,4 +20,4 @@
 1. Sauvegarder les sources des manuels existants dans un dépôt privé.
 2. Faire compiler le dépôt par une personne extérieure, sous Windows.
 3. Relire les volumes D-REG, D-DIA, D-END, F-UNI, E-STA, G-BIN et H-CAU (cinquante-sept chapitres).
-4. Poursuivre D-EST, chapitre 6 : moindres carrés non linéaires.
+4. Poursuivre D-EST, chapitre 7 : régression quantile.

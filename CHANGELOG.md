@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.64.0, 27 décembre 2026
+
+- D-EST, chapitre 6, « Moindres carrés non linéaires » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Gauss-Newton, Levenberg-Marquardt, test F, fonction CES normalisée, concentration, faux minimums, erreur ajoutée ou multipliée.
+- Figures interactives « Des machines ou des travailleurs ? » et « Six vallées ».
+- Site : outil « Quelle courbe pour vos données ? » dans le volume D-EST. Il ajuste cinq formes, avec plusieurs départs, et les compare.
+
 ## 0.63.0, 27 décembre 2026
 
 - D-EST, chapitre 5, « Méthode des moments généralisés » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Conditions de moment, poids optimaux, deux étapes, test J, doubles moindres carrés comme cas particulier, équation d'Euler, simulation.

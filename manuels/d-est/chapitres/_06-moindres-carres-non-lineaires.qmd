@@ -1,0 +1,374 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- estimer une relation qui est une courbe, et pas une droite ;
+- faire un pas de Gauss-Newton à la main ;
+- calculer un écart-type et un intervalle pour une courbe ;
+- estimer une fonction de production CES ;
+- choisir entre une erreur ajoutée et une erreur multipliée ;
+- reconnaître un faux minimum, et l'éviter.
+:::
+
+## Le problème économique {#sec-06-probleme}
+
+Beaucoup de relations économiques sont des courbes. Un ménage plus riche dépense plus pour manger, mais de moins en moins vite. Une technologie se répand lentement, puis vite, puis lentement. **On connaît la forme de la courbe. On ne connaît pas ses paramètres.**
+
+Parfois, un logarithme suffit pour revenir à une droite. Mais pas toujours. Prenons la question d'@arrow1961 : **peut-on remplacer facilement des travailleurs par des machines ?** La réponse est dans un exposant, au milieu d'une somme. Aucun logarithme ne le libère.
+
+**L'image à garder.** On cherche le fond d'une vallée, dans le brouillard. Sous les pieds, on sent la pente. On fait un pas vers le bas, on regarde encore, on recommence. **Et s'il y a plusieurs vallées ?** On peut s'arrêter dans la mauvaise. C'est le grand danger de ce chapitre.
+
+## Le modèle {#sec-06-modele}
+
+$$
+y_i = m(x_i, \theta) + u_i , \qquad E[u_i \mid x_i] = 0 .
+\tag{6.1}
+$$
+
+La fonction $m$ est connue. Le vecteur $\theta$ contient $p$ paramètres. On choisit ceux qui rendent la somme des carrés la plus petite :
+
+$$
+S(\theta) = \sum_{i=1}^n\big(y_i - m(x_i, \theta)\big)^2 .
+\tag{6.2}
+$$
+
+Notons $M$ le tableau des dérivées : une ligne par observation, une colonne par paramètre, $\partial m(x_i, \theta)/\partial\theta_j$. **$M$ joue le rôle de $X$ dans la régression.** Au minimum, les résidus $\hat u$ vérifient
+
+$$
+M'\hat u = 0 .
+\tag{6.3}
+$$
+
+Mais $M$ dépend de $\theta$. On ne peut donc pas résoudre cette équation d'un seul coup.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $m(x, \theta)$ | la courbe |
+| $S(\theta)$ | somme des carrés des résidus |
+| $M$ | dérivées de la courbe, le « $X$ » du moment |
+| $d$ | un pas : le changement de $\theta$ |
+| $\lambda$ | frein, qui raccourcit le pas |
+| $\sigma$ | élasticité de substitution entre capital et travail |
+| $\rho,\ \delta$ | paramètres de la fonction CES |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-06-hypotheses}
+
+1. **La formule $m$ est la bonne.**
+2. **Une seule valeur de $\theta$ donne la vraie courbe** : l'identification.
+3. **$m$ est lisse** : elle a des dérivées continues.
+4. **Les colonnes de $M$ ne se répètent pas.** Sinon, plusieurs $\theta$ donnent presque la même courbe.
+5. **Les observations sont indépendantes.** La variance n'a pas besoin d'être constante, si l'on prend le sandwich.
+
+## La méthode {#sec-06-methode}
+
+### La précision
+
+::: {#prp-nls}
+## Loi de l'estimateur
+
+Si les hypothèses sont vraies, $\hat\theta$ converge vers $\theta_0$. Sa variance est approchée par
+
+$$
+\hat V = (M'M)^{-1}\,M'\hat D\,M\,(M'M)^{-1} , \qquad \hat D = \operatorname{diag}(\hat u_i^2) .
+\tag{6.4}
+$$
+
+Si la variance de l'erreur est constante, on peut prendre $s^2(M'M)^{-1}$, avec $s^2 = \hat S/(n - p)$.
+:::
+
+::: {.proof}
+C'est une M-estimation, avec la perte $\frac12(y - m)^2$ et le score $\psi = (\partial m/\partial\theta)\,u$. Le bruit est $B = E[u^2\,\partial m\,\partial m']$. La courbure est $A = E[\partial m\,\partial m'] - E[u\,\partial^2m]$. Le second terme est nul, car $E[u \mid x] = 0$. Le chapitre 1 donne $A^{-1}BA^{-1}$.
+:::
+
+@jennrich1969 donne les conditions exactes. **C'est la formule de la régression, avec $M$ à la place de $X$.**
+
+### Un pas après l'autre
+
+On est en $\theta$. Près de ce point, la courbe ressemble à une droite : $m(\theta + d) \approx m(\theta) + Md$. Les résidus deviennent $u - Md$. **On cherche donc $d$ par une régression ordinaire des résidus sur $M$** :
+
+$$
+d = (M'M)^{-1}M'u .
+\tag{6.5}
+$$
+
+C'est le pas de **Gauss-Newton**. On remplace $\theta$ par $\theta + d$, et on recommence jusqu'à ce que $d$ soit presque nul.
+
+::: {#prp-descente}
+## Le pas va vers le bas
+
+Si $M'u \ne 0$, un pas assez petit dans la direction $d$ fait baisser $S$.
+:::
+
+::: {.proof}
+La pente de $S$ est $-2M'u$. Posons $w = M'u$. Dans la direction $d$, la pente vaut $-2w'd = -2w'(M'M)^{-1}w$. Elle est négative, car $(M'M)^{-1}$ est définie positive.
+:::
+
+**Mais un pas trop long peut remonter de l'autre côté.** @levenberg1944, puis @marquardt1963, ajoutent un **frein** $\lambda$ :
+
+$$
+d = \big(M'M + \lambda\operatorname{diag}(M'M)\big)^{-1}M'u .
+\tag{6.6}
+$$
+
+Si le pas fait baisser $S$, on l'accepte et on relâche le frein. Sinon, on le refuse et on freine davantage. **La somme des carrés ne monte jamais.** C'est la méthode de notre programme.
+
+### Tester et encadrer
+
+Pour comparer un petit modèle (somme $S_0$) et un grand (somme $S_1$), avec $q$ contraintes :
+
+$$
+F = \frac{(S_0 - S_1)/q}{S_1/(n - p)} .
+\tag{6.7}
+$$
+
+On compare $F$ à la loi $F(q, n - p)$. C'est une approximation, car $m$ n'est pas une droite. Comme au chapitre 3, on peut retourner ce test : l'intervalle contient toutes les valeurs que $F$ ne rejette pas. **Il suit la forme de la vallée**, et il ne dépend pas de l'écriture du modèle.
+
+### La fonction de production CES
+
+La production par travailleur $y$ dépend du capital par travailleur $k$. @arrow1961 proposent
+
+$$
+\ln y = a + \frac1\rho\ln\big(\delta k^\rho + 1 - \delta\big) + u , \qquad \sigma = \frac{1}{1 - \rho} .
+\tag{6.8}
+$$
+
+$\sigma$ est l'**élasticité de substitution**. Si le salaire augmente de 1 % par rapport au prix du capital, les entreprises utilisent $\sigma$ % de capital en plus par travailleur.
+
+- $\sigma$ petit : machines et travailleurs vont ensemble, comme un camion et son chauffeur ;
+- $\sigma$ grand : l'un remplace facilement l'autre.
+
+::: {#prp-ces}
+## Cobb-Douglas est un cas particulier
+
+Quand $\rho \to 0$, donc $\sigma \to 1$, la fonction CES devient $\ln y = a + \delta\ln k$.
+:::
+
+::: {.proof}
+Près de zéro, $k^\rho \approx 1 + \rho\ln k$. Donc $\delta k^\rho + 1 - \delta \approx 1 + \rho\,\delta\ln k$, et son logarithme vaut environ $\rho\,\delta\ln k$. On divise par $\rho$.
+:::
+
+**Un choix d'unité qui change tout.** On mesure $k$ par rapport à sa moyenne géométrique $\bar k$ : on remplace $k$ par $k/\bar k$. La courbe est la même. Mais $\delta$ prend un sens simple : l'effet en % d'un capital plus grand de 1 %, au point moyen. @klump2012 défendent cette version **normalisée**.
+
+### Éviter les faux minimums
+
+Souvent, certains paramètres sont simples : si l'on fixe les autres, on les trouve par une régression ordinaire. On les **concentre** :
+
+$$
+S^*(\gamma) = \min_\alpha S(\alpha, \gamma) .
+\tag{6.9}
+$$
+
+Il ne reste que $\gamma$. S'il est seul, on peut **dessiner $S^*$ et voir toutes les vallées**.
+
+## Le calcul à la main {#sec-06-main}
+
+**Deux observations** : $(x, y) = (2, 3)$ et $(4, 8)$. Le modèle est $y = x^\theta$. La dérivée est $x^\theta\ln x$, avec $\ln2 = 0{,}693$ et $\ln4 = 1{,}386$.
+
+**Le départ** : $\theta = 1$. La courbe donne 2 et 4. Les résidus sont 1 et 4, et $S = 1 + 16 = 17$.
+
+**Les dérivées** : $2 \times 0{,}693 = 1{,}386$ et $4 \times 1{,}386 = 5{,}545$.
+
+**Le premier pas** : $d = \frac{1{,}386 \times 1 + 5{,}545 \times 4}{1{,}386^2 + 5{,}545^2} = \frac{23{,}57}{32{,}67} = 0{,}72$. Le nouveau $\theta$ est **1,72**.
+
+| Étape | $\theta$, paramètre | $S(\theta)$, somme | $d$, pas suivant |
+|:--|--:|--:|--:|
+| départ | 1,000 | 17,00 | $+0{,}721$ |
+| après un pas | 1,721 | 8,34 | $-0{,}189$ |
+| après deux pas | 1,532 | 0,144 | $-0{,}029$ |
+| après trois pas | 1,503 | 0,029 | $-0{,}001$ |
+
+: Le premier pas va trop loin, puis tout se corrige {tbl-colwidths="[31,23,23,23]"}
+
+**L'estimation est $\hat\theta = 1{,}503$.** Les pas deviennent vite minuscules.
+
+**Et avec le logarithme ?** On régresse $\ln y$ sur $\ln x$, sans constante : on trouve 1,517. C'est proche, mais ce n'est pas la même question. La courbe mesure l'erreur en unités. Le logarithme la mesure en %.
+
+## La vérification dans trois langages {#sec-06-codes}
+
+Le programme refait ces pas. Il estime ensuite une courbe d'Engel, une fonction CES pour 144 pays et la durée d'un cycle. Il finit par une simulation.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="courbes.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="courbes.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="courbes.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-06-interpretation}
+
+### Manger quand on devient plus riche
+
+Les 235 ménages belges d'Engel, déjà vus dans D-REG [@koenker1982]. On estime dépense $= a \times$ revenu$^b$. L'exposant $b$ est l'**élasticité** : si le revenu augmente de 1 %, la dépense alimentaire augmente de $b$ %.
+
+| Méthode | $b$, élasticité |
+|:------|--:|
+| courbe, moindres carrés non linéaires | 0,791 |
+| droite sur les logarithmes | 0,856 |
+| courbe, **sans le ménage le plus riche** | **0,866** |
+
+: Trois estimations {tbl-colwidths="[70,30]"}
+
+**La courbe fait mieux que la droite** : sa somme des carrés est 2,66, contre 3,03 pour une droite (en millions).
+
+**Mais un seul ménage décide.** Sans le plus riche, l'élasticité passe de 0,791 à 0,866. Les écarts-types le disaient déjà : 0,019 avec une variance constante, **0,057** avec le sandwich, trois fois plus. La dispersion augmente avec le revenu. Les moindres carrés en unités écoutent surtout les riches. **Ici, le logarithme est plus stable.**
+
+### Des machines ou des travailleurs ?
+
+On estime la fonction CES pour 144 pays en 2019 [@feenstra2015].
+
+| Modèle | $\delta$, effet au point moyen | $\sigma$, substitution | $F$, contre Cobb-Douglas |
+|:-----|--:|--:|--:|
+| travail | 0,81 (0,03) | 1,17 (0,29) | 0,39 |
+| travail et capital humain | 0,76 (0,03) | 1,09 (0,27) | 0,13 |
+
+: Fonction CES, écarts-types entre parenthèses {tbl-colwidths="[28,26,22,24]"}
+
+**On ne rejette pas Cobb-Douglas** ($\sigma = 1$) : le seuil de $F$ est 3,91. Mais on ne sait pas grand-chose de $\sigma$.
+
+| Intervalle à 95 % pour $\sigma$ | De | À |
+|:------|--:|--:|
+| Wald | 0,61 | 1,73 |
+| retournement de $F$ | **0,74** | **2,69** |
+
+: Premier modèle, deux intervalles {tbl-colwidths="[56,22,22]"}
+
+**L'intervalle va de « ils vont ensemble » à « l'un remplace l'autre ».** Le second intervalle n'est pas symétrique : la vallée est plus plate du côté des grandes valeurs. Ces données ne tranchent pas la question.
+
+**L'effet du choix d'unité.** Sans normaliser, on trouve la même courbe, le même $\rho$ et la même somme. Mais $\delta$ devient 0,68, avec un écart-type de 0,19 au lieu de 0,03. Et sa corrélation avec $a$ est de $-0{,}97$ : les deux paramètres se compensent. **Ce n'était pas un manque de données, mais un mauvais choix d'écriture.**
+
+**Attention au sens de 0,81.** Ce n'est pas la part du capital, souvent proche d'un tiers. Les pays riches ont plus de capital, mais aussi de meilleures institutions et techniques. La courbe mélange tout cela. Voir D-REG, chapitre 4.
+
+![À gauche : 144 pays et la courbe CES. À droite : la somme des carrés selon la durée supposée d'un cycle, avec six vallées.](../../commun/figures/courbes){#fig-courbes fig-alt="À gauche, un nuage de points monte de gauche à droite, et une courbe presque droite le traverse. À droite, une courbe avec un creux profond à 19,6 trimestres, et plusieurs petits creux peu profonds vers 9, 11, 14, 29 et 57 trimestres. Des points rouges montrent où s'arrête la méthode selon le départ." width=100%}
+
+### Combien de temps dure un cycle ?
+
+On fabrique une série de 80 trimestres, avec un cycle de 20 trimestres et beaucoup de bruit. On estime sa durée. La méthode part de six endroits différents.
+
+| Départ, en trimestres | Arrivée | Somme des carrés |
+|--:|--:|--:|
+| 10 | 10,8 | 80,2 |
+| 14 | 14,3 | 80,4 |
+| **18** | **19,6** | **46,2** |
+| **24** | **19,6** | **46,2** |
+| 30 | 29,3 | 80,5 |
+| 45 | 57,4 | 79,8 |
+
+: Mêmes données, même méthode, cinq réponses {tbl-colwidths="[40,30,30]"}
+
+**Quatre départs sur six finissent dans une mauvaise vallée.** Le programme ne signale aucune erreur : partout, la pente est nulle. Sans cycle du tout, la somme est de 82,4 : les fausses vallées n'expliquent presque rien. La figure les montre toutes, grâce à (6.9).
+
+**La leçon** : une somme des carrés n'a de sens que comparée à d'autres. **Un seul départ ne prouve rien.**
+
+### Erreur ajoutée ou erreur multipliée ?
+
+On simule $y = 2x^{0{,}8}$, avec deux sortes de hasard. Dans le premier cas, l'erreur s'ajoute. Dans le second, elle multiplie. On tire 2 000 échantillons.
+
+| Hasard et $n$ | Courbe, moyenne | Courbe, erreur | Logarithme, moyenne | Logarithme, erreur |
+|:-----|--:|--:|--:|--:|
+| ajouté, 20 | 0,800 | **0,049** | 0,810 | 0,071 |
+| ajouté, 100 | 0,800 | **0,021** | 0,811 | 0,033 |
+| multiplié, 20 | 0,814 | 0,196 | 0,801 | **0,134** |
+| multiplié, 100 | 0,801 | 0,079 | 0,799 | **0,057** |
+
+: L'exposant vrai est 0,8 ; erreur quadratique moyenne {tbl-colwidths="[24,19,19,19,19]"}
+
+**Chaque méthode gagne chez elle.** Si le hasard s'ajoute, la courbe est plus précise, et le logarithme se trompe un peu, même avec beaucoup de données. Si le hasard multiplie, le logarithme est meilleur.
+
+**Les intervalles** : avec la formule simple, ils couvrent entre 95 et 97 % dans les quatre cas. Avec le sandwich, ils couvrent 92 % pour $n = 20$, et 94 à 95 % pour $n = 100$.
+
+**Comment choisir ?** On dessine les résidus. Si leur dispersion grandit avec le niveau, le hasard multiplie.
+
+### Que faire en pratique ?
+
+1. **Dessiner les données**, puis la courbe estimée par-dessus.
+2. **Partir de plusieurs endroits**, et comparer les sommes des carrés.
+3. **Trouver un bon départ** : un logarithme, une grille, ou la concentration (6.9).
+4. **Choisir de bonnes unités** : des paramètres qui ont un sens au milieu des données.
+5. **Comparer avec un modèle simple** : une droite, une constante.
+6. **Donner l'intervalle par retournement de $F$** quand la vallée n'est pas symétrique.
+
+## Les limites {#sec-06-limites}
+
+1. **Une courbe bien ajustée n'est pas une loi économique.** D'autres formes peuvent coller aussi bien.
+2. **Hors des données, tout est permis.** Une courbe peut exploser juste après le dernier point.
+3. **Avec peu de données**, la loi normale et la loi $F$ sont des approximations.
+4. **Un paramètre peut disparaître.** Si le cycle n'existe pas, sa durée n'a aucun sens, et les tests habituels sont faux.
+5. **Les moindres carrés n'aiment pas les valeurs extrêmes** : voir le ménage le plus riche.
+6. **Pour les 144 pays**, rien ne dit que la même fonction vaut partout.
+
+Pour aller plus loin, voir @jennrich1969 et @newey1994.
+
+## Exercices {#sec-06-exercices}
+
+::: {#exr-pas}
+## Application : un pas de Gauss-Newton
+
+Le modèle est $y = e^{\theta x}$. On observe $(1, 2)$ et $(2, 5)$. Partir de $\theta = 0{,}5$. Calculer les résidus, les dérivées et le premier pas. On donne $e^{0{,}5} = 1{,}649$ et $e = 2{,}718$.
+:::
+
+::: {#exr-comparer}
+## Application : une droite ou une courbe ?
+
+Avec 43 observations, une droite (2 paramètres) donne une somme des carrés de 100. Une courbe qui contient cette droite (3 paramètres) donne 90. Calculer $F$. Le seuil à 5 % est 4,08. Que conclure ?
+:::
+
+::: {#exr-elasticite}
+## Application : lire une substitution
+
+Une étude trouve $\hat\rho = -1$, avec un écart-type de 0,4. Calculer $\hat\sigma$ et son écart-type par la méthode du chapitre 2. Les machines et les travailleurs vont-ils plutôt ensemble ?
+:::
+
+::: {#exr-identifier}
+## Avancé : deux paramètres pour un seul
+
+On veut estimer $y = a\,e^{b + cx} + u$. Montrer que les colonnes de $M$ se répètent. Que faut-il faire ?
+:::
+
+::: {#exr-concentrer}
+## Avancé : concentrer
+
+Le modèle est $y = \alpha\,x^\gamma + u$. Pour $\gamma$ fixé, trouver $\hat\alpha(\gamma)$, puis écrire $S^*(\gamma)$. Montrer que le minimum de $S^*$ donne bien les moindres carrés non linéaires.
+:::
+
+## Corrigés {#sec-06-corriges}
+
+**@Exr-pas.** La courbe donne 1,649 et $e^1 = 2{,}718$. Les résidus sont 0,351 et 2,282. Les dérivées $x\,e^{\theta x}$ sont 1,649 et $2 \times 2{,}718 = 5{,}437$. Donc $d = \frac{1{,}649 \times 0{,}351 + 5{,}437 \times 2{,}282}{1{,}649^2 + 5{,}437^2} = \frac{12{,}98}{32{,}28} = 0{,}40$. Le nouveau $\theta$ est 0,90.
+
+**@Exr-comparer.** $F = \frac{(100 - 90)/1}{90/(43 - 3)} = \frac{10}{2{,}25} = 4{,}44$. Il dépasse 4,08 : la courbe est meilleure, de justesse. Il faut regarder le dessin, et les points extrêmes, avant d'y croire.
+
+**@Exr-elasticite.** $\hat\sigma = 1/(1 + 1) = 0{,}5$. La dérivée de $1/(1 - \rho)$ est $1/(1 - \rho)^2 = 0{,}25$. L'écart-type est donc $0{,}25 \times 0{,}4 = 0{,}10$. L'intervalle va de 0,3 à 0,7 environ : $\sigma$ est nettement sous 1. **Machines et travailleurs vont plutôt ensemble.**
+
+**@Exr-identifier.** Les dérivées sont $\partial/\partial a = e^{b + cx}$ et $\partial/\partial b = a\,e^{b + cx}$. La seconde colonne est $a$ fois la première : $M'M$ n'a pas d'inverse. En effet, $a\,e^b$ est un seul nombre. On pose $A = a\,e^b$, et on estime $y = A\,e^{cx} + u$.
+
+**@Exr-concentrer.** Pour $\gamma$ fixé, c'est une régression sans constante sur $z = x^\gamma$ : $\hat\alpha(\gamma) = \sum z_iy_i/\sum z_i^2$. Donc $S^*(\gamma) = \sum y_i^2 - (\sum z_iy_i)^2/\sum z_i^2$. Pour tout couple, $S(\alpha, \gamma) \ge S^*(\gamma) \ge \min S^*$. L'égalité est atteinte en $\hat\gamma$ et $\hat\alpha(\hat\gamma)$ : c'est donc le minimum de $S$.
+
+## Synthèse {#sec-06-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Critère | $S(\theta)$ (6.2) | la même somme que d'habitude |
+| Précision | (6.4) | $M$ remplace $X$ |
+| Gauss-Newton | $(M'M)^{-1}M'u$ (6.5) | régresser les résidus sur $M$ |
+| Frein | $\lambda$ (6.6) | ne jamais remonter |
+| CES | $\sigma = 1/(1 - \rho)$ (6.8) | des machines ou des travailleurs ? |
+| Concentration | $S^*(\gamma)$ (6.9) | voir toutes les vallées |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,36,40]"}
+
+Jusqu'ici, on a toujours visé une **moyenne**. Mais l'effet peut être fort pour les pauvres et faible pour les riches. Une moyenne le cache. Peut-on viser autre chose ? C'est le sujet du chapitre 7, **« Régression quantile »**.

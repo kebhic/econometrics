@@ -1,0 +1,32 @@
+<!-- titre : Quelle courbe pour vos données ? -->
+<p>La relation entre deux variables n'est pas toujours une droite. La page ajuste cinq formes : droite, puissance, exponentielle, saturation et courbe en S. Elle part chaque fois de plusieurs endroits, compare les résultats et dessine les deux meilleures (chapitre 6). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-courbe>
+<label for="cb-donnees">Vos données : x, puis y</label>
+<textarea id="cb-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="cb-aide"></textarea>
+<p class="note" id="cb-aide">Deux colonnes de nombres, avec ou sans titres. Une colonne « nom » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="cb-x">Une valeur de x à étudier (facultatif)<input id="cb-x" type="text" inputmode="decimal" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Ajuster</button><button type="button" class="bouton second" data-exemple>Exemple : 144 pays, capital et production</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base.</p>
+<pre tabindex="0" aria-label="Programme R des courbes"><code>d &lt;- read.csv("donnees.csv"); x &lt;- d$x; y &lt;- d$y; n &lt;- length(y); s &lt;- sd(x); centre &lt;- mean(x)
+
+essayer &lt;- function(formule, departs) {              # plusieurs départs, on garde le meilleur
+  r &lt;- lapply(departs, function(p) try(nls(formule, start = p), silent = TRUE))
+  r &lt;- r[!sapply(r, inherits, "try-error")]
+  if (length(r)) r[[which.min(sapply(r, deviance))]]
+}
+m &lt;- list(
+  droite = lm(y ~ x),
+  puissance = essayer(y ~ a * x^b, lapply(c(0.3, 0.6, 1, 2), function(b) list(a = mean(y) / mean(x^b), b = b))),
+  exponentielle = essayer(y ~ a * exp(b * (x - centre)), lapply(c(-1, -0.3, 0.3, 1) / s, function(b) list(a = mean(y), b = b))),
+  saturation = essayer(y ~ a * x / (b + x), lapply(mean(x) * c(0.2, 1, 3), function(b) list(a = 2 * max(y), b = b))),
+  S = essayer(y ~ a / (1 + exp(-(x - c) / d)), lapply(quantile(x, c(0.3, 0.5, 0.8)), function(c) list(a = max(y), c = c, d = s / 2))))
+m &lt;- m[!sapply(m, is.null)]
+sort(sapply(m, function(r) n * log(deviance(r) / n) + 2 * (length(coef(r)) + 1)))      # AIC
+lapply(m, coef)</code></pre>
+</details>
+<p class="note">La meilleure courbe de la liste n'est pas une loi économique. En dehors de vos données, elle peut se tromper beaucoup.</p>
+<script src="../../commun/web/js/ajuster.js"></script>
