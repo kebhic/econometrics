@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.68.0, 28 décembre 2026
+
+- F-MUL, chapitre 2, « Causalité au sens de Granger » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Test dans les deux sens, gain, correction de Holm, effet qui fait un détour, retard en plus pour les séries en niveaux, cause cachée, rejeu et simulations.
+- Figures interactives « Une cause cachée » et « Un effet qui fait un détour ».
+- Site : outil « Qui aide à prévoir qui ? » dans le volume F-MUL. Il teste tous les couples de séries, corrige le hasard, refait le calcul de plusieurs façons et dessine les liens.
+
 ## 0.67.0, 28 décembre 2026
 
 - **Ouverture du volume F-MUL, « Séries multivariées et cointégration ».**

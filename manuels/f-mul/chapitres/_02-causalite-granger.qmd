@@ -1,0 +1,424 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- dire ce que « causer » veut dire pour Granger ;
+- faire le test à la main, dans les deux sens ;
+- tester plusieurs séries sans vous laisser tromper par le hasard ;
+- tester des séries qui ont une tendance ;
+- expliquer pourquoi « aide à prévoir » n'est pas « est la cause ».
+:::
+
+## Le problème économique {#sec-02-probleme}
+
+Le chapitre 1 a trouvé que la monnaie suit le pétrole. Mais ce résultat tenait dans deux coefficients, lus un par un. On veut une réponse unique à une question simple : **le passé du pétrole aide-t-il à prévoir la monnaie ?** Et l'inverse ?
+
+@granger1969 a donné une réponse précise. Une cause vient **avant** son effet. Elle contient donc une information sur l'avenir de l'effet, que rien d'autre ne contient. On peut chercher cette information.
+
+**L'image à garder.** Je veux prévoir l'humeur de mon voisin. Je connais déjà toutes ses journées passées. Est-ce que je prévois mieux si j'écoute aussi son frère ? Si oui, le frère **aide à prévoir**. S'il ne m'apprend rien de plus, il ne « cause » pas, au sens de Granger.
+
+## Le modèle {#sec-02-modele}
+
+On note $\Omega_t$ toute l'information connue à la date $t$, et $\Omega_t^{-z}$ la même information sans le passé de $z$. La série $z$ **ne cause pas** $x$ au sens de Granger si l'erreur de prévision est la même :
+
+$$
+\operatorname{Var}\big(x_{t+1} \mid \Omega_t\big) = \operatorname{Var}\big(x_{t+1} \mid \Omega_t^{-z}\big) .
+\tag{2.1}
+$$
+
+On ne connaît jamais « toute l'information ». On prend donc un VAR (chapitre 1). L'équation de $x$ est
+
+$$
+x_t = c + \sum_{i=1}^p a_i\,x_{t-i} + \sum_{i=1}^p b_i\,z_{t-i} + \sum_{i=1}^p d_i'\,w_{t-i} + u_t .
+\tag{2.2}
+$$
+
+Le vecteur $w$ contient les autres séries. L'hypothèse testée est
+
+$$
+H_0 : \quad b_1 = b_2 = \dots = b_p = 0 .
+\tag{2.3}
+$$
+
+**Il faut tester tous les retards ensemble.** Un seul coefficient ne suffit pas.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $x,\ z,\ w$ | série à prévoir ; série testée ; autres séries |
+| $b_i$ | effet de $z$, $i$ dates plus tôt |
+| $S_0,\ S_1$ | somme des carrés des résidus, sans $z$, puis avec $z$ |
+| $q$ | nombre de coefficients testés, ici $p$ |
+| $\nu$ | nombre de dates moins nombre de coefficients |
+| $\Psi_h$ | effet d'une surprise, $h$ dates plus tard (chapitre 1) |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-02-hypotheses}
+
+1. **Les séries sont stationnaires.** Sinon, il faut une précaution : voir (2.11).
+2. **L'ordre $p$ est assez grand** pour que les surprises n'aient pas de mémoire.
+3. **Les séries qui comptent sont dans le modèle.** C'est l'hypothèse la plus fragile.
+4. **Le lien est linéaire**, et il ne change pas pendant la période.
+
+## La méthode {#sec-02-methode}
+
+### Deux régressions, un test
+
+On estime (2.2) deux fois : sans le passé de $z$, puis avec. L'erreur baisse toujours un peu. A-t-elle baissé **plus que par hasard** ?
+
+$$
+F = \frac{(S_0 - S_1)/q}{S_1/\nu} .
+\tag{2.4}
+$$
+
+C'est le test de D-REG, chapitre 6. Sous $H_0$, on compare $F$ à une loi $F(q, \nu)$. Ici, les variables de droite sont des valeurs passées : la loi n'est qu'une **approximation**, bonne quand il y a beaucoup de dates.
+
+Une petite probabilité ne dit pas si l'aide est grande. On donne donc aussi le **gain** :
+
+$$
+G = 1 - \frac{S_1}{S_0} = \frac{q\,F}{q\,F + \nu} .
+\tag{2.5}
+$$
+
+$G$ est la part de l'erreur que le passé de $z$ enlève. @geweke1982 utilise une mesure voisine, $\ln(S_0/S_1)$.
+
+### Et à la même date ?
+
+Les surprises $u_x$ et $u_z$ d'une même date peuvent être liées. Si $r$ est leur corrélation, sous l'hypothèse d'absence de lien,
+
+$$
+Q = T\,r^2 \ \text{ suit à peu près une loi du } \chi^2(1) .
+\tag{2.6}
+$$
+
+**Ce lien n'a pas de direction.** Il ne dit pas qui agit sur qui.
+
+### Une date, ou toutes les dates ?
+
+Le test regarde une seule date en avant. Avec deux séries, cela suffit.
+
+```{=latex}
+\needspace{11\baselineskip}
+```
+
+::: {#prp-deux}
+## Avec deux séries, rien à une date veut dire rien du tout
+
+Dans un VAR à deux séries $x$ et $z$, les coefficients $b_1, \dots, b_p$ sont tous nuls si et seulement si $x$ ne répond jamais à une surprise sur $z$ :
+
+$$
+b_1 = \dots = b_p = 0 \iff [\Psi_h]_{xz} = 0 \ \text{ pour tout } h \ge 1 .
+\tag{2.7}
+$$
+:::
+
+::: {.proof}
+On range $x$ en premier. Si tous les $b_i$ sont nuls, chaque matrice $A_i$ a un zéro en haut à droite. Un produit et une somme de telles matrices gardent ce zéro. Comme $\Psi_h = A_1\Psi_{h-1} + \dots + A_p\Psi_{h-p}$ et $\Psi_0 = I$, toutes les $\Psi_h$ ont ce zéro.
+
+Dans l'autre sens, $\Psi_1 = A_1$ donne $b_1 = 0$. Supposons $b_1 = \dots = b_{h-1} = 0$, avec $h \le p$. Dans la formule de $\Psi_h$, tous les termes ont un zéro en haut à droite, sauf $A_h\Psi_0 = A_h$. Donc $0 = [\Psi_h]_{xz} = b_h$.
+:::
+
+### Avec trois séries, un effet peut faire un détour
+
+Prenons trois séries $x$, $w$, $z$, dans cet ordre, et un seul retard :
+
+$$
+A = \begin{pmatrix} 0{,}5 & 0{,}4 & 0 \\ 0 & 0{,}5 & 0{,}4 \\ 0 & 0 & 0{,}5 \end{pmatrix} , \qquad \Psi_2 = A^2 = \begin{pmatrix} 0{,}25 & 0{,}40 & \mathbf{0{,}16} \\ 0 & 0{,}25 & 0{,}40 \\ 0 & 0 & 0{,}25 \end{pmatrix} .
+\tag{2.8}
+$$
+
+En haut à droite de $A$, il y a un zéro : quand on connaît $w$, le passé de $z$ n'aide pas à prévoir $x$ **demain**. Mais $z$ agit sur $w$, et $w$ agit sur $x$. Après deux dates, l'effet est $0{,}4 \times 0{,}4 = 0{,}16$.
+
+**Le test de Granger dit « non ». Pourtant, une surprise sur $z$ arrive jusqu'à $x$.** @dufour1998 étudient ce cas : il faut distinguer l'aide à une date et l'aide à plusieurs dates.
+
+### Beaucoup de tests, beaucoup d'occasions de se tromper
+
+Avec $k$ séries, il y a $m = k(k-1)$ tests. Chacun se trompe 5 fois sur 100 quand il n'y a rien. Si les tests sont indépendants, le risque de trouver **au moins un** faux lien est
+
+$$
+1 - 0{,}95^m .
+\tag{2.9}
+$$
+
+Avec trois séries, $m = 6$ et le risque est 26 %. Avec cinq séries, $m = 20$ et il est 64 %.
+
+@holm1979 corrige cela. On range les probabilités de la plus petite à la plus grande, $p_{(1)} \le \dots \le p_{(m)}$. On remplace $p_{(j)}$ par
+
+$$
+\tilde p_{(j)} = \max_{l \le j}\ \min\big(1,\ (m - l + 1)\,p_{(l)}\big) .
+\tag{2.10}
+$$
+
+La plus petite est multipliée par $m$, la suivante par $m - 1$, et ainsi de suite. On garde les liens dont $\tilde p$ est sous 5 %. Le risque d'un seul faux lien reste alors sous 5 %, même si les tests sont liés entre eux.
+
+### Quand les séries ont une tendance au hasard
+
+Si les séries sont en niveaux et suivent une marche au hasard (F-UNI, chapitre 2), le test (2.4) se trompe trop souvent. @toda1995 proposent un remède simple. Si une différence suffit à rendre les séries stationnaires, on ajoute **un retard de plus**, et on ne le teste pas :
+
+$$
+y_t = c + \underbrace{A_1\,y_{t-1} + \dots + A_p\,y_{t-p}}_{\text{testés}} + \underbrace{A_{p+1}\,y_{t-p-1}}_{\text{ajouté, non testé}} + u_t .
+\tag{2.11}
+$$
+
+```{=latex}
+\needspace{8\baselineskip}
+```
+
+::: {#prp-retard}
+## Pourquoi un retard de plus suffit
+
+Dans (2.11), les coefficients $A_1, \dots, A_p$ sont aussi les coefficients de variables stationnaires.
+:::
+
+::: {.proof}
+On ajoute et on retire $A_i\,y_{t-p-1}$ pour chaque $i \le p$ :
+$$
+y_t = c + \sum_{i=1}^p A_i\,\big(y_{t-i} - y_{t-p-1}\big) + \Big(\sum_{i=1}^{p+1} A_i\Big)y_{t-p-1} + u_t .
+$$
+C'est la même équation, donc les mêmes estimations. Or $y_{t-i} - y_{t-p-1}$ est une somme de $p + 1 - i$ différences : elle est stationnaire. La tendance est toute dans le dernier terme, qui n'est pas testé. @sims1990 montrent que les coefficients de variables stationnaires, avec une constante dans le modèle, ont une loi normale dans les grands échantillons. Le test habituel redevient donc valable.
+:::
+
+**Cette prudence a un prix** : on estime $k^2$ coefficients inutiles. Le test voit moins bien un vrai lien.
+
+### Quand le test se trompe de cause
+
+Voici le piège le plus grave. Une série cachée $w$, sans mémoire, agit sur $x$ après **une** date, et sur $z$ après **deux** dates :
+
+$$
+x_t = w_{t-1} + e_t , \qquad z_t = w_{t-2} + e_t' , \qquad \operatorname{Var}(w) = 1 , \quad \operatorname{Var}(e) = \operatorname{Var}(e') = s .
+\tag{2.12}
+$$
+
+Entre $x$ et $z$, il n'y a **aucun** lien direct. Mais $x_{t-1} = w_{t-2} + e_{t-1}$ contient déjà ce qui va toucher $z_t$. Sans $x$, l'erreur sur $z$ a pour variance $1 + s$. Avec $x_{t-1}$, elle tombe à $s + \frac{s}{1+s}$. Pour $s = 0{,}5$, l'erreur passe de 1,50 à 0,83 : **un gain de 44 %, et aucune cause.**
+
+Le thermomètre baisse avant la neige. Il ne fabrique pas la neige.
+
+## Le calcul à la main {#sec-02-main}
+
+**Neuf dates, deux séries déjà centrées**, un seul retard, pas de constante.
+
+| Date | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| $x$ | $-3$ | $-3$ | 1 | 3 | 1 | 1 | 1 | $-1$ | $-3$ |
+| $z$ | $-1$ | 1 | 1 | $-1$ | 1 | 1 | $-1$ | $-1$ | $-1$ |
+
+: Les données {tbl-colwidths="[19,9,9,9,9,9,9,9,9,9]"}
+
+Le modèle est $x_t = a\,x_{t-1} + b\,z_{t-1} + u_t$, pour les dates 1 à 8. Les nombres sont choisis pour que $\sum x_{t-1}z_{t-1} = 0$. Chaque coefficient se calcule donc tout seul.
+
+**Les sommes.** $\sum x_{t-1}^2 = 32$, $\ \sum z_{t-1}^2 = 8$, $\ \sum x_t\,x_{t-1} = 16$, $\ \sum x_t\,z_{t-1} = 12$, $\ \sum x_t^2 = 32$.
+
+**Les coefficients.** $\hat a = 16/32 = 0{,}5$ et $\hat b = 12/8 = 1{,}5$.
+
+**Sans $z$.** $S_0 = 32 - 0{,}5^2 \times 32 = 24$.
+
+**Avec $z$.** $S_1 = 24 - 1{,}5^2 \times 8 = 6$.
+
+**Le test.** $q = 1$ et $\nu = 8 - 2 = 6$. Donc
+$$
+F = \frac{(24 - 6)/1}{6/6} = 18 .
+$$
+Le seuil à 5 % est 5,99. **Le passé de $z$ aide à prévoir $x$.** Le gain est $G = 1 - 6/24 = 75$ %.
+
+**Dans l'autre sens.** $\sum z_t\,z_{t-1} = 0$, $\ \sum z_t\,x_{t-1} = -4$ et $\sum z_t^2 = 8$. Alors $S_0 = 8$, puis $S_1 = 8 - 4^2/32 = 7{,}5$. Donc $F = 0{,}5/(7{,}5/6) = 0{,}4$. **Le passé de $x$ n'aide pas à prévoir $z$.**
+
+La flèche va dans un seul sens : de $z$ vers $x$.
+
+## La vérification dans trois langages {#sec-02-codes}
+
+Le programme refait ces deux tests. Il teste ensuite les trois séries algériennes, de plusieurs façons. Il finit par des simulations où l'on connaît la vérité.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="granger.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="granger.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="granger.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-02-interpretation}
+
+### Six tests en Algérie
+
+On reprend le VAR à deux retards du chapitre 1 : pétrole, monnaie et prix, 91 trimestres de 2002 à 2024, avec la saison. Chaque test a $q = 2$ et $\nu = 79$.
+
+| Le passé de… | aide-t-il… | Test $F$ | Probabilité | Holm |
+|:-----|:-----|--:|--:|--:|
+| pétrole | la monnaie | **6,59** | **0,002** | **0,014** |
+| prix | la monnaie | 1,28 | 0,285 | 1 |
+| monnaie | le pétrole | 1,48 | 0,235 | 1 |
+| prix | le pétrole | 0,07 | 0,932 | 1 |
+| pétrole | les prix | 0,34 | 0,715 | 1 |
+| monnaie | les prix | 0,23 | 0,792 | 1 |
+
+: Un seul lien passe le test {tbl-colwidths="[22,24,16,20,18]"}
+
+**Un seul lien reste : le passé du pétrole aide à prévoir la monnaie.** Il reste même après la correction de Holm.
+
+**L'inverse n'est pas vrai.** La monnaie algérienne n'aide pas à prévoir le prix mondial du pétrole. C'est rassurant : ce serait étrange.
+
+**La monnaie n'aide pas à prévoir les prix d'Alger, ici.** Attention : « on ne voit pas de lien » n'est pas « il n'y a pas de lien ». Avec 91 trimestres et des hausses trimestrielles, un effet lent est difficile à voir. Le chapitre 5 regardera les niveaux.
+
+**De combien le pétrole aide-t-il ?** Sur la monnaie, la somme des carrés passe de 322 à 276. Le gain est de **14 %**. Le chapitre 1 a fait l'essai sur des dates que le modèle n'a pas vues. L'erreur au carré baissait d'un peu moins de 12 % par rapport à la monnaie seule. Les deux chiffres sont proches.
+
+**À la même date**, les surprises du pétrole et de la monnaie ne sont pas liées : leur corrélation est 0,02. L'effet attend le trimestre suivant.
+
+### Ce résultat est-il solide ?
+
+**Autre nombre de retards.** Le chapitre 1 a choisi deux retards, et ce choix se discute. On refait donc le test. La colonne « en niveaux » utilise (2.11) sur les logarithmes. Un VAR à $p$ retards sur les hausses a $p + 1$ retards sur les niveaux : on en teste $p + 1$, et on en ajoute un.
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Retards $p$ | Hausses, trois séries | Hausses, sans les prix | En niveaux |
+|--:|--:|--:|--:|
+| 1 | 0,009 | 0,006 | 0,001 |
+| 2 | **0,002** | 0,002 | 0,002 |
+| 3 | 0,001 | 0,001 | 0,003 |
+| 4 | 0,005 | 0,003 | 0,005 |
+| 6 | 0,055 | 0,029 | 0,022 |
+
+: Probabilité du test « le pétrole n'aide pas la monnaie » {tbl-colwidths="[19,28,28,25]"}
+
+Une seule case dépasse 5 %, de peu, avec six retards : il y a alors 22 coefficients par équation.
+
+**Sans croire aux lois habituelles.** On fabrique 999 histoires où le pétrole n'aide pas la monnaie, avec les vraies surprises tirées au sort. $F$ dépasse 6,59 deux fois seulement. La probabilité est donc $(1 + 2)/1000 = 0{,}003$. Elle est proche de 0,002.
+
+**Autres périodes.** Ici, le résultat devient plus fragile.
+
+| Période | Trimestres | Test $F$ | Probabilité | Variances inégales |
+|:------|--:|--:|--:|--:|
+| toute la période | 89 | 6,59 | 0,002 | moins de 0,001 |
+| sans la crise, fin 2008 à mi-2009 | 85 | 3,43 | 0,038 | 0,016 |
+| avant mi-2014 | 47 | 2,60 | 0,088 | 0,370 |
+| depuis mi-2014 | 42 | 3,34 | 0,048 | 0,071 |
+
+: Le même test sur d'autres dates. La dernière colonne accepte des dates plus agitées que d'autres {tbl-colwidths="[36,16,12,17,19]"}
+
+**Quatre trimestres de crise portent une partie de la preuve.** Sans eux, le lien reste, mais il est moins net. Avant 2014, seul, on ne peut pas conclure.
+
+![À gauche : valeurs de $F$ dans 999 histoires où le pétrole n'aide pas la monnaie ; le trait marque la valeur observée. À droite : part des tests qui trouvent un lien entre deux marches au hasard sans lien.](../../commun/figures/granger){#fig-granger fig-alt="À gauche, un histogramme qui descend vite de zéro vers quatre ; la valeur observée 6,59 est loin à droite, et seulement deux histoires la dépassent. À droite, trois barres : 12 % en niveaux, 5 % en hausses, 5 % en niveaux avec un retard en plus ; la ligne de référence est à 5 %." width=100%}
+
+### Quand on connaît la vérité
+
+**Une cause cachée.** On fabrique 1 000 fois le cas (2.12), avec 91 dates. Entre $x$ et $z$, il n'y a rien.
+
+| On teste si $x$ aide $z$ | Le test dit « oui » |
+|:------|--:|
+| sans la série cachée $w$ | **100 %** |
+| avec $w$ dans le modèle | 4 % |
+
+: Oublier une série crée un faux lien {tbl-colwidths="[62,38]"}
+
+**Le test ne se trompe pas de calcul. Il se trompe de question.** Il lui manque une série, et rien dans la sortie ne le signale.
+
+**Deux marches au hasard sans lien.** En niveaux, le test dit « oui » 12 fois sur 100, au lieu de 5. Avec 400 dates au lieu de 92, c'est encore 12 : **avoir plus de données ne corrige pas cette erreur.** En hausses, ou avec un retard en plus, on revient à environ 5.
+
+**Six tests sur trois séries sans lien.** Sans correction, on trouve au moins un faux lien dans 27 % des cas. Avec Holm, dans 5 %.
+
+**Le prix de la prudence.** On suppose maintenant que notre VAR algérien est vrai : le lien existe. Le test sur les hausses le voit 87 fois sur 100. Le test en niveaux avec un retard en plus le voit 77 fois sur 100.
+
+### Alors, le pétrole cause-t-il la monnaie ?
+
+Au sens de Granger, oui : son passé aide à prévoir. Au sens courant, **ce test ne suffit pas.** Trois lectures restent possibles.
+
+- **Une cause directe.** Les recettes du pétrole deviennent des dinars. L'histoire est crédible.
+- **Une cause cachée.** Une crise mondiale fait baisser le pétrole tout de suite, et touche l'économie algérienne plus tard.
+- **Une annonce.** Le prix du pétrole réagit à ce que les marchés attendent. Il peut bouger avant l'événement, sans en être la cause.
+
+Pour choisir, il faut une hypothèse économique, et la défendre. C'est le sujet du chapitre 3.
+
+### Que faire en pratique ?
+
+1. **Poser la question avant de regarder les données** : quelle série, dans quel sens, et pourquoi ?
+2. **Mettre dans le modèle les séries qui agissent sur les deux.**
+3. **Tester tous les retards ensemble**, dans les deux sens.
+4. **Corriger** quand il y a plusieurs tests, et dire combien on en a fait.
+5. **Refaire** avec d'autres retards, d'autres périodes, et en niveaux avec un retard en plus.
+6. **Donner le gain**, pas seulement la probabilité.
+7. **Écrire « aide à prévoir »**, et pas « cause ».
+
+## Les limites {#sec-02-limites}
+
+1. **Une série oubliée peut créer un lien, ou en cacher un.** C'est la limite principale.
+2. **Une série qui annonce n'est pas une série qui provoque** (@exr-meteo).
+3. **Le test dépend du pas de temps.** Un effet de deux semaines ne se voit pas avec des trimestres. Il apparaît « à la même date ».
+4. **Le lien peut être courbe.** Une hausse et une baisse du pétrole n'ont peut-être pas le même effet. Voir le chapitre 8.
+5. **Avec trois séries, « non » à une date ne dit rien des dates suivantes** : voir (2.8).
+6. **Ne pas voir un lien n'est pas prouver son absence.** Nos données sont courtes.
+
+@shojaie2022 présentent les travaux récents : beaucoup de séries, liens non linéaires, pas de temps différents.
+
+## Exercices {#sec-02-exercices}
+
+::: {#exr-test}
+## Application : faire le test
+
+On a deux séries, trois retards, une constante et 97 dates utiles. La somme des carrés est 50 sans $z$, et 44 avec $z$. Calculer $F$ et le gain. Le seuil à 5 % est 2,71. Que conclure ?
+:::
+
+::: {#exr-chemin}
+## Application : le détour
+
+Trois séries suivent un VAR(1) avec $A = \begin{pmatrix} 0{,}6 & 0{,}5 & 0 \\ 0 & 0{,}2 & 0{,}3 \\ 0 & 0 & 0{,}4 \end{pmatrix}$. La troisième aide-t-elle la première à une date ? À deux dates ?
+:::
+
+::: {#exr-corriger}
+## Application : corriger
+
+Quatre séries donnent douze tests. Les trois plus petites probabilités sont 0,003, 0,006 et 0,02. Quels liens garde-t-on avec Holm ? Quel serait le risque d'au moins un faux lien sans correction, si les tests étaient indépendants ?
+:::
+
+::: {#exr-cachee}
+## Avancé : la cause cachée
+
+Dans (2.12), montrer que la variance de $z_t$ sachant $x_{t-1}$ est $s + \frac{s}{1+s}$. Que devient le gain quand $s$ est très petit ? Quand il est très grand ?
+:::
+
+::: {#exr-meteo}
+## Avancé : la météo cause-t-elle la pluie ?
+
+La pluie $x_t$ est imprévisible à partir de son passé, avec une variance de 1. La météo du soir annonce exactement la pluie du lendemain : $z_t = x_{t+1}$. La météo cause-t-elle la pluie au sens de Granger ? Que dit cet exemple sur les prix des marchés ?
+:::
+
+## Corrigés {#sec-02-corriges}
+
+**@Exr-test.** Chaque équation a $1 + 2 \times 3 = 7$ coefficients : $\nu = 97 - 7 = 90$. $F = \frac{6/3}{44/90} = 2/0{,}489 = 4{,}09$. C'est plus que 2,71 : le passé de $z$ aide à prévoir $x$. Le gain est $6/50 = 12$ %. L'aide est nette, mais petite.
+
+**@Exr-chemin.** À une date, le coefficient en haut à droite est 0 : **non**. À deux dates, on calcule le même coefficient de $A^2$ : $0{,}6 \times 0 + 0{,}5 \times 0{,}3 + 0 \times 0{,}4 = 0{,}15$. **Oui**, en passant par la deuxième série.
+
+**@Exr-corriger.** $12 \times 0{,}003 = 0{,}036$ : on garde. $11 \times 0{,}006 = 0{,}066$ : on s'arrête. La troisième a $10 \times 0{,}02 = 0{,}20$. **Un seul lien reste.** Sans correction, le risque serait $1 - 0{,}95^{12} = 46$ %.
+
+**@Exr-cachee.** On a $z_t = w_{t-2} + e_t'$ et $x_{t-1} = w_{t-2} + e_{t-1}$. La régression de $w_{t-2}$ sur $x_{t-1}$ a pour pente $\frac{1}{1+s}$, et l'erreur a pour variance $1 - \frac{1}{1+s} = \frac{s}{1+s}$. On ajoute la variance $s$ de $e_t'$, qui est indépendante. Les autres valeurs passées ne contiennent pas $w_{t-2}$ : elles n'aident pas. Quand $s$ est très petit, le gain approche 100 % : $x$ montre presque exactement la cause cachée. Quand $s$ est très grand, le gain approche 0 : le bruit cache tout.
+
+**@Exr-meteo.** Sans la météo, la variance de l'erreur est 1. Avec la météo, elle est 0. Donc **oui, la météo « cause » la pluie au sens de Granger**, avec un gain de 100 %. Bien sûr, elle ne la fabrique pas. Les prix des marchés ressemblent à la météo : ils contiennent des annonces. Un prix qui bouge avant un événement ne l'a pas forcément provoqué.
+
+## Synthèse {#sec-02-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Cause au sens de Granger | (2.1) | le passé de $z$ réduit l'erreur sur $x$ |
+| Le test | $F$ (2.4) | tous les retards ensemble |
+| Le gain | $1 - S_1/S_0$ (2.5) | dire aussi si l'aide est grande |
+| Trois séries | $A^2$ (2.8) | un effet peut faire un détour |
+| Plusieurs tests | Holm (2.10) | plus on cherche, plus on trouve par hasard |
+| Tendance au hasard | un retard en plus (2.11) | l'ajouter, ne pas le tester |
+| Cause cachée | (2.12) | « aide à prévoir » n'est pas « cause » |
+
+: Ce qu'il faut retenir {tbl-colwidths="[28,30,42]"}
+
+Le test dit qui aide à prévoir qui. Il ne dit pas ce qui arriverait si le pétrole montait **pour une raison que l'on connaît**. Pour cela, il faut séparer les surprises liées entre elles, avec une hypothèse. C'est le sujet du chapitre 3, **« VAR structurels et identification »**.

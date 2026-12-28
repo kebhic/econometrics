@@ -1,0 +1,70 @@
+---
+title: "Causalité au sens de Granger"
+subtitle: "[Séries multivariées et cointégration](index.qmd), chapitre 2 sur 9. Première version, en attente de relecture."
+description: "Le passé du pétrole aide-t-il à prévoir la monnaie en Algérie ? Et cela suffit-il pour parler de cause ?"
+sidebar: false
+---
+
+<!-- Fichier généré par outils/site_web.py : ne pas modifier à la main. -->
+
+```{=html}
+<div class="supports"><span>Pour ce chapitre :</span><ul><li><a href="../../telechargements/F-MUL-MAN.pdf">manuel PDF</a></li><li><a href="../../telechargements/F-MUL-BEA-02-clair.pdf">Beamer clair</a></li><li><a href="../../telechargements/F-MUL-BEA-02-sombre.pdf">Beamer sombre</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-mul/carnets/02-causalite-granger-r.ipynb">carnet R</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-mul/carnets/02-causalite-granger-python.ipynb">carnet Python</a></li><li><a href="https://colab.research.google.com/github/kebhic/econometrics/blob/main/manuels/f-mul/carnets/02-causalite-granger-julia.ipynb">carnet Julia</a></li><li><a href="revision.html#fiche-02">fiche de révision</a></li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>Dans ce chapitre :</span><ul><li>environ 25 minutes de lecture, sans les exercices</li><li>5 exercices corrigés</li><li>2 figures à manipuler</li><li>4 questions de quiz</li></ul></div>
+```
+```{=html}
+<div class="supports prealable"><span>À avoir lu :</span><ul><li><a href="../f-mul/01-modeles-var.html">Modèles VAR</a> <span>(F-MUL, chapitre 1)</span></li><li><a href="../d-reg/06-inference.html">Inférence : Student, Fisher, intervalles</a> <span>(D-REG, chapitre 6)</span></li></ul></div>
+```
+
+{{< include ../../manuels/f-mul/chapitres/_02-causalite-granger.qmd >}}
+
+## Vérifiez vos acquis {#sec-02-quiz}
+
+Quatre questions, une seule bonne réponse à chaque fois. Rien n'est enregistré ni envoyé.
+
+```{=html}
+<form class="quiz"><fieldset data-bonne="2"><legend>1. Quand dit-on que z cause x au sens de Granger ?</legend><label><input type="radio" name="quiz-1" value="1"> <span>Quand z et x montent en même temps</span></label><label><input type="radio" name="quiz-1" value="2"> <span>Quand le passé de z réduit l'erreur de prévision sur x</span></label><label><input type="radio" name="quiz-1" value="3"> <span>Quand z fabrique x</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="1"><legend>2. Deux séries n'ont aucun lien direct. Une série cachée touche la première, puis la seconde. Que dit le test ?</legend><label><input type="radio" name="quiz-2" value="1"> <span>La première aide à prévoir la seconde</span></label><label><input type="radio" name="quiz-2" value="2"> <span>Il n'y a aucun lien</span></label><label><input type="radio" name="quiz-2" value="3"> <span>Il refuse de répondre</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="2"><legend>3. On teste six liens sans correction, et il n'y en a aucun. Quel est à peu près le risque d'en trouver au moins un ?</legend><label><input type="radio" name="quiz-3" value="1"> <span>5 %</span></label><label><input type="radio" name="quiz-3" value="2"> <span>26 %</span></label><label><input type="radio" name="quiz-3" value="3"> <span>95 %</span></label><div class="retour" role="status"></div></fieldset><fieldset data-bonne="3"><legend>4. Les séries sont en niveaux, avec une tendance au hasard. Que propose la méthode de Toda et Yamamoto ?</legend><label><input type="radio" name="quiz-4" value="1"> <span>Prendre un seuil de 10 %</span></label><label><input type="radio" name="quiz-4" value="2"> <span>Retirer une série</span></label><label><input type="radio" name="quiz-4" value="3"> <span>Ajouter un retard, et ne pas le tester</span></label><div class="retour" role="status"></div></fieldset><p class="score" role="status"></p><details class="reponses"><summary>Voir toutes les réponses</summary><ol><li><strong>Quand le passé de z réduit l'erreur de prévision sur x.</strong> <span class="pourquoi">La définition parle de prévision : on compare l'erreur sans z et avec z.</span></li><li><strong>La première aide à prévoir la seconde.</strong> <span class="pourquoi">Le passé de la première contient déjà la cause cachée. Le test dit oui, sans qu'il y ait de cause directe.</span></li><li><strong>26 %.</strong> <span class="pourquoi">Si les tests sont indépendants, c'est 1 moins 0,95 à la puissance 6. La correction de Holm ramène ce risque sous 5 %.</span></li><li><strong>Ajouter un retard, et ne pas le tester.</strong> <span class="pourquoi">Le retard ajouté prend toute la tendance. Les autres coefficients se testent alors comme d'habitude.</span></li></ol></details></form>
+```
+
+## À manipuler {#sec-02-figure}
+
+### Une cause cachée
+
+```{=html}
+<figure class="demo" id="demo-causecachee" data-demo="causecachee"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>Deux séries sans aucun lien direct, et une cause cachée qui touche les deux. Changez les délais : quand le test se trompe-t-il ?</figcaption></figure>
+```
+
+### Un effet qui fait un détour
+
+```{=html}
+<figure class="demo" id="demo-detour" data-demo="detour"><p class="sans-script">Cette figure se règle avec JavaScript, qui est désactivé dans votre navigateur.</p><figcaption>La série z reçoit une surprise de 1. Mettez son action directe sur x à zéro : x bouge-t-il quand même ?</figcaption></figure>
+```
+
+```{=html}
+<script src="../../commun/web/js/engel.js"></script><script src="../../commun/web/js/pays.js"></script><script src="../../commun/web/js/conso.js"></script><script src="../../commun/web/js/demos.js"></script>
+```
+
+## Citer ce chapitre
+
+```{=html}
+<div class="citer"><p>Kebieche, H. (2026). Causalité au sens de Granger. Dans <cite>Séries multivariées et cointégration</cite> (F-MUL, chapitre 2, version 0.2.0). Bibliothèque ECONOMETRICS, Université de Béjaïa. <a href="https://kebhic.github.io/econometrics/lecture/f-mul/02-causalite-granger.html">https://kebhic.github.io/econometrics/lecture/f-mul/02-causalite-granger.html</a></p><details><summary>Entrée BibTeX</summary><pre><code>@incollection{kebieche_fmul_02,
+  author    = {Kebieche, Hicham},
+  title     = {Causalité au sens de Granger},
+  booktitle = {Séries multivariées et cointégration},
+  chapter   = {2},
+  publisher = {Bibliothèque ECONOMETRICS, Université de Béjaïa},
+  year      = {2026},
+  note      = {Version 0.2.0, première version non relue},
+  url       = {https://kebhic.github.io/econometrics/lecture/f-mul/02-causalite-granger.html}
+}</code></pre></details></div>
+```
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
+
+```{=html}
+<nav class="voisins" aria-label="Chapitres voisins"><a class="avant" href="01-modeles-var.html"><span>Chapitre précédent</span>Modèles VAR</a><a class="tout" href="index.html">Sommaire du volume</a></nav><script src="../../commun/web/js/lecture.js"></script><script src="../../commun/web/js/reprise.js"></script>
+```

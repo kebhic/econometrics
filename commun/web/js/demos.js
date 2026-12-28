@@ -1270,6 +1270,22 @@
       trace();
     },
 
+    /* causecachee : deux séries sans lien, une cause commune, formule (2.12) (F-MUL, chapitre 2) */
+    causecachee(fig) {
+      const W = 560, H = 226, svg = cadre(fig, W, H, "Erreur de prévision sans et avec l'autre série"), px = v => 190 + v / 3 * (W - 250), R = ["seconde, toute seule", "avec la première", "première, toute seule", "avec la seconde"].map((n, i) => { const y = 34 + 40 * i + (i > 1 ? 18 : 0); txt(svg, 182, y + 16, n, { "text-anchor": "end" }); return [el("rect", { x: px(0), y, height: 22, class: i % 2 ? "barres" : "barres b1" }, svg), txt(svg, 0, y + 16, "")]; }); txt(svg, 182, 16, "Erreur sur la…", { "text-anchor": "end" });
+      let a = 1, b = 2, s = 0.5; const d = commandes(fig); curseur(d, "La cause cachée touche la première après (dates)", 1, 4, 1, a, 0, v => { a = v; trace(); }); curseur(d, "Elle touche la seconde après (dates)", 1, 4, 1, b, 0, v => { b = v; trace(); }); curseur(d, "Bruit dans chaque série", 0.1, 2, 0.1, s, 1, v => { s = v; trace(); }); const o = sortie(d);
+      function trace() { const t = 1 + s, m = s + s / (1 + s), V = [t, a < b ? m : t, t, b < a ? m : t]; V.forEach((v, i) => { R[i][0].setAttribute("width", px(v) - px(0)); R[i][1].setAttribute("x", px(v) + 8); R[i][1].textContent = fr(v, 2); }); const g = fr(100 * (1 - m / t), 0) + "\u00a0%"; o.textContent = a === b ? "La cause touche les deux séries en même temps. Le passé de l'une n'aide pas l'autre : le test ne trouve rien." : `La ${a < b ? "première" : "seconde"} série est touchée avant. Son passé réduit l'erreur sur l'autre de ${g}. Le test dit « oui », mais il n'y a aucun lien direct.`; }
+      trace();
+    },
+
+    /* detour : z agit sur w, w agit sur x, formule (2.8) */
+    detour(fig) {
+      const W = 560, H = 280, N = 12, svg = cadre(fig, W, H, "Réponse de x à une surprise de 1 sur z, date après date"), px = t => 50 + t / N * (W - 90), py = v => 184 - v * 190; el("line", { x1: 50, x2: W - 26, y1: py(0), y2: py(0), class: "axe" }, svg); [0, 2, 4, 6, 8, 10, 12].forEach(v => txt(svg, px(v), 246, fr(v, 0), { "text-anchor": "middle" })); [-0.2, 0, 0.4, 0.8].forEach(v => txt(svg, 42, py(v) + 5, fr(v, 1), { "text-anchor": "end" })); txt(svg, W - 26, 268, "dates après la surprise", { "text-anchor": "end" }); txt(svg, 56, 20, "effet sur x"); const L = el("path", { class: "courbe" }, svg), P = Array.from({ length: N + 1 }, () => el("circle", { r: 4, class: "point" }, svg)), v = [0.4, 0.4, 0], d = commandes(fig);
+      [["z agit sur w", 0], ["w agit sur x", 1], ["z agit directement sur x", 2]].forEach(([n, i]) => curseur(d, n, i === 2 ? -0.2 : 0, i === 2 ? 0.4 : 0.6, 0.1, v[i], 1, q => { v[i] = Math.round(q * 10) / 10; trace(); })); const o = sortie(d);
+      function trace() { let x = 0, w = 0, z = 1; const R = [0]; for (let t = 0; t < N; t++) { [x, w, z] = [0.5 * x + v[1] * w + v[2] * z, 0.5 * w + v[0] * z, 0.5 * z]; R.push(x); } L.setAttribute("d", chemin(R.map((q, t) => [px(t), py(q)]))); P.forEach((c, t) => { c.setAttribute("cx", px(t)); c.setAttribute("cy", py(R[t])); }); o.textContent = (v[2] ? `Après une date, z change x de ${fr(v[2], 1)} : le test de Granger peut le voir. ` : "Après une date, z ne change pas x : le test de Granger dit « non ». ") + (v[2] ? `Après deux dates, l'effet vaut ${fr(R[2], 2)}.` : v[0] * v[1] ? `Pourtant, après deux dates, l'effet vaut ${fr(R[2], 2)}. Il est passé par w.` : "Et il n'y a aucun détour : x ne bouge jamais."); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

@@ -1,0 +1,31 @@
+<!-- titre : Qui aide à prévoir qui ? -->
+<p>Le passé du pétrole aide-t-il à prévoir la monnaie ? Et l'inverse ? Collez deux à cinq séries : la page teste tous les couples, corrige le risque de trouver un lien par hasard, refait le calcul de plusieurs façons, et dessine les liens qui restent (chapitre 2). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-granger>
+<label for="gr-donnees">Vos séries, une ligne par date</label>
+<textarea id="gr-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="gr-aide"></textarea>
+<p class="note" id="gr-aide">Une ligne de titres, puis deux à cinq séries, dans l'ordre du temps et sans trou. Une colonne « date » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="gr-forme">Les séries sont prises<select id="gr-forme"><option value="hausse">en hausse, en %</option><option value="tel">telles quelles</option></select></label><label for="gr-saison">Saison<select id="gr-saison"><option value="0">aucune</option><option value="4">quatre trimestres</option><option value="12">douze mois</option></select></label><label for="gr-ordre">Nombre de retards, vide pour l'AIC<input id="gr-ordre" type="text" inputmode="numeric" autocomplete="off"></label></div>
+<div class="actions"><button type="submit" class="bouton">Tester les liens</button><button type="button" class="bouton second" data-exemple>Exemple : pétrole, monnaie et prix en Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire les tests en R</summary>
+<p>Avec R de base. Changez le nombre de retards et la saison dans le programme.</p>
+<pre tabindex="0" aria-label="Programme R des tests de Granger"><code>d &lt;- read.csv("donnees.csv"); d &lt;- d[sapply(d, is.numeric)]                    # une ligne par date, sans trou
+Y &lt;- diff(100 * log(as.matrix(d))); n &lt;- nrow(Y); k &lt;- ncol(Y)                 # hausses en % ; sinon : Y &lt;- as.matrix(d)
+s &lt;- 4                                                                         # saison : 4, 12, ou 1 si aucune
+X &lt;- if (s &gt; 1) sapply(1:(s - 1), function(j) (0:(n - 1)) %% s == j) - 1 / s else NULL
+
+p &lt;- 2; t &lt;- (p + 1):n                                                         # nombre de retards
+Z &lt;- do.call(cbind, lapply(1:p, function(r) Y[t - r, ]))                       # passé de toutes les séries
+serie &lt;- rep(1:k, p); saison &lt;- cbind(rep(1, length(t)), X[t, ])
+R &lt;- NULL
+for (i in 1:k) for (j in setdiff(1:k, i)) {                                    # le passé de j aide-t-il i ?
+  avec &lt;- lm(Y[t, i] ~ 0 + saison + Z); sans &lt;- lm(Y[t, i] ~ 0 + saison + Z[, serie != j])
+  a &lt;- anova(sans, avec)                                                       # test F (2.4)
+  R &lt;- rbind(R, data.frame(lien = paste(colnames(Y)[j], "-&gt;", colnames(Y)[i]), F = a$F[2], p = a[2, 6]))
+}
+R$holm &lt;- p.adjust(R$p, "holm"); R</code></pre>
+</details>
+<p class="note">Un lien trouvé ici dit ce qui aide à prévoir. Il ne dit pas ce qui est la cause.</p>
+<script src="../../commun/web/js/granger.js"></script>
