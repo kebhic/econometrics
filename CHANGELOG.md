@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.69.0, 28 décembre 2026
+
+- F-MUL, chapitre 3, « VAR structurels et identification » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Surprise et choc, ordre des séries, effets avec intervalles, partage de l'erreur et de l'histoire, long terme, signes, instrument, et simulation où l'ordre est faux.
+- Figures interactives « Mêmes données, plusieurs histoires » et « Une hypothèse est un curseur ».
+- Site : outil « L'effet d'un choc » dans le volume F-MUL. Il suit un choc avec un intervalle, partage l'erreur entre les chocs, puis refait le calcul avec tous les ordres possibles.
+
 ## 0.68.0, 28 décembre 2026
 
 - F-MUL, chapitre 2, « Causalité au sens de Granger » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Test dans les deux sens, gain, correction de Holm, effet qui fait un détour, retard en plus pour les séries en niveaux, cause cachée, rejeu et simulations.

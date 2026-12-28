@@ -1,0 +1,31 @@
+<!-- titre : L'effet d'un choc -->
+<p>Le pétrole chute sans prévenir : que devient la monnaie, trimestre après trimestre ? Collez deux à cinq séries et donnez un ordre : qui agit sur qui à la même date. La page suit le choc, donne un intervalle, partage l'erreur entre les chocs, puis refait tout avec les autres ordres (chapitre 3). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-choc>
+<label for="ch-donnees">Vos séries, une ligne par date</label>
+<textarea id="ch-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="ch-aide"></textarea>
+<p class="note" id="ch-aide">Une ligne de titres, puis deux à cinq séries, dans l'ordre du temps et sans trou. Une colonne « date » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="ch-forme">Les séries sont prises<select id="ch-forme"><option value="hausse">en hausse, en %</option><option value="tel">telles quelles</option></select></label><label for="ch-saison">Saison<select id="ch-saison"><option value="0">aucune</option><option value="4">quatre trimestres</option><option value="12">douze mois</option></select></label><label for="ch-ordre">Nombre de retards, vide pour l'AIC<input id="ch-ordre" type="text" inputmode="numeric" autocomplete="off"></label><label for="ch-liste">Ordre des séries, vide pour celui des colonnes<input id="ch-liste" type="text" autocomplete="off" spellcheck="false"></label><label for="ch-choc">Choc sur, vide pour la première<input id="ch-choc" type="text" autocomplete="off" spellcheck="false"></label></div>
+<div class="actions"><button type="submit" class="bouton">Suivre le choc</button><button type="button" class="bouton second" data-exemple>Exemple : pétrole, monnaie et prix en Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. Rangez les colonnes du fichier dans l'ordre choisi. Changez le nombre de retards et la saison dans le programme.</p>
+<pre tabindex="0" aria-label="Programme R du VAR structurel"><code>d &lt;- read.csv("donnees.csv"); d &lt;- d[sapply(d, is.numeric)]                    # colonnes dans l'ordre choisi : la première agit sur les autres
+Y &lt;- diff(100 * log(as.matrix(d))); n &lt;- nrow(Y); k &lt;- ncol(Y)                 # hausses en % ; sinon : Y &lt;- as.matrix(d)
+s &lt;- 4                                                                         # saison : 4, 12, ou 1 si aucune
+X &lt;- if (s &gt; 1) sapply(1:(s - 1), function(j) (0:(n - 1)) %% s == j) - 1 / s else NULL
+p &lt;- 2; t &lt;- (p + 1):n                                                         # nombre de retards
+
+Z &lt;- cbind(do.call(cbind, lapply(1:p, function(r) Y[t - r, ])), rep(1, n - p), X[t, ])
+b &lt;- solve(crossprod(Z), crossprod(Z, Y[t, ])); U &lt;- Y[t, ] - Z %*% b
+V &lt;- crossprod(U) / (nrow(Z) - ncol(Z)); B &lt;- t(chol(V))                       # (3.5) : les chocs, à la même date
+R &lt;- list(B)                                                                   # (3.6) : ligne = série, colonne = choc
+for (h in 1:8) { M &lt;- 0 * B; for (i in 1:min(h, p)) M &lt;- M + t(b[k * (i - 1) + 1:k, ]) %*% R[[h + 1 - i]]; R[[h + 1]] &lt;- M }
+
+effet &lt;- t(sapply(R, function(M) M[, 1])); colnames(effet) &lt;- colnames(Y)      # choc typique sur la première série
+apply(effet, 2, cumsum)                                                        # effet total sur le niveau
+part &lt;- Reduce(`+`, lapply(R[1:8], function(M) M^2)); 100 * part / rowSums(part)      # (3.7)</code></pre>
+</details>
+<p class="note">Cet effet vaut ce que vaut l'ordre choisi. Aucun calcul ne remplace l'argument économique.</p>
+<script src="../../commun/web/js/choc.js"></script>

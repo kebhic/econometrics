@@ -1,0 +1,435 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- dire la différence entre une surprise et un choc ;
+- compter les hypothèses qui manquent ;
+- suivre un choc à la main, avec un ordre des séries ;
+- partager une erreur et une histoire entre plusieurs chocs ;
+- dire ce que devient le résultat si l'hypothèse change.
+:::
+
+## Le problème économique {#sec-03-probleme}
+
+Fin 2014, le prix du pétrole tombe. L'Algérie voudrait savoir : **combien de monnaie cette chute a-t-elle retiré ?**
+
+Le chapitre 1 suit une surprise. Le chapitre 2 dit que le pétrole aide à prévoir la monnaie. Mais une surprise n'est pas encore un choc. Quand deux séries bougent **le même jour**, le VAR ne dit pas laquelle a poussé l'autre.
+
+**L'image à garder.** Deux enfants tombent en même temps. Je vois la chute. Je ne vois pas qui a poussé qui. Pour le dire, il me faut une information de plus : lequel courait derrière l'autre ?
+
+Cette information de plus est une **hypothèse d'identification**. Les données ne la donnent pas. L'économiste la choisit, et il doit la défendre.
+
+## Le modèle {#sec-03-modele}
+
+On part du VAR du chapitre 1. Ses surprises $u_t$ sont des **mélanges** de chocs $\varepsilon_t$ :
+
+$$
+u_t = B\,\varepsilon_t , \qquad E[\varepsilon_t \varepsilon_t'] = I .
+\tag{3.1}
+$$
+
+Les chocs n'ont pas de lien entre eux. Chacun a une variance de 1. La colonne $j$ de $B$ donne l'effet immédiat du choc $j$ sur toutes les séries. Les données donnent la variance des surprises, et elle doit vérifier
+
+$$
+\Sigma = B\,B' .
+\tag{3.2}
+$$
+
+**On connaît $\Sigma$, on cherche $B$.** Avec $k$ séries, $B$ a $k^2$ nombres inconnus. Comme $\Sigma$ est symétrique, (3.2) donne seulement $k(k+1)/2$ équations. Il manque donc
+
+$$
+k^2 - \frac{k(k+1)}{2} = \frac{k(k-1)}{2}
+\tag{3.3}
+$$
+
+informations. Avec deux séries, il en manque **une**. Avec trois séries, **trois**. Avec six séries, quinze.
+
+```{=latex}
+\needspace{15\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $u_t,\ \Sigma$ | surprises du VAR ; leurs variances et covariances |
+| $\varepsilon_t$ | chocs, sans lien entre eux, de variance 1 |
+| $B$ | effet des chocs à la même date : ligne = série, colonne = choc |
+| $\Psi_h$ | effet d'une surprise, $h$ dates plus tard (chapitre 1) |
+| $\Theta_h$ | effet d'un choc, $h$ dates plus tard |
+| $s_t$ | instrument, dans (3.11) |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-03-hypotheses}
+
+1. **Le VAR est bon** : assez de retards, séries stationnaires, coefficients stables.
+2. **Les chocs ne sont pas liés entre eux.** Un choc sur le pétrole n'est pas un choc sur la monnaie.
+3. **Il y a autant de chocs que de séries**, et aucune série importante ne manque.
+4. **Une hypothèse d'identification** : c'est le cœur du chapitre.
+
+## La méthode {#sec-03-methode}
+
+### Pourquoi les données ne suffisent pas
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+::: {#prp-rotation}
+## Beaucoup de réponses, les mêmes données
+
+Soit $Q$ une rotation, c'est-à-dire $QQ' = I$. Si $B$ convient, alors $BQ$ convient aussi :
+
+$$
+(BQ)(BQ)' = B\,QQ'B' = BB' = \Sigma .
+\tag{3.4}
+$$
+:::
+
+::: {.proof}
+Le calcul est dans l'énoncé. Les nouveaux chocs $Q'\varepsilon_t$ ont aussi une variance $Q'Q = I$. Les séries, elles, ne changent pas : $BQ\,Q'\varepsilon_t = B\varepsilon_t = u_t$.
+:::
+
+**Deux économistes peuvent donc avoir les mêmes données, le même VAR, les mêmes prévisions, et raconter deux histoires différentes.** Aucun test ne peut les départager. Il faut une raison économique.
+
+### Première solution : un ordre
+
+@sims1980 range les séries. La première n'écoute personne à la même date. La deuxième écoute la première. La troisième écoute les deux autres. $B$ est alors un triangle :
+
+$$
+\begin{pmatrix} u_{1t} \\ u_{2t} \\ u_{3t} \end{pmatrix} = \begin{pmatrix} b_{11} & 0 & 0 \\ b_{21} & b_{22} & 0 \\ b_{31} & b_{32} & b_{33} \end{pmatrix} \begin{pmatrix} \varepsilon_{1t} \\ \varepsilon_{2t} \\ \varepsilon_{3t} \end{pmatrix} .
+\tag{3.5}
+$$
+
+Il y a trois zéros : ce sont les trois informations qui manquaient. $B$ s'appelle la **racine de Cholesky** de $\Sigma$. Elle est unique si la diagonale est positive.
+
+**Les zéros ne concernent que la même date.** Dès la date suivante, chaque série peut agir sur toutes les autres.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+::: {#prp-premier}
+## L'effet du premier choc
+
+Dans (3.5), l'effet immédiat du choc 1, pour une hausse de 1 de la série 1, est la pente de la régression de $u_i$ sur $u_1$ : $b_{i1}/b_{11} = \Sigma_{i1}/\Sigma_{11}$. Il ne dépend pas de l'ordre des séries suivantes.
+:::
+
+::: {.proof}
+La première ligne de $B$ est $(b_{11}, 0, \dots, 0)$. Donc $\Sigma_{i1} = \sum_j b_{ij}\,b_{1j} = b_{i1}\,b_{11}$, et $\Sigma_{11} = b_{11}^2$. On divise. L'ordre des autres séries n'apparaît nulle part.
+:::
+
+C'est utile : pour étudier **un seul** choc, il suffit de défendre sa place. @christiano1999 utilisent cette idée pour la politique monétaire.
+
+### Suivre un choc
+
+Le chapitre 1 donne $\Psi_h$, l'effet d'une surprise. L'effet d'un choc est
+
+$$
+\Theta_h = \Psi_h\,B .
+\tag{3.6}
+$$
+
+La ligne $i$, colonne $j$ de $\Theta_h$ est la réponse de la série $i$ au choc $j$, $h$ dates plus tard.
+
+### Partager une erreur
+
+On prévoit la série $i$ à $H$ dates. D'où vient l'erreur ? Les chocs ne sont pas liés, donc leurs variances s'ajoutent. La part du choc $j$ est
+
+$$
+\omega_{ij}(H) = \frac{\sum_{h=0}^{H-1} \big[\Theta_h\big]_{ij}^2}{\sum_{l=1}^{k} \sum_{h=0}^{H-1} \big[\Theta_h\big]_{il}^2} .
+\tag{3.7}
+$$
+
+Les parts d'une ligne ont pour somme 100 %.
+
+### Partager une histoire
+
+On peut aussi refaire le passé, choc par choc :
+
+$$
+y_t = \underbrace{\bar y_t}_{\text{sans aucun choc}} + \sum_{j=1}^{k} \ \underbrace{\sum_{h=0}^{t-1} \big[\Theta_h\big]_{\cdot j}\,\varepsilon_{j,t-h}}_{\text{apport du choc } j} .
+\tag{3.8}
+$$
+
+Le terme $\bar y_t$ est ce que le modèle prévoyait au départ. L'égalité est exacte : rien ne se perd.
+
+### Deuxième solution : le long terme
+
+@blanchard1988 utilisent une autre idée. Certains chocs passent, d'autres laissent une trace pour toujours. Si $y_t$ contient des hausses, l'effet total d'un choc sur le niveau est la somme de tous les $\Theta_h$. On suppose que le deuxième choc ne laisse **aucune trace** sur la première série :
+
+$$
+\sum_{h=0}^{\infty} \Theta_h = (I - A_1 - \dots - A_p)^{-1} B = \begin{pmatrix} \ast & 0 \\ \ast & \ast \end{pmatrix} .
+\tag{3.9}
+$$
+
+Il y a encore un zéro, mais il est placé dans le long terme. **Attention** : une somme jusqu'à l'infini est difficile à estimer avec peu de dates. @faust1997 montrent que le résultat peut alors être peu fiable.
+
+### Troisième solution : les signes
+
+Parfois, on n'ose pas écrire un zéro. On connaît seulement un sens. Sur un marché, un choc de demande fait monter le prix **et** la quantité. Un choc d'offre favorable fait **baisser** le prix et monter la quantité :
+
+$$
+B = \begin{pmatrix} + & - \\ + & + \end{pmatrix} \begin{matrix} \text{prix} \\ \text{quantité} \end{matrix}
+\tag{3.10}
+$$
+
+On garde toutes les rotations (3.4) qui respectent ces signes. @uhlig2005 utilise cette méthode pour la politique monétaire, et @rubio2010 en donnent la théorie.
+
+**On n'obtient plus un nombre, mais un ensemble de nombres.** @baumeister2015 ajoutent un avertissement : si l'on tire les rotations au hasard, le milieu de l'ensemble dépend de la façon de tirer, et pas des données.
+
+### Quatrième solution : un instrument
+
+On cherche une série $s_t$, observée en dehors du modèle, qui bouge avec le choc 1 et avec aucun autre. Alors
+
+$$
+E[s_t\,u_t] = E[s_t\,\varepsilon_{1t}]\;b_{\cdot 1} \quad\Rightarrow\quad \frac{b_{i1}}{b_{11}} = \frac{E[s_t\,u_{it}]}{E[s_t\,u_{1t}]} .
+\tag{3.11}
+$$
+
+C'est l'idée de la variable instrumentale (D-END). @mertens2013 l'appliquent aux impôts. La difficulté est de **trouver** un bon instrument.
+
+### Une hypothèse est un curseur
+
+Voici deux séries de même variance, et $r$ la corrélation de leurs surprises. On suppose que $z$ agit sur $x$, à la même date, avec une force $\alpha$. L'effet $\beta$ de $x$ sur $z$ est alors
+
+$$
+\beta = \frac{r - \alpha}{1 - \alpha\,r} .
+\tag{3.12}
+$$
+
+En effet, les chocs sont $x - \alpha z$ et $z - \beta x$. Ils ne sont pas liés : $r - \beta - \alpha + \alpha\beta r = 0$.
+
+Avec $r = 0{,}6$ : si $\alpha = 0$, alors $\beta = 0{,}6$. Si $\alpha = 0{,}3$, alors $\beta = 0{,}37$. Si $\alpha = 0{,}6$, alors $\beta = 0$. **Les données donnent une courbe. L'hypothèse choisit un point.**
+
+## Le calcul à la main {#sec-03-main}
+
+**Deux séries $x$ et $z$.** Le VAR est celui du chapitre 1, avec d'autres variances :
+$$
+A = \begin{pmatrix} 0{,}5 & 0{,}2 \\ 0{,}1 & 0{,}4 \end{pmatrix} , \qquad \Sigma = \begin{pmatrix} 25 & 15 \\ 15 & 25 \end{pmatrix} .
+$$
+
+**Ordre 1 : $x$ d'abord.** On cherche $B = \begin{pmatrix} b_{11} & 0 \\ b_{21} & b_{22} \end{pmatrix}$.
+
+- $b_{11}^2 = 25$, donc $b_{11} = 5$.
+- $b_{21}\,b_{11} = 15$, donc $b_{21} = 3$.
+- $b_{21}^2 + b_{22}^2 = 25$, donc $b_{22}^2 = 16$ et $b_{22} = 4$.
+
+**Ordre 2 : $z$ d'abord.** Le même calcul donne $B = \begin{pmatrix} 4 & 3 \\ 0 & 5 \end{pmatrix}$.
+
+**On vérifie** : $5 \times 3 = 15$ dans le premier cas, $3 \times 5 = 15$ dans le second. Les deux matrices redonnent la même $\Sigma$. **Les données ne peuvent pas choisir.**
+
+**Une date plus tard, ordre 1.**
+$$
+\Theta_1 = A\,B = \begin{pmatrix} 0{,}5 \times 5 + 0{,}2 \times 3 & 0{,}2 \times 4 \\ 0{,}1 \times 5 + 0{,}4 \times 3 & 0{,}4 \times 4 \end{pmatrix} = \begin{pmatrix} 3{,}1 & 0{,}8 \\ 1{,}7 & 1{,}6 \end{pmatrix} .
+$$
+
+**La part du choc 1 dans l'erreur sur $z$.** À une date : $3^2/(3^2 + 4^2) = 36$ %. À deux dates :
+$$
+\frac{3^2 + 1{,}7^2}{3^2 + 1{,}7^2 + 4^2 + 1{,}6^2} = \frac{11{,}89}{30{,}45} = 39\ \% .
+$$
+
+| Mêmes données, deux histoires | $x$ d'abord | $z$ d'abord |
+|:------|--:|--:|
+| effet immédiat du choc $x$ sur $z$ | 3 | 0 |
+| effet une date plus tard | 1,7 | 0,4 |
+| part du choc $x$ dans l'erreur sur $z$, à une date | 36 % | 0 % |
+| la même part, à deux dates | 39 % | 0,5 % |
+
+: L'ordre change la réponse {tbl-colwidths="[56,22,22]"}
+
+**Avec des signes.** Disons que $x$ est un prix et $z$ une quantité. Toutes les solutions s'écrivent avec un angle $a$, et $\cos\varphi = 15/25 = 0{,}6$ :
+$$
+B = 5 \begin{pmatrix} \cos a & \sin a \\ \cos(a + \varphi) & \sin(a + \varphi) \end{pmatrix} .
+$$
+Les signes (3.10) demandent $\sin a < 0$ et $\sin(a + \varphi) > 0$, donc $-\varphi < a < 0$. Alors l'effet du choc de demande sur le prix est entre **3 et 5**. L'effet du choc d'offre sur le prix est entre **$-4$ et 0**. La part de l'offre dans l'erreur sur le prix est donc entre **0 et 64 %**. C'est honnête, mais très large.
+
+## La vérification dans trois langages {#sec-03-codes}
+
+Le programme refait ces calculs. Il étudie ensuite l'Algérie, avec les six ordres possibles et des intervalles. Il finit par une simulation où l'on connaît la vérité.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="structurel.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="structurel.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="structurel.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-03-interpretation}
+
+### L'hypothèse, et sa défense
+
+On reprend le VAR à deux retards : pétrole, monnaie, prix, de 2002 à 2024, par trimestre. On choisit cet ordre.
+
+1. **Le pétrole d'abord.** Le prix du Brent se fait sur un marché mondial. La monnaie et les prix d'Alger ne le changent pas dans le trimestre. L'argument est fort.
+2. **La monnaie ensuite, les prix en dernier.** Les prix à Alger peuvent réagir à la monnaie dans le trimestre, mais pas l'inverse. **L'argument est plus faible** : la Banque d'Algérie regarde aussi les prix.
+
+### Un choc de 10 % sur le pétrole
+
+| Effet total sur la monnaie | Estimation | Intervalle à 95 % |
+|:-----|--:|--:|
+| le même trimestre | $+0{,}02$ % | de $-0{,}18$ à $0{,}33$ |
+| après 1 trimestre | $+0{,}41$ % | de $0{,}08$ à $0{,}79$ |
+| après 1 an | $+0{,}94$ % | de $0{,}31$ à $1{,}60$ |
+| après 2 ans | **$+1{,}13$ %** | de $0{,}35$ à $2{,}00$ |
+
+: Un choc de 10 % sur le pétrole. L'intervalle vient de 999 histoires fabriquées avec les surprises observées {tbl-colwidths="[40,28,32]"}
+
+**Quand le pétrole monte de 10 % sans prévenir, la monnaie finit environ 1 % plus haut.** L'effet est réel, mais son ampleur est mal connue : elle peut être trois fois plus petite, ou presque deux fois plus grande.
+
+**Sur les prix d'Alger, on ne voit rien de net** : $+0{,}07$ % après deux ans, avec un intervalle de $-0{,}29$ à $0{,}44$.
+
+**La part du pétrole.** À deux ans, les chocs du pétrole expliquent **15 %** de l'erreur de prévision sur la monnaie. L'intervalle va de 4 à 33 %. Le reste vient surtout de la monnaie elle-même, c'est-à-dire de causes que le modèle ne nomme pas.
+
+### L'histoire de la chute de 2014
+
+L'égalité (3.8) répond à la question du début.
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Hausse de la monnaie, en % | 2008 T4 à 2009 T4 | 2014 T3 à 2016 T1 | 2021 T1 à 2022 T4 |
+|:-----|--:|--:|--:|
+| prévue sans aucun choc | 11,5 | 17,5 | 19,3 |
+| apport des chocs du pétrole | **$-5{,}0$** | **$-7{,}7$** | **$+6{,}4$** |
+| apport des chocs de la monnaie | $+1{,}9$ | $-1{,}5$ | $+2{,}7$ |
+| apport des chocs des prix | $-0{,}6$ | $+0{,}2$ | $-2{,}0$ |
+| observée | 7,8 | 8,5 | 26,3 |
+
+: Trois épisodes, choc par choc. Hausses en différences de logarithmes {tbl-colwidths="[37,21,21,21]"}
+
+**De mi-2014 à début 2016, la monnaie a augmenté de 8,5 % au lieu de 17,5 %.** Dans ce modèle, les chocs du pétrole expliquent l'essentiel de la différence : 7,7 points sur 9. En 2021 et 2022, ils jouent dans l'autre sens.
+
+**Ces nombres sont des estimations.** Ils utilisent les mêmes coefficients que le tableau précédent, avec la même incertitude.
+
+![À gauche : effet total d'un choc de 10 % sur le pétrole, sur la monnaie, avec l'intervalle à 95 %. À droite : pourquoi la monnaie a moins augmenté de mi-2014 à début 2016.](../../commun/figures/structurel){#fig-structurel fig-alt="À gauche, la courbe part de zéro et monte à 1,1 % après huit trimestres ; la bande va de 0,3 à 2,0 % à la fin. À droite, cinq barres : 17,5 % prévu sans choc, moins 7,7 pour le pétrole, moins 1,5 pour la monnaie, plus 0,2 pour les prix, et 8,5 % observé." width=100%}
+
+```{=latex}
+\needspace{15\baselineskip}
+```
+
+### Et si l'hypothèse change ?
+
+On refait le calcul avec les **six ordres** possibles.
+
+| Effet | Le plus petit | Le plus grand |
+|:------|--:|--:|
+| pétrole $+10$ %, sur la monnaie, après 2 ans | 1,07 % | 1,14 % |
+| monnaie $+1$ %, sur les prix, le même trimestre | 0 % | 0,10 % |
+| monnaie $+1$ %, sur les prix, après 2 ans | 0,11 % | 0,24 % |
+
+: Les six ordres possibles {tbl-colwidths="[56,22,22]"}
+
+- **Pour le pétrole, l'ordre ne change presque rien.** Le chapitre 2 a montré pourquoi : à la même date, les surprises du pétrole et de la monnaie ne sont pas liées. La conclusion ne repose pas sur l'ordre.
+- **Pour la monnaie et les prix, l'ordre décide.** Si la monnaie passe avant les prix, un choc de 1 % les fait monter de 0,10 % tout de suite. Si les prix passent avant, cet effet est nul **par hypothèse**, et l'effet à deux ans est divisé par deux. Dans les deux cas, l'intervalle à deux ans contient zéro. **On ne conclut donc pas.**
+
+**D'autres hypothèses.** Avec la condition de long terme (3.9), l'effet du pétrole sur la monnaie après deux ans est 1,37 %. Si l'on interdit à la monnaie et aux prix d'Alger d'agir sur le pétrole, même plus tard, il est 1,05 %.
+
+**Le nombre de retards compte plus que l'ordre.** L'effet à deux ans est 0,57 % avec un retard, 1,13 % avec deux, 1,45 % avec trois et 1,27 % avec quatre. Le sens est toujours le même. L'ampleur, elle, change beaucoup : de un à deux et demi.
+
+### Quand on connaît la vérité
+
+On fabrique 1 000 histoires. Le choc 1 agit sur la série 2 avec un effet vrai de **0,5**. Mais le choc 2 agit aussi sur la série 1 à la même date : **l'ordre (3.5) est faux.** La condition de long terme et l'instrument, eux, sont justes.
+
+| Méthode | 91 dates | 400 dates |
+|:-----|--:|--:|
+| ordre, faux ici | $-0{,}20$ [$-0{,}49$ ; $0{,}09$] | $-0{,}20$ [$-0{,}34$ ; $-0{,}06$] |
+| long terme, juste ici | $0{,}48$ [$-0{,}09$ ; $1{,}23$] | $0{,}49$ [$0{,}20$ ; $0{,}80$] |
+| instrument, juste ici | $0{,}50$ [$0{,}05$ ; $1{,}09$] | $0{,}50$ [$0{,}26$ ; $0{,}77$] |
+
+: Valeur du milieu, et intervalle qui contient 95 % des histoires. La vérité est 0,5 {tbl-colwidths="[32,34,34]"}
+
+- **Avec un ordre faux, on trouve le mauvais signe.** Plus il y a de dates, plus on est sûr de se tromper.
+- **Avec une hypothèse juste, on est au bon endroit**, mais l'intervalle est large quand il y a 91 dates.
+
+**Rien dans les données n'avertit.** Les trois méthodes ont le même VAR et les mêmes prévisions.
+
+### Que faire en pratique ?
+
+1. **Nommer le choc** que l'on veut étudier. Un seul suffit souvent.
+2. **Écrire l'hypothèse en une phrase simple**, et dire pourquoi elle est crédible.
+3. **Donner des intervalles**, et pas seulement une courbe.
+4. **Refaire** avec un autre ordre, un autre nombre de retards, une autre idée d'identification.
+5. **Dire ce qui résiste** et ce qui ne résiste pas.
+6. **Ne pas commenter les chocs que l'on n'a pas défendus.**
+
+## Les limites {#sec-03-limites}
+
+1. **Un choc sur le prix du pétrole n'est pas une cause unique.** @kilian2009 montre que le prix peut monter parce que l'offre baisse, ou parce que le monde produit plus. L'effet n'est pas le même. Ici, tout est mélangé.
+2. **Une série oubliée entre dans les chocs.** Le budget de l'État manque. Il est peut-être le chemin entre le pétrole et la monnaie.
+3. **Le trimestre est long.** « Pas d'effet dans le trimestre » est une hypothèse plus forte que « pas d'effet dans le mois ».
+4. **L'intervalle suppose l'hypothèse vraie.** Il ne contient pas le doute sur l'ordre.
+5. **Un choc n'est pas forcément une surprise pour les gens.** Si une mesure est annoncée, ils réagissent avant. Le VAR date mal le choc.
+6. **Une hausse et une baisse ont ici le même effet**, au signe près. Le chapitre 8 lèvera cette limite.
+
+Pour aller plus loin, @stock2016 présentent les méthodes récentes, et le livre de @kilian2017 est entièrement consacré à ce sujet.
+
+## Exercices {#sec-03-exercices}
+
+::: {#exr-racine}
+## Application : trouver B
+
+Soit $\Sigma = \begin{pmatrix} 4 & 2 \\ 2 & 10 \end{pmatrix}$, avec $x$ d'abord. Calculer $B$. Quel est l'effet immédiat sur $z$ d'un choc qui augmente $x$ de 1 ? Quelle est la part du choc 1 dans l'erreur sur $z$ à une date ?
+:::
+
+::: {#exr-manque}
+## Application : ce qui manque
+
+On étudie quatre séries. Combien d'informations faut-il ajouter ? Un auteur écrit : « J'ai mis cinq zéros dans $B$. » Que répondre ? Combien d'ordres différents peut-on essayer ?
+:::
+
+::: {#exr-curseur}
+## Application : le curseur
+
+Deux séries de même variance ont des surprises de corrélation 0,5. Calculer l'effet de $x$ sur $z$ si l'effet de $z$ sur $x$ est 0, puis 0,2, puis 0,5.
+:::
+
+::: {#exr-instrument}
+## Avancé : l'instrument
+
+Montrer (3.11). On trouve que la covariance de l'instrument est 2 avec $u_1$ et 1 avec $u_2$. Quel est l'effet du choc 1 sur la série 2, pour une hausse de 1 de la série 1 ? Que se passe-t-il si l'instrument est aussi lié au choc 2 ?
+:::
+
+::: {#exr-long}
+## Avancé : le long terme
+
+Avec la matrice $A$ du calcul à la main et $B = \begin{pmatrix} 4 & -2 \\ 2 & 6 \end{pmatrix}$, calculer $\Sigma$, puis l'effet total $(I - A)^{-1}B$. La condition (3.9) est-elle vérifiée ? Que donnerait l'ordre « $x$ d'abord » ?
+:::
+
+## Corrigés {#sec-03-corriges}
+
+**@Exr-racine.** $b_{11} = 2$. $b_{21} = 2/2 = 1$. $b_{22}^2 = 10 - 1 = 9$, donc $b_{22} = 3$. Un choc typique augmente $x$ de 2 et $z$ de 1. Pour une hausse de 1 de $x$, $z$ monte donc de $0{,}5$. C'est aussi $\Sigma_{21}/\Sigma_{11} = 2/4$. La part est $1/10 = 10$ %.
+
+**@Exr-manque.** Il faut $4 \times 3/2 = 6$ informations. Avec cinq zéros, il en manque encore une : plusieurs matrices $B$ conviennent, et le résultat dépend de celle que le logiciel choisit. Il y a $4 \times 3 \times 2 \times 1 = 24$ ordres.
+
+**@Exr-curseur.** $\alpha = 0$ : $\beta = 0{,}5$. $\alpha = 0{,}2$ : $\beta = 0{,}3/0{,}9 = 0{,}33$. $\alpha = 0{,}5$ : $\beta = 0$. Plus on attribue le lien à $z$, moins il en reste pour $x$.
+
+**@Exr-instrument.** $u_t = b_{\cdot 1}\,\varepsilon_{1t} + \sum_{j \ge 2} b_{\cdot j}\,\varepsilon_{jt}$. On multiplie par $s_t$ et on prend la moyenne. Les termes $j \ge 2$ disparaissent, car $s_t$ n'est pas lié à ces chocs. Il reste $E[s_t u_t] = E[s_t\varepsilon_{1t}]\,b_{\cdot 1}$. On divise la ligne $i$ par la ligne 1 : le nombre inconnu $E[s_t\varepsilon_{1t}]$ s'en va. Ici, l'effet est $1/2 = 0{,}5$. Si l'instrument est aussi lié au choc 2, le calcul mélange deux colonnes de $B$ : le résultat est faux, même avec beaucoup de dates.
+
+**@Exr-long.** $\Sigma = BB' = \begin{pmatrix} 20 & -4 \\ -4 & 40 \end{pmatrix}$. Ensuite $I - A = \begin{pmatrix} 0{,}5 & -0{,}2 \\ -0{,}1 & 0{,}6 \end{pmatrix}$, de déterminant 0,28. L'effet total est $\frac{1}{0{,}28}\begin{pmatrix} 0{,}6 & 0{,}2 \\ 0{,}1 & 0{,}5 \end{pmatrix}\begin{pmatrix} 4 & -2 \\ 2 & 6 \end{pmatrix} = \begin{pmatrix} 10 & 0 \\ 5 & 10 \end{pmatrix}$. Il y a bien un zéro en haut à droite. L'effet immédiat du choc 1 sur $z$, pour une hausse de 1 de $x$, est $2/4 = 0{,}5$. L'ordre « $x$ d'abord » donnerait $-4/20 = -0{,}2$ : le mauvais signe. C'est le modèle de la simulation.
+
+## Synthèse {#sec-03-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Surprise et choc | $u_t = B\varepsilon_t$ (3.1) | la surprise est un mélange |
+| Ce qui manque | $k(k-1)/2$ (3.3) | les données ne suffisent pas |
+| Un ordre | $B$ triangulaire (3.5) | des zéros à la même date |
+| Suivre un choc | $\Psi_h B$ (3.6) | avec un intervalle |
+| Partager | (3.7), (3.8) | l'erreur, puis l'histoire |
+| Autres idées | (3.9), (3.10), (3.11) | long terme, signes, instrument |
+| Le curseur | (3.12) | une hypothèse, un résultat |
+
+: Ce qu'il faut retenir {tbl-colwidths="[26,32,42]"}
+
+Tout ce chapitre suppose que le VAR est bon. Peut-on suivre un choc **sans** croire au VAR, avec de simples régressions ? C'est le sujet du chapitre 4, **« Projections locales »**.

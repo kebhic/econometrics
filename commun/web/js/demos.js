@@ -1286,6 +1286,22 @@
       trace();
     },
 
+    /* rotation : une seule matrice de variances, beaucoup de matrices B, formules (3.4) et (3.10) (F-MUL, chapitre 3) */
+    rotation(fig) {
+      const W = 560, H = 236, svg = cadre(fig, W, H, "Effet immédiat de deux chocs sur le prix et la quantité"), px = v => 350 + v / 5 * 160, N = ["choc 1, prix", "choc 1, quantité", "choc 2, prix", "choc 2, quantité"], R = N.map((n, i) => { const y = 14 + 44 * i + (i > 1 ? 16 : 0); txt(svg, 140, y + 17, n, { "text-anchor": "end" }); return [el("rect", { x: px(0), y, height: 24, class: i < 2 ? "barres" : "barres b1" }, svg), txt(svg, 0, y + 17, "")]; }); el("line", { x1: px(0), x2: px(0), y1: 6, y2: 216, class: "axe" }, svg);
+      const phi = Math.atan2(4, 3); let a = -25; const d = commandes(fig); curseur(d, "Angle de la rotation (degrés)", -90, 45, 1, a, 0, v => { a = v; trace(); }); const o = sortie(d);
+      function trace() { const t = a * Math.PI / 180, V = [5 * Math.cos(t), 5 * Math.cos(t + phi), 5 * Math.sin(t), 5 * Math.sin(t + phi)].map(v => Math.abs(v) < 0.05 ? 0 : v); V.forEach((v, i) => { R[i][0].setAttribute("x", px(Math.min(0, v))); R[i][0].setAttribute("width", Math.abs(px(v) - px(0))); R[i][1].setAttribute("x", px(v) + (v < 0 ? -8 : 8)); R[i][1].setAttribute("text-anchor", v < 0 ? "end" : "start"); R[i][1].textContent = fr(v, 1); }); const ok = V[0] > 0 && V[1] > 0 && V[2] < 0 && V[3] > 0;
+        o.textContent = "Les données sont les mêmes : variances 25 et 25, covariance 15. " + (a === 0 ? "Ici, le choc 2 n'agit pas sur le prix : c'est l'ordre «\u00a0prix d'abord\u00a0»." : a === -53 ? "Ici, le choc 2 n'agit presque pas sur la quantité : c'est l'ordre «\u00a0quantité d'abord\u00a0», au signe près." : ok ? `Les signes sont ceux d'une demande (choc 1) et d'une offre (choc 2). L'offre explique ${fr(100 * V[2] ** 2 / 25, 0)}\u00a0% de l'erreur sur le prix.` : "Les signes ne sont pas ceux d'une demande et d'une offre : cette solution est refusée."); }
+      trace();
+    },
+
+    /* curseurcause : l'effet de x sur z dépend de l'effet supposé de z sur x, formule (3.12) */
+    curseurcause(fig) {
+      const W = 560, H = 290, svg = cadre(fig, W, H, "Effet trouvé de x sur z selon l'effet supposé de z sur x"), px = v => 70 + (v + 0.2) / 1.1 * (W - 110), py = v => 214 - (v + 0.4) / 1.4 * 184; el("line", { x1: 70, x2: W - 30, y1: py(0), y2: py(0), class: "axe" }, svg); [0, 0.3, 0.6, 0.9].forEach(v => txt(svg, px(v), 246, fr(v, 1), { "text-anchor": "middle" })); [-0.4, 0, 0.5, 1].forEach(v => txt(svg, 60, py(v) + 5, fr(v, 1), { "text-anchor": "end" })); txt(svg, W - 30, 272, "effet de z sur x, que vous supposez", { "text-anchor": "end" }); txt(svg, 76, 20, "effet de x sur z, que vous trouvez"); const L = el("path", { class: "courbe" }, svg), P = el("circle", { r: 7, class: "point" }, svg); let r = 0.6, a = 0; const g = () => (r - a) / (1 - a * r), d = commandes(fig); curseur(d, "Corrélation des surprises, dans les données", 0, 0.8, 0.1, r, 1, v => { r = Math.round(v * 10) / 10; trace(); }); curseur(d, "Votre hypothèse : effet de z sur x", -0.2, 0.9, 0.1, a, 1, v => { a = Math.round(v * 10) / 10; trace(); }); const o = sortie(d);
+      function trace() { const Q = []; for (let v = -0.2; v <= 0.9001; v += 0.01) { const y = (r - v) / (1 - v * r); if (y >= -0.4) Q.push([px(v), py(y)]); } L.setAttribute("d", chemin(Q)); const b = g(), dedans = b >= -0.4; P.setAttribute("cx", px(a)); P.setAttribute("cy", py(Math.max(b, -0.4))); o.textContent = `Si z agit sur x avec une force de ${fr(a, 1)}, alors x agit sur z avec une force de ${fr(b, 2)}${dedans ? "" : ", en dehors du dessin"}. ` + (a === 0 ? "C'est l'ordre «\u00a0x d'abord\u00a0»." : Math.abs(b) < 0.005 ? "C'est l'ordre «\u00a0z d'abord\u00a0» : x n'agit pas sur z." : b < 0 ? "Le signe a changé, avec les mêmes données." : "Tous les points de la courbe respectent les données."); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
