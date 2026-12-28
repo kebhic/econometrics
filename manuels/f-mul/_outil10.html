@@ -1,0 +1,30 @@
+<!-- titre : Beaucoup de séries, peu de dates -->
+<p>Vous voulez suivre jusqu'à douze séries, mais vous avez peu de dates. Collez-les : la page compte les coefficients, part d'une idée simple, laisse vos données choisir la force de cette idée, fait passer un examen au modèle, puis prévoit la suite avec un intervalle (chapitre 9). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-bvar>
+<label for="bv-donnees">Vos séries, une ligne par date</label>
+<textarea id="bv-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="bv-aide"></textarea>
+<p class="note" id="bv-aide">Une ligne de titres, puis deux à douze séries, dans l'ordre du temps et sans trou. Une colonne « date » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="bv-forme">Les séries sont prises<select id="bv-forme"><option value="hausse" selected>en hausse, en %</option><option value="log">en logarithme</option><option value="tel">telles quelles</option></select></label><label for="bv-saison">Saison<select id="bv-saison"><option value="0">aucune</option><option value="4">quatre trimestres</option><option value="12">douze mois</option></select></label><label for="bv-retards">Retards<select id="bv-retards"><option value="1">un</option><option value="2">deux</option><option value="3">trois</option><option value="4" selected>quatre</option><option value="6">six</option></select></label><label for="bv-force">Force de l'idée<select id="bv-force"><option value="0" selected>choisie par les données</option><option value="0.05">très forte, λ = 0,05</option><option value="0.2">moyenne, λ = 0,2</option><option value="1">faible, λ = 1</option></select></label><label for="bv-voir">Série à prévoir, vide pour la première<input id="bv-voir" type="text" autocomplete="off" spellcheck="false"></label></div>
+<div class="actions"><button type="submit" class="bouton">Prévoir la suite</button><button type="button" class="bouton second" data-exemple>Exemple : neuf séries américaines</button><button type="button" class="bouton second" data-exemple2>Exemple : l'Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. Sans saison.</p>
+<pre tabindex="0" aria-label="Programme R du VAR bayésien"><code>Y &lt;- as.matrix(read.csv("donnees.csv")[, -1])              # une date par ligne ; la première colonne donne les dates ; séries déjà en hausse si besoin
+p &lt;- 4; depart &lt;- apply(Y, 2, function(y) as.numeric(acf(y, 1, plot = FALSE)$acf[2] &gt; 0.9))      # (9.3) : 1 si la série se promène, 0 sinon
+
+n &lt;- ncol(Y); T &lt;- nrow(Y) - p; X &lt;- cbind(do.call(cbind, lapply(1:p, function(l) Y[(p - l + 1):(nrow(Y) - l), ])), 1); Z &lt;- Y[-(1:p), ]
+s2 &lt;- apply(Y, 2, function(y) { E &lt;- embed(y, 5); summary(lm(E[, 1] ~ E[, -1]))$sigma^2 })                     # taille des surprises, série par série
+B0 &lt;- matrix(0, ncol(X), n); B0[cbind(1:n, 1:n)] &lt;- depart; ld &lt;- function(M) as.numeric(determinant(M)$modulus)
+bayes &lt;- function(lambda) {
+  w &lt;- c(rep((1:p)^2, each = n) * rep(s2, p) / lambda^2, 1e-6); A &lt;- crossprod(X) + diag(w); B &lt;- solve(A, crossprod(X, Z) + w * B0)      # (9.5)
+  S &lt;- diag(s2) + crossprod(Z - X %*% B) + crossprod(B - B0, w * (B - B0))                                    # (9.8)
+  list(B = B, note = (n * sum(log(w)) - n * ld(A) + (n + 2) * sum(log(s2)) - (T + n + 2) * ld(S)) / 2)          # (9.9)
+}
+lambda &lt;- c(0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1, 2, 10); note &lt;- sapply(lambda, function(l) bayes(l)$note)
+print(data.frame(lambda, note = round(note - max(note), 1))); r &lt;- bayes(lambda[which.max(note)])
+for (h in 1:8) Y &lt;- rbind(Y, c(t(Y[nrow(Y) + 1 - 1:p, ]), 1) %*% r$B); print(round(tail(Y, 8), 2))              # huit dates de prévision, sans intervalle</code></pre>
+</details>
+<p class="note">Comparez toujours avec un modèle très simple. Un grand modèle n'est pas forcément un bon modèle.</p>
+<script src="../../commun/web/js/bvar.js"></script>

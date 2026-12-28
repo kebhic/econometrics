@@ -1,0 +1,437 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- compter les coefficients d'un VAR, et voir quand il y en a trop ;
+- mélanger une idée de départ et des données, à la main ;
+- écrire l'idée de départ de Litterman ;
+- laisser les données choisir la force de cette idée ;
+- dire ce que la méthode améliore, et ce qu'elle n'améliore pas.
+:::
+
+## Le problème économique {#sec-09-probleme}
+
+Une banque centrale suit la production, les prix, le chômage, les taux, la consommation, l'investissement, la monnaie et bien d'autres séries. Elle voudrait tout mettre dans un seul modèle.
+
+Un VAR ne le permet pas. **Il a trop de coefficients.** Avec neuf séries et quatre retards, chaque équation a 37 coefficients. Le modèle entier en a 333. Aux États-Unis, nous avons 202 trimestres, soit un peu plus de cinq dates par coefficient dans chaque équation. En Algérie, nous en avons 91.
+
+Que fait alors le modèle ? Il apprend le hasard par cœur. **Il explique très bien le passé, et prévoit mal l'avenir.**
+
+Tout ce volume a rencontré ce problème. Au chapitre 3, l'effet du pétrole sur la monnaie changeait du simple au double avec le nombre de retards. Aux chapitres 7 et 8, un retard de plus faisait disparaître un lien.
+
+**L'image à garder.** Vous goûtez une seule cuillère de soupe dans un nouveau restaurant, et elle est trop salée. Le restaurant sale-t-il toujours trop ? Vous savez que la plupart des soupes sont correctes. Vous ne jetez pas votre expérience passée pour une cuillère. **Vous mélangez les deux.** Après dix repas trop salés, vous changez d'avis.
+
+C'est l'idée **bayésienne** : une idée de départ, puis des données, puis une idée corrigée. @doan1984 et @litterman1986 l'ont appliquée aux VAR. @banbura2010 l'ont étendue à plus de cent séries.
+
+## Le modèle {#sec-09-modele}
+
+C'est le VAR du chapitre 1, avec $n$ séries et $p$ retards :
+
+$$
+y_t = c + A_1\,y_{t-1} + \dots + A_p\,y_{t-p} + u_t , \qquad u_t \sim N(0, \Sigma) .
+\tag{9.1}
+$$
+
+On range toutes les dates dans un tableau. Chaque ligne est une date :
+
+$$
+Y = X B + U .
+\tag{9.2}
+$$
+
+$X$ contient les retards et la constante : elle a $K = np + 1$ colonnes. Chaque colonne de $B$ est une équation. **Le modèle a $n(np + 1)$ coefficients** :
+
+```{=latex}
+\needspace{11\baselineskip}
+```
+
+| Nombre de séries, quatre retards | 3 | 4 | 9 | 20 |
+|:-----|--:|--:|--:|--:|
+| coefficients par équation | 13 | 17 | 37 | 81 |
+| coefficients en tout | 39 | 68 | 333 | 1 620 |
+
+: Le nombre de coefficients grandit comme le carré du nombre de séries {tbl-colwidths="[48,13,13,13,13]"}
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $n,\ p,\ K,\ T$ | séries, retards, coefficients par équation, dates |
+| $B_0$ | l'idée de départ sur les coefficients |
+| $\lambda$ | la liberté laissée aux données : petit $\lambda$, idée forte |
+| $\sigma_i$ | taille des surprises de la série $i$, étudiée seule |
+| $\bar B$ | l'idée corrigée par les données |
+| $\bar S,\ \bar\nu$ | ce que l'on sait des surprises, après les données |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-09-hypotheses}
+
+1. **Les surprises suivent une loi normale**, avec la même variance à toutes les dates.
+2. **Les coefficients ne changent pas** pendant la période.
+3. **L'idée de départ est raisonnable.** Elle ne doit pas venir des mêmes données. Elle doit être écrite dans l'article.
+4. **Une seule force pour tout le modèle.** Nous utilisons un seul réglage, $\lambda$, pour toutes les équations.
+
+## La méthode {#sec-09-methode}
+
+### L'idée de Litterman
+
+Avant de regarder les données, que croit-on ? @litterman1986 propose une réponse simple :
+
+- **Chaque série dépend surtout de son propre dernier niveau.** Pour une série qui se promène, demain ressemble à aujourd'hui.
+- **Les autres séries comptent peu.**
+- **Le passé lointain compte moins que le passé proche.**
+
+On l'écrit ainsi. L'effet de la série $j$ sur la série $i$, avec un retard $l$, a pour moyenne de départ
+
+$$
+E\big[(A_l)_{ij}\big] = \begin{cases} d_i & \text{si } i = j \text{ et } l = 1 , \\ 0 & \text{sinon,} \end{cases}
+\tag{9.3}
+$$
+
+avec $d_i = 1$ pour une série qui se promène, comme un taux de chômage, et $d_i = 0$ pour une hausse en pourcentage. L'écart-type de départ dit à quel point on y croit :
+
+$$
+\text{écart-type de } (A_l)_{ij} = \frac{\lambda}{l}\,\frac{\sigma_i}{\sigma_j} .
+\tag{9.4}
+$$
+
+- **$\lambda$ règle tout.** Avec $\lambda = 0{,}01$, on n'écoute presque pas les données. Avec $\lambda = 10$, on n'écoute qu'elles.
+- **La division par $l$** serre plus fort les retards lointains.
+- **Le rapport $\sigma_i/\sigma_j$** règle un problème d'unités. Le pétrole bouge beaucoup, la monnaie peu.
+
+La constante et la saison restent libres.
+
+### Mélanger l'idée et les données
+
+Rangeons les précisions de départ, c'est-à-dire l'inverse des variances sans le facteur $\sigma_i^2$, dans une matrice diagonale $W$. Pour la série $j$ au retard $l$, elle contient $l^2 \sigma_j^2/\lambda^2$.
+
+$$
+\bar B = (X'X + W)^{-1}(X'Y + W B_0) .
+\tag{9.5}
+$$
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+::: {#prp-lignes}
+## Une idée de départ, ce sont des données inventées
+
+$\bar B$ est l'estimation des moindres carrés ordinaires quand on ajoute au tableau $K$ lignes inventées :
+
+$$
+X_* = \begin{pmatrix} X \\ W^{1/2} \end{pmatrix} , \qquad Y_* = \begin{pmatrix} Y \\ W^{1/2} B_0 \end{pmatrix} .
+\tag{9.6}
+$$
+:::
+
+::: {.proof}
+On a $X_*'X_* = X'X + W$ et $X_*'Y_* = X'Y + W B_0$. Les moindres carrés donnent $(X_*'X_*)^{-1}X_*'Y_*$. C'est (9.5).
+:::
+
+**Cette proposition enlève le mystère.** Un VAR bayésien est une régression ordinaire, avec quelques observations fabriquées qui disent : « les autres séries n'ont pas d'effet ». Avec beaucoup de vraies dates, ces lignes ne pèsent plus rien.
+
+Elle donne aussi un avantage pratique : $X'X + W$ peut toujours être inversée. **On peut avoir plus de coefficients que de dates.**
+
+### Ce que l'on sait après les données
+
+L'idée de départ sur $\Sigma$ est une loi de Wishart inverse, avec $n + 2$ degrés de liberté et la matrice $S_0$ qui porte les $\sigma_i^2$ sur sa diagonale. Après les données, la loi a la même forme :
+
+$$
+\Sigma \sim IW(\bar S,\ \bar\nu) , \qquad \operatorname{vec}(B) \mid \Sigma \sim N\big(\operatorname{vec}(\bar B),\ \Sigma \otimes (X'X + W)^{-1}\big) ,
+\tag{9.7}
+$$
+
+avec $\bar\nu = T + n + 2$ et
+
+$$
+\bar S = S_0 + (Y - X\bar B)'(Y - X\bar B) + (\bar B - B_0)'W(\bar B - B_0) .
+\tag{9.8}
+$$
+
+On tire $\Sigma$, puis $B$. Pour chaque tirage, on calcule l'effet qui nous intéresse. Après 999 tirages, on garde les 95 % du milieu. **Cet intervalle dit ce que l'on croit, si le modèle et l'idée de départ sont bons.**
+
+### Qui choisit la force ?
+
+Si $\lambda$ est choisi à la main, on peut fabriquer le résultat que l'on veut. @giannone2015 proposent de laisser parler les données. On calcule la probabilité d'observer nos données avec chaque $\lambda$ :
+
+$$
+\ln p(Y \mid \lambda) = \text{constante} + \frac{n}{2}\ln\frac{|W|}{|X'X + W|} + \frac{n + 2}{2}\ln|S_0| - \frac{\bar\nu}{2}\ln|\bar S| .
+\tag{9.9}
+$$
+
+Cette note récompense un bon ajustement, par $|\bar S|$. Elle punit un modèle trop libre, par $|X'X + W|/|W|$. On essaie onze valeurs de $\lambda$, de 0,01 à 10, et on garde la meilleure.
+
+### L'examen
+
+Un modèle qui explique bien le passé ne prouve rien. On le juge sur ce qu'il n'a pas vu. À la date $t$, on estime avec les dates jusqu'à $t$, on prévoit $t + h$, puis on compare. On avance d'une date et on recommence.
+
+$$
+\text{erreur}(h) = \sqrt{\frac{1}{M}\sum_{t}\big(\hat y_{t+h} - y_{t+h}\big)^2} , \qquad M : \text{nombre d'examens.}
+\tag{9.10}
+$$
+
+Le choix de $\lambda$ est refait à chaque date, sans regarder la suite.
+
+## Le calcul à la main {#sec-09-main}
+
+### Un : un seul coefficient
+
+Quatre dates, avec $x = (1, 1, 1, 1)$ et $y = (1, 0, 1, 0)$. Alors $\sum x^2 = 4$ et $\sum xy = 2$. Les données seules donnent $2/4 = 0{,}5$.
+
+L'idée de départ est « l'effet est nul », avec un poids $w = 4$. Par (9.5) :
+
+$$
+\bar b = \frac{2 + 4 \times 0}{4 + 4} = 0{,}25 .
+$$
+
+**On arrive au milieu**, parce que l'idée pèse autant que les données. C'est comme si l'on avait vu quatre dates de plus, sans aucun effet.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Idée de départ | Poids de l'idée | Résultat |
+|:-----|--:|--:|
+| effet nul, idée faible | 0,25 | 0,47 |
+| effet nul | 4 | 0,25 |
+| effet nul, idée très forte | 36 | 0,05 |
+| effet de 1 | 4 | 0,75 |
+
+: Les mêmes quatre dates, quatre résultats {tbl-colwidths="[50,25,25]"}
+
+**Vérifions avec la ligne inventée** (9.6). On ajoute une date avec $x = \sqrt 4 = 2$ et $y = 2 \times 0 = 0$. Alors $\sum x^2 = 8$ et $\sum xy = 2$ : on trouve bien 0,25.
+
+**La dernière ligne du tableau est un avertissement.** Une autre idée, et le résultat triple. Il faut donc toujours dire son idée de départ.
+
+### Deux : serrer un VAR
+
+En Algérie, la surprise habituelle du pétrole est de 16,7 %, et celle de la monnaie de 2,0 %. Prenons $\lambda = 0{,}2$. Par (9.4), l'écart-type de départ de l'effet du pétrole sur la monnaie est :
+
+- au premier retard, $0{,}2 \times 2{,}0/16{,}7 = 0{,}024$ ;
+- au quatrième retard, $0{,}024/4 = 0{,}006$.
+
+Pour un pétrole qui monte de 10 %, cela veut dire : « avant de voir les données, je serais surpris que la monnaie change de plus de 0,5 % au trimestre suivant ». C'est deux écarts-types. L'idée est prudente, mais elle n'interdit rien.
+
+## La vérification dans trois langages {#sec-09-codes}
+
+Le programme refait ces calculs. Il fait passer un examen à plusieurs modèles sur neuf séries américaines. Il revient ensuite au pétrole et à la monnaie en Algérie, puis à des mondes où l'on connaît la vérité.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="bayesien.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="bayesien.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="bayesien.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-09-interpretation}
+
+### Neuf séries américaines
+
+Nous prenons la production, les prix, le chômage, le taux court, la consommation, l'investissement, les dépenses publiques, le revenu et la monnaie, de 1959 à 2009. Les quantités sont en croissance annuelle, le chômage et le taux en niveau.
+
+**Quelle force les données préfèrent-elles ?** Avec trois ou quatre séries, $\lambda = 0{,}3$. Avec neuf séries, $\lambda = 0{,}15$. **Plus il y a de séries, plus il faut serrer.** C'est aussi ce que @banbura2010 recommandent.
+
+**L'examen.** Nous l'avons fixé avant de voir les résultats : quatre retards, une première prévision en 1984, 99 examens.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Erreur de prévision, un trimestre plus tard | Production | Prix | Chômage |
+|:-------|--:|--:|--:|
+| VAR ordinaire, 9 séries | 3,08 | 2,61 | 0,250 |
+| **VAR bayésien, 9 séries** | **2,37** | **2,38** | **0,191** |
+| VAR ordinaire, 3 séries | 2,41 | 2,34 | 0,195 |
+| VAR bayésien, 3 séries | 2,26 | 2,34 | 0,174 |
+| VAR ordinaire, 9 séries, un seul retard | 2,08 | 2,54 | 0,198 |
+| chaque série seule, 4 retards | 2,06 | 2,36 | 0,177 |
+| moyenne du passé, ou dernier niveau | 2,28 | 2,72 | 0,231 |
+
+: Plus c'est petit, mieux c'est. Production et prix en points de croissance annuelle, chômage en points {tbl-colwidths="[52,16,16,16]"}
+
+**Une bonne nouvelle.** Le grand VAR ordinaire, avec quatre retards, est le plus mauvais modèle pour la production et le chômage. Il fait moins bien que la simple moyenne du passé. L'idée de départ réduit son erreur de 23 % pour la production, de 24 % pour le chômage et de 9 % pour les prix. Pour la production et le chômage, le gain dépasse nettement le hasard : 2,8 et 4,0 écarts-types.
+
+**Une nouvelle plus dure.** Le grand VAR bayésien **ne bat pas** les modèles les plus simples. Une série étudiée seule prévoit au moins aussi bien, et un VAR avec un seul retard aussi pour la production. Aucune de ces différences ne dépasse 1,8 écart-type. À un an, c'est pareil : 2,64 contre 2,47 pour la production, et 2,49 contre 2,53 pour les prix.
+
+**Nous donnons ce résultat tel quel.** @banbura2010 trouvent que leurs grands modèles prévoient mieux que les petits, avec d'autres séries, mensuelles, et une autre période. Avec nos neuf séries, ce n'est pas le cas. **La méthode répare un modèle trop grand. Elle ne le rend pas forcément meilleur qu'un petit.**
+
+![À gauche : erreur de prévision du VAR bayésien à neuf séries, selon la liberté laissée aux données ; 100 est l'erreur du VAR ordinaire. À droite : en Algérie, effet sur la monnaie, après un an, d'une surprise de 10 % sur le pétrole, selon le nombre de retards.](../../commun/figures/bayesien){#fig-bayesien fig-alt="À gauche, les trois courbes descendent quand on libère un peu les données, sont au plus bas entre 0,05 et 0,15, puis remontent vers 100. À droite, le VAR ordinaire donne entre 0,6 et 1,4 selon le nombre de retards ; le VAR bayésien reste entre 0,6 et 0,8 dès deux retards." width=100%}
+
+**La figure de gauche résume le chapitre.** À gauche, l'idée est trop forte : on n'écoute pas les données. À droite, elle est trop faible : on écoute aussi le hasard. **Pour les prix et le chômage, le meilleur réglage est entre les deux.** Pour la production, une idée très forte fait presque aussi bien : les autres séries n'aident presque pas à la prévoir. Le choix automatique, 0,15 ou 0,20 selon la date, tombe près du meilleur, sans avoir vu la suite.
+
+### L'Algérie : une réponse plus stable
+
+Revenons à la question du chapitre 3. Le pétrole monte de 10 % par surprise. De combien la monnaie change-t-elle après un an ?
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Nombre de retards | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:----|--:|--:|--:|--:|--:|--:|--:|--:|
+| VAR ordinaire, en % | 0,57 | 0,94 | 1,22 | 1,19 | 1,21 | 1,11 | 1,09 | 1,38 |
+| VAR bayésien, en % | 0,34 | 0,63 | 0,76 | 0,74 | 0,60 | 0,61 | 0,60 | 0,61 |
+| force choisie, $\lambda$ | 0,10 | 0,20 | 0,20 | 0,20 | 0,15 | 0,15 | 0,15 | 0,15 |
+
+: Dès deux retards, le VAR bayésien ne change presque plus {tbl-colwidths="[28,9,9,9,9,9,9,9,9]"}
+
+**Le nombre de retards ne décide plus du résultat.** On peut en mettre beaucoup : l'idée de départ éteint ceux qui ne servent à rien.
+
+**Mais la stabilité a un prix.** Le résultat est tiré vers zéro, puisque l'idée de départ dit « le pétrole n'a pas d'effet ». Est-ce de la prudence, ou une erreur ? Regardons ce que devient la réponse avec trois forces, et quatre retards.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Effet après un an, en % | Milieu | Intervalle à 95 % |
+|:------|--:|--:|
+| idée très forte, $\lambda = 0{,}05$ | 0,23 | de $-0{,}09$ à 0,57 |
+| **force choisie par les données, $\lambda = 0{,}2$** | **0,74** | **de 0,27 à 1,30** |
+| idée presque absente, $\lambda = 10$ | 1,20 | de 0,50 à 1,96 |
+
+: Les mêmes données, trois idées de départ. Milieu et intervalle de 999 tirages {tbl-colwidths="[50,20,30]"}
+
+**Le signe est solide, la taille ne l'est pas.** Sauf avec une idée très forte, l'effet est positif. Il est entre 0,3 et 2 %. Un article qui donnerait seulement « 0,74 % » cacherait l'essentiel.
+
+**Nous pensons que 0,74 % est plutôt trop petit.** Au chapitre 4, la projection locale n'avait aucune idée de départ. Elle donnait 1,19 % après un an, et sa réponse ne dépendait presque pas du nombre de retards. Le VAR bayésien est stable, mais il est stable **près de zéro**. La section suivante montre ce risque.
+
+**Pour les prix**, l'effet après un an est entre $-0{,}02$ et 0,02 % avec le VAR bayésien, pour tous les nombres de retards. Le modèle ne voit rien, comme au chapitre 3.
+
+### Quand on connaît la vérité
+
+On fabrique 500 histoires de six séries et 82 dates, avec un VAR à deux retards.
+
+- **Le monde calme** ressemble à l'idée de départ. Chaque série dépend de son dernier niveau (0,5), et un peu d'une autre (0,1).
+- **Le monde croisé** la contredit. Chaque série dépend seulement d'une **autre** série, avec **deux** dates de retard (0,7).
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Résultat sur 500 histoires | Monde calme, ordinaire | Monde calme, bayésien | Monde croisé, ordinaire | Monde croisé, bayésien |
+|:-----|--:|--:|--:|--:|
+| erreur évitable | 0,22 | **0,11** | 0,19 | 0,18 |
+| vérité dans l'intervalle, effet d'elle-même | 91 % | **53 %** | 96 % | 96 % |
+| vérité dans l'intervalle, effet d'une autre | 96 % | 100 % | 94 % | **58 %** |
+| force moyenne, $\lambda$ | | 0,19 | | 0,51 |
+
+: Erreur évitable : distance moyenne, au carré, à la meilleure prévision possible. Un bon intervalle à 95 % contient la vérité dans 95 % des cas {tbl-colwidths="[32,17,17,17,17]"}
+
+**Trois leçons.**
+
+- **Pour prévoir, l'idée aide, ou ne fait pas de mal.** Dans le monde calme, elle divise l'erreur par deux. Dans le monde croisé, elle est fausse, mais les données demandent plus de liberté ($\lambda = 0{,}51$), et l'on ne perd rien.
+- **Pour mesurer un effet, le danger est réel.** Quand l'idée dit « zéro » et que la vérité est 0,5 ou 0,7, l'intervalle à 95 % contient la vérité **un peu plus d'une fois sur deux seulement**. Il est trop sûr de lui.
+- **Un bon modèle de prévision n'est donc pas toujours un bon outil de mesure.**
+
+Dans le monde calme, l'erreur vient d'un choix précis : $d_i = 0$, alors que chaque série a de la mémoire. **Il faut réfléchir à l'idée de départ, série par série.**
+
+### Que faire en pratique ?
+
+1. **Compter les coefficients**, et le nombre de dates par coefficient.
+2. **Écrire l'idée de départ** : $d_i$ pour chaque série, et la formule (9.4).
+3. **Laisser les données choisir $\lambda$**, et donner sa valeur.
+4. **Refaire le calcul avec une idée plus forte et une plus faible.**
+5. **Faire passer un examen**, contre un modèle très simple.
+6. **Donner l'intervalle**, et rappeler qu'il dépend de l'idée.
+7. **Ne pas ajouter une série sans raison.** Neuf séries ne font pas mieux que trois si elles n'apprennent rien.
+
+## Les limites {#sec-09-limites}
+
+1. **L'idée de départ tire vers zéro.** Un vrai effet peut paraître trop petit.
+2. **Les intervalles sont trop étroits quand l'idée est fausse.**
+3. **Le modèle ne dit toujours pas la cause.** Pour un choc, il faut une hypothèse, comme au chapitre 3.
+4. **Une crise reste une crise.** Une surprise énorme trompe aussi un VAR bayésien.
+5. **Une seule force pour toutes les équations** est un choix commode. D'autres idées de départ existent, avec plusieurs réglages. @koop2010 les présentent.
+6. **Nos données américaines sont révisées.** Un vrai prévisionniste de 1984 avait des chiffres moins bons.
+7. **Notre examen porte sur un pays, neuf séries et une période.** Il ne juge pas la méthode en général.
+
+## Exercices {#sec-09-exercices}
+
+::: {#exr-comptercoef}
+## Application : compter
+
+Un chercheur veut un VAR avec 7 séries, 4 retards et une constante. Il a 91 trimestres. Combien de coefficients par équation ? En tout ? Combien de dates utiles par coefficient dans chaque équation ? Que lui conseiller ?
+:::
+
+::: {#exr-melanger}
+## Application : mélanger
+
+On a $\sum x^2 = 50$ et $\sum xy = 40$. L'idée de départ est $b = 0$, avec un poids de 30. Calculer l'estimation ordinaire et l'estimation bayésienne. Refaire le calcul avec dix fois plus de données, $\sum x^2 = 500$ et $\sum xy = 400$. Que voit-on ?
+:::
+
+::: {#exr-lirebvar}
+## Application : lire un article
+
+Un article écrit : « Notre VAR bayésien trouve un effet de 0,2 %, avec un intervalle de 0,1 à 0,3. » Il ne parle pas de $\lambda$. Quelles sont les quatre questions à poser ?
+:::
+
+::: {#exr-ridge}
+## Avancé : une vieille connaissance
+
+On a une seule équation, $B_0 = 0$ et $W = w I$. Montrer que $\bar b$ minimise $\sum (y_t - x_t'b)^2 + w \sum_j b_j^2$. Comment s'appelle cette méthode en apprentissage automatique ?
+:::
+
+::: {#exr-moyenne}
+## Avancé : une moyenne pondérée
+
+Montrer que (9.5) s'écrit $\bar B = (I - M)\,\hat B + M B_0$, avec $\hat B$ l'estimation ordinaire et $M = (X'X + W)^{-1}W$. Que devient $M$ quand $T$ est très grand ? Et quand $\lambda$ tend vers zéro ?
+:::
+
+## Corrigés {#sec-09-corriges}
+
+**@Exr-comptercoef.** Par équation, $7 \times 4 + 1 = 29$ coefficients. En tout, $7 \times 29 = 203$. Il reste $91 - 4 = 87$ dates, soit 3 par coefficient. C'est beaucoup trop peu pour un VAR ordinaire. On peut garder trois ou quatre séries, ou prendre un VAR bayésien et montrer un examen.
+
+**@Exr-melanger.** L'estimation ordinaire est $40/50 = 0{,}8$. L'estimation bayésienne est $40/(50 + 30) = 0{,}5$. Avec dix fois plus de données, on trouve $0{,}8$ et $400/530 = 0{,}75$. L'idée de départ s'efface quand les données arrivent.
+
+**@Exr-lirebvar.** 1. Quelle est l'idée de départ, et dit-elle « zéro » ? 2. Quelle est la valeur de $\lambda$, et qui l'a choisie ? 3. Que devient l'effet avec une idée plus faible ? 4. Que donne un VAR ordinaire ? Un petit effet avec un intervalle étroit peut venir de l'idée, et non des données.
+
+**@Exr-ridge.** La dérivée est $-2X'(y - Xb) + 2wb$. Elle est nulle quand $(X'X + wI)\,b = X'y$. C'est (9.5) avec $B_0 = 0$. C'est la régression **ridge**. Un VAR bayésien est une régression ridge où chaque variable a son propre poids.
+
+**@Exr-moyenne.** On écrit $X'Y = X'X\hat B$. Alors $\bar B = (X'X + W)^{-1}(X'X\hat B + W B_0)$. Or $(X'X + W)^{-1}X'X = I - M$. Quand $T$ grandit, $X'X$ domine, $M$ tend vers 0 et $\bar B$ rejoint $\hat B$. Quand $\lambda$ tend vers 0, $W$ domine, $M$ tend vers $I$ et $\bar B$ rejoint $B_0$ (la constante, elle, reste libre).
+
+## Synthèse {#sec-09-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Trop de coefficients | $n(np + 1)$ | le modèle apprend le hasard |
+| Idée de Litterman | (9.3), (9.4) | sa propre mémoire d'abord, le reste près de zéro |
+| Mélange | $\bar B$ (9.5) | des données, et des lignes inventées |
+| Force | $\lambda$ (9.9) | choisie par les données, et toujours donnée |
+| Examen | (9.10) | contre un modèle très simple |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,30,46]"}
+
+### Le volume en une page
+
+Ce volume a posé une question à neuf méthodes : **que fait le pétrole à la monnaie et aux prix en Algérie ?**
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Chapitre | Réponse |
+|:-----|:-------|
+| 1 et 2. VAR, Granger | le passé du pétrole aide à prévoir la monnaie |
+| 3 et 4. Chocs | une surprise de 10 % donne environ 1 % de monnaie, avec un intervalle large |
+| 5 et 6. Cointégration | un lien durable possible, mais fragile |
+| 7. Test des bornes | un beau résultat, à refuser |
+| 8. Asymétries | on ne peut pas trancher |
+| 9. VAR bayésien | un effet positif, entre 0,3 et 1,3 % après un an |
+
+: Neuf chapitres, une question {tbl-colwidths="[30,70]"}
+
+**Ce que l'on sait** : la monnaie suit le pétrole, en quelques trimestres. **Ce que l'on ne sait pas** : la taille exacte de l'effet, son sens à très long terme, et par où il passe. Pour aller plus loin, il faut de nouvelles données : la production, le taux de change et le budget de l'État. **Aucune méthode ne remplace une donnée qui manque.**

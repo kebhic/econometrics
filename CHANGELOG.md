@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.75.0, 28 décembre 2026
+
+- F-MUL, chapitre 9, « VAR bayésiens et de grande taille » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Idée de départ de Litterman, force choisie par les données, examen de prévision sur neuf séries américaines, retour au pétrole et à la monnaie en Algérie, intervalles trop étroits quand l'idée est fausse. **Le volume F-MUL est complet, en première version.**
+- Données : neuf séries macroéconomiques des États-Unis, 1959 à 2009.
+- Figures interactives « Une idée et des données » et « Ni trop serré, ni trop libre ».
+- Site : outil « Beaucoup de séries, peu de dates » dans le volume F-MUL. Il accepte douze séries, choisit la force de l'idée, fait passer un examen au modèle et prévoit la suite avec un intervalle.
+
 ## 0.74.0, 28 décembre 2026
 
 - F-MUL, chapitre 8, « NARDL et asymétries » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Hausses et baisses cumulées, deux effets de long terme, deux chemins, tests d'égalité, et le piège du chemin parcouru, montré à la main, à Alger et par simulation.

@@ -1391,6 +1391,22 @@
       trace();
     },
 
+    /* melange : une idée de départ, des données, une idée corrigée ; formule (9.5) avec un seul coefficient (F-MUL, chapitre 9) */
+    melange(fig) {
+      const W = 560, H = 268, svg = cadre(fig, W, H, "Trois courbes : l'idée de départ, les données et l'idée corrigée"), px = v => 40 + (v + 1.5) / 4 * (W - 80), HA = 170; el("line", { x1: 40, x2: W - 40, y1: 220, y2: 220, class: "axe" }, svg); [-1, 0, 1, 2].forEach(v => txt(svg, px(v), 242, fr(v, 0), { "text-anchor": "middle" })); txt(svg, W - 40, 260, "effet", { "text-anchor": "end" }); txt(svg, 40, 24, "points : idée ; tirets : données ; trait plein : mélange"); const C = ["2 5", "8 5", "none"].map(s => el("path", { class: "courbe", style: `stroke-dasharray:${s}` }, svg));
+      let m = 0, w = 10, b = 1, n = 10; const d = commandes(fig); curseur(d, "Idée de départ", -0.5, 1.5, 0.1, m, 1, v => { m = v; trace(); }); curseur(d, "Poids de l'idée, en dates inventées", 1, 60, 1, w, 0, v => { w = v; trace(); }); curseur(d, "Ce que disent les données", -0.5, 1.5, 0.1, b, 1, v => { b = v; trace(); }); curseur(d, "Nombre de vraies dates", 1, 60, 1, n, 0, v => { n = v; trace(); }); const o = sortie(d);
+      function trace() { const r = (w * m + n * b) / (w + n), max = Math.sqrt(w + n); [[m, w], [b, n], [r, w + n]].forEach(([c, k], i) => { const P = []; for (let q = 0; q <= 160; q++) { const v = -1.5 + q / 40; P.push([px(v), 220 - HA * Math.sqrt(k) / max * Math.exp(-k * (v - c) ** 2 / 2)]); } C[i].setAttribute("d", chemin(P)); }); const s = n / (w + n); o.textContent = `Mélange : (${w} × ${fr(m, 1)} + ${n} × ${fr(b, 1)}) / ${w + n} = ${fr(r, 2)}. ` + (Math.abs(m - b) < 0.05 ? "L'idée et les données sont d'accord : on est plus sûr." : s > 0.8 ? "Les données gagnent : l'idée de départ compte peu." : s < 0.2 ? "L'idée gagne : on écoute à peine les données." : "Chacune tire de son côté."); }
+      trace();
+    },
+
+    /* serrer : l'examen des neuf séries américaines, selon la force de l'idée ; résultats du programme bayesien */
+    serrer(fig) {
+      const G = [0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1, 2, 10], E = [[2.261, 2.26, 2.244, 2.249, 2.31, 2.38, 2.503, 2.674, 2.879, 3.006, 3.08], [2.642, 2.503, 2.389, 2.367, 2.387, 2.413, 2.455, 2.506, 2.558, 2.589, 2.608], [0.226, 0.216, 0.192, 0.184, 0.189, 0.194, 0.204, 0.219, 0.236, 0.245, 0.249]], M = [3.084, 2.609, 0.25], S = [2.065, 2.357, 0.177], N = ["la production", "les prix", "le chômage"], W = 560, H = 280, svg = cadre(fig, W, H, "Erreur de prévision selon la liberté laissée aux données"), px = i => 60 + i / 10 * (W - 100), py = v => 210 - (v - 60) / 45 * 160; [70, 80, 90, 100].forEach(v => txt(svg, 50, py(v) + 5, fr(v, 0), { "text-anchor": "end" })); [0, 3, 5, 8, 10].forEach(i => txt(svg, px(i), 238, fr(G[i], G[i] < 0.1 ? 2 : G[i] < 1 ? 1 : 0), { "text-anchor": "middle" })); txt(svg, W - 40, 262, "liberté laissée aux données, λ", { "text-anchor": "end" }); txt(svg, 60, 24, "erreur ; 100 : VAR ordinaire ; tirets : série seule"); el("line", { x1: 60, x2: W - 40, y1: py(100), y2: py(100), class: "axe" }, svg); const T = el("line", { x1: 60, x2: W - 40, class: "axe", style: "stroke-dasharray:6 5" }, svg), C = el("path", { class: "courbe" }, svg), P = el("circle", { r: 7, class: "point" }, svg);
+      let i = 10, j = 0; const d = commandes(fig); curseur(d, "Cran, de l'idée forte à l'idée faible", 1, 11, 1, i + 1, 0, v => { i = v - 1; trace(); }); curseur(d, "Série : 1 production, 2 prix, 3 chômage", 1, 3, 1, 1, 0, v => { j = v - 1; trace(); }); const o = sortie(d);
+      function trace() { const y = E[j].map(v => 100 * v / M[j]), s = 100 * S[j] / M[j], b = y.indexOf(Math.min(...y)); C.setAttribute("d", chemin(y.map((v, k) => [px(k), py(v)]))); P.setAttribute("cx", px(i)); P.setAttribute("cy", py(y[i])); T.setAttribute("y1", py(s)); T.setAttribute("y2", py(s)); o.textContent = `Avec λ = ${fr(G[i], 2)}, l'erreur sur ${N[j]} est ${fr(y[i], 0)} % de celle du VAR ordinaire. ` + (i === b ? "C'est le meilleur réglage." : i < b ? "On n'écoute pas assez les données." : "On écoute aussi le hasard.") + ` Une série étudiée seule fait ${fr(s, 0)} %.`; }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
