@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.73.0, 28 décembre 2026
+
+- F-MUL, chapitre 7, « ARDL et test des bornes » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Deux bornes et trois réponses, tests F et t, long terme et son intervalle, mémoire des erreurs, histoires rejouées, mondes fabriqués.
+- Figures interactives « Deux bornes, trois réponses » et « Le chemin vers le long terme ».
+- Site : outil « Un lien durable, sans savoir si vos séries sont stationnaires » dans le volume F-MUL. Il choisit les retards, contrôle les erreurs, fait le test des bornes et essaie d'autres retards et d'autres séries à gauche.
+
 ## 0.72.0, 28 décembre 2026
 
 - F-MUL, chapitre 6, « Johansen et modèles VECM » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Nombre de cordes, trace, plus grande valeur, corde et réactions, restrictions, seuils rejoués, trois mondes fabriqués.

@@ -1,0 +1,32 @@
+<!-- titre : Un lien durable, sans savoir si vos séries sont stationnaires -->
+<p>Les tests hésitent : vos séries sont-elles stationnaires ou non ? Collez deux à cinq séries en niveau. La page choisit les retards, contrôle la mémoire des erreurs, fait le test des bornes, dessine le chemin vers le long terme, puis essaie d'autres retards et d'autres séries à gauche (chapitre 7). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-ardl>
+<label for="ar-donnees">Vos séries en niveau, une ligne par date</label>
+<textarea id="ar-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="ar-aide"></textarea>
+<p class="note" id="ar-aide">Une ligne de titres, puis deux à cinq séries, dans l'ordre du temps et sans trou. Une colonne « date » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation. Donnez les niveaux, pas les hausses.</p>
+<div class="champs"><label for="ar-forme">Les séries sont prises<select id="ar-forme"><option value="log">en logarithme</option><option value="tel">telles quelles</option></select></label><label for="ar-saison">Saison<select id="ar-saison"><option value="0">aucune</option><option value="4">quatre trimestres</option><option value="12">douze mois</option></select></label><label for="ar-retards">Retards<select id="ar-retards"><option value="bic">choisis par le BIC</option><option value="aic">choisis par l'AIC</option><option value="1">un partout</option><option value="2">deux partout</option><option value="3">trois partout</option><option value="4">quatre partout</option></select></label><label for="ar-gauche">Série de gauche, vide pour la première<input id="ar-gauche" type="text" autocomplete="off" spellcheck="false"></label></div>
+<div class="actions"><button type="submit" class="bouton">Faire le test des bornes</button><button type="button" class="bouton second" data-exemple>Exemple : monnaie au Danemark</button><button type="button" class="bouton second" data-exemple2>Exemple : l'Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. Mettez en premier la colonne qui va à gauche.</p>
+<pre tabindex="0" aria-label="Programme R du test des bornes"><code>d &lt;- read.csv("donnees.csv"); Y &lt;- as.matrix(d[sapply(d, is.numeric)])     # déjà en logarithme si besoin ; la première colonne est à gauche
+p &lt;- 1; q &lt;- c(1, 1, 0); s &lt;- 4                                       # retards de y ; retards de chaque x ; saison (1 si aucune)
+k &lt;- ncol(Y) - 1; D &lt;- diff(Y); m &lt;- max(p - 1, q - 1, 0); t &lt;- (m + 1):nrow(D); y &lt;- D[t, 1]
+
+X &lt;- Y[t, ]                                                           # niveaux d'hier
+for (i in seq_len(p - 1)) X &lt;- cbind(X, D[t - i, 1])                   # variations passées de y
+for (j in 1:k) for (i in seq_len(q[j])) X &lt;- cbind(X, D[t - i + 1, j + 1])      # variations de x, à partir d'aujourd'hui
+if (s &gt; 1) X &lt;- cbind(X, sapply(1:(s - 1), function(j) (seq_along(t) %% s == j) - 1 / s))
+r &lt;- lm(y ~ X); b &lt;- coef(r)[-1]; V &lt;- vcov(r)[-1, -1]; h &lt;- 1:(k + 1)
+
+cat("F =", sum(b[h] * solve(V[h, h], b[h])) / (k + 1), " t =", b[1] / sqrt(V[1, 1]), "\n")                             # (7.5), (7.6)
+bornes &lt;- rbind(c(4.94, 5.73, -2.86, -3.22), c(3.79, 4.85, -2.86, -3.53), c(3.23, 4.35, -2.86, -3.78), c(2.86, 4.01, -2.86, -3.99))
+cat("bornes de F puis de t :", bornes[k, ], "\n")
+g &lt;- -b[2:(k + 1)] / b[1]; e &lt;- sapply(1:k, function(j) sqrt(V[j + 1, j + 1] + 2 * g[j] * V[1, j + 1] + g[j]^2 * V[1, 1]) / abs(b[1]))
+print(data.frame(serie = colnames(Y)[-1], long_terme = g, bas = g - 1.96 * e, haut = g + 1.96 * e, row.names = NULL), digits = 3)      # (7.4), (7.8)
+u &lt;- resid(r); n &lt;- length(u); U &lt;- sapply(1:4, function(i) c(rep(0, i), u[1:(n - i)])); cat("mémoire des erreurs :", n * summary(lm(u ~ X + U))$r.squared, "(seuil : 9,49)\n")      # (7.10)</code></pre>
+</details>
+<p class="note">Un grand F ne suffit pas : regardez aussi t et les erreurs.</p>
+<script src="../../commun/web/js/ardl.js"></script>

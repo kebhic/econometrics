@@ -1359,6 +1359,22 @@
       trace();
     },
 
+    /* bornesf : F et t face à leurs deux bornes, formule (7.7) (F-MUL, chapitre 7) */
+    bornesf(fig) {
+      const W = 560, H = 200, B = [, [4.94, 5.73, 2.86, 3.22], [3.79, 4.85, 2.86, 3.53], [3.23, 4.35, 2.86, 3.78]], svg = cadre(fig, W, H, "Les statistiques F et t, et leurs deux bornes"), M = [12, 6], px = (i, v) => 60 + Math.min(v, M[i]) / M[i] * (W - 90), L = ["F", "t"].map((n, i) => { const y = 70 + 80 * i, z = el("rect", { y: y - 18, height: 36, class: "zone-hasard" }, svg); el("line", { x1: 60, x2: W - 30, y1: y, y2: y, class: "axe" }, svg); txt(svg, 48, y + 5, n, { "text-anchor": "end" }); return { z, a: txt(svg, 0, y - 24, "", { "text-anchor": "end" }), b: txt(svg, 0, y - 24, ""), p: el("circle", { cy: y, r: 7, class: "point" }, svg) }; }); txt(svg, 60, 20, "bande grise : on ne sait pas");
+      let F = 6.3, t = 3, k = 2; const d = commandes(fig); curseur(d, "Statistique F", 0, 12, 0.1, F, 1, v => { F = v; trace(); }); curseur(d, "Statistique t, avec un signe moins", 0, 6, 0.1, t, 1, v => { t = v; trace(); }); curseur(d, "Nombre de variables x", 1, 3, 1, k, 0, v => { k = v; trace(); }); const o = sortie(d);
+      function trace() { const b = B[k], V = [F, t], R = V.map((v, i) => v > b[2 * i + 1] ? 2 : v < b[2 * i] ? 0 : 1), m = ["ne trouve pas de lien", "ne sait pas", "trouve un lien"]; L.forEach((l, i) => { const x = px(i, b[2 * i]), z = px(i, b[2 * i + 1]), g = i ? "\u2212" : ""; l.z.setAttribute("x", x); l.z.setAttribute("width", z - x); l.a.setAttribute("x", x); l.a.textContent = g + fr(b[2 * i], 2); l.b.setAttribute("x", z); l.b.textContent = g + fr(b[2 * i + 1], 2); l.p.setAttribute("cx", px(i, V[i])); }); o.textContent = `F ${m[R[0]]}, t ${m[R[1]]}. ` + (R[0] === 2 && R[1] === 2 ? "On conclut à un lien, si les erreurs sont propres." : R[0] === 0 ? "On n'a pas trouvé de lien." : R[0] === 2 && R[1] === 0 ? "x explique y, mais y ne corrige pas l'écart : on ne conclut pas à un lien." : "On ne peut pas conclure."); }
+      trace();
+    },
+
+    /* longterme : x monte de 1 pour toujours ; chemin de y, formule (7.9) avec p = 1 et q = 1 */
+    longterme(fig) {
+      const W = 560, H = 270, N = 20, svg = cadre(fig, W, H, "Chemin de y après une hausse durable de x"), px = t => 50 + t / N * (W - 90), py = v => 220 - v * 60; el("line", { x1: 50, x2: W - 26, y1: py(0), y2: py(0), class: "axe" }, svg); [0, 1, 2, 3].forEach(v => txt(svg, 42, py(v) + 5, fr(v, 0), { "text-anchor": "end" })); [0, 5, 10, 15, 20].forEach(v => txt(svg, px(v), 242, fr(v, 0), { "text-anchor": "middle" })); txt(svg, W - 26, 262, "dates", { "text-anchor": "end" }); txt(svg, 50, 20, "y (tirets : long terme)"); const T = el("line", { x1: 50, x2: W - 26, class: "axe", style: "stroke-dasharray:6 5" }, svg), C = el("path", { class: "courbe" }, svg);
+      let r = 0.25, l = 1.5, w = 0.2; const d = commandes(fig); curseur(d, "Part de l'écart corrigée par date", 0.05, 0.9, 0.05, r, 2, v => { r = v; trace(); }); curseur(d, "Effet de long terme", 0, 3, 0.1, l, 1, v => { l = v; trace(); }); curseur(d, "Effet tout de suite", 0, 2, 0.1, w, 1, v => { w = v; trace(); }); const o = sortie(d);
+      function trace() { const y = [w]; for (let t = 1; t <= N; t++) y.push(y[t - 1] - r * (y[t - 1] - l)); C.setAttribute("d", chemin(y.map((v, t) => [px(t), py(v)]))); T.setAttribute("y1", py(l)); T.setAttribute("y2", py(l)); const h = Math.log(0.5) / Math.log(1 - r); o.textContent = `Dans l'équation : ρ = ${fr(-r, 2)}, δ = ${fr(r * l, 3)} et β = ${fr(l, 1)}. La moitié du chemin est faite en ${fr(h, 1)} date${h >= 2 ? "s" : ""}. ` + (Math.abs(w - l) < 0.05 ? "L'effet complet arrive tout de suite." : w > l ? "y monte trop, puis redescend." : r < 0.11 ? "Après 20 dates, on n'est pas encore arrivé : un lien lent se mesure mal." : "y monte peu à peu."); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

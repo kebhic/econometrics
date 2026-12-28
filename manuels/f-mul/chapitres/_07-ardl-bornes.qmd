@@ -1,0 +1,403 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- écrire un modèle ARDL et sa forme à correction d'erreur ;
+- faire le test des bornes à la main ;
+- lire trois réponses possibles : un lien, pas de lien trouvé, on ne sait pas ;
+- calculer un effet de long terme et son intervalle ;
+- refuser un beau résultat quand les erreurs ont de la mémoire.
+:::
+
+## Le problème économique {#sec-07-probleme}
+
+Aux chapitres 5 et 6, il fallait d'abord répondre à une question : chaque série se promène-t-elle ? Les tests hésitent souvent. Notre pétrole trimestriel donne $-2{,}84$ pour un seuil de $-2{,}89$. Se promène-t-il, ou revient-il lentement ? **Avec 92 trimestres, personne ne peut le dire avec certitude.**
+
+Si la première réponse est fausse, tout le reste l'est aussi. @pesaran2001 proposent une sortie : un test qui donne une conclusion valable **que les séries explicatives soient stationnaires ou non**.
+
+**L'image à garder.** Vous devez passer une porte, mais vous ne connaissez pas votre taille exacte. Vous savez seulement qu'elle est entre 1,70 m et 1,80 m. Si la porte fait 2 m, vous passez. Si elle fait 1,60 m, vous ne passez pas. Entre les deux, vous ne savez pas. **Le test des bornes marche ainsi : deux seuils au lieu d'un.**
+
+## Le modèle {#sec-07-modele}
+
+Une variable $y$ dépend de son passé, et du présent et du passé de $x$ :
+
+$$
+y_t = c + \sum_{i=1}^{p} \phi_i\,y_{t-i} + \sum_{j=0}^{q} \theta_j\,x_{t-j} + e_t .
+\tag{7.1}
+$$
+
+C'est un modèle **ARDL($p$, $q$)** (*autoregressive distributed lag*). Il a une seule équation. On peut y mettre plusieurs $x$, chacun avec son nombre de retards. On ajoute souvent une saison.
+
+On le récrit avec les niveaux d'hier et les variations :
+
+$$
+\Delta y_t = c + \rho\,y_{t-1} + \delta\,x_{t-1} + \sum_{i=1}^{p-1} \psi_i\,\Delta y_{t-i} + \sum_{j=0}^{q-1} \omega_j\,\Delta x_{t-j} + e_t .
+\tag{7.2}
+$$
+
+Avec $q = 0$, nous gardons seulement le niveau d'hier, $x_{t-1}$.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $p,\ q$ | nombres de retards de $y$ et de $x$ |
+| $k$ | nombre de variables explicatives |
+| $\rho$ | part de l'écart corrigée à chaque date, avec un signe moins |
+| $\delta$ | effet du niveau de $x$ d'hier |
+| $\beta = -\delta/\rho$ | effet de long terme |
+| $\psi_i,\ \omega_j$ | effets de court terme |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+## Les hypothèses {#sec-07-hypotheses}
+
+1. **Les erreurs $e_t$ n'ont pas de mémoire.** C'est l'hypothèse la plus importante, et la plus oubliée.
+2. **$y$ est I(1), et les $x$ sont I(0) ou I(1).** Aucune série n'est I(2).
+3. **Le niveau de $y$ n'agit pas sur les $x$.** Sinon, une seule équation ne suffit pas : il faut le chapitre 6.
+4. **Il y a au plus un lien durable** entre $y$ et les $x$.
+5. **La relation ne change pas** pendant la période.
+
+## La méthode {#sec-07-methode}
+
+### Pourquoi la forme (7.2) ?
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+::: {#prp-forme}
+## Le même modèle, écrit autrement
+
+L'équation (7.2) est l'équation (7.1), avec
+
+$$
+\rho = -\Big(1 - \sum_{i=1}^{p}\phi_i\Big) , \qquad \delta = \sum_{j=0}^{q} \theta_j .
+\tag{7.3}
+$$
+:::
+
+::: {.proof}
+Prenons $p = q = 1$. On retire $y_{t-1}$ des deux côtés de (7.1), et on écrit $x_t = x_{t-1} + \Delta x_t$ :
+$$
+\Delta y_t = c + (\phi_1 - 1)\,y_{t-1} + (\theta_0 + \theta_1)\,x_{t-1} + \theta_0\,\Delta x_t + e_t .
+$$
+C'est (7.2), avec $\omega_0 = \theta_0$. Avec plus de retards, on écrit chaque $y_{t-i}$ comme $y_{t-1}$ moins des variations, et de même pour $x$. Les coefficients des niveaux s'additionnent toujours.
+:::
+
+### L'effet de long terme
+
+Supposons que tout s'arrête de bouger : $\Delta y = \Delta x = 0$ et $e = 0$. L'équation (7.2) donne $0 = c + \rho\,y + \delta\,x$, donc
+
+$$
+y = -\frac{c}{\rho} + \beta\,x , \qquad \beta = -\frac{\delta}{\rho} .
+\tag{7.4}
+$$
+
+C'est la corde des chapitres précédents. Quand $y$ est au-dessus de cette droite, $\rho < 0$ le fait redescendre.
+
+### Le test des bornes
+
+S'il n'y a aucun lien entre les niveaux, alors $\rho = 0$ et $\delta = 0$. On teste les deux ensemble, avec la statistique $F$ habituelle :
+
+$$
+F = \frac{1}{k+1}\,\hat b'\,\widehat{\operatorname{Var}}(\hat b)^{-1}\,\hat b , \qquad \hat b = (\hat\rho,\ \hat\delta_1, \dots, \hat\delta_k)' .
+\tag{7.5}
+$$
+
+On regarde aussi $\rho$ tout seul :
+
+$$
+t = \frac{\hat\rho}{\text{écart-type de } \hat\rho} .
+\tag{7.6}
+$$
+
+**Le calcul est ordinaire. Les seuils ne le sont pas**, parce que $y$ se promène. Et ils dépendent de la nature des $x$. @pesaran2001 calculent les deux cas extrêmes : tous les $x$ sont stationnaires (borne basse), ou tous se promènent (borne haute).
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Seuils à 5 %, constante libre | $F$, borne basse | $F$, borne haute | $t$, borne basse | $t$, borne haute |
+|:-----|--:|--:|--:|--:|
+| une variable $x$ | 4,94 | 5,73 | $-2{,}86$ | $-3{,}22$ |
+| deux variables | 3,79 | 4,85 | $-2{,}86$ | $-3{,}53$ |
+| trois variables | 3,23 | 4,35 | $-2{,}86$ | $-3{,}78$ |
+| *une, notre simulation* | *4,92* | *5,71* | *$-2{,}88$* | *$-3{,}19$* |
+| *deux, notre simulation* | *3,75* | *4,81* | *$-2{,}87$* | *$-3{,}52$* |
+| *trois, notre simulation* | *3,14* | *4,58* | *$-2{,}86$* | *$-3{,}79$* |
+
+: Les bornes. Simulation : 2 000 histoires de 200 dates sans lien {tbl-colwidths="[32,17,17,17,17]"}
+
+**La règle a trois réponses** :
+
+$$
+F > \text{haute} : \text{un lien} ; \quad F < \text{basse} : \text{pas de lien trouvé} ; \quad \text{sinon} : \text{on ne sait pas.}
+\tag{7.7}
+$$
+
+Pour $t$, on fait de même avec les valeurs négatives : un lien si $t$ est **plus petit** que la borne haute.
+
+**Il faut les deux tests.** $F$ peut être grand seulement parce que $x$ explique $\Delta y$. Alors $y$ ne revient vers rien : ce n'est pas une corde. @mcnown2018 insistent sur ces faux liens. **On conclut à un lien si $F$ et $t$ passent tous les deux.**
+
+### L'incertitude de l'effet de long terme
+
+$\hat\beta$ est un rapport. Son écart-type vient de la méthode delta (G-BIN, chapitre 3) :
+
+$$
+\widehat{\operatorname{Var}}(\hat\beta) = \frac{1}{\hat\rho^2}\Big[\widehat{\operatorname{Var}}(\hat\delta) + 2\hat\beta\,\widehat{\operatorname{Cov}}(\hat\rho, \hat\delta) + \hat\beta^2\,\widehat{\operatorname{Var}}(\hat\rho)\Big] .
+\tag{7.8}
+$$
+
+**Quand $\hat\rho$ est proche de 0, cette variance explose.** Un lien lent donne un long terme très incertain. @pesaran1998 montrent que cet intervalle est valable s'il y a un lien, même quand $x$ se promène.
+
+### Le chemin vers le long terme
+
+$x$ monte de 1 à la date 0, pour toujours. On suit $y$ avec (7.2), sans surprise :
+
+$$
+\Delta y_h = \rho\,y_{h-1} + \delta\,x_{h-1} + \sum_i \psi_i\,\Delta y_{h-i} + \sum_j \omega_j\,\Delta x_{h-j} , \qquad y_h \to \beta .
+\tag{7.9}
+$$
+
+### Choisir les retards, puis vérifier
+
+On essaie toutes les combinaisons de retards. On garde la meilleure selon le BIC ou l'AIC (F-UNI). **Puis on vérifie que les erreurs n'ont pas de mémoire.** C'est le test de Breusch et Godfrey (D-DIA, chapitre 3) : on explique les résidus par leurs quatre valeurs passées et par les variables du modèle.
+
+$$
+LM = T\,R^2 , \qquad \text{seuil à 5 \% : } 9{,}49 .
+\tag{7.10}
+$$
+
+Si $LM$ dépasse 9,49, **les bornes ne sont plus valables**. Il faut ajouter des retards.
+
+## Le calcul à la main {#sec-07-main}
+
+**Huit dates.** Les niveaux d'hier sont écrits en écart à leur moyenne.
+
+| Date | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| niveau d'hier de $y$ | 1 | 1 | 1 | 1 | $-1$ | $-1$ | $-1$ | $-1$ |
+| niveau d'hier de $x$ | 1 | 1 | $-1$ | $-1$ | 1 | 1 | $-1$ | $-1$ |
+| variation $\Delta y$ | 1 | 0 | $-1$ | $-2$ | 2 | 1 | 0 | $-1$ |
+
+: Les données. Chaque ligne a une somme nulle {tbl-colwidths="[28,9,9,9,9,9,9,9,9]"}
+
+**Les coefficients.** Les deux niveaux ne sont pas liés entre eux : la somme de leurs produits est nulle. On fait donc deux divisions simples.
+
+$$
+\hat\rho = \frac{1 + 0 - 1 - 2 - 2 - 1 - 0 + 1}{8} = \frac{-4}{8} = -0{,}5 , \qquad \hat\delta = \frac{1 + 0 + 1 + 2 + 2 + 1 - 0 + 1}{8} = 1 .
+$$
+
+**Le long terme.** $\hat\beta = -1/(-0{,}5) = 2$. À long terme, quand $x$ gagne 1, $y$ gagne 2. La moitié de l'écart disparaît à chaque date.
+
+**Les erreurs.** La somme des carrés de $\Delta y$ est 12. Le modèle explique $8 \times 0{,}25 + 8 \times 1 = 10$. Il reste 2, pour $8 - 3 = 5$ degrés de liberté : $\hat\sigma^2 = 0{,}4$. Chaque coefficient a la variance $0{,}4/8 = 0{,}05$.
+
+**Les deux tests.**
+
+$$
+F = \frac{10/2}{0{,}4} = 12{,}5 , \qquad t = \frac{-0{,}5}{\sqrt{0{,}05}} = -2{,}24 .
+$$
+
+Avec une variable $x$, les bornes de $F$ sont 4,94 et 5,73 : **$F$ dit « un lien »**. Celles de $t$ sont $-2{,}86$ et $-3{,}22$ : **$t$ dit « pas de lien trouvé »**. Les deux tests ne sont pas d'accord. $F$ est grand surtout à cause de $x$. On ne conclut pas à un lien. De plus, huit dates ne suffisent jamais pour ces seuils.
+
+**L'incertitude.** Par (7.8), $\widehat{\operatorname{Var}}(\hat\beta) = (0{,}05 + 4 \times 0{,}05)/0{,}25 = 1$. L'effet de long terme est 2, avec un écart-type de 1.
+
+## La vérification dans trois langages {#sec-07-codes}
+
+Le programme refait ces calculs. Il étudie ensuite le Danemark et l'Algérie, avec plusieurs choix de retards. Il finit par retrouver les bornes, puis par des mondes où l'on connaît la vérité.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="ardl.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="ardl.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="ardl.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-07-interpretation}
+
+### Le Danemark : la réponse devient plus claire
+
+Au chapitre 6, la trace de Johansen ne trouvait pas de lien entre la monnaie, le revenu et les deux taux d'intérêt. Les signes étaient pourtant bons. Essayons avec une seule équation, celle de la monnaie.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Danemark, 1974 à 1987 | BIC | AIC | Bornes à 5 % |
+|:------|--:|--:|--:|
+| $F$ | **8,9** | **9,0** | 3,23 et 4,35 |
+| $t$ | **$-4{,}0$** | $-3{,}5$ | $-2{,}86$ et $-3{,}78$ |
+| probabilité rejouée de $F$ | 0,002 | 0,002 | |
+| probabilité rejouée de $t$ | 0,02 | 0,06 | |
+| mémoire des erreurs, $LM$ | 5,8 | 3,6 | moins de 9,49 |
+
+: Un lien avec le BIC, presque un lien avec l'AIC. Probabilités rejouées : 499 histoires sans lien {tbl-colwidths="[40,17,17,26]"}
+
+**Avec le BIC, tout est d'accord** : les deux tests trouvent un lien, et les erreurs sont propres. Avec l'AIC, $t$ tombe entre les deux bornes : on ne sait pas. Avec deux ou trois retards partout, $t$ vaut $-3{,}5$ et $-3{,}4$, et les erreurs ont de la mémoire. Ces deux modèles ne comptent donc pas, mais il faut le dire.
+
+| Effet de long terme sur la monnaie | ARDL, BIC | Intervalle à 95 % | Johansen |
+|:-----|--:|--:|--:|
+| revenu $+1$ % | 0,98 % | de 0,61 à 1,35 | 1,03 % |
+| taux des obligations $+1$ point | $-4{,}8$ % | de $-6{,}4$ à $-3{,}2$ | $-5{,}2$ % |
+| taux des dépôts $+1$ point | 2,4 % | de $-0{,}2$ à 5,0 | 4,2 % |
+
+: Deux méthodes, à peu près les mêmes effets {tbl-colwidths="[39,17,26,18]"}
+
+La monnaie corrige 23 % de l'écart par trimestre. La moitié disparaît en 2,7 trimestres.
+
+**Pourquoi ARDL voit-il ce que Johansen ne voyait pas ?** Johansen estime quatre équations avec 53 dates. ARDL en estime une seule : il utilise mieux un petit échantillon. **Mais ce gain a un prix : l'hypothèse 3.** Il faut que la monnaie n'agisse pas sur le niveau du revenu ni sur celui des taux.
+
+Vérifions, avec le revenu à gauche. On trouve $F = 4{,}5$, juste au-dessus de la borne haute, et $t = -3{,}6$, entre les deux bornes. **Le doute existe.** Le revenu réagit peut-être aussi. Le résultat danois est bon, mais il n'est pas parfait.
+
+### L'Algérie : un beau résultat à refuser
+
+Prenons la monnaie à gauche, le pétrole et les prix à droite, et la saison. Le BIC choisit trois retards pour la monnaie, zéro pour le pétrole et un pour les prix. On trouve $F = 6{,}3$, au-dessus de la borne haute de 4,85. La probabilité rejouée est 0,02. **On peut écrire : « il existe une relation de long terme. »**
+
+**Attendons.** Regardons les erreurs, et les autres choix.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Retards | 1, 1, 1 | 2, 2, 2 | BIC : 3, 0, 1 | 3, 3, 3 | AIC : 4, 4, 2 | 4, 4, 4 |
+|:---|--:|--:|--:|--:|--:|--:|
+| $F$ (4,85) | **9,7** | **8,0** | **6,3** | 2,8 | 2,6 | 2,4 |
+| $t$ ($-3{,}53$) | $-3{,}4$ | $-3{,}2$ | $-3{,}0$ | $-1{,}9$ | $-1{,}8$ | $-1{,}7$ |
+| $LM$ (9,49) | 9,0 | **11,2** | **13,7** | 4,2 | 2,1 | 2,1 |
+| pétrole | 0,45 | 0,53 | 0,50 | 0,59 | 0,55 | 0,54 |
+| prix | 1,49 | 1,47 | 1,48 | 1,42 | 1,31 | 1,31 |
+
+: Quand $F$ est grand, les erreurs ont de la mémoire. Entre parenthèses : borne haute, ou seuil {tbl-colwidths="[16,13,13,16,13,16,13]"}
+
+**Lisez les trois premières lignes ensemble.**
+
+- Avec peu de retards, $F$ est grand. Mais les erreurs ont de la mémoire, ou presque. **Le test n'est alors plus valable.**
+- Avec assez de retards, les erreurs sont propres. Mais $F$ et $t$ ne trouvent plus rien.
+- **Dans aucune colonne, $t$ ne passe sa borne haute.**
+
+**Notre conclusion : on ne trouve pas de lien solide.** Le résultat du BIC est un piège. Il suffit de ne pas publier la ligne $LM$ pour écrire un article avec une « relation de long terme significative ».
+
+![À gauche : statistique F du test des bornes pour l'Algérie, selon le nombre de retards ; la bande grise est la zone où l'on ne sait pas. À droite : effet sur la monnaie d'une hausse durable de 10 % du pétrole, avec les retards du BIC et de l'AIC.](../../commun/figures/ardl){#fig-ardl fig-alt="À gauche, F vaut 9,7 puis 8,0 pour un et deux retards, au-dessus de la bande grise, puis 2,8 et 2,4 pour trois et quatre retards, sous la bande. À droite, les deux courbes montent lentement vers un long terme de 5 % ; après quarante trimestres, elles sont à 4,5 et 4,2 %." width=100%}
+
+**Une chose reste stable.** L'effet du pétrole est entre 0,45 et 0,59, et celui des prix entre 1,3 et 1,5, dans toutes les colonnes. Johansen donnait 0,54 et 1,49. Si un lien existe, il ressemble à cela. Avec le modèle du BIC, un pétrole plus cher de 10 % pour toujours donne $+0{,}9$ % de monnaie après un an, $+1{,}8$ % après deux ans et $+5{,}0$ % à la fin. **C'est la piste du chapitre 6, ni plus, ni moins.**
+
+**Les autres sens.** Avec les prix à gauche, $F = 3{,}2$ et $t = -1{,}3$. Avec le pétrole à gauche, $F = 2{,}5$ et $t = -1{,}7$. On ne trouve rien.
+
+### Trois chapitres, une question
+
+| Lien entre monnaie, prix et pétrole en Algérie | Réponse |
+|:-----|:-----|
+| Engle et Granger (chapitre 5) | non trouvé |
+| Johansen (chapitre 6) | trouvé avec 0 ou 1 variation passée, non avec plus |
+| Test des bornes (chapitre 7) | trouvé par $F$ quand les erreurs sont sales, non trouvé quand elles sont propres |
+
+: Le bilan honnête {tbl-colwidths="[45,55]"}
+
+### Quand on connaît la vérité
+
+On fabrique 1 000 histoires de 92 dates, avec une seule variable $x$. Sa mémoire change : 0,5 (stationnaire), 0,9 (on hésite) ou 1 (elle se promène).
+
+| Mémoire de $x$ | 0,5 | 0,9 | 1 |
+|:-----|--:|--:|--:|
+| **sans lien** : $F$ dit « un lien » | 3 % | 4 % | 6 % |
+| **sans lien** : $F$ et $t$ disent « un lien » | 2 % | 3 % | 4 % |
+| **avec un lien** : $F$ dit « un lien » | 78 % | 91 % | 94 % |
+| **avec un lien** : $F$ et $t$ disent « un lien » | 65 % | 86 % | 92 % |
+| **avec un lien** : $F$ dit « on ne sait pas » | 10 % | 5 % | 4 % |
+
+: Le test tient sa promesse. Quand il y a un lien, 20 % de l'écart disparaît par date {tbl-colwidths="[52,16,16,16]"}
+
+**On se trompe rarement, quelle que soit la nature de $x$.** C'est l'intérêt de la méthode. Le prix est une réponse « on ne sait pas » de temps en temps. Avec 400 dates, le lien est toujours trouvé.
+
+**Mais ces mondes sont propres** : une seule variable, peu de retards, des erreurs sans mémoire. @kripfganz2020 montrent qu'avec de petits échantillons, le test avec les seuils habituels peut voir trop de liens. @narayan2005 calcule des seuils pour 30 à 80 dates. Rejouer les histoires, comme nous l'avons fait, règle une grande partie du problème.
+
+### Que faire en pratique ?
+
+1. **Vérifier qu'aucune série n'est I(2)** : les variations doivent être stationnaires.
+2. **Choisir les retards**, puis **tester la mémoire des erreurs**. Si elles en ont, ajouter des retards.
+3. **Donner $F$ et $t$**, et leurs bornes. Conclure seulement si les deux passent.
+4. **Montrer d'autres choix de retards.**
+5. **Mettre chaque variable à gauche**, à son tour.
+6. **Donner l'effet de long terme avec son intervalle**, et le temps qu'il faut.
+7. **Rejouer les seuils** si l'on a peu de dates.
+
+## Les limites {#sec-07-limites}
+
+1. **Des erreurs avec de la mémoire rendent le test faux.** C'est l'oubli le plus fréquent.
+2. **Une seule relation, et un seul sens.** Si $y$ agit aussi sur le niveau de $x$, il faut un VECM.
+3. **La zone « on ne sait pas » existe.** Il ne faut pas la cacher.
+4. **Le choix des retards change la réponse.** Il y a beaucoup de combinaisons, donc beaucoup d'occasions de choisir la plus belle.
+5. **Avec une série I(2), les bornes ne sont plus valables.**
+6. **Une rupture trompe le test**, comme aux chapitres 5 et 6.
+7. **Un lien de long terme n'est pas une cause.**
+
+## Exercices {#sec-07-exercices}
+
+::: {#exr-long}
+## Application : le long terme
+
+On estime $\Delta y_t = 0{,}4 - 0{,}25\,y_{t-1} + 0{,}15\,x_{t-1} + 0{,}1\,\Delta x_t$. Quel est l'effet de long terme de $x$ ? Quelle est la constante de long terme ? Combien de dates faut-il pour effacer la moitié d'un écart ?
+:::
+
+::: {#exr-decider}
+## Application : décider
+
+Trois études ont deux variables $x$. A : $F = 6{,}1$ et $t = -4{,}0$. B : $F = 4{,}2$ et $t = -3{,}1$. C : $F = 5{,}5$ et $t = -1{,}9$. Que conclure dans chaque cas ?
+:::
+
+::: {#exr-rapport}
+## Application : lire un article
+
+Un article a 45 dates. Il écrit : « $F = 5{,}1$ dépasse la borne haute de 4,85. Il existe donc une relation de long terme. » Quelles sont les quatre questions à poser ?
+:::
+
+::: {#exr-passage}
+## Avancé : deux retards
+
+Partir de $y_t = c + \phi_1 y_{t-1} + \phi_2 y_{t-2} + \theta_0 x_t + \theta_1 x_{t-1} + e_t$. Trouver $\rho$, $\delta$, $\psi_1$ et $\omega_0$ de la forme (7.2).
+:::
+
+::: {#exr-explose}
+## Avancé : un long terme incertain
+
+On a $\hat\delta = 0{,}05$, $\hat\rho = -0{,}05$, deux variances égales à $0{,}0004$ et une covariance nulle. Calculer $\hat\beta$ et son écart-type. Refaire le calcul avec $\hat\delta = 0{,}5$ et $\hat\rho = -0{,}5$, et les mêmes variances. Que voit-on ?
+:::
+
+## Corrigés {#sec-07-corriges}
+
+**@Exr-long.** $\beta = 0{,}15/0{,}25 = 0{,}6$. La constante de long terme est $0{,}4/0{,}25 = 1{,}6$. La demi-vie est $\ln 0{,}5/\ln 0{,}75 = 2{,}4$ dates.
+
+**@Exr-decider.** Les bornes de $F$ sont 3,79 et 4,85 ; celles de $t$ sont $-2{,}86$ et $-3{,}53$. A : les deux passent, on trouve un lien, si les erreurs sont propres. B : les deux tombent entre les bornes, on ne sait pas. C : $F$ passe, mais $t$ est du côté « pas de lien ». $x$ explique $\Delta y$, mais $y$ ne corrige pas d'écart. On ne conclut pas à un lien.
+
+**@Exr-rapport.** 1. Que dit le test $t$ ? 2. Les erreurs ont-elles de la mémoire ? 3. Que devient $F$ avec d'autres nombres de retards ? 4. Avec 45 dates, que donnent des seuils pour petits échantillons, ou rejoués ? On peut ajouter : que se passe-t-il si l'on change la variable de gauche ?
+
+**@Exr-passage.** On retire $y_{t-1}$, et on écrit $y_{t-2} = y_{t-1} - \Delta y_{t-1}$. On obtient $\rho = \phi_1 + \phi_2 - 1$ et $\psi_1 = -\phi_2$. On écrit $x_t = x_{t-1} + \Delta x_t$. On obtient $\delta = \theta_0 + \theta_1$ et $\omega_0 = \theta_0$.
+
+**@Exr-explose.** Premier cas : $\hat\beta = 1$, et la variance est $(0{,}0004 + 0{,}0004)/0{,}0025 = 0{,}32$. L'écart-type est 0,57. Second cas : $\hat\beta = 1$, et la variance est $0{,}0008/0{,}25 = 0{,}0032$. L'écart-type est 0,06. Le long terme est le même, mais il est dix fois plus précis quand la correction est rapide.
+
+## Synthèse {#sec-07-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| ARDL | (7.1), (7.2) | une équation, des niveaux et des variations |
+| Long terme | $\beta = -\delta/\rho$ (7.4) | incertain quand $\rho$ est petit |
+| Test des bornes | $F$ (7.5) et $t$ (7.6) | il faut les deux |
+| Trois réponses | (7.7) | oui, non trouvé, on ne sait pas |
+| Mémoire des erreurs | $LM$ (7.10) | si elle existe, le test est faux |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,34,42]"}
+
+Le chapitre 4 a laissé une surprise : les prix à Alger montaient quand le pétrole montait, et aussi quand il baissait. Un modèle ARDL donne le même effet, au signe près, à une hausse et à une baisse. **Que se passe-t-il si l'on sépare les deux ?** C'est le sujet du chapitre 8, **« NARDL et asymétries »**.
