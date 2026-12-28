@@ -1319,6 +1319,27 @@
       trace();
     },
 
+    /* promeneurs : deux marches au hasard, avec ou sans corde ; test d'Engle et Granger sans retard, 100 dates (F-MUL, chapitre 5) */
+    promeneurs(fig) {
+      const W = 560, H = 270, N = 100, svg = cadre(fig, W, H, "Deux promeneurs, avec ou sans corde"), px = t => 30 + t / (N - 1) * (W - 60); el("line", { x1: 30, x2: W - 26, y1: 236, y2: 236, class: "axe" }, svg); txt(svg, 30, 20, "ligne épaisse : x ; ligne fine : y"); txt(svg, W - 26, 258, "100 dates", { "text-anchor": "end" }); const A = el("path", { class: "droite" }, svg), B = el("path", { class: "courbe" }, svg);
+      let c = 0, U = [], V = []; const g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()), tirer = () => { U = Array.from({ length: N }, g); V = Array.from({ length: N }, g); }, d = commandes(fig); curseur(d, "Force de la corde", 0, 0.5, 0.05, c, 2, v => { c = v; trace(); }); bouton(d, "Une autre promenade", () => { tirer(); trace(); }); const o = sortie(d);
+      function trace() {
+        let a = 0, z = 0; const x = [], y = []; for (let t = 0; t < N; t++) { a += U[t]; z = (1 - c) * z + V[t]; x.push(a); y.push(c > 0 ? a + z : z); }
+        const lo = Math.min(...x, ...y), hi = Math.max(...x, ...y), py = v => 226 - (v - lo) / (hi - lo) * 190; A.setAttribute("d", chemin(x.map((v, t) => [px(t), py(v)]))); B.setAttribute("d", chemin(y.map((v, t) => [px(t), py(v)])));
+        const m = v => v.reduce((p, q) => p + q, 0) / N, mx = m(x), my = m(y); let sx = 0, sy = 0, sp = 0; x.forEach((v, t) => { sx += (v - mx) ** 2; sy += (y[t] - my) ** 2; sp += (v - mx) * (y[t] - my); }); const b = sp / sx, e = x.map((v, t) => y[t] - my - b * (v - mx)), r2 = sp * sp / sx / sy, tn = Math.abs(b) / Math.sqrt((1 - r2) * sy / (N - 2) / sx); let s = 0, q = 0, w = 0; for (let t = 1; t < N; t++) { const k = e[t] - e[t - 1]; s += e[t - 1] ** 2; q += k * e[t - 1]; w += k * k; } const T = q / s / Math.sqrt((w - q * q / s) / (N - 2) / s);
+        o.textContent = `La régression donne |t| = ${fr(tn, 1)} : ${tn > 1.96 ? "elle croit voir un lien" : "elle ne voit pas de lien"}. Le test sur l'écart donne ${fr(T, 1)}, pour un seuil de ${fr(-3.4, 1)} : ${T < -3.398 ? "il trouve une corde" : "il ne trouve pas de corde"}. ` + (c ? `La vérité : il y a une corde, et ${fr(100 * c, 0)}\u00a0% de l'écart disparaît à chaque date.` : "La vérité : il n'y a aucune corde.");
+      }
+      tirer(); trace();
+    },
+
+    /* cordetendue : y est 10 % trop haut ; chaque série réagit à l'écart, formules (5.7) et (5.8) avec une pente égale à 1 */
+    cordetendue(fig) {
+      const W = 560, H = 270, N = 12, svg = cadre(fig, W, H, "Deux séries qui se rapprochent après un écart de 10 %"), px = t => 50 + t / N * (W - 90), py = v => 210 - v * 16; el("line", { x1: 50, x2: W - 26, y1: py(0), y2: py(0), class: "axe" }, svg); [0, 5, 10].forEach(v => txt(svg, 42, py(v) + 5, fr(v, 0), { "text-anchor": "end" })); [0, 3, 6, 9, 12].forEach(v => txt(svg, px(v), 232, fr(v, 0), { "text-anchor": "middle" })); txt(svg, W - 26, 256, "dates", { "text-anchor": "end" }); txt(svg, 50, 20, "ligne épaisse : x ; ligne fine : y, en\u00a0%"); const A = el("path", { class: "droite" }, svg), B = el("path", { class: "courbe" }, svg);
+      let a = 0.2, b = 0.1; const d = commandes(fig); curseur(d, "Part de l'écart corrigée par y", 0, 0.5, 0.05, a, 2, v => { a = v; trace(); }); curseur(d, "Part de l'écart corrigée par x", 0, 0.4, 0.05, b, 2, v => { b = v; trace(); }); const o = sortie(d);
+      function trace() { let x = 0, y = 10; const X = [[px(0), py(0)]], Y = [[px(0), py(10)]]; for (let t = 1; t <= N; t++) { const z = y - x; y -= a * z; x += b * z; X.push([px(t), py(x)]); Y.push([px(t), py(y)]); } A.setAttribute("d", chemin(X)); B.setAttribute("d", chemin(Y)); const s = a + b; o.textContent = s < 1e-9 ? "Personne ne se corrige : l'écart reste de 10\u00a0%. Il n'y a pas de corde." : `Il reste ${fr(100 * (1 - s), 0)}\u00a0% de l'écart après chaque date. La demi-vie est ${fr(Math.log(0.5) / Math.log(1 - s), 1)} date${Math.log(0.5) / Math.log(1 - s) >= 2 ? "s" : ""}. À la fin, les deux séries se retrouvent à ${fr(10 * b / s, 1)}\u00a0%. ` + (a < 1e-9 ? "C'est x qui fait tout le travail." : b < 1e-9 ? "C'est y qui fait tout le travail." : "Les deux séries font une partie du chemin."); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
