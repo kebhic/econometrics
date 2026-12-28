@@ -481,6 +481,7 @@ window.Quarto = {
   <li><a href="#fiche-01" id="toc-fiche-01" class="nav-link active" data-scroll-target="#fiche-01">1. Modèles VAR</a></li>
   <li><a href="#fiche-02" id="toc-fiche-02" class="nav-link" data-scroll-target="#fiche-02">2. Causalité au sens de Granger</a></li>
   <li><a href="#fiche-03" id="toc-fiche-03" class="nav-link" data-scroll-target="#fiche-03">3. VAR structurels et identification</a></li>
+  <li><a href="#fiche-04" id="toc-fiche-04" class="nav-link" data-scroll-target="#fiche-04">4. Projections locales</a></li>
   </ul>
 </nav>
     </div>
@@ -572,6 +573,27 @@ u_t = B\varepsilon_t \qquad \Sigma = BB' \qquad \Theta_h = \Psi_h B \qquad \text
 <div class="a-refaire">
 <p><strong>À refaire sans regarder.</strong> Les variances sont 25 et 25, la covariance est 15. On met <span class="math inline">\(x\)</span> d’abord. Calculer <span class="insecable"><span class="math inline">\(B\)</span>,</span> puis la part du choc 1 dans l’erreur sur <span class="math inline">\(z\)</span> à une date.</p>
 <p><strong>Réponse.</strong> <span class="insecable"><span class="math inline">\(b_{11} = 5\)</span>,</span> <span class="insecable"><span class="math inline">\(b_{21} = 15/5 = 3\)</span>,</span> <span class="insecable"><span class="math inline">\(b_{22} = \sqrt{25 - 9} = 4\)</span>.</span> La part est <span class="insecable"><span class="math inline">\(9/25 = 36\)</span>&nbsp;%.</span></p>
+</div>
+</section>
+<section id="fiche-04" class="level2">
+<h2 class="anchored" data-anchor-id="fiche-04">4. Projections locales</h2>
+<p><strong>La question.</strong> Quel est l’effet d’un choc, <span class="math inline">\(h\)</span> dates plus tard, sans croire à un VAR ?</p>
+<p><strong>L’idée.</strong> Une régression par délai. On regarde directement ce qui se passe plus tard.</p>
+<p><span class="math display">\[
+y_{t+h} = \alpha_h + \theta_h x_t + \text{passé} + e_{t+h} \qquad \hat\theta_h = \frac{\sum \tilde x_t\,y_{t+h}}{\sum \tilde x_t^2}
+\]</span></p>
+<p><strong>À savoir faire</strong></p>
+<ul>
+<li>Décaler <span class="math inline">\(y\)</span> et calculer un effet à la main.</li>
+<li>Mettre le passé de toutes les séries, et prendre un écart-type robuste.</li>
+<li>Comparer avec un VAR, et avec d’autres nombres de retards.</li>
+</ul>
+<p><strong>L’exemple.</strong> En Algérie, pétrole <span class="insecable"><span class="math inline">\(+10\)</span>&nbsp;%</span>&nbsp;: la monnaie gagne 1,2&nbsp;% après un an. Le VAR dit 0,9&nbsp;%. Les deux sont d’accord.</p>
+<p><strong>Ce qu’il faut vérifier.</strong> Reste-t-il assez de dates au plus long délai ? L’hypothèse d’ordre est-elle défendue ?</p>
+<p><strong>Le piège.</strong> Croire que la méthode donne une cause. Elle enlève une hypothèse sur la dynamique, pas sur l’identification.</p>
+<div class="a-refaire">
+<p><strong>À refaire sans regarder.</strong> Les chocs sont <span class="math inline">\((1, -1, 1, -1)\)</span> et <span class="insecable"><span class="math inline">\(y = (3, 0, 2, -1, 0, 1)\)</span>.</span> Calculer l’effet aux délais 0, 1 et 2.</p>
+<p><strong>Réponse.</strong> <span class="insecable"><span class="math inline">\(6/4 = 1{,}5\)</span>,</span> puis <span class="insecable"><span class="math inline">\(-3/4 = -0{,}75\)</span>,</span> puis <span class="insecable"><span class="math inline">\(2/4 = 0{,}5\)</span>.</span></p>
 </div>
 
 

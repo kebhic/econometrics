@@ -1302,6 +1302,23 @@
       trace();
     },
 
+    /* prixprudence : écarts-types du VAR et de la projection locale, formule (4.9), 100 dates (F-MUL, chapitre 4) */
+    prixprudence(fig) {
+      const W = 560, H = 150, svg = cadre(fig, W, H, "Incertitude de l'effet après h dates, avec 100 dates"), px = v => 170 + v / 0.3 * (W - 230), R = ["VAR", "projection locale"].map((n, i) => { const y = 40 + 50 * i; txt(svg, 160, y + 21, n, { "text-anchor": "end" }); return [el("rect", { x: px(0), y, height: 30, class: i ? "barres" : "barres b1" }, svg), txt(svg, 0, y + 21, "")]; }); txt(svg, 170, 20, "écart-type de l'effet");
+      let r = 0.5, h = 4; const d = commandes(fig); curseur(d, "Mémoire de la série", 0.1, 0.9, 0.1, r, 1, v => { r = Math.round(v * 10) / 10; trace(); }); curseur(d, "Délai (dates)", 1, 12, 1, h, 0, v => { h = v; trace(); }); const o = sortie(d);
+      function trace() { const V = [h * r ** (h - 1) * Math.sqrt(1 - r * r) / 10, Math.sqrt((1 - r ** (2 * h)) / (1 - r * r)) / 10]; V.forEach((v, i) => { R[i][0].setAttribute("width", px(v) - px(0)); R[i][1].setAttribute("x", px(v) + 8); R[i][1].textContent = fr(v, 3); }); const q = V[1] / V[0]; o.textContent = `L'effet vrai est ${fr(r ** h, 3)}. ` + (q > 50 ? "Le VAR semble presque certain. Cette certitude vient de sa règle, pas des données." : q > 1.3 ? `La projection locale est ${fr(q, 1)} fois plus incertaine que le VAR. C'est le prix d'une hypothèse en moins.` : "Les deux méthodes ont presque la même incertitude."); }
+      trace();
+    },
+
+    /* retardoublie : un effet arrive après D dates ; ce que trouvent, avec beaucoup de dates, un VAR à p retards et la projection locale */
+    retardoublie(fig) {
+      const W = 560, H = 280, N = 10, svg = cadre(fig, W, H, "Effet vrai et effet trouvé par le VAR"), px = t => 50 + t / N * (W - 90), py = v => 204 - v * 300; el("line", { x1: 50, x2: W - 26, y1: py(0), y2: py(0), class: "axe" }, svg); [0, 2, 4, 6, 8, 10].forEach(v => txt(svg, px(v), 246, fr(v, 0), { "text-anchor": "middle" })); [0, 0.2, 0.4, 0.6].forEach(v => txt(svg, 42, py(v) + 5, fr(v, 1), { "text-anchor": "end" })); txt(svg, W - 26, 268, "dates après le choc", { "text-anchor": "end" }); txt(svg, 56, 22, "effet (points : vérité et projection ; ligne : VAR)"); const L = el("path", { class: "droite" }, svg), P = Array.from({ length: N + 1 }, () => el("circle", { r: 5, class: "point" }, svg)); let D = 4, p = 2; const d = commandes(fig); curseur(d, "L'effet principal arrive après (dates)", 1, 6, 1, D, 0, v => { D = v; trace(); }); curseur(d, "Retards dans le VAR", 1, 6, 1, p, 0, v => { p = v; trace(); }); const o = sortie(d);
+      const resoudre = (A, b) => { const n = b.length, M = A.map((r, i) => [...r, b[i]]); for (let c = 0; c < n; c++) { let q = c; for (let i = c + 1; i < n; i++) if (Math.abs(M[i][c]) > Math.abs(M[q][c])) q = i; [M[c], M[q]] = [M[q], M[c]]; for (let i = 0; i < n; i++) if (i !== c) { const k = M[i][c] / M[c][c]; for (let j = c; j <= n; j++) M[i][j] -= k * M[c][j]; } } return M.map((r, i) => r[n] / r[i]); };
+      function trace() { const K = 70, a = [0]; for (let t = 1; t <= K; t++) a.push(0.5 * a[t - 1] + (t === 1 ? 0.2 : 0) + (t === D ? 0.4 : 0)); const yy = q => { let s = 0; for (let t = 0; t + q <= K; t++) s += a[t] * a[t + q] + 0.5 ** (2 * t + q); return s; }, yx = q => q < 0 ? 0 : a[q], A = Array.from({ length: 2 * p }, () => Array(2 * p).fill(0)), b = []; for (let i = 1; i <= p; i++) { b[i - 1] = yy(i); b[p + i - 1] = yx(i); for (let j = 1; j <= p; j++) { A[i - 1][j - 1] = yy(Math.abs(i - j)); A[p + i - 1][p + j - 1] = +(i === j); A[i - 1][p + j - 1] = A[p + j - 1][i - 1] = yx(j - i); } }
+        const c = resoudre(A, b), v = [0]; for (let t = 1; t <= N; t++) { let s = t <= p ? c[p + t - 1] : 0; for (let i = 1; i <= p && i < t; i++) s += c[i - 1] * v[t - i]; v.push(s); } L.setAttribute("d", chemin(v.map((q, t) => [px(t), py(q)]))); P.forEach((q, t) => { q.setAttribute("cx", px(t)); q.setAttribute("cy", py(a[t])); }); o.textContent = `Après ${D} date${D > 1 ? "s" : ""}, l'effet vrai est ${fr(a[D], 2)}. Le VAR à ${p} retard${p > 1 ? "s" : ""} trouve ${fr(v[D], 2)}. ` + (p >= D ? "Il a assez de retards : il voit tout." : "Il lui manque des retards. Même avec beaucoup de dates, il se trompe. La projection locale tombe sur les points."); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
