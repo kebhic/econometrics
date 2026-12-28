@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 0.71.0, 28 décembre 2026
+
+- F-MUL, chapitre 5, « Cointégration : Engle-Granger » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Régression fallacieuse, méthode en deux étapes, seuils de MacKinnon, correction d'erreur, lien avec le VAR, pente DOLS, trois mondes fabriqués.
+- Nouvelles données : prix mensuels du Brent et du WTI, 1987 à 2026 (EIA, domaine public).
+- Figures interactives « Deux promeneurs » et « La corde se tend ».
+- Site : outil « Vos séries ont-elles une tendance commune ? » dans le volume F-MUL. Il teste chaque série, dessine l'écart, donne le bon seuil et dit qui se corrige.
+- Bibliographie : la référence Granger et Newbold (1974) figurait deux fois ; elle n'y est plus qu'une fois.
+
 ## 0.70.0, 28 décembre 2026
 
 - F-MUL, chapitre 4, « Projections locales » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Une régression par délai, effet total, écart-type robuste, comparaison avec le VAR, prix de la prudence, hausses et baisses, deux mondes fabriqués.

@@ -1,0 +1,422 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- dire ce que signifie « deux séries sont attachées par une corde » ;
+- faire le test d'Engle et Granger à la main, puis par ordinateur ;
+- éviter une régression fallacieuse ;
+- estimer qui bouge quand la corde est tendue ;
+- dire honnêtement « je ne trouve pas de lien ».
+:::
+
+## Le problème économique {#sec-05-probleme}
+
+Depuis le chapitre 1, on travaille avec des **hausses** en %. C'est prudent, mais on perd quelque chose. Une hausse dit de combien on bouge. Elle ne dit pas **où** l'on est.
+
+Le pétrole, la monnaie et les prix montent et descendent pendant des années. Ont-ils un lien durable ? Si la monnaie va trop loin, les prix la rattrapent-ils ?
+
+**L'image à garder.** @murray1994 raconte la promenade d'une personne ivre et de son chien. Chacun marche au hasard. On ne sait pas où ils seront dans une heure. Mais si une corde les attache, on sait une chose : **ils ne seront pas loin l'un de l'autre.** Ce lien s'appelle la **cointégration**.
+
+Et sans corde ? Deux promeneurs peuvent aller par hasard dans la même direction. De loin, on croit qu'ils sont ensemble. **Tout le chapitre sert à distinguer ces deux cas.**
+
+## Le modèle {#sec-05-modele}
+
+Un promeneur sans but est une **marche au hasard** (F-UNI) :
+
+$$
+x_t = x_{t-1} + v_t .
+\tag{5.1}
+$$
+
+La série $x$ n'est pas stationnaire, mais ses variations $\Delta x_t = v_t$ le sont. On dit que $x$ est **intégrée d'ordre 1**, et on écrit I(1).
+
+Deux séries I(1) sont **cointégrées** s'il existe un nombre $\beta$ tel que l'écart
+
+$$
+z_t = y_t - \alpha - \beta x_t
+\tag{5.2}
+$$
+
+est stationnaire. L'écart $z_t$ est la longueur de la corde. Il peut grandir, mais il revient toujours vers 0.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $x_t,\ y_t$ | deux séries en niveau, souvent en logarithme |
+| $\Delta x_t$ | variation $x_t - x_{t-1}$ |
+| $\beta$ | pente de la relation de long terme |
+| $z_t$ | écart à la relation de long terme |
+| $\rho$ | part de l'écart qui disparaît ou s'ajoute à chaque date |
+| $a_y,\ a_x$ | réaction de chaque série à l'écart |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+En logarithme, $\beta$ se lit comme une élasticité : quand $x$ gagne 1 %, $y$ gagne $\beta$ % **à long terme**.
+
+## Les hypothèses {#sec-05-hypotheses}
+
+1. **Chaque série est I(1).** On le vérifie d'abord, avec les tests de F-UNI, chapitre 5.
+2. **Il y a une seule corde.** Avec trois séries ou plus, il peut y en avoir deux. Le chapitre 6 traite ce cas.
+3. **La corde ne change pas** pendant la période : même $\alpha$, même $\beta$.
+4. **Aucune série importante ne manque** dans la relation.
+
+## La méthode {#sec-05-methode}
+
+@engle1987 proposent deux étapes simples. On trace la droite. Puis on regarde si l'écart revient.
+
+### Première étape : la droite
+
+On estime (5.2) par moindres carrés, avec les **niveaux** :
+
+$$
+\hat\beta = \frac{\sum_t (x_t - \bar x)(y_t - \bar y)}{\sum_t (x_t - \bar x)^2} , \qquad \hat z_t = y_t - \hat\alpha - \hat\beta x_t .
+\tag{5.3}
+$$
+
+**Un bon $R^2$ ne prouve rien ici.** @granger1974 fabriquent des séries sans aucun lien. Les régressions semblent pourtant excellentes. @phillips1986 démontre pourquoi : sans corde, la statistique $t$ grandit avec le nombre de dates, au lieu de rester sage. On parle de **régression fallacieuse** (*spurious regression*).
+
+**S'il y a une corde, la pente est très précise.** @stock1987 démontre que l'erreur diminue comme $1/T$, et non comme $1/\sqrt T$ :
+
+$$
+\hat\beta - \beta = \frac{\sum_t (x_t - \bar x)\,z_t}{\sum_t (x_t - \bar x)^2} .
+\tag{5.4}
+$$
+
+L'idée est simple. Le promeneur $x$ va loin : en bas, la somme grandit comme $T^2$. L'écart $z$ reste petit : en haut, la somme grandit comme $T$. Le rapport diminue donc comme $1/T$. Deux fois plus de dates, deux fois moins d'erreur.
+
+### Seconde étape : l'écart revient-il ?
+
+On fait un test de Dickey et Fuller sur l'écart estimé :
+
+$$
+\Delta \hat z_t = \rho\,\hat z_{t-1} + \sum_{i=1}^{p} \varphi_i\,\Delta \hat z_{t-i} + e_t .
+\tag{5.5}
+$$
+
+- **Si $\rho = 0$**, l'écart se promène lui aussi. Il n'y a pas de corde. C'est l'hypothèse testée.
+- **Si $\rho < 0$**, une partie de l'écart disparaît à chaque date. Il y a une corde.
+
+**Attention au seuil.** Pour une série ordinaire, le seuil à 5 % est environ $-2{,}9$. Ici, il faut un seuil **plus sévère**. En effet, les moindres carrés ont choisi la droite qui rend l'écart le plus petit possible. L'écart a donc l'air sage, même sans corde. @phillips1990 étudient cette loi. @mackinnon2010 donne une formule pratique :
+
+$$
+\text{seuil à 5 \%} = c_0 + \frac{c_1}{T-1} + \frac{c_2}{(T-1)^2} + \frac{c_3}{(T-1)^3} .
+\tag{5.6}
+$$
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Nombre de séries | Base $c_0$ | Terme $c_1$ | Terme $c_2$ | Terme $c_3$ | Seuil avec 92 dates |
+|:-----|--:|--:|--:|--:|--:|
+| 1, test ordinaire | $-2{,}8615$ | $-2{,}89$ | $-4{,}23$ | $-40{,}04$ | $-2{,}89$ |
+| 2 | $-3{,}3361$ | $-6{,}11$ | $-6{,}82$ | 0 | **$-3{,}40$** |
+| 3 | $-3{,}7407$ | $-8{,}56$ | $-10{,}85$ | $27{,}98$ | **$-3{,}84$** |
+
+: Seuils à 5 %, avec une constante dans la première étape {tbl-colwidths="[25,14,13,13,13,22]"}
+
+**Plus il y a de séries, plus le seuil est sévère.** Avec plusieurs séries, il est plus facile de fabriquer un écart qui a l'air petit.
+
+### Qui bouge quand la corde est tendue ?
+
+S'il y a une corde, quelqu'un doit tirer dessus. Le **modèle à correction d'erreur** le dit :
+
+$$
+\Delta y_t = c_y + a_y\,\hat z_{t-1} + \text{variations passées} + e_{yt} , \qquad \Delta x_t = c_x + a_x\,\hat z_{t-1} + \text{variations passées} + e_{xt} .
+\tag{5.7}
+$$
+
+Si l'écart est positif, $y$ est trop haut. Alors $y$ doit baisser ($a_y < 0$), ou $x$ doit monter ($a_x > 0$ si $\beta > 0$), ou les deux.
+
+Sans les variations passées, l'écart de demain vaut $(1 + a_y - \beta a_x)$ fois l'écart d'aujourd'hui, en moyenne. Le temps pour en perdre la moitié est donc
+
+$$
+\text{demi-vie} = \frac{\ln 0{,}5}{\ln(1 + a_y - \beta a_x)} .
+\tag{5.8}
+$$
+
+Avec des variations passées, c'est un ordre de grandeur.
+
+### La corde et le VAR sont la même chose
+
+Le chapitre 1 posait la question d'un VAR avec une valeur propre égale à 1. Voici la réponse.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+::: {#prp-corde}
+## Une valeur propre égale à 1 donne une corde
+
+Soit $w_t = A w_{t-1} + u_t$ un VAR(1) de deux séries. Les valeurs propres de $A$ sont 1 et $\lambda$, avec $|\lambda| < 1$. Alors $A - I = a\,b'$, avec deux vecteurs $a$ et $b$, et
+
+$$
+\Delta w_t = a\,(b'w_{t-1}) + u_t , \qquad b'w_t = \lambda\,b'w_{t-1} + b'u_t .
+\tag{5.9}
+$$
+
+L'écart $b'w_t$ est stationnaire : les séries sont cointégrées, et elles suivent un modèle à correction d'erreur.
+:::
+
+::: {.proof}
+Comme 1 est une valeur propre de $A$, la matrice $A - I$ n'est pas inversible. Elle n'est pas nulle, car $\lambda \neq 1$. Elle est donc de rang 1, et s'écrit $a\,b'$. On retire $w_{t-1}$ des deux côtés du VAR : c'est la première égalité. On multiplie par $b'$ : $b'w_t = (1 + b'a)\,b'w_{t-1} + b'u_t$. La trace de $A - I$ est $b'a$. C'est aussi la somme de ses valeurs propres, $0 + (\lambda - 1)$. Donc $1 + b'a = \lambda$.
+:::
+
+**L'exemple du chapitre 1.** Pour $A = \begin{pmatrix} 0{,}6 & 0{,}5 \\ 0{,}4 & 0{,}5 \end{pmatrix}$, les valeurs propres sont 1 et 0,1. On calcule
+
+$$
+A - I = \begin{pmatrix} -0{,}4 & 0{,}5 \\ 0{,}4 & -0{,}5 \end{pmatrix} = \begin{pmatrix} -0{,}4 \\ 0{,}4 \end{pmatrix} \begin{pmatrix} 1 & -1{,}25 \end{pmatrix} .
+$$
+
+La corde est $w_1 - 1{,}25\,w_2$. Chaque date, il ne reste que 10 % de l'écart.
+
+@engle1987 démontrent le cas général : **deux séries I(1) cointégrées ont toujours un modèle à correction d'erreur, et l'inverse est vrai.** Une conséquence est importante. S'il y a une corde, un VAR en hausses seulement oublie l'écart. Il lui manque une variable.
+
+### Un intervalle correct pour la pente
+
+La pente $\hat\beta$ est précise, mais son écart-type habituel est faux. Les surprises de $x$ sont souvent liées à l'écart. @stock1993 proposent d'ajouter les variations de $x$, passées, présentes et futures :
+
+$$
+y_t = \alpha + \beta x_t + \sum_{j=-q}^{q} \delta_j\,\Delta x_{t+j} + e_t .
+\tag{5.10}
+$$
+
+Cette régression s'appelle **DOLS** (*dynamic OLS*). On prend ensuite l'écart-type de Newey et West (D-DIA, chapitre 3). Les $\delta_j$ ne nous intéressent pas. Ils nettoient seulement la pente.
+
+## Le calcul à la main {#sec-05-main}
+
+**Huit dates, deux séries.**
+
+| Date | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| $x$ | 1 | 2 | 4 | 3 | 5 | 7 | 6 | 8 |
+| $y$ | 3 | 4 | 7 | 5 | 10 | 14 | 13 | 16 |
+| écart $\hat z = y - 2x$ | 1 | 0 | $-1$ | $-1$ | 0 | 0 | 1 | 0 |
+
+: Les données, et l'écart que l'on va trouver {tbl-colwidths="[28,9,9,9,9,9,9,9,9]"}
+
+**Première étape.** $\bar x = 4{,}5$ et $\bar y = 9$. Les sommes sont $\sum x_t^2 = 204$ et $\sum x_t y_t = 408$. On retire $8 \times 4{,}5^2 = 162$ et $8 \times 4{,}5 \times 9 = 324$ :
+
+$$
+\hat\beta = \frac{408 - 324}{204 - 162} = \frac{84}{42} = 2 , \qquad \hat\alpha = 9 - 2 \times 4{,}5 = 0 .
+$$
+
+**Seconde étape.** On écrit chaque écart et la variation qui suit.
+
+| Date | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Somme |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| $\hat z_{t-1}$ | 1 | 0 | $-1$ | $-1$ | 0 | 0 | 1 | |
+| $\Delta\hat z_t$ | $-1$ | $-1$ | 0 | 1 | 0 | 1 | $-1$ | |
+| produit | $-1$ | 0 | 0 | $-1$ | 0 | 0 | $-1$ | $-3$ |
+| $\hat z_{t-1}^2$ | 1 | 0 | 1 | 1 | 0 | 0 | 1 | 4 |
+
+: Le test sur l'écart {tbl-colwidths="[18,10,10,10,10,10,10,10,12]"}
+
+Donc $\hat\rho = -3/4 = -0{,}75$. **À chaque date, les trois quarts de l'écart disparaissent.**
+
+**La statistique.** La somme des $\Delta\hat z_t^2$ est 5. Il reste $5 - 3^2/4 = 2{,}75$ d'erreur, pour $7 - 1 = 6$ degrés de liberté. L'écart-type de $\hat\rho$ est $\sqrt{(2{,}75/6)/4} = 0{,}339$, et
+
+$$
+t = \frac{-0{,}75}{0{,}339} = -2{,}2 .
+$$
+
+**Et le seuil ?** La formule (5.6) avec $T = 8$ donne environ $-4{,}35$. **On ne peut donc pas conclure.** Le $R^2$ vaut pourtant 0,98, et la corde se voit à l'œil. Avec huit dates, le hasard peut faire la même chose. Il faut beaucoup de dates pour voir une corde.
+
+## La vérification dans trois langages {#sec-05-codes}
+
+Le programme refait ces calculs. Il étudie ensuite deux prix du pétrole, puis l'Algérie. Il finit par des promeneurs fabriqués, avec et sans corde.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="cointegration.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="cointegration.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="cointegration.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-05-interpretation}
+
+### Une corde visible : deux prix du pétrole
+
+Le Brent est le pétrole de la mer du Nord. Le WTI est le pétrole des États-Unis. Les deux produits se ressemblent. Si l'un devient trop cher, les acheteurs prennent l'autre. **L'économie prévoit une corde.** Nous avons 475 mois, de mai 1987 à novembre 2026, en logarithme.
+
+**Chaque prix seul se promène.** La statistique du test est $-1{,}7$ pour le Brent et $-1{,}8$ pour le WTI, pour un seuil de $-2{,}87$. Leurs variations sont stationnaires. On peut continuer.
+
+| Brent en fonction du WTI | Dates | Pente $\hat\beta$ | Statistique | Avec 4 retards | Seuil |
+|:-----|--:|--:|--:|--:|--:|
+| 1987 à 2010 | 284 | 1,05 | **$-7{,}9$** | $-6{,}6$ | $-3{,}36$ |
+| 2011 à 2026 | 191 | 1,05 | $-4{,}7$ | **$-3{,}2$** | $-3{,}37$ |
+| toute la période | 475 | 1,09 | **$-6{,}4$** | $-4{,}6$ | $-3{,}35$ |
+
+: Le test d'Engle et Granger. Le critère BIC choisit zéro retard dans les trois cas {tbl-colwidths="[28,12,16,16,16,12]"}
+
+**Avant 2011, la corde est très nette.** Depuis 2011, elle l'est moins : avec quatre retards, on passe juste au-dessus du seuil. Sur toute la période, avec douze retards, on trouve $-2{,}9$, qui ne suffit pas non plus. Le résultat est donc solide au début, et plus fragile ensuite.
+
+**Que s'est-il passé ?** En septembre 2011, le Brent est 21 % plus haut que la relation habituelle. @buyuksahin2013 montrent que, depuis l'automne 2008, le WTI s'est vendu par périodes très en dessous du Brent. Ils relient cet écart au stockage à Cushing, au centre des États-Unis. Une corde peut donc se détendre, quand le pétrole ne peut plus circuler librement.
+
+**Qui tire sur la corde ?** Sur toute la période, quand l'écart est de 10 %, le WTI se corrige de 1,6 % le mois suivant (statistique $t = 2{,}0$). Le Brent bouge de 0,1 % ($t = 0{,}1$) : on ne voit pas de réaction. La moitié de l'écart disparaît en 4 mois environ. **C'est le WTI qui s'adapte.** Mais si l'on coupe la période en deux, aucune des deux réactions n'est nette. Il faut rester prudent.
+
+**La pente est-elle égale à 1 ?** DOLS donne 1,098, avec un écart-type de 0,009. L'intervalle va de 1,08 à 1,12 : il ne contient pas 1. Avant 2011, on trouve 1,046. La pente a changé avec la période. C'est un signe que l'hypothèse 3 n'est pas parfaite.
+
+![À gauche : écart entre le Brent et sa relation de long terme avec le WTI, en %, de 1987 à 2026. À droite : écart entre la monnaie et sa relation avec les prix en Algérie, en %, de 2002 à 2024.](../../commun/figures/cointegration){#fig-cointegration fig-alt="À gauche, la courbe coupe la ligne zéro très souvent ; elle monte à 21 % en 2011 puis revient. À droite, la courbe part de moins 36 %, monte lentement jusqu'à plus 24 % vers 2014, puis redescend à moins 21 % ; elle coupe rarement zéro." width=100%}
+
+**Regardez les deux dessins.** À gauche, l'écart revient souvent à zéro. À droite, il part en voyage pendant des années.
+
+### L'Algérie : la monnaie, les prix et le pétrole
+
+On a 92 trimestres, de 2002 à 2024, en logarithme. Chaque série seule est non stationnaire, et ses variations sont stationnaires. Le pétrole est un cas limite : $-2{,}84$, pour un seuil de $-2{,}89$.
+
+La première régression semble magnifique. Quand les prix gagnent 1 %, la monnaie gagne 2,1 %. Le $R^2$ vaut 0,95, et la statistique $t$ vaut 40. **On pourrait s'arrêter ici, et se tromper.** Faisons la seconde étape.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Relation | Le $R^2$ | Statistique | La plus nette, 0 à 6 retards | Seuil |
+|:------|--:|--:|--:|--:|
+| monnaie et prix | 0,95 | $-1{,}1$ | $-2{,}0$ | $-3{,}40$ |
+| prix et monnaie | 0,95 | $-0{,}6$ | $-1{,}5$ | $-3{,}40$ |
+| monnaie et pétrole | 0,23 | $-0{,}6$ | $-0{,}8$ | $-3{,}40$ |
+| prix et pétrole | 0,13 | $0{,}3$ | $0{,}0$ | $-3{,}40$ |
+| monnaie, prix et pétrole | 0,97 | $-1{,}7$ | $-1{,}8$ | $-3{,}84$ |
+
+: Aucune corde visible en Algérie. La série de gauche est nommée en premier {tbl-colwidths="[30,12,16,28,14]"}
+
+**Aucune statistique n'approche du seuil.** Nous avons aussi ajouté une tendance dans la première étape. Les seuils deviennent $-3{,}89$ et $-4{,}25$. Sur les dix relations, avec 0 à 6 retards chacune, la statistique la plus nette est $-3{,}77$. Elle ne passe pas non plus, même en choisissant le meilleur cas.
+
+**La conclusion honnête.** Entre 2002 et 2024, nous ne trouvons pas de corde entre la monnaie, les prix à Alger et le pétrole. Le $R^2$ de 0,95 ne montre qu'une chose : les deux séries montent pendant la même période.
+
+**Est-ce une preuve qu'il n'y a pas de corde ? Non.** Trois raisons :
+
+1. **Il y a peu de dates.** On verra plus bas qu'avec 92 trimestres, on rate souvent une corde lente.
+2. **Il manque une série.** La théorie relie la monnaie aux prix, mais aussi à la **production**. Quand un pays produit plus, il utilise plus de monnaie. Nous n'avons pas de série trimestrielle de production dans ce projet.
+3. **La relation a pu changer.** Le pétrole baisse après 2014, et la politique monétaire change.
+
+**Une bonne nouvelle pour les chapitres 1 à 4.** Nous avions travaillé avec des hausses. Comme aucune corde ne se voit, nous n'avons pas oublié un écart que les données montrent clairement.
+
+### Quand on connaît la vérité
+
+**Premier monde : deux promeneurs sans corde.** On fabrique 5 000 couples de 92 dates, et 2 000 couples de 475 dates.
+
+| On croit voir un lien, à tort | 92 dates | 475 dates |
+|:-----|--:|--:|
+| si $|t| > 1{,}96$ dans la première régression | **75 %** | **90 %** |
+| si l'on prend le seuil ordinaire de Dickey et Fuller | 14 % | 16 % |
+| si l'on prend le bon seuil (5.6) | 5 % | 6 % |
+
+: Trois façons de décider, une seule est correcte {tbl-colwidths="[56,22,22]"}
+
+**La première façon se trompe trois fois sur quatre.** Et plus on a de dates, plus elle se trompe.
+
+**Second monde : une vraie corde.** Chaque date, une partie de l'écart disparaît.
+
+| Part de l'écart perdue à chaque date | 5 % | 10 % | 20 % | 40 % |
+|:-----|--:|--:|--:|--:|
+| corde trouvée avec 92 dates | 7 % | **20 %** | 59 % | 100 % |
+| corde trouvée avec 475 dates | 80 % | 100 % | 100 % | 100 % |
+
+: On rate souvent une corde lente. 500 essais par case {tbl-colwidths="[44,14,14,14,14]"}
+
+**Avec 92 trimestres, une corde qui perd 10 % de l'écart par trimestre est ratée quatre fois sur cinq.** Voilà pourquoi notre résultat algérien ne prouve pas l'absence de lien.
+
+**Troisième question : la pente.** La vraie pente est 1. Les surprises de $x$ sont liées à l'écart.
+
+| Nombre de dates | 50 | 100 | 200 | 400 |
+|:-----|--:|--:|--:|--:|
+| erreur typique, moindres carrés | 0,153 | 0,079 | 0,042 | 0,021 |
+| intervalle habituel : contient la vérité | 63 % | 63 % | 65 % | 62 % |
+| erreur typique, DOLS | 0,154 | 0,064 | 0,029 | 0,014 |
+| intervalle DOLS : contient la vérité | 80 % | 87 % | 88 % | 91 % |
+
+: La pente est vite précise, mais l'intervalle habituel est faux {tbl-colwidths="[44,14,14,14,14]"}
+
+L'erreur est divisée par deux quand on double les dates, comme prévu. **L'intervalle habituel promet 95 % et donne 63 %.** DOLS fait beaucoup mieux, sans être parfait : il faut lire ses intervalles comme un peu trop étroits.
+
+### Que faire en pratique ?
+
+1. **Dire pourquoi une corde devrait exister**, avant tout calcul.
+2. **Vérifier que chaque série est I(1).**
+3. **Estimer la droite**, et **dessiner l'écart**. L'œil voit déjà beaucoup.
+4. **Tester l'écart avec le bon seuil**, avec plusieurs nombres de retards et dans les deux sens.
+5. **S'il y a une corde** : modèle à correction d'erreur, et DOLS pour l'intervalle.
+6. **Sinon** : travailler avec les variations, et écrire « je ne trouve pas de lien », pas « il n'y a pas de lien ».
+
+## Les limites {#sec-05-limites}
+
+1. **Une seule corde.** Avec trois séries, la méthode ne sait pas s'il y en a une ou deux. Le chapitre 6 y répond, avec Johansen.
+2. **Le choix de la série de gauche compte.** Avec peu de dates, « $y$ sur $x$ » et « $x$ sur $y$ » peuvent donner deux réponses.
+3. **Le test est faible** quand l'écart revient lentement.
+4. **Une rupture trompe le test.** Si $\alpha$ ou $\beta$ change une fois, on peut rater une vraie corde. @gregory1996 proposent un test qui accepte un changement.
+5. **Il faut être sûr que les séries sont I(1).** Ce n'est pas toujours clair, comme pour notre pétrole trimestriel. Le chapitre 7 présente une méthode qui demande moins.
+6. **Une corde n'est pas une cause.** Une troisième série peut tirer les deux autres.
+
+## Exercices {#sec-05-exercices}
+
+::: {#exr-ecart}
+## Application : les deux étapes
+
+On observe $x = (0, 2, 4, 2)$ et $y = (1, 4, 9, 6)$. Calculer $\hat\beta$, $\hat\alpha$ et les quatre écarts. Calculer ensuite $\hat\rho$ sans retard. Que veut dire ce nombre ?
+:::
+
+::: {#exr-demivie}
+## Application : qui tire sur la corde ?
+
+On estime $\hat\beta = 1$, $a_y = -0{,}2$ et $a_x = 0{,}1$. L'écart est de 10 %. Que fait chaque série à la date suivante ? Quel écart reste-t-il ? Quelle est la demi-vie ?
+:::
+
+::: {#exr-collegue}
+## Application : un beau résultat
+
+Un collègue a 90 trimestres. Il régresse la monnaie sur les prix et le pétrole. Il trouve $R^2 = 0{,}97$ et $t = 44$. La statistique sur l'écart est $-3{,}2$. Il écrit : « Le seuil est $-2{,}9$. Les séries sont cointégrées. » Que répondre ?
+:::
+
+::: {#exr-unique}
+## Avancé : une seule pente possible
+
+Les séries $x$ et $y$ sont I(1), et $y_t - \beta x_t$ est stationnaire. Montrer que $y_t - \gamma x_t$ n'est pas stationnaire si $\gamma \neq \beta$.
+:::
+
+::: {#exr-propre}
+## Avancé : trouver la corde dans une matrice
+
+Soit un VAR(1) avec $A = \begin{pmatrix} 0{,}7 & 0{,}3 \\ 0{,}2 & 0{,}8 \end{pmatrix}$. Trouver les valeurs propres. Écrire $A - I = a\,b'$. Quelle est la corde ? Quelle part de l'écart reste après une date ?
+:::
+
+## Corrigés {#sec-05-corriges}
+
+**@Exr-ecart.** $\bar x = 2$ et $\bar y = 5$. $\hat\beta = (8 + 0 + 8 + 0)/(4 + 0 + 4 + 0) = 2$, et $\hat\alpha = 5 - 4 = 1$. Les écarts sont $0, -1, 0, 1$. Les variations sont $-1, 1, 1$, après les écarts $0, -1, 0$. Donc $\hat\rho = (0 - 1 + 0)/(0 + 1 + 0) = -1$. En moyenne, tout l'écart disparaît en une date. Mais quatre dates ne prouvent rien.
+
+**@Exr-demivie.** $y$ est trop haut de 10 %. Il baisse de $0{,}2 \times 10 = 2$ %. $x$ monte de $0{,}1 \times 10 = 1$ %. L'écart passe de 10 à $10 - 2 - 1 = 7$ %. Il reste 70 % de l'écart à chaque date. La demi-vie est $\ln 0{,}5/\ln 0{,}7 = 1{,}9$ date. C'est $y$ qui fait la plus grande partie du travail.
+
+**@Exr-collegue.** Le seuil de $-2{,}9$ est pour une série seule. Ici, la droite a été choisie pour rendre l'écart petit, avec trois séries. Le bon seuil est environ $-3{,}8$. Comme $-3{,}2$ est au-dessus, on ne peut pas conclure à une corde. Le $R^2$ et le $t$ ne sont pas des preuves : avec des promeneurs sans lien, on trouve $|t| > 1{,}96$ trois fois sur quatre.
+
+**@Exr-unique.** On écrit $y_t - \gamma x_t = (y_t - \beta x_t) + (\beta - \gamma)\,x_t$. Le premier morceau est stationnaire. Le second est I(1), car $\beta - \gamma \neq 0$. Si la somme était stationnaire, alors $(\beta - \gamma)\,x_t$ serait la différence de deux séries stationnaires et garderait une variance bornée. C'est impossible pour une série I(1). La pente est donc unique.
+
+**@Exr-propre.** La trace est 1,5 et le déterminant est $0{,}56 - 0{,}06 = 0{,}5$. Les valeurs propres sont 1 et 0,5. $A - I = \begin{pmatrix} -0{,}3 & 0{,}3 \\ 0{,}2 & -0{,}2 \end{pmatrix} = \begin{pmatrix} -0{,}3 \\ 0{,}2 \end{pmatrix}\begin{pmatrix} 1 & -1 \end{pmatrix}$. La corde est $w_1 - w_2$. Il reste $1 - 0{,}3 - 0{,}2 = 0{,}5$ : la moitié de l'écart après une date. C'est bien la seconde valeur propre.
+
+## Synthèse {#sec-05-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Cointégration | $z_t = y_t - \alpha - \beta x_t$ stationnaire (5.2) | deux promeneurs et une corde |
+| Étape 1 | la droite (5.3) | un bon $R^2$ ne prouve rien |
+| Étape 2 | test sur l'écart (5.5) | un seuil plus sévère (5.6) |
+| Correction d'erreur | $a_y$, $a_x$ (5.7) | qui bouge quand la corde est tendue |
+| Lien avec le VAR | une valeur propre égale à 1 (5.9) | corde et correction vont ensemble |
+| Intervalle de la pente | DOLS (5.10) | l'intervalle habituel est faux |
+
+: Ce qu'il faut retenir {tbl-colwidths="[25,39,36]"}
+
+La méthode d'Engle et Granger est simple, mais elle cherche **une** corde, et il faut choisir la série de gauche. Avec trois promeneurs, il peut y avoir deux cordes. Comment les compter, sans choisir de côté ? C'est le sujet du chapitre 6, **« Johansen et modèles VECM »**.

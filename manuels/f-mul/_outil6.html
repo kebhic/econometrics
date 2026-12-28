@@ -1,0 +1,32 @@
+<!-- titre : Vos séries ont-elles une tendance commune ? -->
+<p>Vos séries montent ensemble. Ont-elles un lien durable, ou est-ce le hasard ? Collez deux à cinq séries en niveau. La page vérifie chaque série, trace la droite, dessine l'écart, le teste avec le bon seuil, change le nombre de retards et la série de gauche, puis dit qui se corrige (chapitre 5). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-cointegration>
+<label for="ce-donnees">Vos séries en niveau, une ligne par date</label>
+<textarea id="ce-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="ce-aide"></textarea>
+<p class="note" id="ce-aide">Une ligne de titres, puis deux à cinq séries, dans l'ordre du temps et sans trou. Une colonne « date » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation. Donnez les niveaux, pas les hausses. Si une saison est forte, corrigez-la avant.</p>
+<div class="champs"><label for="ce-forme">Les séries sont prises<select id="ce-forme"><option value="log">en logarithme</option><option value="tel">telles quelles</option></select></label><label for="ce-tendance">Tendance dans la droite<select id="ce-tendance"><option value="non">non</option><option value="oui">oui</option></select></label><label for="ce-ordre">Nombre de retards, vide pour le BIC<input id="ce-ordre" type="text" inputmode="numeric" autocomplete="off"></label><label for="ce-gauche">Série de gauche, vide pour la première<input id="ce-gauche" type="text" autocomplete="off" spellcheck="false"></label></div>
+<div class="actions"><button type="submit" class="bouton">Chercher la corde</button><button type="button" class="bouton second" data-exemple>Exemple : deux prix du pétrole</button><button type="button" class="bouton second" data-exemple2>Exemple : l'Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. Mettez en premier la colonne qui va à gauche.</p>
+<pre tabindex="0" aria-label="Programme R de la cointégration"><code>d &lt;- read.csv("donnees.csv"); L &lt;- 100 * log(as.matrix(d[sapply(d, is.numeric)]))   # la première colonne est à gauche
+n &lt;- nrow(L); N &lt;- ncol(L)
+
+adf &lt;- function(z, p, k) {                          # test de Dickey et Fuller ; k = 0 pour un écart, 1 pour une série
+  e &lt;- embed(diff(z), p + 1); X &lt;- cbind(z[(p + 1):(length(z) - 1)], if (k) 1, e[, -1])
+  summary(lm(e[, 1] ~ X - 1))$coefficients[1, 3]
+}
+for (j in 1:N) cat(colnames(L)[j], ": niveau", adf(L[, j], 1, 1), ", variation", adf(diff(L[, j]), 1, 1), "(seuil : environ -2,9)\n")
+
+m &lt;- lm(L[, 1] ~ L[, -1]); z &lt;- resid(m)             # étape 1 : la droite (5.3)
+c5 &lt;- list(c(-3.33613, -6.1101, -6.823, 0), c(-3.74066, -8.5632, -10.852, 27.982), c(-4.096, -11.2349, -11.175, 0), c(-4.41519, -14.0405, -12.575, 0))[[N - 1]]
+print(coef(m)); print(sapply(c("0" = 0, "1" = 1, "2" = 2, "4" = 4, "6" = 6), function(p) adf(z, p, 0)))   # étape 2 : l'écart (5.5), selon le nombre de retards
+cat("seuil à 5 % :", sum(c5 / (n - 1)^(0:3)), "\n"); plot(z, type = "l"); abline(h = 0, lty = 2)
+
+D &lt;- diff(L); t &lt;- 2:(n - 1)                         # correction d'erreur (5.7), à lire seulement s'il y a une corde
+for (j in 1:N) print(summary(lm(D[t, j] ~ z[t] + D[t - 1, ]))$coefficients[2, c(1, 3)])</code></pre>
+</details>
+<p class="note">Une corde trouvée n'est pas une cause. Une corde non trouvée n'est pas une preuve d'absence.</p>
+<script src="../../commun/web/js/cointegration.js"></script>
