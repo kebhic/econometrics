@@ -1,0 +1,387 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- suivre un choc avec une régression par délai ;
+- faire ce calcul à la main ;
+- donner un intervalle correct, simplement ;
+- choisir entre une projection locale et un VAR ;
+- tester si une hausse et une baisse ont le même effet.
+:::
+
+## Le problème économique {#sec-04-probleme}
+
+Le chapitre 3 donne un chiffre : un choc de 10 % sur le pétrole augmente la monnaie de 1,1 % après deux ans. Mais il y a un doute. Avec **un** retard dans le VAR, on trouve 0,6 %. Avec **trois** retards, 1,4 %. Quel chiffre croire ?
+
+Le VAR estime l'effet à un trimestre, puis il **calcule** la suite. S'il se trompe un peu au départ, l'erreur voyage jusqu'à la fin.
+
+@jorda2005 propose une idée très simple : **poser la question directement**. Je veux savoir ce qui se passe après huit trimestres ? Je regarde huit trimestres plus tard.
+
+**L'image à garder.** Je veux connaître la taille d'un enfant à 10 ans. Je peux mesurer sa croissance cette année, et la répéter dix fois. Ou je peux regarder d'autres enfants à 10 ans. La première méthode est précise si la règle est bonne. La seconde ne suppose pas de règle, mais il faut beaucoup d'enfants.
+
+## Le modèle {#sec-04-modele}
+
+On cherche l'effet, $h$ dates plus tard, d'une hausse imprévue de 1 de la série $x$ :
+
+$$
+\theta_h = E\big[y_{t+h} \mid x_t = x + 1,\ \text{passé}\big] - E\big[y_{t+h} \mid x_t = x,\ \text{passé}\big] .
+\tag{4.1}
+$$
+
+La **projection locale** est une régression par délai $h$ :
+
+$$
+y_{t+h} = \alpha_h + \theta_h\,x_t + \sum_{r=1}^{p} \gamma_{h,r}'\,w_{t-r} + e_{t+h} .
+\tag{4.2}
+$$
+
+Le vecteur $w$ contient toutes les séries, $x$ et $y$ aussi. **Le passé est là pour garder seulement la partie imprévue de $x_t$.** On fait une régression pour $h = 0$, une autre pour $h = 1$, et ainsi de suite. Les coefficients $\theta_0, \theta_1, \dots$ dessinent la réponse.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $h,\ p$ | délai, en dates ; nombre de retards |
+| $x_t,\ y_t$ | série qui reçoit le choc ; série qui répond |
+| $w_t$ | toutes les séries à la date $t$ |
+| $\theta_h$ | effet après $h$ dates |
+| $\tilde x_t$ | partie de $x_t$ que le passé n'explique pas |
+| $e_{t+h}$ | erreur de la régression au délai $h$ |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+## Les hypothèses {#sec-04-hypotheses}
+
+1. **$x$ n'écoute pas $y$ à la même date.** C'est l'hypothèse d'ordre du chapitre 3. La projection locale ne la supprime pas.
+2. **Les retards suffisent** pour enlever la partie prévue de $x_t$.
+3. **Les séries sont stationnaires**, ou l'on prend leurs hausses.
+4. **Les surprises sont indépendantes d'une date à l'autre.** Leur variance peut changer.
+
+**Ce qui n'est pas dans la liste** : que le VAR soit juste pour toutes les dates suivantes.
+
+## La méthode {#sec-04-methode}
+
+### Un seul coefficient à lire
+
+On retire de $x_t$ ce que le passé explique. Il reste $\tilde x_t$. Le théorème de Frisch, Waugh et Lovell (D-REG, chapitre 4) donne
+
+$$
+\hat\theta_h = \frac{\sum_t \tilde x_t\,y_{t+h}}{\sum_t \tilde x_t^2} .
+\tag{4.3}
+$$
+
+C'est une moyenne : que devient $y$, $h$ dates après chaque surprise de $x$ ?
+
+### L'effet total sur le niveau
+
+Si $y_t$ est une **hausse** en %, on veut souvent l'effet sur le niveau $Y$. On change seulement la variable de gauche :
+
+$$
+Y_{t+h} - Y_{t-1} = y_t + y_{t+1} + \dots + y_{t+h} .
+\tag{4.4}
+$$
+
+Le coefficient de $x_t$ est alors directement l'effet total. **Et la régression donne directement son écart-type.** Avec un VAR, il fallait 999 histoires fabriquées.
+
+### Projection locale et VAR cherchent la même chose
+
+```{=latex}
+\needspace{11\baselineskip}
+```
+
+::: {#prp-meme}
+## Le même but
+
+Supposons que le VAR($p$) du chapitre 1 est juste, et que $x$ passe en premier. Alors, dans (4.2), avec beaucoup de dates,
+
+$$
+\theta_h = \frac{[\Theta_h]_{yx}}{b_{xx}} .
+\tag{4.5}
+$$
+
+C'est l'effet du VAR structurel du chapitre 3, pour une hausse de 1 de $x$.
+:::
+
+::: {.proof}
+Le VAR donne $w_{t+h} = (\text{passé avant } t) + \Psi_h u_t + \sum_{j=0}^{h-1} \Psi_j u_{t+h-j}$. Le passé est dans la régression, et les surprises futures ne sont pas liées à $x_t$. La partie imprévue de $x_t$ est $\tilde x_t = u_{xt}$. On écrit $u_t = \frac{b_{\cdot x}}{b_{xx}}\,u_{xt} + r_t$, où $r_t$ n'est pas lié à $u_{xt}$ (chapitre 3). Le coefficient de $u_{xt}$ est donc la ligne $y$ de $\Psi_h b_{\cdot x}/b_{xx}$.
+:::
+
+@plagborg2021 vont plus loin : avec assez de retards, les deux méthodes ont **toujours** le même but, même si le monde n'est pas un VAR. Elles diffèrent seulement quand on a peu de dates et peu de retards. C'est notre cas.
+
+### L'erreur a de la mémoire
+
+La démonstration montre aussi ce qu'il y a dans l'erreur :
+
+$$
+e_{t+h} = \underbrace{\Psi_h r_t}_{\text{même date}} + \underbrace{\Psi_{h-1}u_{t+1} + \dots + \Psi_0 u_{t+h}}_{\text{surprises qui arrivent entre-temps}} .
+\tag{4.6}
+$$
+
+Deux dates voisines partagent des surprises. **Les erreurs sont donc liées entre elles.** On apprend en général qu'il faut alors un écart-type spécial. Ici, c'est plus simple.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+::: {#prp-robuste}
+## Un écart-type robuste suffit
+
+Avec les $p$ retards dans la régression, et si les surprises sont indépendantes dans le temps, les produits $\tilde x_t\,e_{t+h}$ n'ont **pas** de mémoire. On peut prendre
+
+$$
+\widehat{\operatorname{Var}}(\hat\theta_h) = \frac{\sum_t \tilde x_t^2\,\big(\hat e_{t+h}/(1 - \ell_t)\big)^2}{\big(\sum_t \tilde x_t^2\big)^2} ,
+\tag{4.7}
+$$
+
+où $\ell_t$ est le levier de la date $t$ (D-DIA, chapitre 2).
+:::
+
+::: {.proof}
+Prenons deux dates $s < t$, et le produit $\tilde x_s e_{s+h}\,\tilde x_t e_{t+h}$. La surprise de la date $s$ apparaît dans $\tilde x_s = u_{xs}$, et parfois dans $r_s$. Elle n'apparaît pas dans $\tilde x_t e_{t+h}$, qui ne contient que les dates $t$ et suivantes. Si $\tilde x_s$ est seul, sa moyenne est 0. S'il est multiplié par $r_s$, la moyenne est encore 0, car $r_s$ n'est pas lié à $u_{xs}$. Donc la moyenne du produit est nulle.
+:::
+
+@montiel2021 démontrent que cette règle simple marche aussi pour des séries presque non stationnaires et pour de longs délais.
+
+**Sans les retards dans la régression, la règle est fausse.** Il faut alors l'écart-type de @newey1987 (D-DIA, chapitre 3), avec $L = h + 1$ :
+
+$$
+\widehat{\operatorname{Var}}_{NW}(\hat\theta_h) = \frac{\hat\gamma_0 + 2\sum_{q=1}^{L}\big(1 - \tfrac{q}{L+1}\big)\hat\gamma_q}{\big(\sum_t \tilde x_t^2\big)^2} , \qquad \hat\gamma_q = \sum_t \tilde x_t \hat e_{t+h}\,\tilde x_{t-q} \hat e_{t+h-q} .
+\tag{4.8}
+$$
+
+### Le prix de la prudence
+
+Pourquoi ne pas toujours prendre une projection locale ? Prenons une seule série, $y_t = \rho\,y_{t-1} + u_t$. L'effet vrai est $\rho^h$. Le VAR estime $\rho$, puis calcule $\hat\rho^h$. La projection locale estime $\theta_h$ directement. Avec $T$ dates, les écarts-types sont à peu près
+
+$$
+\text{VAR} : \ \frac{h\,\rho^{h-1}\sqrt{1 - \rho^2}}{\sqrt T} , \qquad \text{projection locale} : \ \frac{1}{\sqrt T}\sqrt{\frac{1 - \rho^{2h}}{1 - \rho^2}} .
+\tag{4.9}
+$$
+
+Avec $\rho = 0{,}5$ et $h = 4$ : $0{,}43/\sqrt T$ contre $1{,}15/\sqrt T$. **La projection locale est 2,7 fois plus incertaine.** Le VAR est précis, parce qu'il croit à sa règle. Si la règle est fausse, il est précis au mauvais endroit.
+
+@li2024 comparent les deux méthodes sur des milliers de cas fabriqués. Leur conclusion est la même : il faut choisir entre une petite erreur moyenne et une petite variance.
+
+### Une hausse et une baisse
+
+Une régression se change facilement. On ajoute $x_t^- = \min(x_t, 0)$ :
+
+$$
+y_{t+h} = \alpha_h + \theta_h\,x_t + \delta_h\,x_t^- + \text{passé} + e_{t+h} .
+\tag{4.10}
+$$
+
+Une hausse a pour effet $\theta_h$. Une baisse a pour effet $\theta_h + \delta_h$. **Si $\delta_h = 0$, les deux sens ont le même effet.** Avec un VAR, ce serait beaucoup plus difficile.
+
+## Le calcul à la main {#sec-04-main}
+
+**Huit chocs $x_t$, de $+1$ ou $-1$.** On regarde $y$ jusqu'à deux dates plus tard.
+
+| Date | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| choc $x$ | 1 | $-1$ | 1 | 1 | 1 | $-1$ | $-1$ | $-1$ | | |
+| $y$ | 2 | $-1$ | 1 | 3 | 3 | 0 | $-3$ | $-3$ | $-2$ | $-1$ |
+
+: Les données {tbl-colwidths="[16,8,8,8,8,8,8,9,9,9,9]"}
+
+Les chocs ont une somme nulle, et $\sum x_t^2 = 8$. On suppose qu'ils sont tirés au hasard : pas besoin du passé. La formule (4.3) devient $\hat\theta_h = \frac18\sum x_t\,y_{t+h}$.
+
+**Tout de suite ($h = 0$).** $2 + 1 + 1 + 3 + 3 + 0 + 3 + 3 = 16$, donc $\hat\theta_0 = 2$.
+
+**Une date plus tard ($h = 1$).** On décale $y$ d'une date : $-1 - 1 + 3 + 3 + 0 + 3 + 3 + 2 = 12$, donc $\hat\theta_1 = 1{,}5$.
+
+**Deux dates plus tard ($h = 2$).** $1 - 3 + 3 + 0 - 3 + 3 + 2 + 1 = 4$, donc $\hat\theta_2 = 0{,}5$.
+
+**La réponse est 2, puis 1,5, puis 0,5.** L'effet total sur le niveau est 4.
+
+**Et une règle ?** De 2 à 1,5, on perd un quart. Une règle « on perd un quart chaque fois » donnerait ensuite $1{,}5 \times 0{,}75 = 1{,}1$. Les données disent 0,5. **La projection locale n'impose pas de règle.** Elle laisse la courbe prendre sa forme. Mais avec huit chocs seulement, chaque point est très incertain.
+
+## La vérification dans trois langages {#sec-04-codes}
+
+Le programme refait ces calculs. Il étudie ensuite l'Algérie, avec plusieurs nombres de retards et plusieurs périodes. Il finit par deux mondes fabriqués : un où le VAR est juste, un où il oublie un retard.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="projections.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="projections.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="projections.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-04-interpretation}
+
+### Le pétrole et la monnaie, encore
+
+On garde les données et l'hypothèse du chapitre 3 : le pétrole n'écoute pas l'Algérie dans le trimestre. On met deux retards de toutes les séries.
+
+| Pétrole $+10$ %, effet total sur la monnaie | VAR | Projection locale | Intervalle à 95 % |
+|:-----|--:|--:|--:|
+| le même trimestre | 0,02 % | 0,02 % | de $-0{,}25$ à $0{,}29$ |
+| après 1 trimestre | 0,41 % | 0,43 % | de $0{,}17$ à $0{,}69$ |
+| après 1 an | 0,94 % | **1,19 %** | de $0{,}43$ à $1{,}95$ |
+| après 2 ans | 1,13 % | **1,31 %** | de $-0{,}07$ à $2{,}70$ |
+
+: Deux méthodes, la même réponse. L'intervalle est celui de la projection locale {tbl-colwidths="[39,14,20,27]"}
+
+**Les deux méthodes racontent la même histoire.** La projection locale donne même un effet un peu plus fort.
+
+**Mais l'intervalle est plus large.** Après deux ans, il contient zéro. Celui du VAR allait de 0,35 à 2,00. La différence vient de l'hypothèse en plus, pas des données.
+
+**L'intervalle vaut pour un délai à la fois.** Il ne dit pas que toute la courbe est dans la bande.
+
+### La réponse au doute du début
+
+| Effet sur la monnaie après 2 ans | 1 retard | 2 retards | 3 retards | 4 retards |
+|:-----|--:|--:|--:|--:|
+| VAR | **0,57** | 1,13 | 1,45 | 1,27 |
+| projection locale | 1,35 | 1,31 | 1,43 | 1,43 |
+
+: Le nombre de retards compte beaucoup moins {tbl-colwidths="[36,16,16,16,16]"}
+
+**Le VAR à un retard était seul de son avis.** La projection locale donne entre 1,3 et 1,4 % quel que soit le nombre de retards. Le chiffre de 0,57 vient donc de la règle « un seul retard », qui coupe la mémoire trop tôt. On peut être plus confiant dans un effet d'un peu plus de 1 %, même si l'intervalle reste large.
+
+![À gauche : effet total d'un choc de 10 % sur le pétrole, sur la monnaie ; projections locales avec leur intervalle à 95 %, et VAR à deux retards. À droite : l'effet à deux ans selon le nombre de retards.](../../commun/figures/projections){#fig-projections fig-alt="À gauche, les deux courbes montent ensemble jusqu'à environ 1,1 et 1,3 % ; la bande s'élargit et touche zéro après sept trimestres. À droite, la ligne des projections reste entre 1,3 et 1,4 ; celle du VAR part de 0,6, monte à 1,4 puis redescend à 1,3." width=100%}
+
+**Et les écarts-types ?** À deux ans, le calcul simple donne 0,63, la formule robuste (4.7) donne 0,71, et Newey-West 0,58. Nous prenons le plus grand des trois.
+
+**Autres périodes.** L'effet à un an est 1,30 % sans la crise de 2008-2009, 1,02 % avant mi-2014 et 1,18 % depuis. Les trois sont proches. Mais seule la première période donne un intervalle sans zéro.
+
+### Une hausse et une baisse : la surprise
+
+Le chapitre 3 ne voyait rien sur les prix d'Alger. La projection locale non plus : $-0{,}05$ % après un an. Séparons maintenant les hausses et les baisses du pétrole.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Après un an | Pétrole $+10$ % | Pétrole $-10$ % | Écart $\delta_h$ | Son écart-type |
+|:-----|--:|--:|--:|--:|
+| effet sur la monnaie | $+1{,}8$ % | $-0{,}8$ % | $-0{,}95$ | 1,13 |
+| effet sur les prix | $+1{,}1$ % | **$+0{,}7$ %** | **$-1{,}85$** | 0,63 |
+
+: Les hausses et les baisses du pétrole {tbl-colwidths="[26,19,19,17,19]"}
+
+- **Pour la monnaie**, une hausse et une baisse agissent en sens contraire, comme prévu. La hausse semble plus forte, mais la différence peut venir du hasard.
+- **Pour les prix, les deux font monter.** L'écart vaut presque trois fois son écart-type. Une régression ordinaire mélange les deux effets, et trouve zéro.
+
+**Est-ce solide ?** On a fait six tests de ce type : deux séries, trois délais. Avec la correction de Holm (chapitre 2), la plus petite probabilité est environ 0,02. L'écart est aussi net avec un, trois ou quatre retards, et sans la crise de 2008-2009.
+
+**Mais il vient de la période récente.** Avant mi-2014, l'écart est $-0{,}7$, avec un écart-type de 1,2 : on ne voit rien. Depuis, il est $-3{,}4$, avec un écart-type de 0,8, sur 38 trimestres seulement.
+
+**Comment l'expliquer ?** Nous proposons deux pistes, **sans les avoir testées**. Quand le pétrole baisse, le dinar peut perdre de la valeur, et les produits importés coûtent plus cher. Quand il monte, comme en 2021 et 2022, les prix mondiaux montent aussi. Il faudrait ajouter le taux de change et les prix importés pour trancher. Le chapitre 8 reviendra sur ces effets inégaux.
+
+### Quand on connaît la vérité
+
+**Premier monde : le VAR(2) est juste.** On fabrique 1 000 histoires de 91 trimestres avec notre VAR algérien.
+
+| Délai | Effet vrai | Erreur typique, VAR | Erreur typique, projection | Couverture |
+|:--|--:|--:|--:|--:|
+| 1 trimestre | 0,41 | 0,16 | 0,17 | 97 % |
+| 1 an | 0,94 | **0,31** | 0,36 | 96 % |
+| 2 ans | 1,13 | **0,40** | 0,61 | 95 % |
+
+: Quand la règle est bonne, le VAR gagne. « Couverture » : part des histoires où l'intervalle (4.7) contient la vérité {tbl-colwidths="[17,17,22,26,18]"}
+
+L'intervalle simple fait bien son travail : il contient la vérité dans environ 95 % des cas.
+
+**Second monde : un effet arrive quatre dates plus tard.** L'effet vrai après quatre dates est 0,43. On ne met que deux retards.
+
+| Effet trouvé après 4 dates | 91 dates | 400 dates |
+|:-----|--:|--:|
+| vérité | 0,43 | 0,43 |
+| VAR(2), en moyenne | **0,03** | **0,03** |
+| projection locale à 2 retards, en moyenne | 0,42 | 0,43 |
+
+: Quand la règle est fausse, le VAR rate l'effet {tbl-colwidths="[50,25,25]"}
+
+**Le VAR(2) ne voit rien, et plus de données n'y changent rien.** Il ne peut pas voir ce que sa règle interdit. La projection locale regarde directement quatre dates plus tard, et elle trouve.
+
+### Que faire en pratique ?
+
+1. **Faire les deux.** Si le VAR et la projection locale sont d'accord, la conclusion est plus solide.
+2. **S'ils ne sont pas d'accord**, ajouter des retards au VAR. Il se rapproche souvent.
+3. **Mettre toujours le passé** de toutes les séries dans la régression, et prendre l'écart-type robuste.
+4. **Ne pas lire les longs délais** quand il y a peu de dates.
+5. **Séparer les hausses et les baisses** si l'économie le suggère, et dire combien de tests on a faits.
+6. **Écrire l'hypothèse d'ordre.** Elle est la même que dans un VAR structurel.
+
+## Les limites {#sec-04-limites}
+
+1. **La projection locale ne crée pas une cause.** Si une série cachée agit sur $x$ et sur $y$, le résultat est faux, comme au chapitre 2.
+2. **Elle est plus incertaine**, surtout aux longs délais.
+3. **On perd des dates.** À deux ans, il reste 81 trimestres sur 91.
+4. **La courbe peut être irrégulière.** Une bosse isolée vient souvent du hasard.
+5. **Avec peu de dates, elle a aussi une erreur moyenne.** @herbst2024 montrent que cette erreur peut être importante quand les séries ont beaucoup de mémoire.
+6. **Le résultat sur les hausses et les baisses est nouveau et fragile.** Il repose sur peu de trimestres.
+
+Si l'on possède un instrument (chapitre 3), on peut faire la même régression par variables instrumentales : @stock2018 expliquent comment. @ramey2018 utilisent les projections locales pour comparer l'effet des dépenses publiques en bonne et en mauvaise période.
+
+## Exercices {#sec-04-exercices}
+
+::: {#exr-calcul}
+## Application : trois régressions
+
+Les chocs sont $x = (1, -1, 1, -1)$ aux dates 1 à 4. On observe $y = (3, 0, 2, -1, 0, 1)$ aux dates 1 à 6. Calculer $\hat\theta_0$, $\hat\theta_1$, $\hat\theta_2$ et l'effet total.
+:::
+
+::: {#exr-dates}
+## Application : combien de dates reste-t-il ?
+
+On a 60 trimestres, trois séries, trois retards, une constante et trois variables de saison. Combien de dates utiles y a-t-il au délai $h = 8$ ? Combien de coefficients ? Que penser du résultat ?
+:::
+
+::: {#exr-choisir}
+## Application : deux résultats différents
+
+Un VAR(1) donne un effet à deux ans de 0,2, avec un intervalle de 0,1 à 0,3. Une projection locale donne 0,8, avec un intervalle de $-0{,}1$ à 1,7. Un collègue dit : « Le VAR est plus précis, je le garde. » Que répondre ? Que faire ensuite ?
+:::
+
+::: {#exr-memoire}
+## Avancé : la mémoire de l'erreur
+
+Soit $y_t = \rho\,y_{t-1} + u_t$, avec $\operatorname{Var}(u_t) = \sigma^2$. Écrire l'erreur $e_{t+2}$ de la projection au délai 2. Calculer la covariance de $e_{t+2}$ et $e_{t+3}$. Pourquoi peut-on quand même utiliser (4.7) ?
+:::
+
+::: {#exr-prix}
+## Avancé : le prix de la prudence
+
+Calculer les deux écarts-types (4.9), sans $\sqrt T$, pour $\rho = 0{,}9$ et $h = 4$. Comparer avec le cas $\rho = 0{,}5$. Que devient l'écart-type du VAR quand $h$ est très grand ? Pourquoi est-ce trompeur ?
+:::
+
+## Corrigés {#sec-04-corriges}
+
+**@Exr-calcul.** $\sum x_t^2 = 4$. Au délai 0 : $3 - 0 + 2 + 1 = 6$, donc $\hat\theta_0 = 1{,}5$. Au délai 1 : $0 - 2 - 1 - 0 = -3$, donc $\hat\theta_1 = -0{,}75$. Au délai 2 : $2 + 1 + 0 - 1 = 2$, donc $\hat\theta_2 = 0{,}5$. L'effet total est $1{,}25$. La courbe change de signe à chaque date : avec quatre chocs, c'est surtout du hasard.
+
+**@Exr-dates.** Il reste $60 - 3 - 8 = 49$ dates. Il y a $1 + 1 + 3 + 3 \times 3 = 14$ coefficients : le choc, la constante, la saison et le passé. Il reste 35 degrés de liberté. L'effet à deux ans sera très incertain. On peut réduire le nombre de retards, ou s'arrêter à un délai plus court.
+
+**@Exr-choisir.** L'intervalle du VAR suppose que sa règle est bonne. Il ne contient pas ce doute. S'il manque des retards, le VAR est précis au mauvais endroit. L'intervalle de la projection contient 0,2 : les deux résultats ne sont pas en contradiction. Il faut refaire le VAR avec plus de retards. S'il monte vers 0,8, la règle à un retard était trop courte.
+
+**@Exr-memoire.** $y_{t+2} = \rho^2 y_t + \rho\,u_{t+1} + u_{t+2}$, donc $e_{t+2} = \rho\,u_{t+1} + u_{t+2}$. De même, $e_{t+3} = \rho\,u_{t+2} + u_{t+3}$. La covariance est $\rho\sigma^2$ : elle n'est pas nulle. Mais (4.7) demande autre chose : que les produits $\tilde x_t e_{t+2}$ ne soient pas liés. Avec un retard dans la régression, $\tilde x_t = u_t$. Le produit de $u_t\,e_{t+2}$ et de $u_{t+1}\,e_{t+3}$ contient $u_t$ une seule fois : sa moyenne est nulle.
+
+**@Exr-prix.** VAR : $4 \times 0{,}729 \times \sqrt{0{,}19} = 1{,}27$. Projection : $\sqrt{(1 - 0{,}430)/0{,}19} = 1{,}73$. Le rapport est 1,4, contre 2,7 avec $\rho = 0{,}5$. Quand $h$ est très grand, $h\rho^{h-1}$ tend vers 0 : le VAR semble **certain** que l'effet est nul. C'est trompeur, car cette certitude vient de la règle, et pas des données. À ce délai, aucune date ne l'a vérifiée.
+
+## Synthèse {#sec-04-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Projection locale | (4.2) | une régression par délai |
+| Effet total | $Y_{t+h} - Y_{t-1}$ (4.4) | l'écart-type vient tout seul |
+| Même but que le VAR | (4.5) | les différences viennent des petits échantillons |
+| Écart-type | robuste (4.7) | si le passé est dans la régression |
+| Prix de la prudence | (4.9) | plus incertain, moins de règle |
+| Hausse et baisse | $\delta_h$ (4.10) | une régression se change facilement |
+
+: Ce qu'il faut retenir {tbl-colwidths="[27,31,42]"}
+
+Depuis le chapitre 1, on travaille sur les **hausses** en %. On oublie alors une information : les **niveaux**. Le pétrole, la monnaie et les prix ont-ils une tendance commune, comme deux promeneurs attachés par une corde ? C'est le sujet du chapitre 5, **« Cointégration : Engle-Granger »**.

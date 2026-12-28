@@ -1,0 +1,30 @@
+<!-- titre : Suivre un choc sans VAR -->
+<p>Vous ne croyez pas au VAR, ou vous hésitez sur le nombre de retards ? Collez deux à cinq séries. La page suit un choc avec une régression par délai, donne des intervalles robustes, compare avec le VAR, change le nombre de retards, puis sépare les hausses et les baisses (chapitre 4). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-projections>
+<label for="pl-donnees">Vos séries, une ligne par date</label>
+<textarea id="pl-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="pl-aide"></textarea>
+<p class="note" id="pl-aide">Une ligne de titres, puis deux à cinq séries, dans l'ordre du temps et sans trou. Une colonne « date » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation.</p>
+<div class="champs"><label for="pl-forme">Les séries sont prises<select id="pl-forme"><option value="hausse">en hausse, en %</option><option value="tel">telles quelles</option></select></label><label for="pl-saison">Saison<select id="pl-saison"><option value="0">aucune</option><option value="4">quatre trimestres</option><option value="12">douze mois</option></select></label><label for="pl-ordre">Nombre de retards, vide pour l'AIC<input id="pl-ordre" type="text" inputmode="numeric" autocomplete="off"></label><label for="pl-liste">Ordre des séries, vide pour celui des colonnes<input id="pl-liste" type="text" autocomplete="off" spellcheck="false"></label><label for="pl-choc">Choc sur, vide pour la première<input id="pl-choc" type="text" autocomplete="off" spellcheck="false"></label></div>
+<div class="actions"><button type="submit" class="bouton">Suivre le choc</button><button type="button" class="bouton second" data-exemple>Exemple : pétrole, monnaie et prix en Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. Mettez en premier la colonne qui reçoit le choc, si elle n'écoute personne à la même date.</p>
+<pre tabindex="0" aria-label="Programme R des projections locales"><code>d &lt;- read.csv("donnees.csv"); d &lt;- d[sapply(d, is.numeric)]                    # la première colonne reçoit le choc
+Y &lt;- diff(100 * log(as.matrix(d))); n &lt;- nrow(Y)                              # hausses en % ; sinon : Y &lt;- as.matrix(d)
+s &lt;- 4; p &lt;- 2                                                                 # saison (4, 12, ou 1 si aucune) ; nombre de retards
+C &lt;- rbind(0, apply(Y, 2, cumsum))                                             # niveaux
+
+locale &lt;- function(i, h) {                                                     # série i, h dates plus tard (4.2)
+  t &lt;- (p + 1):(n - h); y &lt;- C[t + h + 1, i] - C[t, i]                         # effet total ; date par date : y &lt;- Y[t + h, i]
+  passe &lt;- do.call(cbind, lapply(1:p, function(r) Y[t - r, ])); saison &lt;- if (s &gt; 1) factor(t %% s) else rep(1, length(t))
+  m &lt;- if (s &gt; 1) lm(y ~ Y[t, 1] + saison + passe) else lm(y ~ Y[t, 1] + passe)
+  X &lt;- model.matrix(m); I &lt;- solve(crossprod(X)); r &lt;- (X %*% I)[, 2] * resid(m) / (1 - hatvalues(m))
+  b &lt;- 10 * coef(m)[[2]]; e &lt;- 10 * sqrt(sum(r^2))                             # hausse de 10 % ; écart-type robuste (4.7)
+  c(delai = h, effet = b, bas = b - 1.96 * e, haut = b + 1.96 * e, dates = length(t))
+}
+for (i in 2:ncol(Y)) { cat(colnames(Y)[i], "\n"); print(t(sapply(0:8, function(h) locale(i, h))), digits = 3) }</code></pre>
+</details>
+<p class="note">Moins d'hypothèses sur la dynamique, mais la même hypothèse sur la cause.</p>
+<script src="../../commun/web/js/projections.js"></script>

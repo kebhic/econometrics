@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 0.70.0, 28 décembre 2026
+
+- F-MUL, chapitre 4, « Projections locales » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Une régression par délai, effet total, écart-type robuste, comparaison avec le VAR, prix de la prudence, hausses et baisses, deux mondes fabriqués.
+- Figures interactives « Le prix de la prudence » et « Un retard oublié ».
+- Site : outil « Suivre un choc sans VAR » dans le volume F-MUL. Il compare projections locales et VAR, change le nombre de retards, et sépare les hausses et les baisses.
+
 ## 0.69.0, 28 décembre 2026
 
 - F-MUL, chapitre 3, « VAR structurels et identification » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Surprise et choc, ordre des séries, effets avec intervalles, partage de l'erreur et de l'histoire, long terme, signes, instrument, et simulation où l'ordre est faux.
