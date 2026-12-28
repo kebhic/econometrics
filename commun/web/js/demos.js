@@ -1375,6 +1375,22 @@
       trace();
     },
 
+    /* escaliers : x coupé en hausses et baisses, y = effet des hausses + effet des baisses, formule (8.10) (F-MUL, chapitre 8) */
+    escaliers(fig) {
+      const W = 560, H = 298, X = [0]; [2, 1, -2, -1, 1, 2, 1, -3, -1, 2, 2, -1, -2, 1, 2, -2, -1, 2, 1, -2, 1, -2, 2, 1, -1, -2, 2, -1, 1, -1].forEach(v => X.push(X.at(-1) + v / 2)); const N = X.length - 1, svg = cadre(fig, W, H, "Une série x qui monte et descend, et y calculé avec deux effets"), px = t => 50 + t / N * (W - 90), py = v => 150 - v * 4.4; el("line", { x1: 50, x2: W - 26, y1: py(0), y2: py(0), class: "axe" }, svg); [-20, -10, 0, 10, 20].forEach(v => txt(svg, 42, py(v) + 5, fr(v, 0), { "text-anchor": "end" })); [0, 10, 20, 30].forEach(v => txt(svg, px(v), 264, fr(v, 0), { "text-anchor": "middle" })); txt(svg, W - 26, 284, "dates", { "text-anchor": "end" }); txt(svg, 50, 20, "trait plein : y ; tirets : x"); el("path", { d: chemin(X.map((v, t) => [px(t), py(v)])), class: "courbe", style: "stroke-dasharray:6 5" }, svg); const C = el("path", { class: "courbe" }, svg);
+      let a = 1, b = 1; const d = commandes(fig); curseur(d, "Effet d'une hausse de 1", -1, 1, 0.1, a, 1, v => { a = v; trace(); }); curseur(d, "Effet d'une baisse de 1", -1, 1, 0.1, -b, 1, v => { b = -v; trace(); }); const o = sortie(d);
+      function trace() { let h = 0, m = 0; const y = X.map((v, t) => { const e = t ? v - X[t - 1] : 0; if (e > 0) h += e; else m += e; return a * h + b * m; }); C.setAttribute("d", chemin(y.map((v, t) => [px(t), py(v)]))); const g = Math.round(10 * (a - b)) / 10, f = y[N]; o.textContent = `x est revenu à ${fr(X[N], 1)} après avoir parcouru ${fr(h - m, 1)}. y finit à ${fr(f, 1)}. ` + (g === 0 ? "Une hausse et une baisse ont le même effet, au signe près : y suit x." : g > 0 ? "y monte peu à peu, comme si le temps le poussait. Une série qui monte toute seule donnerait la même courbe." : "y descend peu à peu, comme si le temps le tirait vers le bas."); }
+      trace();
+    },
+
+    /* deuxsens : x monte ou baisse de 1 pour toujours ; deux chemins, formule (8.8) avec p = 1 */
+    deuxsens(fig) {
+      const W = 560, H = 298, N = 20, svg = cadre(fig, W, H, "Chemin de y après une hausse et après une baisse de x"), px = t => 50 + t / N * (W - 90), py = v => 145 - v * 50; el("line", { x1: 50, x2: W - 26, y1: py(0), y2: py(0), class: "axe" }, svg); [-2, -1, 0, 1, 2].forEach(v => txt(svg, 42, py(v) + 5, fr(v, 0), { "text-anchor": "end" })); [0, 5, 10, 15, 20].forEach(v => txt(svg, px(v), 264, fr(v, 0), { "text-anchor": "middle" })); txt(svg, W - 26, 284, "dates", { "text-anchor": "end" }); txt(svg, 50, 20, "trait plein : hausse ; tirets : baisse"); const A = el("path", { class: "courbe" }, svg), B = el("path", { class: "courbe", style: "stroke-dasharray:6 5" }, svg);
+      let r = 0.3, a = 1, b = 1.6, c = 0.2, e = 1; const d = commandes(fig); curseur(d, "Hausse : effet tout de suite", 0, 2, 0.1, c, 1, v => { c = v; trace(); }); curseur(d, "Hausse : effet de long terme", 0, 2, 0.1, a, 1, v => { a = v; trace(); }); curseur(d, "Baisse : effet tout de suite", 0, 2, 0.1, e, 1, v => { e = v; trace(); }); curseur(d, "Baisse : effet de long terme", 0, 2, 0.1, b, 1, v => { b = v; trace(); }); curseur(d, "Part de l'écart corrigée par date", 0.05, 0.9, 0.05, r, 2, v => { r = v; trace(); }); const o = sortie(d);
+      function trace() { const y = (w, l, g) => Array.from({ length: N + 1 }, (_, t) => [px(t), py(g * (l + (w - l) * (1 - r) ** t))]), x = Math.abs(c - e) < 0.05, z = Math.abs(a - b) < 0.05; A.setAttribute("d", chemin(y(c, a, 1))); B.setAttribute("d", chemin(y(e, b, -1))); o.textContent = `Somme des deux effets : ${fr(c - e, 1)} tout de suite, ${fr(a - b, 1)} à la fin. ` + (x && z ? "Les deux courbes sont des reflets : aucune asymétrie." : z ? "Asymétrie de court terme seulement : la différence s'efface avec le temps." : x ? "Asymétrie de long terme seulement : la différence grandit avec le temps." : "Asymétrie à court terme et à long terme."); }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};
