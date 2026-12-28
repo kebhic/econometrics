@@ -1,0 +1,33 @@
+<!-- titre : Une hausse et une baisse ont-elles le même effet ? -->
+<p>Le pétrole monte de 10 %, puis baisse de 10 %. Tout revient-il comme avant ? Collez deux séries en niveau. La page coupe l'une d'elles en hausses et en baisses, cherche un lien durable, dessine les deux chemins et compare les deux effets. Puis elle vérifie que la différence ne vient pas seulement du temps qui passe (chapitre 8). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-nardl>
+<label for="na-donnees">Vos séries en niveau, une ligne par date</label>
+<textarea id="na-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="na-aide"></textarea>
+<p class="note" id="na-aide">Une ligne de titres, puis au moins deux séries, dans l'ordre du temps et sans trou. Une colonne « date » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation. Donnez les niveaux, pas les hausses.</p>
+<div class="champs"><label for="na-gauche">Série de gauche, vide pour la première<input id="na-gauche" type="text" autocomplete="off" spellcheck="false"></label><label for="na-fy">Elle est prise<select id="na-fy"><option value="log">en logarithme</option><option value="tel">telle quelle</option></select></label><label for="na-couper">Série à couper, vide pour la deuxième<input id="na-couper" type="text" autocomplete="off" spellcheck="false"></label><label for="na-fx">Elle est prise<select id="na-fx"><option value="log">en logarithme</option><option value="tel">telle quelle</option></select></label><label for="na-saison">Saison<select id="na-saison"><option value="0">aucune</option><option value="4">quatre trimestres</option><option value="12">douze mois</option></select></label><label for="na-retards">Retards<select id="na-retards"><option value="bic">choisis par le BIC</option><option value="aic">choisis par l'AIC</option><option value="1">un partout</option><option value="2">deux partout</option><option value="3">trois partout</option><option value="4">quatre partout</option></select></label></div>
+<div class="actions"><button type="submit" class="bouton">Comparer hausses et baisses</button><button type="button" class="bouton second" data-exemple>Exemple : chômage aux États-Unis</button><button type="button" class="bouton second" data-exemple2>Exemple : prix à Alger</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. Changez les noms des colonnes à la première ligne.</p>
+<pre tabindex="0" aria-label="Programme R du modèle NARDL"><code>d &lt;- read.csv("donnees.csv"); y &lt;- d$chômage; x &lt;- 100 * log(d$production)      # à adapter : votre série de gauche, et la série à couper
+p &lt;- 2; q &lt;- c(2, 4); s &lt;- 1; temps &lt;- FALSE                        # retards de y, des hausses, des baisses ; saison (1 si aucune) ; ajouter le temps ?
+
+dx &lt;- diff(x); Y &lt;- cbind(y, hausses = c(0, cumsum(pmax(dx, 0))), baisses = c(0, cumsum(pmin(dx, 0))))      # (8.1)
+D &lt;- diff(Y); m &lt;- max(p - 1, q - 1, 0); t &lt;- (m + 1):nrow(D); X &lt;- Y[t, ]                                # (8.3)
+for (i in seq_len(p - 1)) X &lt;- cbind(X, D[t - i, 1])
+for (j in 1:2) for (i in seq_len(q[j])) X &lt;- cbind(X, D[t - i + 1, j + 1])
+if (s &gt; 1) X &lt;- cbind(X, sapply(1:(s - 1), function(j) (seq_along(t) %% s == j) - 1 / s))
+if (temps) X &lt;- cbind(X, seq_along(t))
+dy &lt;- D[t, 1]; r &lt;- lm(dy ~ X); b &lt;- unname(coef(r))[-1]; V &lt;- unname(vcov(r))[-1, -1]; h &lt;- 1:3
+
+cat("F =", sum(b[h] * solve(V[h, h], b[h])) / 3, " t =", b[1] / sqrt(V[1, 1]), " (bornes sévères : 5,73 et -3,53)\n")      # (8.5)
+cat("long terme, hausse de 1 :", -b[2] / b[1], "  baisse de 1 :", b[3] / b[1], "\n")                              # (8.4)
+g &lt;- -(b[2] - b[3]) / b[1]; w &lt;- c(g, 1, -1); cat("écart de long terme, en écarts-types :", g / (sqrt(sum(w * (V[h, h] %*% w))) / abs(b[1])), "\n")      # (8.6)
+w &lt;- rep(0, length(b)); w[2 + p + seq_len(q[1])] &lt;- 1; w[2 + p + q[1] + seq_len(q[2])] &lt;- -1
+if (sum(q)) cat("écart de court terme, en écarts-types :", sum(w * b) / sqrt(sum(w * (V %*% w))), "\n")               # (8.7)
+u &lt;- resid(r); n &lt;- length(u); U &lt;- sapply(1:4, function(i) c(rep(0, i), u[1:(n - i)])); cat("mémoire des erreurs :", n * summary(lm(u ~ X + U))$r.squared, "(seuil : 9,49)\n")</code></pre>
+</details>
+<p class="note">Cherchez d'abord un lien. Comparez les effets ensuite.</p>
+<script src="../../commun/web/js/nardl.js"></script>

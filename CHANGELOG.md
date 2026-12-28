@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.74.0, 28 décembre 2026
+
+- F-MUL, chapitre 8, « NARDL et asymétries » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Hausses et baisses cumulées, deux effets de long terme, deux chemins, tests d'égalité, et le piège du chemin parcouru, montré à la main, à Alger et par simulation.
+- Données : production et chômage aux États-Unis, 1959 à 2009.
+- Figures interactives « La série qui monte toute seule » et « Deux chemins, un reflet ».
+- Site : outil « Une hausse et une baisse ont-elles le même effet ? » dans le volume F-MUL. Il coupe une série en deux, cherche un lien, compare les effets, rejoue des histoires sans lien et refait le calcul avec le temps.
+
 ## 0.73.0, 28 décembre 2026
 
 - F-MUL, chapitre 7, « ARDL et test des bornes » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Deux bornes et trois réponses, tests F et t, long terme et son intervalle, mémoire des erreurs, histoires rejouées, mondes fabriqués.

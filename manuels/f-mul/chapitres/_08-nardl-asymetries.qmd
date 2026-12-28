@@ -1,0 +1,447 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- couper une série en hausses et en baisses ;
+- écrire un modèle NARDL et calculer deux effets de long terme ;
+- tester l'égalité entre une hausse et une baisse, à court et à long terme ;
+- dessiner deux chemins, avec leur incertitude ;
+- reconnaître une fausse asymétrie, créée par le temps qui passe.
+:::
+
+## Le problème économique {#sec-08-probleme}
+
+Quand le pétrole monte, l'essence monte vite. Quand il baisse, l'essence baisse lentement. @bacon1991 parle de **fusées et de plumes** : les prix montent comme une fusée et redescendent comme une plume. @borenstein1997 trouvent la même chose aux États-Unis.
+
+Tous les modèles des chapitres 1 à 3, 5, 6 et 7 donnent le même effet, au signe près, à une hausse et à une baisse. **C'est une hypothèse, pas un fait.** Le chapitre 4 l'a montré : à Alger, les prix montaient quand le pétrole montait, et aussi quand il baissait.
+
+**L'image à garder.** Un ascenseur monte et descend à la même vitesse. Une personne à vélo, non : la montée et la descente ne se ressemblent pas. Si l'on mélange les deux, on calcule une vitesse moyenne qui n'est vraie nulle part.
+
+@shin2014 ont proposé une solution simple : **couper la série en deux**, les hausses d'un côté, les baisses de l'autre. Le modèle s'appelle **NARDL** (*nonlinear ARDL*). Il est facile à estimer. **Il est aussi facile à mal lire**, et nous passerons du temps sur ce point.
+
+## Le modèle {#sec-08-modele}
+
+On additionne toutes les hausses de $x$ depuis le début. On fait de même avec les baisses :
+
+$$
+x_t^+ = \sum_{s=1}^{t} \max(\Delta x_s,\, 0) , \qquad x_t^- = \sum_{s=1}^{t} \min(\Delta x_s,\, 0) .
+\tag{8.1}
+$$
+
+$x^+$ ne descend jamais. $x^-$ ne monte jamais. Leur somme redonne la série : $x_t = x_0 + x_t^+ + x_t^-$. Chaque morceau a son effet de long terme :
+
+$$
+y_t = c + \beta^+ x_t^+ + \beta^- x_t^- + u_t .
+\tag{8.2}
+$$
+
+Si $\beta^+ = \beta^-$, on retrouve la relation habituelle. La forme à correction d'erreur est celle du chapitre 7, avec deux variables au lieu d'une :
+
+$$
+\begin{aligned}
+\Delta y_t = c &+ \rho\,y_{t-1} + \delta^+ x_{t-1}^+ + \delta^- x_{t-1}^- + \sum_{i=1}^{p-1} \psi_i\,\Delta y_{t-i} \\
+&+ \sum_{j=0}^{q^+-1} \omega_j^+ \Delta x_{t-j}^+ + \sum_{j=0}^{q^--1} \omega_j^- \Delta x_{t-j}^- + e_t .
+\end{aligned}
+\tag{8.3}
+$$
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $x^+,\ x^-$ | hausses cumulées, baisses cumulées |
+| $\beta^+,\ \beta^-$ | effets de long terme des hausses et des baisses |
+| $\delta^+,\ \delta^-$ | effets des deux niveaux d'hier |
+| $\omega_j^+,\ \omega_j^-$ | effets de court terme |
+| $\rho$ | part de l'écart corrigée à chaque date, avec un signe moins |
+| $A_t$ | chemin parcouru par $x$ : hausses et baisses, toutes comptées en positif |
+
+: Symboles du chapitre {tbl-colwidths="[20,80]"}
+
+**Attention au signe.** Quand $x$ baisse de 1, $x^-$ baisse de 1. L'effet sur $y$ est donc $-\beta^-$. Si $\beta^- = 1{,}2$, une baisse de 1 fait baisser $y$ de 1,2.
+
+## Les hypothèses {#sec-08-hypotheses}
+
+1. **Celles du chapitre 7** : des erreurs sans mémoire, aucune série I(2), une seule relation, et $y$ n'agit pas sur le niveau de $x$.
+2. **La coupure se fait à zéro.** Une hausse de 0,1 et une hausse de 10 sont du même côté. Zéro n'est pas toujours le bon endroit.
+3. **Il y a assez de hausses et assez de baisses.** Avec trois baisses, on n'apprend rien sur les baisses.
+4. **Le lien durable existe.** Sans lui, comparer $\beta^+$ et $\beta^-$ n'a pas de sens. C'est l'hypothèse la plus oubliée.
+
+## La méthode {#sec-08-methode}
+
+### Les deux effets de long terme
+
+Comme en (7.4), tout s'arrête de bouger, et l'on trouve :
+
+$$
+\beta^+ = -\frac{\delta^+}{\rho} , \qquad \beta^- = -\frac{\delta^-}{\rho} .
+\tag{8.4}
+$$
+
+### Y a-t-il un lien ?
+
+On teste $\rho = \delta^+ = \delta^- = 0$ avec $F$, et $\rho = 0$ avec $t$, comme au chapitre 7 :
+
+$$
+F = \tfrac{1}{3}\,\hat b'\,\widehat{\operatorname{Var}}(\hat b)^{-1}\,\hat b , \qquad t = \frac{\hat\rho}{\text{écart-type de } \hat\rho} , \qquad \hat b = (\hat\rho,\ \hat\delta^+,\ \hat\delta^-)' .
+\tag{8.5}
+$$
+
+**Quelles bornes ?** Il y a une seule série $x$, mais deux morceaux. Les tables ne disent pas s'il faut compter une variable ou deux. Nous avons fabriqué 2 000 histoires sans lien, de 200 dates.
+
+```{=latex}
+\needspace{11\baselineskip}
+```
+
+| Seuils à 5 % | Borne haute, une variable | Borne haute, deux variables | Notre simulation, $x$ coupé en deux |
+|:-----|--:|--:|--:|
+| Test $F$ | 5,73 | 4,85 | 5,2 |
+| Test $t$ | $-3{,}22$ | $-3{,}53$ | $-3{,}7$ à $-3{,}8$ |
+
+: Aucune des deux colonnes n'est juste {tbl-colwidths="[20,25,25,30]"}
+
+**Notre conseil : prenez la borne la plus sévère de chaque ligne**, 5,73 pour $F$ et $-3{,}53$ pour $t$. Même ainsi, $t$ reste un peu trop généreux. Le mieux est de **rejouer les histoires avec ses propres données**, comme au chapitre 7. On tire un nouveau $x$, puis on le coupe.
+
+### Les deux effets sont-ils égaux ?
+
+À long terme, on compare $\beta^+$ et $\beta^-$ :
+
+$$
+W_L = \frac{\hat\beta^+ - \hat\beta^-}{\text{écart-type de } (\hat\beta^+ - \hat\beta^-)} .
+\tag{8.6}
+$$
+
+L'écart-type vient de la formule (7.8), avec $\hat\delta^+ - \hat\delta^-$ à la place de $\hat\delta$. À court terme, on compare les sommes des effets :
+
+$$
+W_C = \frac{\sum_j \hat\omega_j^+ - \sum_j \hat\omega_j^-}{\text{écart-type de la différence}} .
+\tag{8.7}
+$$
+
+On lit $W_C$ avec le seuil habituel de 1,96. **Pour $W_L$, c'est plus dangereux**, comme nous allons le voir.
+
+### Deux chemins
+
+$x$ monte de 1 à la date 0, pour toujours. Ou bien il baisse de 1, pour toujours. On suit $y$ avec (8.3), sans surprise. On note $m_h^+$ et $m_h^-$ les deux changements de $y$ après $h$ dates :
+
+$$
+m_h^+ \to \beta^+ , \qquad m_h^- \to -\beta^- .
+\tag{8.8}
+$$
+
+Si les deux sens ont le même effet, les deux chemins sont le reflet l'un de l'autre. Leur somme est alors nulle à chaque date :
+
+$$
+S_h = m_h^+ + m_h^- = 0 .
+\tag{8.9}
+$$
+
+Pour l'incertitude, on tire de nouvelles surprises $e_t$ parmi les résidus. On refait $y$, puis on refait l'estimation. Après 499 fois, on garde les 95 % du milieu.
+
+### Le piège : le chemin parcouru
+
+Voici le point le plus important du chapitre. Notons $A_t = x_t^+ - x_t^-$. C'est **le chemin parcouru** par $x$ : toutes ses hausses et toutes ses baisses, comptées en positif.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+::: {#prp-chemin}
+## Ce que mesure vraiment une asymétrie de long terme
+
+$$
+\beta^+ x_t^+ + \beta^- x_t^- = \frac{\beta^+ + \beta^-}{2}\,(x_t - x_0) + \frac{\beta^+ - \beta^-}{2}\,A_t .
+\tag{8.10}
+$$
+
+La différence $\beta^+ - \beta^-$ est, à un facteur 2 près, **l'effet du chemin parcouru**.
+:::
+
+::: {.proof}
+On a $x_t^+ + x_t^- = x_t - x_0$ et $x_t^+ - x_t^- = A_t$. Donc $x_t^+ = \frac{1}{2}(x_t - x_0 + A_t)$ et $x_t^- = \frac{1}{2}(x_t - x_0 - A_t)$. On remplace, et on regroupe.
+:::
+
+**Pourquoi est-ce un piège ?** Le chemin parcouru ne recule jamais. C'est le compteur d'une voiture : il monte, quelle que soit la direction. Il ressemble donc beaucoup à une ligne droite dans le temps. **Si $y$ monte régulièrement pour une tout autre raison, le modèle croit que $A_t$ explique $y$.** Il annonce une forte asymétrie. @cho2026 étudie ce problème : les deux morceaux portent presque la même tendance, et l'estimation devient délicate. Il montre que le test d'égalité reste valable en grand échantillon, **quand le modèle est le bon**. Tout est dans cette condition.
+
+## Le calcul à la main {#sec-08-main}
+
+### Un : le court terme, avec six dates
+
+On suppose qu'il n'y a ni constante, ni niveaux.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Date | 1 | 2 | 3 | 4 | 5 | 6 |
+|:--|--:|--:|--:|--:|--:|--:|
+| variation $\Delta x$ | 1 | $-1$ | 2 | $-2$ | 1 | $-1$ |
+| hausse $\Delta x^+$ | 1 | 0 | 2 | 0 | 1 | 0 |
+| baisse $\Delta x^-$ | 0 | $-1$ | 0 | $-2$ | 0 | $-1$ |
+| variation $\Delta y$ | 1 | $-2$ | 1 | $-3$ | 0 | $-1$ |
+
+: Les données. Une date est une hausse ou une baisse, jamais les deux {tbl-colwidths="[34,11,11,11,11,11,11]"}
+
+Les deux colonnes ne sont jamais actives ensemble. On fait donc deux divisions simples :
+
+$$
+\hat\omega^+ = \frac{1 \times 1 + 2 \times 1 + 1 \times 0}{1 + 4 + 1} = \frac{3}{6} = 0{,}5 , \qquad \hat\omega^- = \frac{2 + 6 + 1}{1 + 4 + 1} = \frac{9}{6} = 1{,}5 .
+$$
+
+**Une hausse de 1 donne $+0{,}5$. Une baisse de 1 donne $-1{,}5$.** Les baisses comptent trois fois plus.
+
+Les résidus sont $0{,}5$, $-0{,}5$, $0$, $0$, $-0{,}5$ et $0{,}5$. Leur somme des carrés est 1, pour $6 - 2 = 4$ degrés de liberté : $\hat\sigma^2 = 0{,}25$. Chaque coefficient a la variance $0{,}25/6$. Donc
+
+$$
+W_C = \frac{0{,}5 - 1{,}5}{\sqrt{0{,}25/6 + 0{,}25/6}} = \frac{-1}{0{,}289} = -3{,}46 .
+$$
+
+Avec 4 degrés de liberté, le seuil est 2,78. **Les deux effets sont différents.**
+
+### Deux : les deux chemins
+
+Prenons $\Delta y_t = -0{,}5\,y_{t-1} + 0{,}2\,x_{t-1}^+ + 0{,}6\,x_{t-1}^- + 0{,}1\,\Delta x_t^+ + 0{,}5\,\Delta x_t^-$. Le long terme est $\beta^+ = 0{,}4$ et $\beta^- = 1{,}2$.
+
+| Dates après le choc | 0 | 1 | 2 | à la fin |
+|:-----|--:|--:|--:|--:|
+| $x$ monte de 1 | 0,10 | 0,25 | 0,33 | 0,40 |
+| $x$ baisse de 1 | $-0{,}50$ | $-0{,}85$ | $-1{,}03$ | $-1{,}20$ |
+| somme $S_h$ | $-0{,}40$ | $-0{,}60$ | $-0{,}70$ | $-0{,}80$ |
+
+: Deux chemins qui ne sont pas des reflets {tbl-colwidths="[36,16,16,16,16]"}
+
+Pour la hausse, après une date : $0{,}1 - 0{,}5 \times 0{,}1 + 0{,}2 = 0{,}25$. Les autres nombres se trouvent de la même façon.
+
+### Trois : le piège, avec sept dates
+
+$x$ monte et redescend sans fin. $y$ gagne 1 à chaque date, **pour une raison qui n'a rien à voir avec $x$**.
+
+| Date | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| $x$ | 0 | 1 | 0 | 1 | 0 | 1 | 0 |
+| hausses $x^+$ | 0 | 1 | 1 | 2 | 2 | 3 | 3 |
+| baisses $x^-$ | 0 | 0 | $-1$ | $-1$ | $-2$ | $-2$ | $-3$ |
+| $y$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+
+: Une relation parfaite, et complètement fausse {tbl-colwidths="[23,11,11,11,11,11,11,11]"}
+
+Vérifiez : $y = x^+ - x^-$ à chaque date, sans aucune erreur. On trouve donc $\beta^+ = 1$ et $\beta^- = -1$. **Le modèle dit : « $y$ monte quand $x$ monte, et $y$ monte aussi quand $x$ baisse. »** En réalité, $y$ monte parce que le temps passe.
+
+**Gardez cette phrase en tête.** Nous allons la retrouver à Alger.
+
+## La vérification dans trois langages {#sec-08-codes}
+
+Le programme refait ces calculs. Il étudie ensuite les États-Unis et l'Algérie. Il finit par des mondes où l'on connaît la vérité.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="nardl.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="nardl.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="nardl.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-08-interpretation}
+
+### Les États-Unis : le chômage monte vite et redescend lentement
+
+La production et le chômage sont liés : quand l'une baisse, l'autre monte. C'est la loi d'Okun. @shin2014 l'ont prise comme exemple. Nous avons 203 trimestres, de 1959 à 2009. La production baisse 28 fois.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Chômage et production | ARDL, un seul effet | NARDL, deux effets |
+|:------|--:|--:|
+| Test $F$ | 6,6 | **7,0** |
+| Test $t$ | $-2{,}95$ | $-3{,}69$ |
+| probabilités rejouées de $F$ et $t$ | | 0,006 et 0,02 |
+| mémoire des erreurs, seuil 9,49 | 3,9 | 5,9 |
+| différence à court terme, $W_C$ | | **5,6** |
+| différence à long terme, $W_L$ | | 1,2 |
+
+: États-Unis, retards choisis par le BIC {tbl-colwidths="[46,27,27]"}
+
+**Avec un seul effet, on ne sait pas** : $F$ passe, mais $t$ tombe entre ses deux bornes. Avec deux effets, on trouve un lien, et les erreurs sont propres.
+
+![À gauche : effet sur le chômage américain d'une hausse et d'une baisse durables de 1 % de la production, en points ; la bande couvre 95 % des histoires rejouées. À droite : en Algérie, le pétrole monte et descend, mais le chemin parcouru par le pétrole monte presque tout droit, comme les prix. Chaque série va de 0 à 1.](../../commun/figures/nardl){#fig-nardl fig-alt="À gauche, après une baisse de la production, le chômage monte de 0,9 point en un an, puis revient lentement. Après une hausse, il baisse seulement de 0,2 point. À droite, la courbe du pétrole oscille, tandis que celles du chemin parcouru et des prix montent régulièrement de 2002 à 2024." width=100%}
+
+| Changement du chômage, en points | Au même trimestre | Un an | Deux ans | Cinq ans |
+|:------|--:|--:|--:|--:|
+| production $+1$ % | $-0{,}13$ | $-0{,}20$ | $-0{,}15$ | $-0{,}07$ |
+| production $-1$ % | $+0{,}36$ | $+0{,}92$ | $+0{,}73$ | $+0{,}40$ |
+| somme $S_h$ | 0,23 | 0,72 | 0,58 | 0,33 |
+| intervalle à 95 % de $S_h$ | 0,13 à 0,35 | 0,57 à 0,93 | 0,44 à 0,74 | 0,16 à 0,50 |
+
+: Les deux chemins ne sont pas des reflets {tbl-colwidths="[36,16,16,16,16]"}
+
+**Une baisse de 1 % ajoute 0,9 point de chômage en un an. Une hausse de 1 % en retire seulement 0,2.** Il faut beaucoup de croissance pour réparer une récession.
+
+**Cinq vérifications**, car ce résultat est beau.
+
+1. **D'autres retards.** $W_C$ va de 3,4 à 4,9. Mais avec un, deux ou trois retards partout, les erreurs ont de la mémoire. Ces modèles ne comptent pas.
+2. **D'autres périodes.** Avant 1984, $W_C = 3{,}5$. Avant la crise de 2008, 4,8. **Depuis 1984, seulement 1,6** : il y a peu de récessions, les erreurs ont un peu de mémoire, et la différence n'est plus prouvée.
+3. **Un autre endroit pour couper.** La production gagne 0,78 % par trimestre en moyenne. Une hausse de 0,3 % est donc plus faible que d'habitude. Coupons à cette moyenne au lieu de zéro. L'écart diminue, mais il reste : $+0{,}60$ contre $-0{,}14$ après un an, et $W_C = 6{,}2$.
+4. **Le long terme.** $W_L = 1{,}2$ : **aucune différence prouvée à long terme.** $\beta^-$ vaut $-0{,}20$ avec un écart-type de 0,16.
+5. **Avec une tendance.** $W_C$ reste à 5,5. Mais le lien devient moins sûr : la probabilité rejouée de $t$ passe de 0,02 à 0,10.
+
+**La conclusion juste** : aux États-Unis, l'asymétrie est claire à court terme, et non prouvée à long terme.
+
+### L'Algérie : le piège se referme
+
+Prenons les prix à Alger à gauche, et le pétrole coupé en deux : 56 hausses et 35 baisses. Voici ce que donne le modèle habituel, avec les retards du BIC.
+
+```{=latex}
+\needspace{17\baselineskip}
+```
+
+| Algérie, 2002 à 2024 | Prix | Prix, avec le temps | Monnaie | Monnaie, avec le temps |
+|:-----|--:|--:|--:|--:|
+| pétrole $+10$ % | $+1{,}2$ % | $+1{,}6$ % | $+5{,}9$ % | $+3{,}8$ % |
+| pétrole $-10$ % | $\mathbf{+0{,}8}$ % | $+1{,}1$ % | $-2{,}7$ % | $-3{,}4$ % |
+| différence, $W_L$ | **23,2** | 2,0 | **12,0** | 0,3 |
+| Test $F$ | 6,2 | 4,4 | 6,9 | 7,0 |
+| Test $t$ | $-3{,}3$ | $-2{,}3$ | $-3{,}7$ | $-3{,}8$ |
+| mémoire des erreurs | 1,8 | 1,4 | 8,6 | **9,8** |
+| $F$ et $t$, rejoués | 0,02 et 0,04 | 0,25 et 0,65 | 0,004 et 0,03 | 0,01 et 0,05 |
+| $W_L$, rejoué | 0,11 | 0,16 | 0,28 | 0,83 |
+
+: Une différence de 23 écarts-types... qui ne prouve rien. Effets de long terme {tbl-colwidths="[28,18,18,18,18]"}
+
+**Lisez la première colonne comme on la lit souvent.** $F$ dépasse 5,73. $t$ dépasse la borne d'une seule variable, $-3{,}22$. Les erreurs sont propres. La différence entre hausses et baisses fait 23 écarts-types. On peut écrire : « à Alger, les prix montent quand le pétrole monte, et ils montent aussi quand il baisse. L'asymétrie est très significative. »
+
+**C'est exactement notre exemple à sept dates.** Le pétrole monte et descend, mais son chemin parcouru monte tout droit : sa corrélation avec le temps est de 0,996. Les prix montent aussi, année après année. Le modèle les associe.
+
+**La preuve par les histoires rejouées.** Nous fabriquons 499 histoires où les prix ont la même hausse moyenne, mais **aucun lien durable avec le pétrole**. Dans 85 % d'entre elles, $|W_L|$ dépasse 1,96. Une valeur aussi grande que 23,2 arrive dans 11 % des cas. **Un test qui sonne 85 fois sur 100 sans raison n'est pas un test.**
+
+**La preuve par le temps.** Ajoutons une simple tendance au modèle. Pour les prix, le lien disparaît : $F = 4{,}4$, avec une probabilité rejouée de 0,25. $W_L$ passe de 23,2 à 2,0.
+
+**Pour la monnaie, le changement est encore plus net.** Sans le temps, une hausse semble deux fois plus forte qu'une baisse. Avec le temps, $+3{,}8$ % et $-3{,}4$ % : presque des reflets. La différence de 12 écarts-types tombe à 0,3.
+
+**Et avec d'autres retards ?** Pour les prix, avec deux, trois ou quatre retards partout, $F$ tombe entre 2,5 et 3,7 : on ne trouve plus de lien. **Mais $W_L$ reste entre 22 et 26.** Le test d'égalité crie, même quand il n'y a plus rien à comparer. Pour la monnaie, $F$ passe de 10,9 avec un retard à 2,9 avec quatre, comme au chapitre 7.
+
+**À court terme**, on ne voit aucune différence pour les prix : $W_C$ reste entre $-0{,}6$ et $0{,}1$.
+
+### Que devient la surprise du chapitre 4 ?
+
+Le chapitre 4 suivait les prix pendant un an, avec une autre méthode. Il trouvait déjà une hausse dans les deux cas. **Le NARDL semble le confirmer, mais ce n'est pas une confirmation** : il annonce presque toujours une asymétrie, même avec un pétrole inventé.
+
+Nous ne disons pas que l'asymétrie n'existe pas. Rejoués, $F$ et $t$ restent sous 5 % sans la tendance. Avec elle, ils ne disent plus rien. **La réponse honnête est : ces données ne permettent pas de trancher.** Il faudrait le taux de change et les prix importés, pour savoir par où passe l'effet.
+
+### Quand on connaît la vérité
+
+On fabrique 1 000 histoires de 92 dates. $x$ se promène, sans pente.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+| Ce que l'on trouve, en % des histoires | Lien trouvé, NARDL | Lien trouvé, ARDL | $W_L$ dépasse 1,96 | $W_L$, avec le temps |
+|:-------|--:|--:|--:|--:|
+| aucun lien, $y$ sans pente | 3 | 4 | **38** | 16 |
+| aucun lien, $y$ monte lentement | 2 | 0 | **88** | 18 |
+| aucun lien, $y$ monte vite | 1 | 0 | **90** | 17 |
+| un lien, effets égaux | 74 | 93 | 13 | 10 |
+| un lien, effets 1 et 0,5 | 62 | 7 | 98 | 17 |
+
+: Lien trouvé : $F$ et $t$ dépassent tous les deux la borne sévère. Quand il y a un lien, 20 % de l'écart disparaît par date {tbl-colwidths="[36,16,16,16,16]"}
+
+**Cinq leçons.**
+
+- **Sans lien, le test d'égalité ment presque toujours** si $y$ monte. Il ne faut jamais le lire seul.
+- **Le test du lien, lui, se trompe rarement** : 1 à 3 %. Il faut donc commencer par lui.
+- **Avec un vrai lien et deux effets égaux**, $W_L$ se trompe dans 13 % des cas au lieu de 5 %. Il reste trop bavard.
+- **Oublier une vraie asymétrie coûte cher** : l'ARDL ne voit le lien que dans 7 % des cas, contre 62 %.
+- **Ajouter le temps n'est pas gratuit.** Quand l'asymétrie est vraie, on ne la voit plus que dans 17 % des cas, autant que lorsqu'elle est fausse. Avec 92 dates, **une vraie asymétrie et une simple tendance se ressemblent trop.**
+
+La dernière ligne protège aussi notre conclusion sur l'Algérie : le modèle avec le temps ne prouve pas que les effets sont égaux.
+
+### Que faire en pratique ?
+
+1. **Compter les hausses et les baisses**, et les montrer.
+2. **Dessiner $x$, son chemin parcouru et $y$.** Si les deux derniers montent ensemble, attention.
+3. **Tester d'abord le lien**, avec $F$, $t$ et des seuils rejoués.
+4. **Tester l'égalité ensuite, et seulement si le lien existe.** Rejouer aussi $W_L$.
+5. **Ajouter une tendance** et regarder ce qui change.
+6. **Séparer le court terme et le long terme** dans la conclusion.
+7. **Montrer les deux chemins avec leur incertitude.**
+8. **Essayer un autre endroit pour couper.**
+
+## Les limites {#sec-08-limites}
+
+1. **Une tendance dans $y$ crée une fausse asymétrie.** C'est le défaut principal du modèle.
+2. **Les bornes habituelles ne sont pas faites pour une série coupée en deux.**
+3. **On coupe à zéro par habitude.** Un autre seuil peut changer la réponse.
+4. **Le sens compte, pas la taille.** Un petit choc et un grand choc ont le même effet par unité.
+5. **Les baisses sont souvent rares** : 28 trimestres sur 202 aux États-Unis. Quelques récessions portent tout le résultat.
+6. **Une asymétrie n'est pas une explication.** Elle dit « quoi », jamais « pourquoi ».
+7. **Les limites du chapitre 7 restent vraies** : mémoire des erreurs, ruptures, choix des retards.
+
+## Exercices {#sec-08-exercices}
+
+::: {#exr-couper}
+## Application : couper une série
+
+$x$ vaut 10, 13, 12, 12, 15, 11. Calculer $x^+$, $x^-$ et le chemin parcouru $A$. Vérifier que $x_t = x_0 + x_t^+ + x_t^-$.
+:::
+
+::: {#exr-deuxeffets}
+## Application : deux effets
+
+On estime $\Delta y_t = 0{,}3 - 0{,}2\,y_{t-1} + 0{,}10\,x_{t-1}^+ + 0{,}04\,x_{t-1}^-$. Calculer $\beta^+$ et $\beta^-$. Que devient $y$ à long terme si $x$ monte de 5 ? S'il baisse de 5 ? S'il monte de 5, puis baisse de 5 ?
+:::
+
+::: {#exr-lirenardl}
+## Application : lire un article
+
+Un article étudie les prix et le taux de change, avec 80 trimestres. Il écrit : « $W_L = 9$ : l'asymétrie est très significative. » Il ne donne pas $F$. Quelles questions poser ?
+:::
+
+::: {#exr-compteur}
+## Avancé : le chemin parcouru
+
+$x$ se promène sans pente, avec des pas de loi normale d'écart-type $\sigma$. La moyenne de $|\Delta x_t|$ est $\sigma\sqrt{2/\pi}$. Quelle est la moyenne de $A_t$ ? Quel est l'écart-type de $A_t$ ? Pourquoi $A_t$ ressemble-t-il à une droite quand $t$ est grand ?
+:::
+
+::: {#exr-allerretour}
+## Avancé : un aller et retour
+
+Avec (8.2), $x$ monte de 1 puis revient à son point de départ. De combien $y$ a-t-il changé ? Que se passe-t-il après $n$ allers et retours ? Est-ce raisonnable en économie ?
+:::
+
+## Corrigés {#sec-08-corriges}
+
+**@Exr-couper.** Les variations sont $3$, $-1$, $0$, $3$ et $-4$. Donc $x^+$ vaut 0, 3, 3, 3, 6, 6, et $x^-$ vaut 0, 0, $-1$, $-1$, $-1$, $-5$. Le chemin est $A$ : 0, 3, 4, 4, 7, 11. À la fin, $10 + 6 - 5 = 11$.
+
+**@Exr-deuxeffets.** $\beta^+ = 0{,}10/0{,}2 = 0{,}5$ et $\beta^- = 0{,}04/0{,}2 = 0{,}2$. Une hausse de 5 donne $+2{,}5$. Une baisse de 5 donne $-1$. L'aller et retour laisse $+1{,}5$, alors que $x$ est revenu à son point de départ.
+
+**@Exr-lirenardl.** 1. Que disent $F$ et $t$ : y a-t-il un lien ? 2. Les prix ont-ils une tendance ? 3. Que devient $W_L$ si l'on ajoute le temps ? 4. Que donne $W_L$ dans des histoires rejouées sans lien ? 5. Les erreurs ont-elles de la mémoire ? 6. Combien y a-t-il de hausses et de baisses ?
+
+**@Exr-compteur.** La moyenne de $A_t$ est $t\,\sigma\sqrt{2/\pi} \approx 0{,}80\,\sigma t$. La variance de $|\Delta x_t|$ est $\sigma^2(1 - 2/\pi)$, donc l'écart-type de $A_t$ est $\sigma\sqrt{t\,(1 - 2/\pi)} \approx 0{,}60\,\sigma\sqrt{t}$. La moyenne grandit comme $t$, l'écart-type comme $\sqrt{t}$. Avec $t = 100$ et $\sigma = 1$, on a 80 plus ou moins 6 : presque une droite.
+
+**@Exr-allerretour.** $y$ change de $\beta^+ - \beta^-$. Après $n$ allers et retours, il a changé de $n(\beta^+ - \beta^-)$. Rien ne l'arrête. Pour un niveau de prix, c'est parfois possible. Pour un taux de chômage, c'est absurde sur une longue période : il ne peut pas monter sans fin. Une asymétrie de long terme est donc une affirmation très forte.
+
+## Synthèse {#sec-08-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| Couper en deux | $x^+$, $x^-$ (8.1) | hausses et baisses cumulées |
+| Deux longs termes | $\beta^+$, $\beta^-$ (8.4) | une baisse de 1 donne $-\beta^-$ |
+| Tester l'égalité | $W_L$ (8.6), $W_C$ (8.7) | seulement après avoir trouvé un lien |
+| Deux chemins | $m_h^+$, $m_h^-$ (8.8) | des reflets, si les effets sont égaux |
+| Le piège | $A_t$ (8.10) | le chemin parcouru ressemble au temps |
+
+: Ce qu'il faut retenir {tbl-colwidths="[24,32,44]"}
+
+Dans tout ce volume, un même problème revient : **trop de coefficients, pas assez de dates**. Quelques retards de plus, et la réponse change. Peut-on garder beaucoup de séries sans se perdre dans le hasard ? Oui, si l'on ajoute une idée raisonnable avant de regarder les données. C'est le sujet du chapitre 9, **« VAR bayésiens et de grande taille »**.
