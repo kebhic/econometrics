@@ -1,0 +1,456 @@
+::: {.objectifs}
+**À la fin de ce chapitre, vous saurez**
+
+- compter les cordes entre plusieurs séries, sans choisir de série de gauche ;
+- écrire et lire un modèle VECM ;
+- faire le test de la trace à la main ;
+- tester une idée économique sur une corde ;
+- vérifier un résultat fragile avec des histoires fabriquées.
+:::
+
+## Le problème économique {#sec-06-probleme}
+
+Au chapitre 5, nous cherchions **une** corde entre des promeneurs. Il fallait choisir une série de gauche. Avec deux séries, ce n'est pas grave. Avec trois ou quatre, c'est gênant.
+
+Prenons la monnaie. La théorie dit que les gens veulent plus de monnaie quand ils gagnent plus, et moins de monnaie quand les obligations rapportent plus. Il y a donc quatre séries : la monnaie, le revenu et deux taux d'intérêt. Une corde peut lier la monnaie au revenu. **Une autre peut lier les deux taux.** Comment les compter ?
+
+**L'image à garder.** Trois promeneurs marchent. Sans corde, chacun va où il veut : il y a trois promenades. Avec une corde, deux d'entre eux restent ensemble : il reste deux promenades. Avec deux cordes, les trois avancent en groupe : **il reste une seule promenade.** Compter les cordes, c'est compter les promenades qui restent.
+
+## Le modèle {#sec-06-modele}
+
+On part du VAR du chapitre 1, avec $k$ séries en niveau. On le récrit avec des variations. C'est le **VECM** (*vector error correction model*) :
+
+$$
+\Delta y_t = \Pi\,y_{t-1} + \sum_{i=1}^{p} \Gamma_i\,\Delta y_{t-i} + \mu + u_t .
+\tag{6.1}
+$$
+
+Rien n'est perdu : c'est le même modèle, écrit autrement. **Toute l'information sur les niveaux est dans la matrice $\Pi$.** Le nombre de cordes $r$ est son **rang** :
+
+$$
+\Pi = \alpha\,\beta' , \qquad \alpha \text{ et } \beta \text{ de taille } k \times r .
+\tag{6.2}
+$$
+
+- Chaque colonne de $\beta$ est une corde. L'écart $\beta'y_{t-1}$ est stationnaire.
+- Chaque colonne de $\alpha$ dit qui bouge quand cette corde est tendue.
+
+```{=latex}
+\needspace{11\baselineskip}
+```
+
+| Rang $r$ | Ce que cela veut dire | Que faire |
+|:--|:-----|:-----|
+| 0 | aucune corde | un VAR en variations (chapitres 1 à 4) |
+| entre 1 et $k-1$ | $r$ cordes, $k - r$ promenades | un VECM |
+| $k$ | toutes les séries sont stationnaires | un VAR en niveau |
+
+: Trois cas, selon le rang {tbl-colwidths="[21,42,37]"}
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Symbole | Sens |
+|:--|:------|
+| $k,\ p$ | nombre de séries ; nombre de variations passées |
+| $\Pi$ | effet des niveaux passés |
+| $r$ | nombre de cordes |
+| $\beta,\ \alpha$ | cordes ; réactions |
+| $\lambda_i$ | force de la corde $i$, entre 0 et 1 |
+| $T$ | nombre de dates utiles |
+
+: Symboles du chapitre {tbl-colwidths="[18,82]"}
+
+### Où mettre la constante ?
+
+Ce choix change les seuils. Il faut donc le faire **avant** de regarder les résultats. Deux cas suffisent ici :
+
+$$
+\text{cas 2} : \ \Delta y_t = \alpha\,(\beta'y_{t-1} + c) + \dots \qquad \text{cas 3} : \ \Delta y_t = \alpha\,\beta'y_{t-1} + \mu + \dots
+\tag{6.3}
+$$
+
+- **Cas 2** : les séries se promènent sans pente. C'est l'idée pour un prix du pétrole ou un taux d'intérêt.
+- **Cas 3** : au moins une série monte en moyenne. C'est l'idée pour la monnaie et les prix en Algérie.
+
+Les numéros des cas viennent de l'usage. @johansen1995 décrit les cinq cas.
+
+## Les hypothèses {#sec-06-hypotheses}
+
+1. **Les séries sont I(1)**, ou stationnaires. Aucune n'est I(2).
+2. **Les retards suffisent** : les surprises $u_t$ n'ont pas de mémoire.
+3. **Le cas de la constante est le bon.**
+4. **Les cordes ne changent pas** pendant la période.
+
+## La méthode {#sec-06-methode}
+
+@johansen1988 propose une idée élégante. Si une corde existe, l'écart d'hier aide à prévoir la variation d'aujourd'hui. **Cherchons donc la combinaison des niveaux qui prévoit le mieux les variations.**
+
+### Première étape : nettoyer
+
+Dans (6.1), les variations passées et la constante gênent. On les retire par deux régressions, comme dans D-REG, chapitre 4. Il reste $R_{0t}$, les variations nettoyées, et $R_{1t}$, les niveaux d'hier nettoyés :
+
+$$
+R_{0t} = \alpha\,\beta'R_{1t} + u_t .
+\tag{6.4}
+$$
+
+On calcule ensuite trois matrices :
+
+$$
+S_{00} = \frac1T\sum_t R_{0t}R_{0t}' , \qquad S_{01} = \frac1T\sum_t R_{0t}R_{1t}' , \qquad S_{11} = \frac1T\sum_t R_{1t}R_{1t}' .
+\tag{6.5}
+$$
+
+### Deuxième étape : les cordes
+
+On cherche les nombres $\lambda$ et les vecteurs $b$ tels que
+
+$$
+S_{10}\,S_{00}^{-1}\,S_{01}\,b = \lambda\,S_{11}\,b , \qquad S_{10} = S_{01}' .
+\tag{6.6}
+$$
+
+On range les nombres du plus grand au plus petit :
+
+$$
+1 > \hat\lambda_1 \ge \hat\lambda_2 \ge \dots \ge \hat\lambda_k \ge 0 .
+\tag{6.7}
+$$
+
+**Que mesure $\lambda_i$ ?** C'est un $R^2$. Il dit quelle part de la combinaison $b_i'R_{1t}$ est liée aux variations. S'il vaut presque 0, cette combinaison ne prévoit rien : ce n'est pas une corde.
+
+Une fois $\beta$ connu, les réactions viennent d'une régression ordinaire :
+
+$$
+\hat\alpha = S_{01}\,\hat\beta\,(\hat\beta'S_{11}\hat\beta)^{-1} .
+\tag{6.8}
+$$
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+::: {#prp-vraisemblance}
+## Pourquoi ces nombres-là ?
+
+Si les surprises suivent une loi normale, les vecteurs de (6.6) associés aux $r$ plus grands $\lambda$ sont les cordes de plus grande vraisemblance. La plus petite variance généralisée des erreurs est
+$$
+|\hat\Sigma_r| = |S_{00}|\,\prod_{i=1}^{r} (1 - \hat\lambda_i) .
+$$
+:::
+
+::: {.proof}
+Pour $\beta$ donné, (6.4) est une régression, avec $\alpha$ donné par (6.8). La matrice des erreurs est $S_{00} - S_{01}\beta(\beta'S_{11}\beta)^{-1}\beta'S_{10}$. Par la règle du déterminant d'une matrice en blocs, son déterminant vaut
+$$
+|S_{00}|\ \frac{|\beta'(S_{11} - S_{10}S_{00}^{-1}S_{01})\beta|}{|\beta'S_{11}\beta|} .
+$$
+La vraisemblance est la plus grande quand ce rapport est le plus petit. On peut choisir une base où $S_{11}$ devient l'identité, et $S_{10}S_{00}^{-1}S_{01}$ une matrice diagonale de termes $\lambda_i$. Le rapport le plus petit prend les $r$ plus petites valeurs de $1 - \lambda_i$, donc les $r$ plus grands $\lambda_i$.
+:::
+
+### Troisième étape : compter
+
+On teste « il y a au plus $r$ cordes ». Alors les $\lambda$ suivants devraient être presque nuls. Le **test de la trace** les regarde tous ensemble :
+
+$$
+\text{trace}(r) = -T\sum_{i=r+1}^{k} \ln(1 - \hat\lambda_i) .
+\tag{6.9}
+$$
+
+Le **test de la plus grande valeur** regarde seulement le suivant :
+
+$$
+\text{max}(r) = -T\,\ln(1 - \hat\lambda_{r+1}) .
+\tag{6.10}
+$$
+
+**La règle.** On commence avec $r = 0$. Si la statistique dépasse le seuil, on passe à $r = 1$, et ainsi de suite. **On s'arrête au premier $r$ que l'on ne rejette pas.**
+
+Les seuils ne viennent pas d'une loi connue. Ils dépendent du nombre de promenades qui restent, $k - r$, et du cas de la constante. @mackinnon1999 les calculent avec précision.
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+| Seuils à 5 %, selon $k - r$ | 1 | 2 | 3 | 4 |
+|:------|--:|--:|--:|--:|
+| cas 2, trace | 9,16 | 20,26 | 35,19 | 54,08 |
+| cas 2, plus grande valeur | 9,16 | 15,89 | 22,30 | 28,59 |
+| cas 3, trace | 3,84 | 15,49 | 29,80 | 47,85 |
+| cas 3, plus grande valeur | 3,84 | 14,26 | 21,13 | 27,59 |
+| *cas 2, trace, notre simulation* | *8,9* | *20,0* | *35,1* | |
+| *cas 3, trace, notre simulation* | *3,8* | *15,8* | *29,9* | |
+
+: Les seuils de Johansen. Simulation : 2 000 histoires de 200 dates sans corde {tbl-colwidths="[44,14,14,14,14]"}
+
+**Attention au cas 3.** Nos seuils supposent qu'une série a vraiment une pente. Ce sont ceux du logiciel statsmodels, et notre simulation les retrouve. Si aucune série n'a de pente, il faut des seuils plus sévères : 8,19, 18,11 et 31,88 pour la trace (@mackinnon1999). Vérifiez toujours la table que votre logiciel utilise.
+
+### Tester une idée sur la corde
+
+La théorie propose souvent une forme. Par exemple : « la monnaie augmente comme le revenu », donc $\beta = (1, -1, \dots)'$. On écrit $\beta = H\varphi$, on refait (6.6) avec $H'R_1$, et on compare :
+
+$$
+LR = T \sum_{i=1}^{r} \ln\frac{1 - \tilde\lambda_i}{1 - \hat\lambda_i} .
+\tag{6.11}
+$$
+
+Ici $\tilde\lambda_i$ est la force avec la forme imposée. **Si l'idée est juste, imposer la forme ne coûte presque rien**, et $LR$ reste petit. Le seuil vient d'une loi du khi-deux ordinaire : 3,84 pour une restriction, 5,99 pour deux.
+
+### Une seule corde se lit toute seule, deux cordes non
+
+Avec une corde, il suffit de choisir une unité : on écrit 1 devant une série. Avec deux cordes, c'est plus délicat. Si $z_1$ et $z_2$ sont stationnaires, $z_1 + z_2$ l'est aussi. **Les données ne donnent que l'espace des cordes, pas chaque corde.** C'est à l'économiste de dire laquelle est la demande de monnaie, et laquelle est la relation entre les taux.
+
+### Un petit échantillon trompe le test
+
+Les seuils supposent beaucoup de dates. Avec 50 ou 90 dates et plusieurs retards, le test voit trop de cordes. Une solution simple existe. @cavaliere2012 démontrent qu'on peut fabriquer les seuils soi-même :
+
+1. on estime le modèle **sans corde** ;
+2. on tire ses surprises au hasard, avec remise, et on fabrique une histoire de même longueur ;
+3. on calcule la trace sur cette histoire ;
+4. on recommence 499 fois. La **probabilité rejouée** est la part des histoires où la trace dépasse la nôtre.
+
+## Le calcul à la main {#sec-06-main}
+
+**Huit dates, deux séries, déjà nettoyées.**
+
+| Date | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| niveau de la série 1 | 1 | 1 | 1 | 1 | $-1$ | $-1$ | $-1$ | $-1$ |
+| niveau de la série 2 | 1 | 1 | $-1$ | $-1$ | 1 | 1 | $-1$ | $-1$ |
+| variation de la série 1 | 1 | $-1$ | $-1$ | $-3$ | 3 | 1 | 1 | $-1$ |
+| variation de la série 2 | 3 | $-1$ | $-2$ | 2 | 2 | $-2$ | $-3$ | 1 |
+
+: Les données. Chaque ligne a une somme nulle {tbl-colwidths="[36,8,8,8,8,8,8,8,8]"}
+
+**Les trois matrices.** Les carrés des variations ont pour sommes 24 et 36. Les produits donnent
+
+$$
+S_{00} = \begin{pmatrix} 3 & 0 \\ 0 & 4{,}5 \end{pmatrix} , \qquad S_{01} = \begin{pmatrix} -1 & 1 \\ 0{,}5 & 0{,}5 \end{pmatrix} , \qquad S_{11} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} .
+$$
+
+**Les cordes.** Comme $S_{11}$ est l'identité, on cherche les valeurs propres de
+
+$$
+S_{10}S_{00}^{-1}S_{01} = \frac13\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix} + \frac{0{,}25}{4{,}5}\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix} .
+$$
+
+- Le vecteur $(1, -1)'$ donne $\lambda_1 = 2/3$.
+- Le vecteur $(1, 1)'$ donne $\lambda_2 = 0{,}5/4{,}5 = 1/9$.
+
+**La corde la plus forte est donc « série 1 moins série 2 ».** Par (6.8), $\hat\alpha = S_{01}(1,-1)'/2 = (-1, 0)'$. C'est la série 1 qui fait tout le travail.
+
+**Compter.**
+
+$$
+\text{trace}(1) = -8\ln\tfrac89 = 0{,}94 , \qquad \text{trace}(0) = -8\ln\tfrac13 + 0{,}94 = 8{,}79 + 0{,}94 = 9{,}73 .
+$$
+
+Le seuil pour $r = 0$ est 15,49 dans le cas 3. $9{,}73$ est plus petit : **on ne peut pas conclure à une corde.** Avec huit dates, une valeur de $2/3$ peut venir du hasard. Il faudrait 13 dates avec les mêmes $\lambda$ pour dépasser le seuil.
+
+## La vérification dans trois langages {#sec-06-codes}
+
+Le programme refait ces calculs. Il étudie ensuite deux prix du pétrole, la demande de monnaie au Danemark, puis l'Algérie. Il finit par des promeneurs fabriqués.
+
+::: {.panel-tabset}
+### R
+::: {.code-verifie langue="R" script="johansen.R"}
+:::
+
+### Python
+::: {.code-verifie langue="Python" script="johansen.py"}
+:::
+
+### Julia
+::: {.code-verifie langue="Julia" script="johansen.jl"}
+:::
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## L'interprétation économique {#sec-06-interpretation}
+
+### Un contrôle : les deux prix du pétrole
+
+Le chapitre 5 a trouvé une corde entre le Brent et le WTI. Johansen est-il d'accord ? On prend le cas 2, avec 1 puis 4 variations passées.
+
+| Période | Trace, $r = 0$ | Trace, $r = 1$ | Pente | Avec 4 retards, $r = 0$ |
+|:-----|--:|--:|--:|--:|
+| seuil | 20,26 | 9,16 | | 20,26 |
+| 1987 à 2010 | **56,5** | 1,9 | 1,05 | **41,4** |
+| 2011 à 2026 | **32,7** | 9,3 | 1,09 | 16,6 |
+| toute la période | **44,1** | 4,4 | 1,11 | **26,6** |
+
+: Une corde nette avant 2011, un résultat instable ensuite {tbl-colwidths="[24,19,19,14,24]"}
+
+**Même conclusion qu'au chapitre 5.** Avant 2011, il y a une corde, sans aucun doute. Depuis 2011, la réponse dépend des retards : avec un retard, on trouve même « deux cordes », c'est-à-dire deux séries stationnaires. Avec quatre, aucune.
+
+**La pente est-elle 1 ?** Le test (6.11) donne 25,1 sur toute la période, pour un seuil de 3,84. La réponse est non, comme avec DOLS.
+
+### La demande de monnaie au Danemark
+
+Voici des données célèbres. @johansen1990 les utilisent pour présenter leur méthode : la monnaie réelle, le revenu réel, le taux des obligations et le taux des dépôts, de 1974 à 1987, par trimestre. On garde une variation passée, la saison et le cas 2.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Cordes au plus | Force $\hat\lambda$ | Trace | Seuil | Plus grande valeur | Seuil de cette valeur |
+|:--|--:|--:|--:|--:|--:|
+| aucune | 0,433 | 49,1 | 54,1 | **30,1** | 28,6 |
+| une | 0,178 | 19,1 | 35,2 | 10,4 | 22,3 |
+| deux | 0,113 | 8,7 | 20,3 | 6,3 | 15,9 |
+| trois | 0,043 | 2,4 | 9,2 | 2,4 | 9,2 |
+
+: Les deux tests ne sont pas d'accord sur la première ligne {tbl-colwidths="[18,12,13,13,21,23]"}
+
+**La trace ne trouve aucune corde. L'autre test en trouve une.** C'est fréquent avec 53 dates. Et si l'on rejoue 499 histoires sans corde, la trace dépasse 49,1 dans 40 % des cas. **La statistique seule ne prouve donc pas la corde.** Sans variation passée, la trace serait de 64,5, au-dessus du seuil. Mais le critère d'Akaike préfère une variation passée, et nous gardons ce choix.
+
+Regardons pourtant la corde la plus forte :
+
+$$
+\text{monnaie} = 1{,}03\ \text{revenu} - 5{,}21\ \text{taux des obligations} + 4{,}22\ \text{taux des dépôts} + 6{,}06 .
+$$
+
+**Chaque signe est celui de la théorie.** Quand le revenu gagne 1 %, la monnaie gagne environ 1 %. Quand les obligations rapportent plus, on garde moins de monnaie. Quand les dépôts rapportent plus, on en garde plus.
+
+**Deux idées à tester.** La pente du revenu vaut-elle 1 ? $LR = 0{,}04$ : oui, très bien. Seul l'écart entre les deux taux compte-t-il ? Avec les deux restrictions, $LR = 0{,}93$, pour un seuil de 5,99 : oui aussi.
+
+**Qui se corrige ?** La monnaie : 21 % de l'écart à chaque trimestre ($t = -3{,}3$). Les trois autres séries ne réagissent pas nettement.
+
+**La leçon.** Le test statistique hésite. La théorie, les signes et les restrictions vont dans le même sens. Un économiste peut défendre cette corde, **à condition de dire que le test de la trace ne la confirme pas**.
+
+### L'Algérie : une piste
+
+Reprenons nos 92 trimestres : la monnaie, le pétrole et les prix. La monnaie et les prix montent : c'est le cas 3. On garde la saison. Combien de variations passées ? Essayons de 0 à 4.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Variations passées | 0 | 1 | 2 | 3 | 4 |
+|:-----|--:|--:|--:|--:|--:|
+| trace, $r = 0$ (seuil 29,80) | **41,3** | **36,6** | 27,3 | 29,3 | **31,1** |
+| seuil rejoué | 30,5 | 32,3 | 34,5 | 35,6 | 37,0 |
+| probabilité rejouée | **0,01** | **0,01** | 0,22 | 0,17 | 0,15 |
+| trace, $r = 1$ (seuil 15,49) | 11,4 | 8,7 | 7,4 | 8,9 | 7,8 |
+
+: Une corde avec peu de retards, aucune avec plus de retards {tbl-colwidths="[36,12,12,13,13,14]"}
+
+**La réponse dépend des retards.** Avec 0 ou 1 variation passée, on trouve une corde. Le critère d'Akaike choisit 0. Avec 2, 3 ou 4, les histoires rejouées ne confirment rien. **Et le seuil de la table est trompeur** : avec quatre retards, il annonce une corde, alors que le seuil rejoué dit non.
+
+**Que dit cette corde ?**
+
+| Variations passées | 0 | 1 | 2 | 3 | 4 |
+|:-----|--:|--:|--:|--:|--:|
+| pétrole | 0,41 | 0,54 | 0,67 | 0,67 | 0,66 |
+| prix | 1,49 | 1,49 | 1,46 | 1,37 | 1,36 |
+| la monnaie corrige, par trimestre | 5,4 % | 4,9 % | 2,5 % | 1,9 % | 2,7 % |
+
+: La corde : monnaie = pétrole × premier nombre + prix × second nombre {tbl-colwidths="[40,12,12,12,12,12]"}
+
+Les signes ont un sens : **à long terme, la monnaie suivrait les prix et le pétrole**. L'État reçoit l'argent du pétrole et le dépense, et la monnaie augmente. Les nombres changent peu pour les prix, et davantage pour le pétrole. La monnaie se corrige lentement.
+
+**Le dessin invite à la prudence.** L'écart va de $-34$ % à $+58$ %, et ses vagues durent des années. Il est très grand en 2016 et en 2020, quand le pétrole tombe et que la monnaie ne suit pas.
+
+![À gauche : trace pour « aucune corde » en Algérie, selon le nombre de variations passées, avec le seuil de la table et le seuil rejoué. À droite : écart de la monnaie à la corde estimée avec une variation passée, en %.](../../commun/figures/johansen){#fig-johansen fig-alt="À gauche, la trace vaut 41 puis 37, puis descend à 27, 29 et 31 ; le seuil rejoué monte de 30 à 37 et passe au-dessus de la trace à partir de deux variations passées. À droite, l'écart descend jusqu'à moins 34 % en 2008, monte jusqu'à plus 58 % en 2020, puis revient vers zéro ; les vagues durent plusieurs années." width=100%}
+
+**Pourquoi le chapitre 5 ne voyait-il rien ?** Engle et Granger mettent une seule série à gauche et regardent seulement son écart. Johansen utilise les trois équations ensemble. Sans le pétrole, Johansen ne trouve rien non plus : la trace vaut 11,0 pour un seuil de 15,5. **C'est le pétrole qui fait apparaître la corde.**
+
+**Notre conclusion.** C'est une **piste**, pas une preuve. Pour la suivre, il faudrait la production, et plus de dates. Publier seulement la colonne « 1 » de ce tableau serait malhonnête.
+
+### Quand on connaît la vérité
+
+On fabrique 500 histoires de trois séries, avec 0, 1 ou 2 vraies cordes. Chaque corde perd 30 % de son écart par date.
+
+| Histoires où l'on trouve le bon nombre | 0 corde | 1 corde | 2 cordes |
+|:-----|--:|--:|--:|
+| 92 dates, 1 variation passée | 94 % | **32 %** | **27 %** |
+| 92 dates, 4 variations passées | 83 % | 22 % | 8 % |
+| 400 dates, 1 variation passée | 95 % | 97 % | 94 % |
+| 400 dates, 4 variations passées | 94 % | 95 % | 94 % |
+
+: Avec beaucoup de dates, tout va bien. Avec peu de dates, on rate des cordes {tbl-colwidths="[46,18,18,18]"}
+
+**Avec 400 dates, la méthode compte juste 19 fois sur 20.** Avec 92 dates, elle rate la plupart des cordes. Et trop de retards font deux dégâts : on invente des cordes (17 % d'erreurs au lieu de 5 %), et on rate les vraies.
+
+### Que faire en pratique ?
+
+1. **Partir de la théorie** : combien de cordes attend-on, et lesquelles ?
+2. **Choisir le cas de la constante** en regardant les séries, avant le test.
+3. **Choisir peu de retards**, mais assez pour des surprises sans mémoire. Montrer plusieurs choix.
+4. **Donner les deux tests**, et rejouer les seuils si l'on a moins de 200 dates environ.
+5. **Lire la corde** : les signes ont-ils un sens ? Tester la forme attendue.
+6. **Dessiner l'écart** : revient-il vraiment ?
+
+## Les limites {#sec-06-limites}
+
+1. **Le test est faible** avec peu de dates, et il se trompe avec beaucoup de retards.
+2. **Le nombre de paramètres grandit vite.** Quatre séries et deux retards : déjà 8 coefficients par équation, plus la constante et la saison.
+3. **Le choix de la constante change la réponse.**
+4. **Une rupture trompe la méthode**, comme au chapitre 5.
+5. **Avec deux cordes, les données ne disent pas laquelle est laquelle.** Il faut une hypothèse économique.
+6. **Une corde n'est pas une cause.** « La monnaie se corrige » ne veut pas dire « le pétrole cause la monnaie ».
+
+@johansen1991 donne la théorie complète, avec une constante et une saison.
+
+## Exercices {#sec-06-exercices}
+
+::: {#exr-compter}
+## Application : compter les cordes
+
+Trois séries, 100 dates utiles, cas 3. On trouve $\hat\lambda = (0{,}30,\ 0{,}10,\ 0{,}01)$. Calculer les trois statistiques de la trace. Combien y a-t-il de cordes ? Combien de promenades ?
+:::
+
+::: {#exr-lire}
+## Application : lire un VECM
+
+Pour la monnaie $m$ et les prix $q$, en logarithme, on estime $\beta = (1, -1{,}2)'$ et $\alpha = (-0{,}10,\ 0{,}05)'$. La monnaie est 10 % au-dessus de la relation. Que fait chaque série à la date suivante ? Quel écart reste-t-il ? Quelle est la demi-vie ?
+:::
+
+::: {#exr-choix}
+## Application : un choix pratique
+
+Un collègue essaie cinq nombres de retards. Il garde celui qui donne une corde, avec une probabilité de 0,03. Il ne parle pas des quatre autres. Que répondre ?
+:::
+
+::: {#exr-rang}
+## Avancé : trois cas pour le rang
+
+Soit $\Pi = \begin{pmatrix} -0{,}2 & 0{,}2 \\ 0{,}1 & -0{,}1 \end{pmatrix}$. Quel est le rang ? Donner $\alpha$ et $\beta$. Que devient le rang si l'on remplace $-0{,}1$ par $-0{,}3$ ? Que peut-on dire alors des deux séries ?
+:::
+
+::: {#exr-base}
+## Avancé : deux cordes, plusieurs écritures
+
+Soit $\Pi = \alpha\beta'$ avec $r = 2$, et $M$ une matrice $2 \times 2$ inversible. Montrer que $\alpha^* = \alpha\,(M^{-1})'$ et $\beta^* = \beta M$ donnent la même matrice $\Pi$. Qu'est-ce que cela veut dire pour l'économiste ?
+:::
+
+## Corrigés {#sec-06-corriges}
+
+**@Exr-compter.** $-100\ln 0{,}99 = 1{,}0$ ; $-100\ln 0{,}90 = 10{,}5$ ; $-100\ln 0{,}70 = 35{,}7$. Donc trace(2) = 1,0, trace(1) = 11,5 et trace(0) = 47,2. On compare : $47{,}2 > 29{,}80$, on rejette « aucune corde ». $11{,}5 < 15{,}49$ : on s'arrête. Il y a une corde et deux promenades.
+
+**@Exr-lire.** L'écart est 10. La monnaie baisse de $0{,}10 \times 10 = 1$ %. Les prix montent de $0{,}05 \times 10 = 0{,}5$ %. L'écart devient $10 - 1 - 1{,}2 \times 0{,}5 = 8{,}4$ %. Il reste 84 % de l'écart à chaque date. La demi-vie est $\ln 0{,}5/\ln 0{,}84 = 4{,}0$ dates.
+
+**@Exr-choix.** Quand on essaie cinq fois, on a plus de chances de trouver un résultat par hasard. Une probabilité de 0,03 choisie parmi cinq n'est plus 0,03. Il doit montrer les cinq résultats, et dire comment il a choisi les retards avant de voir le test. Si un seul choix donne une corde, le résultat est fragile.
+
+**@Exr-rang.** Les deux lignes sont proportionnelles : le rang est 1. $\Pi = \begin{pmatrix} -0{,}2 \\ 0{,}1 \end{pmatrix}\begin{pmatrix} 1 & -1 \end{pmatrix}$. La corde est « série 1 moins série 2 ». Avec $-0{,}3$, le déterminant est $0{,}06 - 0{,}02 = 0{,}04$ : le rang est 2. Il n'y a plus de promenade. Les valeurs propres de $I + \Pi$ sont 0,9 et 0,6 : plus petites que 1, donc les deux séries sont stationnaires.
+
+**@Exr-base.** $\alpha^*\beta^{*\prime} = \alpha\,(M^{-1})'\,(\beta M)' = \alpha\,(M^{-1})'M'\beta' = \alpha\,(M M^{-1})'\beta' = \alpha\beta'$. Les données donnent la même vraisemblance aux deux écritures. L'économiste doit donc ajouter des restrictions, par exemple « les taux d'intérêt n'entrent pas dans la première corde », pour donner un nom à chaque relation.
+
+## Synthèse {#sec-06-synthese}
+
+| Idée | Écriture | À retenir |
+|:-----|:-----|:-----|
+| VECM | (6.1) | un VAR écrit avec des variations et des écarts |
+| Nombre de cordes | rang de $\Pi = \alpha\beta'$ (6.2) | $k - r$ promenades restent |
+| Force d'une corde | $\lambda_i$ (6.6) | un $R^2$ entre niveaux et variations |
+| Compter | trace (6.9), plus grande valeur (6.10) | on s'arrête au premier $r$ non rejeté |
+| Tester une idée | $LR$ (6.11) | une bonne restriction ne coûte presque rien |
+| Petit échantillon | histoires rejouées | le seuil de la table voit trop de cordes |
+
+: Ce qu'il faut retenir {tbl-colwidths="[25,38,37]"}
+
+Engle, Granger et Johansen demandent tous la même chose au départ : savoir si chaque série est I(1). Mais souvent, on hésite. Notre pétrole trimestriel est un cas limite. **Peut-on chercher un lien durable sans trancher ?** C'est le sujet du chapitre 7, **« ARDL et test des bornes »**.

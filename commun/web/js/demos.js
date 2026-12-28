@@ -1340,6 +1340,25 @@
       trace();
     },
 
+    /* troispromeneurs : trois séries, de 0 à 3 cordes ; il reste 3 - r promenades (F-MUL, chapitre 6) */
+    troispromeneurs(fig) {
+      const W = 560, H = 270, N = 100, svg = cadre(fig, W, H, "Trois séries, et le nombre de cordes entre elles"), px = t => 30 + t / (N - 1) * (W - 60); el("line", { x1: 30, x2: W - 26, y1: 236, y2: 236, class: "axe" }, svg); txt(svg, W - 26, 258, "100 dates", { "text-anchor": "end" }); txt(svg, 30, 20, "trois séries : épaisse, fine, en tirets"); const P = [el("path", { class: "droite" }, svg), el("path", { class: "courbe" }, svg), el("path", { class: "courbe", style: "stroke-dasharray:6 5" }, svg)];
+      let r = 0, U = []; const g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()), tirer = () => { U = [0, 1, 2].map(() => Array.from({ length: N }, g)); }, d = commandes(fig); curseur(d, "Nombre de cordes", 0, 3, 1, r, 0, v => { r = v; trace(); }); bouton(d, "Une autre promenade", () => { tirer(); trace(); }); const o = sortie(d);
+      function trace() {
+        const z = U.map((u, j) => { let a = 0; const m = j < r ? 0.6 : 1; return u.map(v => a = m * a + v); }), Y = z.map((v, j) => v.map((a, t) => a + (j < r && r < 3 ? z[2][t] : 0))), lo = Math.min(...Y.flat()), hi = Math.max(...Y.flat()), py = v => 226 - (v - lo) / (hi - lo) * 190; Y.forEach((v, j) => P[j].setAttribute("d", chemin(v.map((a, t) => [px(t), py(a)]))));
+        o.textContent = ["Aucune corde : il y a trois promenades. Chacune va où elle veut.", "Une corde : la série épaisse et la série en tirets restent ensemble. Il reste deux promenades.", "Deux cordes : les trois séries avancent en groupe. Il reste une seule promenade.", "Trois cordes : plus personne ne se promène. Les trois séries sont stationnaires."][r];
+      }
+      tirer(); trace();
+    },
+
+    /* compter : trace de deux séries selon les forces et le nombre de dates, formule (6.9), seuils du cas 3 */
+    compter(fig) {
+      const W = 560, H = 190, S = [15.49, 3.84], svg = cadre(fig, W, H, "Statistique de la trace et seuils à 5 %"), px = v => 150 + Math.min(v, 40) / 40 * (W - 220), R = ["aucune corde ?", "une au plus ?"].map((n, i) => { const y = 44 + 58 * i; txt(svg, 140, y + 21, n, { "text-anchor": "end" }); const b = el("rect", { x: px(0), y, height: 30, class: i ? "barres" : "barres b1" }, svg); el("line", { x1: px(S[i]), x2: px(S[i]), y1: y - 6, y2: y + 36, class: "axe", style: "stroke-width:2.5" }, svg); return [b, txt(svg, 0, y + 21, "")]; }); txt(svg, 150, 20, "trace (trait vertical : seuil)");
+      let a = 0.67, b = 0.11, n = 8; const d = commandes(fig); curseur(d, "Force de la première corde", 0.01, 0.8, 0.01, a, 2, v => { a = v; trace(); }); curseur(d, "Force de la seconde", 0, 0.5, 0.01, b, 2, v => { b = v; trace(); }); curseur(d, "Nombre de dates", 8, 200, 4, n, 0, v => { n = v; trace(); }); const o = sortie(d);
+      function trace() { const l = [Math.max(a, b), Math.min(a, b)], u = -n * Math.log(1 - l[1]), V = [u - n * Math.log(1 - l[0]), u]; V.forEach((v, i) => { R[i][0].setAttribute("width", px(v) - px(0)); R[i][1].setAttribute("x", Math.max(px(v), px(S[i])) + 8); R[i][1].textContent = fr(v, 1); }); o.textContent = V[0] < S[0] ? `${fr(V[0], 1)} est sous le seuil de 15,5. On s'arrête : on ne trouve aucune corde.` : V[1] < S[1] ? `${fr(V[0], 1)} dépasse 15,5 : il y a au moins une corde. ${fr(V[1], 1)} est sous 3,8 : on s'arrête. Il y a une corde.` : `Les deux statistiques dépassent leur seuil : deux cordes pour deux séries. Les deux séries sont stationnaires.`; }
+      trace();
+    },
+
     /* types : parts des trois types et effet local, formules (8.3) et (8.6) */
     types(fig) {
       const W = 560, H = 170, L = W - 4, svg = cadre(fig, W, H, "Parts des toujours, des conformes et des jamais"), G = el("g", {}, svg), d = commandes(fig), v = {};

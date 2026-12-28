@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.72.0, 28 décembre 2026
+
+- F-MUL, chapitre 6, « Johansen et modèles VECM » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Nombre de cordes, trace, plus grande valeur, corde et réactions, restrictions, seuils rejoués, trois mondes fabriqués.
+- Nouvelles données : demande de monnaie au Danemark, 1974 à 1987 (Johansen et Juselius, 1990).
+- Figures interactives « Trois promeneurs » et « Compter les cordes ».
+- Site : outil « Combien de liens entre vos séries ? » dans le volume F-MUL. Il compte les cordes, refait le seuil avec les dates de l'utilisateur, écrit la corde et change le nombre de retards.
+
 ## 0.71.0, 28 décembre 2026
 
 - F-MUL, chapitre 5, « Cointégration : Engle-Granger » : manuel, page web, Beamer clair et sombre, codes, carnets, quiz et fiche de révision. Régression fallacieuse, méthode en deux étapes, seuils de MacKinnon, correction d'erreur, lien avec le VAR, pente DOLS, trois mondes fabriqués.

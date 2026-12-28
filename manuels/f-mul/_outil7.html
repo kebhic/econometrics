@@ -1,0 +1,29 @@
+<!-- titre : Combien de liens entre vos séries ? -->
+<p>Vous avez plusieurs séries qui se promènent. Combien de liens durables y a-t-il entre elles ? Collez deux à cinq séries en niveau. La page compte les cordes avec les deux tests de Johansen, refait le seuil avec vos propres dates, écrit la corde, dit qui se corrige, puis change le nombre de retards (chapitre 6). Tout se passe dans votre navigateur : rien n'est envoyé ni enregistré.</p>
+<form class="examen" data-johansen>
+<label for="jo-donnees">Vos séries en niveau, une ligne par date</label>
+<textarea id="jo-donnees" rows="8" spellcheck="false" autocomplete="off" aria-describedby="jo-aide"></textarea>
+<p class="note" id="jo-aide">Une ligne de titres, puis deux à cinq séries, dans l'ordre du temps et sans trou. Une colonne « date » est possible au début. Les colonnes sont séparées par une virgule, un point-virgule ou une tabulation. Donnez les niveaux, pas les hausses.</p>
+<div class="champs"><label for="jo-forme">Les séries sont prises<select id="jo-forme"><option value="log">en logarithme</option><option value="tel">telles quelles</option></select></label><label for="jo-cas">Une série monte-t-elle en moyenne ?<select id="jo-cas"><option value="3">oui : constante libre (cas 3)</option><option value="2">non : constante dans la corde (cas 2)</option></select></label><label for="jo-saison">Saison<select id="jo-saison"><option value="0">aucune</option><option value="4">quatre trimestres</option><option value="12">douze mois</option></select></label><label for="jo-ordre">Variations passées, vide pour l'AIC<input id="jo-ordre" type="text" inputmode="numeric" autocomplete="off"></label><label for="jo-gauche">Série écrite avec 1, vide pour la première<input id="jo-gauche" type="text" autocomplete="off" spellcheck="false"></label></div>
+<div class="actions"><button type="submit" class="bouton">Compter les cordes</button><button type="button" class="bouton second" data-exemple>Exemple : monnaie au Danemark</button><button type="button" class="bouton second" data-exemple2>Exemple : l'Algérie</button></div>
+<div class="resultat" role="status" aria-live="polite"></div>
+</form>
+<noscript><p class="note">Ce calcul demande JavaScript. Sans lui, utilisez le programme R ci-dessous.</p></noscript>
+<details class="code-r"><summary>Refaire le calcul en R</summary>
+<p>Avec R de base. Mettez en premier la série qui s'écrit avec 1.</p>
+<pre tabindex="0" aria-label="Programme R de Johansen"><code>d &lt;- read.csv("donnees.csv"); Y &lt;- as.matrix(d[sapply(d, is.numeric)])     # déjà en logarithme si besoin
+p &lt;- 1; cas &lt;- 2; s &lt;- 4                                              # variations passées ; constante dans la corde (2) ou libre (3) ; saison (1 si aucune)
+D &lt;- diff(Y); n &lt;- nrow(D); t &lt;- (p + 1):n; k &lt;- ncol(Y)
+Z &lt;- do.call(cbind, c(lapply(seq_len(p), function(i) D[t - i, ]), if (s &gt; 1) list(sapply(1:(s - 1), function(j) (seq_along(t) %% s == j) - 1 / s)), if (cas == 3) list(rep(1, length(t)))))
+R1 &lt;- cbind(Y[t, ], if (cas == 2) 1); propre &lt;- function(W) if (is.null(Z)) W else resid(lm(W ~ Z - 1))
+R0 &lt;- propre(D[t, ]); R1 &lt;- propre(R1); n &lt;- nrow(R0)                 # séries nettoyées (6.4)
+
+q &lt;- qr(R1); A &lt;- crossprod(qr.Q(q), R0); e &lt;- eigen(A %*% solve(crossprod(R0), t(A)), symmetric = TRUE); l &lt;- e$values[1:k]
+seuils &lt;- list(NULL, c(9.16, 20.26, 35.19, 54.08, 76.97), c(3.84, 15.49, 29.80, 47.85, 69.82))[[cas]]
+print(data.frame(cordes = 0:(k - 1), force = l, trace = -n * rev(cumsum(rev(log(1 - l)))), seuil = seuils[k:1]), digits = 4)      # (6.9)
+
+b &lt;- backsolve(qr.R(q), e$vectors[, 1]); b &lt;- b / b[1]; names(b) &lt;- c(colnames(Y), if (cas == 2) "constante"); print(b)          # la corde la plus forte
+z &lt;- R1 %*% b; print(t(sapply(1:k, function(i) summary(lm(R0[, i] ~ z - 1))$coefficients[1, c(1, 3)])))                          # réactions (6.8) ; t un peu trop grands</code></pre>
+</details>
+<p class="note">Avec peu de dates, fiez-vous au seuil rejoué plus qu'à celui de la table.</p>
+<script src="../../commun/web/js/johansen.js"></script>
